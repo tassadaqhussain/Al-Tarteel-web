@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "next lint",
     "test:tajweed": "node scripts/test-tajweed-integrity.mjs",
     "test:ayah-preview": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-ayah-preview.mjs",
-    "test:reciter-tiles": "node scripts/test-reciter-tiles.mjs"
+    "test:reciter-tiles": "node scripts/test-reciter-tiles.mjs",
+    "test:arabic-numerals": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-arabic-numerals.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.20",
@@ -29,6 +30,8 @@
     "next": "^16.3.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.6.0",
     "zustand": "^5.0.14"
   },

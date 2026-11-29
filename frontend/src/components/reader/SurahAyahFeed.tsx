@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 
 import { SURAH_PAGE_SIZE } from '@/lib/surah-pagination';
 import { DEFAULT_TRANSLATION } from '@/lib/translation-preference';
+import type { ContentLocale } from '@/lib/i18n/content-locales';
 
 export { SURAH_PAGE_SIZE };
 
@@ -22,6 +23,7 @@ interface Props {
   totalPages: number;
   translations: string;
   hasTranslations: boolean;
+  locale?: ContentLocale;
   endOfChapter?: ReactNode;
 }
 
@@ -33,6 +35,7 @@ export function SurahAyahFeed({
   totalPages,
   translations,
   hasTranslations,
+  locale = 'en',
   endOfChapter,
 }: Props) {
   const [ayahs, setAyahs] = useState(initialAyahs);
@@ -67,17 +70,19 @@ export function SurahAyahFeed({
     // Refetch whenever the selection differs from what the server rendered —
     // checking only for missing text meant extra translations never loaded.
     const missing = initialAyahs.some((ayah) => !ayah.translations?.some((item) => item.text?.trim()));
-    const missingWords = initialAyahs.some((ayah) => !ayah.words?.length);
     const ssrTranslations = translations || DEFAULT_TRANSLATION;
     const differsFromSsr = requestedTranslations !== ssrTranslations;
-    if (!missing && !missingWords && !differsFromSsr) return;
+    if (!missing && !differsFromSsr) return;
     let cancelled = false;
     void quranApi
       .ayahsBySurah(surahNumber, {
         page: initialPage,
         limit: SURAH_PAGE_SIZE,
         translations: requestedTranslations,
-        words: true,
+        // Word data (including word-audio URLs) is fetched by AyahBlock only
+        // when its word-by-word control is enabled.  It does not belong in the
+        // initial reader payload.
+        words: false,
       })
       .then((batch) => {
         if (cancelled || !Array.isArray(batch) || !batch.length) return;
@@ -141,7 +146,7 @@ export function SurahAyahFeed({
             page: p,
             limit: SURAH_PAGE_SIZE,
             translations: requestedTranslations,
-            words: true,
+            words: false,
           });
           const list = Array.isArray(batch) ? batch : [];
           setAyahs((prev) => {
@@ -257,6 +262,7 @@ export function SurahAyahFeed({
             surahNumber={surahNumber}
             surahName={surahName}
             hasTranslations={hasTranslations}
+            locale={locale}
           />
         ))}
       </div>

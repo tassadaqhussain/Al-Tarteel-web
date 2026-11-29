@@ -6,8 +6,23 @@ const nextConfig: NextConfig = {
   async redirects() {
     return Array.from({ length: 114 }, (_, index) => {
       const number = index + 1;
-      return { source: `/surah/${number}`, destination: `/${getSurahSlug(number)}`, permanent: true };
-    });
+      const canonical = `/${getSurahSlug(number)}`;
+      return [undefined, 'ur', 'ps', 'fa'].flatMap((locale) => {
+        const prefix = locale ? `/${locale}` : '';
+        return [`/${number}`, `/surah/${number}`].flatMap((source) => [
+          { source: `${prefix}${source}`, destination: `${prefix}${canonical}`, statusCode: 301 },
+          { source: `${prefix}${source}/:ayah(\\d+)`, destination: `${prefix}${canonical}/:ayah`, statusCode: 301 },
+        ]);
+      });
+    }).flat();
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/:key([A-Za-z0-9-]{8,128}).txt',
+        destination: '/api/indexnow/key?key=:key',
+      },
+    ];
   },
   output: 'standalone',
   reactStrictMode: true,

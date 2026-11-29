@@ -31,6 +31,7 @@ import {
   type SearchSuggestion,
 } from '@/lib/search-intelligence';
 import { resolveDirectSearchHref, parseQuranPageSearch } from '@/lib/search-navigation';
+import { trackSearch } from '@/lib/analytics';
 import { useVoiceSearch } from '@/hooks/useVoiceSearch';
 
 const POPULAR = [
@@ -128,7 +129,38 @@ function SearchPageContent() {
   useEffect(() => {
     if (!initialQ) return;
     const directHref = resolveDirectSearchHref(initialQ);
-    if (directHref) router.replace(directHref);
+    if (directHref) {
+      router.replace(directHref);
+      return;
+    }
+
+    // A mushaf page needs one lookup to find its first verse, so it cannot be
+    // resolved synchronously above. Shared links and voice results arrive as
+    // ?q=, which previously just showed the search page for "page 3".
+    const mushafPage = parseQuranPageSearch(initialQ);
+    if (!mushafPage) return;
+
+    let cancelled = false;
+    void quranApi
+      .ayahsByPage(mushafPage, { limit: 1 })
+      .then((pageAyahs) => {
+        if (cancelled) return;
+        const first = pageAyahs[0];
+        if (first?.surah?.number && first.number) {
+          router.replace(
+            getSurahHref(first.surah.number, {
+              ayahId: first.id,
+              ayahNumber: first.number,
+            }),
+          );
+        }
+      })
+      .catch(() => {
+        /* stay on the results page when the Quran API is unavailable */
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [initialQ, router]);
 
   const suggestions = useMemo(
@@ -209,6 +241,7 @@ function SearchPageContent() {
         setAyahs(bestA);
         setTranslations(bestT);
         setUsedQuery(winner);
+        trackSearch(winner, bestA.length + bestT.length, 'search_page');
         setCorrectedFrom(
           !opts?.forceExact && winner.toLowerCase() !== typed.toLowerCase() ? typed : null
         );
@@ -343,7 +376,7 @@ function SearchPageContent() {
     <div className="flex min-h-screen flex-col bg-surface-app">
       <Header />
 
-      <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+      <main className="mx-auto w-full max-w-none flex-1 px-4 pb-16 pt-8 sm:px-6 md:px-8 sm:pt-12 lg:px-12 xl:px-16 2xl:px-20">
         <header className="mb-6 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">

@@ -132,7 +132,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
         page,
         limit,
         translations: effectiveTranslations,
-        words: true,
+        words: false,
       })
       .catch(() => []),
     surahNumber > 1 ? quranApi.surah(surahNumber - 1).catch(() => null) : Promise.resolve(null),
@@ -266,8 +266,8 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
       <main className={cn(READER_SHELL, 'flex-1 py-4 sm:py-6 pb-16')}>
         <Breadcrumbs
           items={[
-            { name: 'Home', path: '/' },
-            { name: 'Surahs', path: '/surahs' },
+            { name: 'Home', path: localePath(activeLocale, '/') },
+            { name: 'Surahs', path: activeLocale === 'en' ? '/surahs' : localePath(activeLocale, '/') },
             { name: `Surah ${surah.nameSimple}`, path: surahPath },
             ...(page > 1
               ? [{ name: `Verses ${range.start}–${range.end}`, path: `${surahPath}?page=${page}` }]
@@ -353,6 +353,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
           totalPages={totalPages}
           translations={effectiveTranslations}
           hasTranslations={translationCount > 0}
+          locale={activeLocale}
           endOfChapter={endOfChapter}
         />
         </section>

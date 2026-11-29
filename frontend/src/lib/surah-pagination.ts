@@ -1,8 +1,13 @@
 /** Reader pagination — also drives SSR depth and indexable ?page= slices. */
-export const SURAH_PAGE_SIZE = 40;
+/**
+ * Initial SSR/infinite-scroll batch.  Keeping this deliberately small means a
+ * long chapter's document contains useful, indexable Quran text without
+ * serialising an entire chapter into the RSC payload.
+ */
+export const SURAH_PAGE_SIZE = 25;
 
 /** Surahs at or below this count are fully SSR'd in one response. */
-export const SURAH_FULL_SSR_THRESHOLD = 40;
+export const SURAH_FULL_SSR_THRESHOLD = 25;
 
 /** Canonical verse counts (1–114). Used for sitemap pagination without an API dependency. */
 export const SURAH_AYAH_COUNTS: readonly number[] = [
