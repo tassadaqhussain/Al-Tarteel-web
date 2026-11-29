@@ -14,11 +14,33 @@ import { parseVoiceIntent } from '@/lib/voice/parseVoiceIntent';
 const NON_AYAH_PREFIX =
   /^(?:page|pg|juz|para|hizb|جزء|پارہ|پارا|سپارہ|صفحة|صفحه|صفحہ|حزب)(?:\s|$)/i;
 
+const ORDINAL_AYAHS: Record<string, number> = {
+  first: 1,
+  second: 2,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  sixth: 6,
+  seventh: 7,
+  eighth: 8,
+  ninth: 9,
+  tenth: 10,
+};
+
 /** Resolve searches that identify a single Quran location without an API call. */
 export function resolveDirectSearchHref(raw: string): string | null {
   const query = raw.trim();
   const normalized = normalizeSearchText(query);
   if (!normalized) return null;
+
+  // A bare ordinal ayah has one unambiguous conventional interpretation: the
+  // corresponding opening verse of the Quran (Al-Fatihah). This is especially
+  // useful for voice/search-box queries such as “second ayat”. Surah-qualified
+  // ordinal forms continue through the normal voice parser below.
+  const ordinalAyah = normalized.match(/^(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+(?:ayah|ayat|verse)$/i);
+  if (ordinalAyah) {
+    return getSurahHref(1, { ayahNumber: ORDINAL_AYAHS[ordinalAyah[1].toLowerCase()] });
+  }
 
   const intent = parseVoiceIntent(query);
   if (intent.type === 'OPEN_AYAH' && intent.surahNumber && intent.ayahNumber) {
