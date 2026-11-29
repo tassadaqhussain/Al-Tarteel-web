@@ -37,26 +37,79 @@ import { useT } from '@/lib/i18n';
 import { defaultTranslationSlugForLocale } from '@/lib/i18n/preferred-translations';
 import { localePath, type ContentLocale } from '@/lib/i18n/content-locales';
 
-const SEARCH_COPY: Record<ContentLocale, { title: string; description: string; results: string }> = {
+type SearchCopy = {
+  title: string;
+  description: string;
+  results: string;
+  stats: string;
+  voice: string;
+  filters: string;
+  suggestions: string;
+  open: string;
+  limitToSurah: string;
+  clearFilter: string;
+  recent: string;
+  popularSearches: string;
+  popularChapters: string;
+  viewAll: string;
+  arabic: string;
+  translations: string;
+  noResults: string;
+  noResultsHint: string;
+  didYouMean: string;
+  browseChapters: string;
+  loadMore: string;
+  loadingMore: string;
+  clearAll: string;
+  try: string;
+  openChapter: string;
+  all: string;
+};
+
+const SEARCH_COPY: Record<ContentLocale, SearchCopy> = {
   en: {
     title: 'Search the Quran',
     description: 'Find verses, translations, chapters, pages, and topics.',
     results: 'results for',
+    stats: '114 Surahs • 6,236 Ayahs', voice: 'Voice search', filters: 'Filters', suggestions: 'Suggestions', open: 'Open',
+    limitToSurah: 'Limit to Surah', clearFilter: 'Clear filter', recent: 'Recent', popularSearches: 'Popular searches',
+    popularChapters: 'Popular chapters', viewAll: 'View all', arabic: 'Arabic', translations: 'Translations',
+    noResults: 'No results for', noResultsHint: 'Check the suggestions below — we often catch spelling mistakes.',
+    didYouMean: 'Did you mean', browseChapters: 'Browse all chapters', loadMore: 'Load more results', loadingMore: 'Loading more…',
+    clearAll: 'Clear all', try: 'Try', openChapter: 'Open chapter', all: 'All',
   },
   ur: {
     title: 'قرآن میں تلاش کریں',
     description: 'آیات، تراجم، سورتیں، صفحات اور موضوعات تلاش کریں۔',
     results: 'نتائج برائے',
+    stats: '114 سورتیں • 6,236 آیات', voice: 'آواز سے تلاش', filters: 'فلٹرز', suggestions: 'تجاویز', open: 'کھولیں',
+    limitToSurah: 'سورت تک محدود کریں', clearFilter: 'فلٹر صاف کریں', recent: 'حالیہ', popularSearches: 'مقبول تلاشیں',
+    popularChapters: 'مقبول سورتیں', viewAll: 'سب دیکھیں', arabic: 'عربی', translations: 'تراجم',
+    noResults: 'کوئی نتیجہ نہیں ملا', noResultsHint: 'نیچے دی گئی تجاویز دیکھیں — ہم اکثر املا کی غلطیاں پکڑ لیتے ہیں۔',
+    didYouMean: 'کیا آپ کی مراد یہ تھی', browseChapters: 'تمام سورتیں دیکھیں', loadMore: 'مزید نتائج لائیں', loadingMore: 'مزید لوڈ ہو رہے ہیں…',
+    clearAll: 'سب صاف کریں', try: 'آزمائیں', openChapter: 'سورت کھولیں', all: 'سب',
   },
   ps: {
     title: 'په قرآن کې لټون',
     description: 'آیتونه، ژباړې، سورتونه، پاڼې او موضوعات ولټوئ.',
     results: 'پایلې د',
+    stats: '۱۱۴ سورتونه • ۶٬۲۳۶ آیتونه', voice: 'غږیز لټون', filters: 'فلټرونه', suggestions: 'وړاندیزونه', open: 'پرانیزئ',
+    limitToSurah: 'یوازې سورت', clearFilter: 'فلټر پاک کړئ', recent: 'وروستي', popularSearches: 'مشهور لټونونه',
+    popularChapters: 'مشهور سورتونه', viewAll: 'ټول وګورئ', arabic: 'عربي', translations: 'ژباړې',
+    noResults: 'پایلې ونه موندل شوې', noResultsHint: 'لاندې وړاندیزونه وګورئ — موږ ډېر وخت د املا تېروتنې مومو.',
+    didYouMean: 'موخه مو دا وه', browseChapters: 'ټول سورتونه وګورئ', loadMore: 'نورې پایلې', loadingMore: 'نور بارېږي…',
+    clearAll: 'ټول پاک کړئ', try: 'و ازمویئ', openChapter: 'سورت پرانیزئ', all: 'ټول',
   },
   fa: {
     title: 'جستجو در قرآن',
     description: 'آیات، ترجمه‌ها، سوره‌ها، صفحه‌ها و موضوعات را بیابید.',
     results: 'نتایج برای',
+    stats: '۱۱۴ سوره • ۶٬۲۳۶ آیه', voice: 'جستجوی صوتی', filters: 'فیلترها', suggestions: 'پیشنهادها', open: 'باز کنید',
+    limitToSurah: 'محدود به سوره', clearFilter: 'پاک کردن فیلتر', recent: 'اخیر', popularSearches: 'جستجوهای پرطرفدار',
+    popularChapters: 'سوره‌های پرطرفدار', viewAll: 'مشاهده همه', arabic: 'عربی', translations: 'ترجمه‌ها',
+    noResults: 'نتیجه‌ای پیدا نشد', noResultsHint: 'پیشنهادهای زیر را بررسی کنید — اغلب اشتباه‌های املایی را پیدا می‌کنیم.',
+    didYouMean: 'منظورتان این بود', browseChapters: 'همه سوره‌ها را ببینید', loadMore: 'نتایج بیشتر', loadingMore: 'در حال بارگذاری…',
+    clearAll: 'پاک کردن همه', try: 'امتحان کنید', openChapter: 'باز کردن سوره', all: 'همه',
   },
 };
 
@@ -466,7 +519,7 @@ function SearchPageContent() {
             </p>
           </div>
           <p className="hidden text-sm font-medium text-ink-muted sm:block">
-            114 Surahs <span className="px-1.5 text-amber-600">•</span> 6,236 Ayahs
+            {copy.stats}
           </p>
         </header>
 
@@ -523,15 +576,15 @@ function SearchPageContent() {
                 type="button"
                 onClick={() => startListening()}
                 className="hidden h-10 w-10 items-center justify-center rounded text-ink-muted transition hover:bg-surface-3 hover:text-[var(--accent)] sm:inline-flex"
-                aria-label="Search by voice"
-                title="Search by voice"
+                aria-label={copy.voice}
+                title={copy.voice}
               >
                 <Mic className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setShowFilters((v) => !v)}
-                aria-label="Search filters"
+                aria-label={copy.filters}
                 aria-expanded={showFilters}
                 className={cn(
                   'hidden h-10 items-center gap-1.5 rounded px-2.5 text-xs font-semibold transition sm:inline-flex sm:px-3',
@@ -541,7 +594,7 @@ function SearchPageContent() {
                 )}
               >
                 <Filter className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Filters</span>
+                <span className="hidden sm:inline">{copy.filters}</span>
               </button>
               <button
                 type="button"
@@ -564,7 +617,7 @@ function SearchPageContent() {
               className="inline-flex h-10 items-center justify-center gap-2 rounded border border-line bg-surface text-xs font-semibold text-ink-3 shadow-sm transition hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
             >
               <Mic className="h-4 w-4" />
-              Voice search
+              {copy.voice}
             </button>
             <button
               type="button"
@@ -578,7 +631,7 @@ function SearchPageContent() {
               )}
             >
               <Filter className="h-4 w-4" />
-              Filters
+              {copy.filters}
             </button>
           </div>
 
@@ -589,7 +642,7 @@ function SearchPageContent() {
               className="absolute z-30 mt-2 max-h-80 w-full overflow-auto rounded border border-line bg-surface py-2 shadow-xl"
             >
               <li className="px-4 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-ink-faint">
-                Suggestions
+                {copy.suggestions}
               </li>
               {suggestions.map((s, i) => (
                 <li key={s.id} role="option" aria-selected={i === activeSuggest}>
@@ -630,7 +683,7 @@ function SearchPageContent() {
                     </span>
                     {s.href && (
                       <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--accent)]">
-                        Open
+                        {copy.open}
                       </span>
                     )}
                   </button>
@@ -643,7 +696,7 @@ function SearchPageContent() {
             <div className="mt-3 rounded border border-line bg-surface p-4 shadow-sm">
               <div className="flex flex-wrap items-center gap-3">
                 <label className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
-                  Limit to Surah
+                  {copy.limitToSurah}
                 </label>
                 <input
                   type="number"
@@ -660,7 +713,7 @@ function SearchPageContent() {
                     onClick={() => setSurahFilter('')}
                     className="text-xs font-medium text-[var(--accent)] hover:underline"
                   >
-                    Clear filter
+                    {copy.clearFilter}
                   </button>
                 )}
               </div>
@@ -693,7 +746,7 @@ function SearchPageContent() {
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                     <Clock className="h-4 w-4 text-ink-faint" />
-                    Recent
+                    {copy.recent}
                   </div>
                   <button
                     type="button"
@@ -703,7 +756,7 @@ function SearchPageContent() {
                     }}
                     className="text-xs text-ink-faint hover:text-[var(--accent)]"
                   >
-                    Clear all
+                    {copy.clearAll}
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -725,7 +778,7 @@ function SearchPageContent() {
               <section>
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
                 <TrendingUp className="h-4 w-4 text-[var(--accent)]" />
-                Popular searches
+                {copy.popularSearches}
               </div>
               <div className="flex flex-wrap gap-2.5">
                 {POPULAR.map((p) => (
@@ -746,13 +799,13 @@ function SearchPageContent() {
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <BookOpen className="h-4 w-4 text-[var(--accent)]" />
-                  Popular chapters
+                  {copy.popularChapters}
                 </div>
                 <Link
-                  href="/surahs"
+                  href={localePath(contentLocale, '/')}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)] hover:text-brand"
                 >
-                  View all <ArrowRight className="h-3.5 w-3.5" />
+                  {copy.viewAll} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -809,7 +862,7 @@ function SearchPageContent() {
                         : 'text-ink-muted hover:text-ink'
                     )}
                   >
-                    {t}
+                    {t === 'all' ? copy.all : t === 'arabic' ? copy.arabic : copy.translations}
                   </button>
                 ))}
               </div>
@@ -825,7 +878,7 @@ function SearchPageContent() {
               <section className="mb-8">
                 {tab === 'all' && (
                   <p className="mb-3 text-xs font-bold uppercase tracking-wider text-ink-faint">
-                    Arabic · {ayahs.length}
+                    {copy.arabic} · {ayahs.length}
                   </p>
                 )}
                 <div className="space-y-2.5">
@@ -873,7 +926,7 @@ function SearchPageContent() {
               <section>
                 {tab === 'all' && (
                   <p className="mb-3 text-xs font-bold uppercase tracking-wider text-ink-faint">
-                    Translations · {translationsTotal}
+                    {copy.translations} · {translationsTotal}
                   </p>
                 )}
                 <div className="space-y-2.5">
@@ -901,7 +954,7 @@ function SearchPageContent() {
                 {translationsHasMore && (
                   <div className="mt-6 flex flex-col items-center gap-2">
                     <p className="text-xs text-ink-muted">
-                      Showing {uniqueTranslations.length} of {translationsTotal} translation matches
+                      {uniqueTranslations.length} / {translationsTotal} {copy.translations}
                     </p>
                     <button
                       type="button"
@@ -909,7 +962,7 @@ function SearchPageContent() {
                       disabled={loadingMore}
                       className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-6 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-60"
                     >
-                      {loadingMore ? 'Loading more…' : 'Load more results'}
+                      {loadingMore ? copy.loadingMore : copy.loadMore}
                     </button>
                   </div>
                 )}
@@ -925,16 +978,16 @@ function SearchPageContent() {
                 <Compass className="h-8 w-8" />
               </div>
               <h2 className="text-2xl font-bold tracking-tight text-ink">
-                No results for “{committed}”
+                {copy.noResults} “{committed}”
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                Check the suggestions below — we often catch spelling mistakes.
+                {copy.noResultsHint}
               </p>
 
               {surahSuggestions.length > 0 && (
                 <div className="mt-8 w-full text-left">
                   <p className="mb-3 text-center text-xs font-bold uppercase tracking-wider text-ink-faint">
-                    Did you mean
+                    {copy.didYouMean}
                   </p>
                   <div className="grid gap-2">
                     {surahSuggestions.map((s) => (
@@ -948,7 +1001,7 @@ function SearchPageContent() {
                           <p className="text-sm font-bold text-ink group-hover:text-[var(--accent)]">
                             {s.label}
                           </p>
-                          <p className="text-xs text-ink-faint">{s.subtitle || 'Open chapter'}</p>
+                          <p className="text-xs text-ink-faint">{s.subtitle || copy.openChapter}</p>
                         </div>
                         <ArrowRight className="h-4 w-4 text-ink-faint group-hover:text-[var(--accent)]" />
                       </button>
@@ -965,16 +1018,16 @@ function SearchPageContent() {
                     onClick={() => setQuery(p.q)}
                     className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink-3 hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
                   >
-                    Try “{p.label}”
+                    {copy.try} “{p.label}”
                   </button>
                 ))}
               </div>
 
               <Link
-                href="/surahs"
+                href={localePath(contentLocale, '/')}
                 className="mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-brand-contrast shadow-md hover:bg-[var(--accent)]/90"
               >
-                Browse all chapters
+                {copy.browseChapters}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
