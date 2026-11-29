@@ -33,6 +33,8 @@ import {
 import { resolveDirectSearchHref, parseQuranPageSearch } from '@/lib/search-navigation';
 import { trackSearch } from '@/lib/analytics';
 import { useVoiceSearch } from '@/hooks/useVoiceSearch';
+import { useT } from '@/lib/i18n';
+import { defaultTranslationSlugForLocale } from '@/lib/i18n/preferred-translations';
 
 const POPULAR = [
   { label: 'Ayat al-Kursi', q: 'Ayat al-Kursi' },
@@ -98,6 +100,8 @@ export default function SearchPage() {
 
 function SearchPageContent() {
   const router = useRouter();
+  const { locale } = useT();
+  const translator = defaultTranslationSlugForLocale(locale);
   const { startListening } = useVoiceSearch();
   const searchParams = useSearchParams();
   const initialQ = searchParams.get('q') ?? '';
@@ -232,8 +236,8 @@ function SearchPageContent() {
 
         for (const variant of variants) {
           const [aRes, tRes] = await Promise.all([
-            searchApi.ayahs(variant, { limit: 30, page: 1, surah: surahNum }),
-            searchApi.translations(variant, { limit: 30, page: 1 }),
+            searchApi.ayahs(variant, { limit: 30, page: 1, surah: surahNum, translator }),
+            searchApi.translations(variant, { limit: 30, page: 1, translator }),
           ]);
           const ayahList = Array.isArray(aRes?.results) ? aRes.results : [];
           const aTotal = typeof aRes?.total === 'number' ? aRes.total : ayahList.length;
@@ -277,7 +281,7 @@ function SearchPageContent() {
         setLoading(false);
       }
     },
-    [router, surahFilter]
+    [router, surahFilter, translator]
   );
 
   const loadMoreTranslations = useCallback(async () => {
@@ -286,7 +290,7 @@ function SearchPageContent() {
     setLoadingMore(true);
     try {
       const nextPage = translationsPage + 1;
-      const res = await searchApi.translations(q, { limit: 30, page: nextPage });
+      const res = await searchApi.translations(q, { limit: 30, page: nextPage, translator });
       const newItems = Array.isArray(res?.results) ? res.results : [];
       if (newItems.length > 0) {
         setTranslations((prev) => [...prev, ...newItems]);
@@ -300,7 +304,7 @@ function SearchPageContent() {
     } finally {
       setLoadingMore(false);
     }
-  }, [committed, loadingMore, translationsHasMore, translationsPage, translationsTotal, usedQuery]);
+  }, [committed, loadingMore, translationsHasMore, translationsPage, translationsTotal, translator, usedQuery]);
 
   const submitSearch = useCallback(
     (raw: string) => {

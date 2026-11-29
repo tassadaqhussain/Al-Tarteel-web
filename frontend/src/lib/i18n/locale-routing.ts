@@ -127,6 +127,10 @@ export function pathForUiLocale(pathname: string, targetLocale: UiLocale): strin
     return contentLocale === 'en' ? '/surahs' : localePath(contentLocale, '/');
   }
 
+  if (segments.length === 1 && segments[0] === 'search') {
+    return `${contentLocale === 'en' ? '/search' : localePath(contentLocale, '/search')}${search}`;
+  }
+
   if (segments.length === 2) {
     const number = getSurahNumberFromSlug(segments[0]);
     const ayah = number ? parseAyahNumber(segments[1], number) : null;
