@@ -27,7 +27,7 @@ export function SiteFooter() {
       <div className={SITE_SHELL}>
         <div className="flex flex-col gap-5 py-6 sm:py-7">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <Link href="/" className="flex items-center gap-3 font-serif text-xl font-bold">
+            <Link href={localePath(contentLocale, '/')} className="flex items-center gap-3 font-serif text-xl font-bold">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white shadow-sm">
                 <SiteLogo size={30} className="h-7 w-7" alt="QuranPilot logo" />
               </span>

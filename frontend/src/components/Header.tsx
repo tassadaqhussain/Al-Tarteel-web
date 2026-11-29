@@ -23,6 +23,7 @@ import { loginHref } from '@/lib/auth-redirect';
 import { useT } from '@/lib/i18n';
 import { CHROME_SHELL } from '@/components/layout/MainContainer';
 import { isQuranReaderPath } from '@/lib/reader-path';
+import { isPrefixedLocale, localePath } from '@/lib/i18n/content-locales';
 
 const AgeModeSelector = dynamic(
   () => import('@/components/AgeModeSelector').then((m) => m.AgeModeSelector),
@@ -59,6 +60,7 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { t, locale } = useT();
+  const homeHref = isPrefixedLocale(locale) ? localePath(locale, '/') : '/';
   const [open, setOpen] = useState(false);
   const [navigateOpen, setNavigateOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
@@ -213,7 +215,7 @@ export function Header() {
         <div className={cn(CHROME_SHELL, 'flex h-16 items-center justify-between gap-3')}>
           <div className="flex min-w-0 items-center gap-5 xl:gap-7">
             <Link
-              href="/"
+              href={homeHref}
               className="flex shrink-0 items-center gap-2.5 font-serif text-[1.25rem] font-bold tracking-tight text-ink sm:text-[1.5rem]"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-900/15 bg-brand-gold/10 shadow-sm">
