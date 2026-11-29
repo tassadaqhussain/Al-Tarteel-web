@@ -13,6 +13,11 @@
 #   --force-vhost             overwrite existing Nginx site
 #   --skip-ssl                HTTP only
 #   --skip-docker-install     do not attempt Docker Engine install
+#   --skip-words-import       do not download word-by-word meanings
+#   --force-words-import      re-download word-by-word meanings even if done before
+#   --import-audio            mirror compact spoken-translation audio after API is up
+#   --all-translations        with --import-audio: all EN/UR/FA packs
+#   --full-audio-import       mirror all Arabic reciters + WBW (large)
 #   -y, --yes                 non-interactive
 #
 set -euo pipefail
@@ -25,6 +30,11 @@ CLI_FORCE_VHOST=0
 CLI_SKIP_SSL=0
 ASSUME_YES=0
 SKIP_DOCKER_INSTALL=0
+SKIP_WORDS_IMPORT=0
+FORCE_WORDS_IMPORT=0
+IMPORT_AUDIO=0
+ALL_TRANSLATIONS=0
+FULL_AUDIO_IMPORT=0
 
 DEFAULT_DOMAIN="quranpilot.com"
 DEFAULT_WWW_DOMAIN="www.quranpilot.com"
@@ -50,6 +60,11 @@ Options:
   --force-vhost           Recreate Nginx site even if it exists
   --skip-ssl              Skip Certbot
   --skip-docker-install   Fail if Docker is missing instead of installing
+  --skip-words-import     Skip downloading word-by-word meanings
+  --force-words-import    Re-download word-by-word meanings even if already done
+  --import-audio          Mirror compact spoken translations (needs ≥4 GB free)
+  --all-translations      With --import-audio: all EN/UR/FA packs
+  --full-audio-import     Full Arabic + translation + WBW mirror (tens of GB)
   -y, --yes               Non-interactive
   -h, --help              Show help
 EOF
@@ -61,6 +76,13 @@ while [[ $# -gt 0 ]]; do
     --force-vhost) CLI_FORCE_VHOST=1; shift ;;
     --skip-ssl) CLI_SKIP_SSL=1; shift ;;
     --skip-docker-install) SKIP_DOCKER_INSTALL=1; shift ;;
+    --skip-words-import) SKIP_WORDS_IMPORT=1; shift ;;
+    --force-words-import) FORCE_WORDS_IMPORT=1; shift ;;
+    --import-audio) IMPORT_AUDIO=1; shift ;;
+    --all-translations) ALL_TRANSLATIONS=1; IMPORT_AUDIO=1; shift ;;
+    --full-audio-import) FULL_AUDIO_IMPORT=1; IMPORT_AUDIO=1; shift ;;
+    --skip-audio-import) IMPORT_AUDIO=0; FULL_AUDIO_IMPORT=0; shift ;;
+    --force-audio-import) IMPORT_AUDIO=1; shift ;;
     -y|--yes) ASSUME_YES=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "Unknown option: $1 (see --help)" ;;
@@ -469,6 +491,56 @@ if [[ "${ready_api}" -eq 1 ]]; then
   log "Download all 6236 ayahs into Postgres (skips if already complete)"
   "${COMPOSE[@]}" exec -T api npm run quran:download || warn "quran:download failed"
   "${COMPOSE[@]}" exec -T api npm run reciters:import || warn "reciters:import failed"
+
+  # Word-by-word meanings for every language the Quran.com source provides
+  # (en, ur, bn, id, tr, fa, hi). Other UI languages have no WBW source data.
+  # Idempotent upserts; a marker file avoids the long re-download on every deploy.
+  WBW_MARKER="${REPO_ROOT}/deploy/.wbw-imported"
+  if [[ "${SKIP_WORDS_IMPORT}" == "1" ]]; then
+    warn "Skipping word-by-word import (--skip-words-import)"
+  elif [[ -f "${WBW_MARKER}" && "${FORCE_WORDS_IMPORT}" != "1" ]]; then
+    ok "Word-by-word meanings already imported (use --force-words-import to redo)"
+  else
+    log "Download word-by-word meanings (en, ur, bn, id, tr, fa, hi)"
+    if bash "${SCRIPT_DIR}/import-all-translations.sh" --words-only; then
+      date -u +%FT%TZ > "${WBW_MARKER}"
+      ok "Word-by-word meanings imported"
+    else
+      warn "Word-by-word import failed — retry: sudo bash scripts/import-all-translations.sh --words-only"
+    fi
+  fi
+
+  # Opt-in audio mirror (multi-GB). Default skip so small VPS disks stay healthy.
+  AUDIO_MARKER="${REPO_ROOT}/deploy/.audio-imported"
+  mkdir -p "${REPO_ROOT}/backend/storage/audio"
+  if [[ "${IMPORT_AUDIO}" != "1" && "${FULL_AUDIO_IMPORT}" != "1" ]]; then
+    ok "Audio mirror skipped (pass --import-audio when ≥4 GB free)"
+  else
+    AUDIO_FREE_KB="$(df -Pk "${REPO_ROOT}/backend/storage/audio" 2>/dev/null | awk 'NR==2 {print $4}')"
+    AUDIO_FREE_MB=$(( ${AUDIO_FREE_KB:-0} / 1024 ))
+    if [[ "${FULL_AUDIO_IMPORT}" == "1" ]]; then
+      NEED_MB=40000
+      AUDIO_IMPORT_ARGS=(--audio-only)
+      log "Mirror full audio set — ${AUDIO_FREE_MB} MB free"
+    elif [[ "${ALL_TRANSLATIONS}" == "1" ]]; then
+      NEED_MB=10000
+      AUDIO_IMPORT_ARGS=(--audio-only --translations-only)
+      log "Mirror all spoken translations — ${AUDIO_FREE_MB} MB free"
+    else
+      NEED_MB=4000
+      AUDIO_IMPORT_ARGS=(--audio-only --translations-only --compact)
+      log "Mirror compact spoken translations — ${AUDIO_FREE_MB} MB free"
+    fi
+    if [[ "${AUDIO_FREE_MB}" -lt "${NEED_MB}" ]]; then
+      warn "Skipping audio mirror: need ≥ ${NEED_MB} MB free, have ${AUDIO_FREE_MB} MB"
+    elif API_PORT="${API_PORT}" bash "${SCRIPT_DIR}/import-all-content.sh" "${AUDIO_IMPORT_ARGS[@]}"; then
+      date -u +%FT%TZ > "${AUDIO_MARKER}" || warn "Could not write ${AUDIO_MARKER}"
+      ok "Audio mirrored under backend/storage/audio"
+      "${COMPOSE[@]}" restart api || warn "API restart skipped"
+    else
+      warn "Audio mirror failed — free disk, then: sudo bash scripts/run-production.sh -y --import-audio"
+    fi
+  fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -588,5 +660,6 @@ cat <<EOF
     sudo bash scripts/run-production.sh -y
     sudo bash scripts/run-production.sh -y --pull
     sudo bash scripts/run-production.sh -y --import-content
+    sudo bash scripts/run-production.sh -y --import-audio
 
 EOF

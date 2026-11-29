@@ -1,21 +1,22 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { Amiri, Amiri_Quran, Figtree, Fredoka } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
-import { AudioBar } from '@/components/audio/AudioBar';
 import { ScrollToCurrentAyah } from '@/components/audio/ScrollToCurrentAyah';
 import { ScrollToHashAyah } from '@/components/reader/ScrollToHashAyah';
-import { AskAiFab } from '@/components/ai/AskAiFab';
 import { VisitTracker } from '@/components/analytics/VisitTracker';
 import { AuthProvider } from '@/components/auth/AuthProvider';
-import { TajweedStyles } from '@/components/tajweed/TajweedStyles';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { BackToTopButton } from '@/components/BackToTopButton';
 import { Analytics } from '@/components/analytics/Analytics';
+import { DeferredWidgets } from '@/components/DeferredWidgets';
 import { CampaignBanner } from '@/components/campaign/CampaignBanner';
 import { LocaleSync } from '@/components/LocaleSync';
 import { LocaleFromPath } from '@/components/LocaleFromPath';
+import { LocaleSuggestionBanner } from '@/components/LocaleSuggestionBanner';
+import { fetchPublicSiteConfig } from '@/lib/site-config';
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_KEYWORDS,
@@ -41,7 +42,7 @@ const amiriQuran = Amiri_Quran({
   subsets: ['arabic', 'latin'],
   variable: '--font-amiri-quran',
   display: 'swap',
-  preload: false,
+  preload: true,
 });
 
 /** Kids experience only. Self-hosted, so no render-blocking third-party CSS. */
@@ -115,27 +116,7 @@ export const metadata: Metadata = {
     apple: '/images/apple-touch-icon.png',
   },
   manifest: '/manifest.webmanifest',
-  // Set via env after Google Search Console / Bing give you real tokens.
-  // Never commit real tokens to git if the repo is public — use server env / deploy secrets.
-  verification: {
-    ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-      ? {
-          google:
-            process.env.GOOGLE_SITE_VERIFICATION ||
-            process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-        }
-      : {}),
-    ...(process.env.BING_SITE_VERIFICATION || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
-      ? {
-          other: {
-            'msvalidate.01':
-              process.env.BING_SITE_VERIFICATION ||
-              process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ||
-              '',
-          },
-        }
-      : {}),
-  },
+  // Verification meta tags are injected from Admin → Site (or env fallback) in RootLayout.
 };
 
 export const viewport: Viewport = {
@@ -146,16 +127,38 @@ export const viewport: Viewport = {
 };
 
 import { VoiceSearchProvider } from '@/providers/VoiceSearchProvider';
-import { GlobalVoiceSearch } from '@/components/GlobalVoiceSearch';
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const reqHeaders = await headers();
+  const rawLocale = reqHeaders.get('x-qp-locale');
+  const ssrLocale =
+    rawLocale === 'ur' || rawLocale === 'ps' || rawLocale === 'fa' ? rawLocale : 'en';
+  const ssrDir = ssrLocale === 'en' ? 'ltr' : 'rtl';
+  const siteConfig = await fetchPublicSiteConfig();
+  const analyticsProviderAttr =
+    process.env.NODE_ENV === 'production' && siteConfig.analyticsEnabled
+      ? siteConfig.analyticsProvider || 'disabled'
+      : 'disabled';
+
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html
+      lang={ssrLocale}
+      dir={ssrDir}
+      data-scroll-behavior="smooth"
+      data-analytics-provider={analyticsProviderAttr}
+      suppressHydrationWarning
+    >
       <head>
+        {siteConfig.googleSiteVerification ? (
+          <meta name="google-site-verification" content={siteConfig.googleSiteVerification} />
+        ) : null}
+        {siteConfig.bingSiteVerification ? (
+          <meta name="msvalidate.01" content={siteConfig.bingSiteVerification} />
+        ) : null}
         {/* Apply the stored (or system) theme before first paint — no light flash at night. */}
         <script
           dangerouslySetInnerHTML={{
@@ -173,27 +176,22 @@ export default function RootLayout({
               // surah slug; ThemeProvider re-checks properly after hydration.
               "var p=location.pathname,seg=p.split('/').filter(Boolean);" +
               "var known=['search','surahs','bookmarks','settings','profile','my-quran','donate','admin'," +
-              "'feedback','articles','hifz','tajweed','learning-plans','quran-in-year','reading-goal'," +
+              "'feedback','about','contact','articles','hifz','tajweed','learning-plans','quran-in-year','reading-goal'," +
               "'quran-english-translation','quran-urdu-translation','quran-pashto-translation'," +
               "'login','register','forgot-password','reset-password','admin','ur','ps','fa'];" +
               "if(p.indexOf('/surah/')===0||p.indexOf('/juz/')===0||" +
               "(seg.length===1&&known.indexOf(seg[0])<0&&seg[0].indexOf('.')<0))e='default';" +
               "r.classList.add('experience-'+e);" +
               "r.classList.add('view-mode-'+(s.readerViewMode||'verse'));" +
-              "if(s.uiLocale){r.lang=s.uiLocale;" +
-              // keep in sync with RTL_LOCALES in lib/i18n/messages.ts
-              "r.dir=['ar','fa','ur','ps'].indexOf(s.uiLocale)>-1?'rtl':'ltr';}" +
-              // Locale-prefixed routes (/ur, /ps, /fa) are written in that
-              // language, so it wins over the UI locale for lang; dir stays
-              // with the UI chrome.
-              "if(['ur','ps','fa'].indexOf(seg[0])>-1)r.lang=seg[0];" +
+              // Locale is decided strictly by URL prefix (/ = en, /ur, /ps, /fa).
+              // Never swap a canonical URL's lang/dir based on localStorage or cookies.
+              "if(['ur','ps','fa'].indexOf(seg[0])>-1){r.lang=seg[0];r.dir='rtl';}else{r.lang='en';r.dir='ltr';}" +
               "}catch(e){}})();",
           }}
         />
       </head>
       <body className={`${amiri.variable} ${amiriQuran.variable} ${figtree.variable} ${fredoka.variable} antialiased min-h-screen font-sans bg-[var(--bg)] text-[var(--fg)]`}>
         <JsonLd data={[websiteJsonLd(), organizationJsonLd()]} />
-        <TajweedStyles />
         <ThemeProvider>
           <AuthProvider>
             <AudioPlayerProvider>
@@ -203,14 +201,13 @@ export default function RootLayout({
                 <div className="relative flex min-h-screen flex-col">
                   <LocaleSync />
                   <LocaleFromPath />
+                  <LocaleSuggestionBanner />
                   <CampaignBanner />
                   {children}
                 </div>
-                <AudioBar />
                 <BackToTopButton />
-                <AskAiFab />
+                <DeferredWidgets />
                 <VisitTracker />
-                <GlobalVoiceSearch />
                 <Analytics />
               </VoiceSearchProvider>
             </AudioPlayerProvider>

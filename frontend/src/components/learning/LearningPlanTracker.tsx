@@ -2,10 +2,13 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { CheckCircle2, Circle } from 'lucide-react';
 import type { LearningPlan } from '@/lib/learning-plans';
+import { registerHref } from '@/lib/auth-redirect';
 import { useSettingsStore } from '@/stores/settingsStore';
-import { trackSelectContent } from '@/lib/analytics';
+import { useAuthStore } from '@/stores/authStore';
+import { trackSelectContent, trackStartPlan } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 
 export function LearningPlanTracker({
@@ -15,8 +18,11 @@ export function LearningPlanTracker({
   plan: LearningPlan;
   readerHref: string;
 }) {
+  const router = useRouter();
   const progressMap = useSettingsStore((s) => s.learningProgress);
   const toggleDay = useSettingsStore((s) => s.toggleLearningDay);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const authStatus = useAuthStore((s) => s.status);
   const completed = progressMap[plan.slug] ?? [];
 
   const days = useMemo(() => {
@@ -27,7 +33,11 @@ export function LearningPlanTracker({
   const pct = Math.round((doneCount / plan.days) * 100);
 
   const handleToggleDay = (day: number) => {
+    const isStarting = doneCount === 0 && !completed.includes(day);
     toggleDay(plan.slug, day);
+    if (isStarting) {
+      trackStartPlan(plan.slug, plan.title);
+    }
     trackSelectContent('learning_plan_day', `${plan.slug}:${day}`, `Day ${day} of ${plan.title}`);
   };
 
@@ -48,7 +58,21 @@ export function LearningPlanTracker({
 
       {/* Daily Lessons List */}
       <div className="mt-8">
-        <h2 className="mb-4 text-lg font-bold text-ink">Your daily lessons</h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-ink">Your daily lessons</h2>
+          {authStatus !== 'loading' && !isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => {
+                trackStartPlan(plan.slug, plan.title);
+                router.push(registerHref(`/learning-plans/${plan.slug}`));
+              }}
+              className="rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+            >
+              Create free account to save progress
+            </button>
+          )}
+        </div>
         <div className="space-y-2">
           {days.map((day) => {
             const done = completed.includes(day);

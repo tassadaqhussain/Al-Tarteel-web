@@ -1,28 +1,32 @@
 import type { NextConfig } from 'next';
+import createBundleAnalyzer from '@next/bundle-analyzer';
 import { getSurahSlug } from './src/lib/surah-meta';
+
+const withBundleAnalyzer = createBundleAnalyzer({
+  enabled: process.env.ANALYZE === 'true',
+  openAnalyzer: false,
+});
 
 const nextConfig: NextConfig = {
   agentRules: false,
   async redirects() {
-    return Array.from({ length: 114 }, (_, index) => {
-      const number = index + 1;
-      const canonical = `/${getSurahSlug(number)}`;
-      return [undefined, 'ur', 'ps', 'fa'].flatMap((locale) => {
-        const prefix = locale ? `/${locale}` : '';
-        return [`/${number}`, `/surah/${number}`].flatMap((source) => [
-          { source: `${prefix}${source}`, destination: `${prefix}${canonical}`, statusCode: 301 },
-          { source: `${prefix}${source}/:ayah(\\d+)`, destination: `${prefix}${canonical}/:ayah`, statusCode: 301 },
-        ]);
-      });
-    }).flat();
+    return [
+      { source: '/surah', destination: '/surahs', statusCode: 301 },
+      ...Array.from({ length: 114 }, (_, index) => {
+        const number = index + 1;
+        return { source: `/surah/${number}`, destination: `/${getSurahSlug(number)}`, statusCode: 301 };
+      }),
+    ];
   },
   async rewrites() {
-    return [
-      {
-        source: '/:key([A-Za-z0-9-]{8,128}).txt',
-        destination: '/api/indexnow/key?key=:key',
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: '/:key([A-Za-z0-9-]{8,128}).txt',
+          destination: '/api/indexnow/key?key=:key',
+        },
+      ],
+    };
   },
   output: 'standalone',
   reactStrictMode: true,
@@ -31,6 +35,9 @@ const nextConfig: NextConfig = {
     // http://localhost:4000 into the browser bundle. Prefer compose --env-file value;
     // empty lets the client fall back to same-origin /api/v1.
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || '',
+  },
+  experimental: {
+    inlineCss: true,
   },
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -54,8 +61,14 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
+      {
+        source: '/_next/static/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
     ];
   },
 };
 
-export default nextConfig;
+export default withBundleAnalyzer(nextConfig);

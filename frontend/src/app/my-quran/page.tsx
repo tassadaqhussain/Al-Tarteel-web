@@ -55,7 +55,7 @@ function MyQuranContent() {
         </div>
       </div>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+      <main lang="en" dir="ltr" className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
         {/* Tabs */}
         <div className="mx-auto mb-10 flex max-w-md justify-center">
           <div className="inline-flex w-full rounded-full bg-surface-3 p-1 sm:w-auto">
@@ -186,12 +186,13 @@ function MyQuranContent() {
                     </Link>
                   </p>
                 )}
-                <Link
-                  href={loginHref('/my-quran')}
+                <button
+                  type="button"
+                  onClick={() => router.push(loginHref('/my-quran'))}
                   className="mt-6 inline-flex rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90"
                 >
                   Sign in
-                </Link>
+                </button>
               </div>
             </section>
           </div>

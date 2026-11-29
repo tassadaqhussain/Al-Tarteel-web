@@ -63,7 +63,7 @@
   --accent-gold: rgb(var(--c-gold));
   /* Primary action / highlight — keep in sync with --accent app-wide */
   --recite-highlight: var(--accent);
-  --ayah-highlight: rgb(var(--c-accent) / 0.06);
+  --ayah-highlight: rgb(var(--c-accent) / 0.07);
   --header-bg: rgb(var(--c-surface) / 0.92);
   --page-glow: rgb(255 255 255 / 0.92);
 
@@ -146,7 +146,10 @@
 .tajweed-text tajweed.idgham_mutaqaribayn, .tajweed-text .tajweed-mark.idgham_mutaqaribayn { color: #b45309; }
 .tajweed-text tajweed.silent, .tajweed-text .tajweed-mark.silent { color: #6b7280; }
 .tajweed-text.tajweed-disabled tajweed,
-.tajweed-text.tajweed-disabled .tajweed-mark { color: inherit; }
+.tajweed-text.tajweed-disabled .tajweed-mark { color: inherit !important; }
+.tajweed-text .tajweed-mark.tajweed-interactive { cursor: pointer; border-radius: 0.15em; }
+.tajweed-text .tajweed-mark.tajweed-interactive:hover,
+.tajweed-text .tajweed-mark.tajweed-interactive:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* Dark equivalents of the same fallback (mirrors colorDark in lib/tajweed/rules.ts) */
 .dark .tajweed-text tajweed.ham_wasl, .dark .tajweed-text .tajweed-mark.ham_wasl { color: #9ca3af; }
@@ -322,10 +325,16 @@
   }
 }
 
-/* Verse arabic sits on a compact line box so the ayah row keeps a tight rhythm. */
+/* Verse arabic needs >= 1.9–2.2 line-height so Amiri Quran Uthmani pause marks (ج, صلى) never detach above the line. */
 .ayah-arabic-block.font-arabic,
 .ayah-arabic-block .font-arabic {
-  line-height: 1.45;
+  line-height: 2;
+}
+
+@media (max-width: 480px) {
+  main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }
 
 .ayah-arabic {
@@ -342,8 +351,7 @@
 
 .ayah-current {
   background-color: var(--ayah-highlight);
-  box-shadow: inset 3px 0 0 var(--accent);
-  border-radius: 0.75rem;
+  border-inline-start: 3px solid var(--accent);
 }
 
 /* Keep recited ayah clear of sticky header + audio bar during auto-scroll */

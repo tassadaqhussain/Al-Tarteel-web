@@ -1,10 +1,13 @@
 import type { UiLocale } from '@/stores/settingsStore';
 import {
+  DEFAULT_CONTENT_LOCALE,
   isPrefixedLocale,
   localePath,
   type ContentLocale,
   type PrefixedLocale,
 } from '@/lib/i18n/content-locales';
+import { getTopic, isTopicLocale } from '@/lib/topics';
+import { hasJuzLocale } from '@/lib/i18n/juz-copy';
 import { parseAyahNumber } from '@/lib/surah-pagination';
 import { getSurahNumberFromSlug, getSurahPath, getAyahPath } from '@/lib/surah-meta';
 
@@ -33,6 +36,8 @@ const KNOWN_APP_SEGMENTS = new Set([
   'profile',
   'my-quran',
   'donate',
+  'about',
+  'contact',
   'feedback',
   'articles',
   'hifz',
@@ -104,7 +109,14 @@ export function pathForUiLocale(pathname: string, targetLocale: UiLocale): strin
   }
 
   if (segments[0] === 'juz' && segments[1]) {
-    return `/juz/${segments[1]}${search}`;
+    // Only languages with a real localized juz page (JUZ_LOCALES) get a prefixed URL.
+    const juzLocale = hasJuzLocale(contentLocale) ? contentLocale : DEFAULT_CONTENT_LOCALE;
+    return `${localePath(juzLocale, `/juz/${segments[1]}`)}${search}`;
+  }
+
+  if (segments.length === 1 && getTopic(segments[0])) {
+    const topicLocale = isTopicLocale(contentLocale) ? contentLocale : DEFAULT_CONTENT_LOCALE;
+    return `${localePath(topicLocale, `/${segments[0]}`)}${search}`;
   }
 
   if (segments.length === 0) {
@@ -121,6 +133,10 @@ export function pathForUiLocale(pathname: string, targetLocale: UiLocale): strin
     if (number && ayah) {
       return `${localePath(contentLocale, getAyahPath(number, ayah))}${search}`;
     }
+  }
+
+  if (segments.length === 1 && (segments[0] === 'about' || segments[0] === 'contact')) {
+    return `${localePath(contentLocale, `/${segments[0]}`)}${search}`;
   }
 
   // Articles, account pages and other shared tools do not have translated routes.

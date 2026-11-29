@@ -3,6 +3,7 @@ import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { getSurahArabicName, getSurahPath, SURAH_SIMPLE_NAMES } from '@/lib/surah-meta';
+import { getSurahLocalizedName } from '@/lib/i18n/surah-localized-names';
 import { absoluteUrl, SITE_NAME } from '@/lib/seo';
 import {
   localeConfig,
@@ -10,6 +11,8 @@ import {
   PREFIXED_LOCALES,
   type PrefixedLocale,
 } from '@/lib/i18n/content-locales';
+import { hasJuzLocale, juzPath as buildJuzPath } from '@/lib/i18n/juz-copy';
+import { TOPICS, topicPath } from '@/lib/topics';
 import { LOCALE_LANDING } from '@/lib/i18n/locale-landing';
 
 /**
@@ -57,17 +60,64 @@ export function LocaleHome({ locale }: { locale: PrefixedLocale }) {
           <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 114 }, (_, index) => {
               const number = index + 1;
-              const name = SURAH_SIMPLE_NAMES[number] || `Surah ${number}`;
+              const localized = getSurahLocalizedName(number, locale);
+              const english = SURAH_SIMPLE_NAMES[number] || `Surah ${number}`;
               return (
                 <li key={number}>
                   <Link
                     href={localePath(locale, getSurahPath(number))}
-                    className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-sm hover:bg-surface-2"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-sm hover:bg-surface-2"
                   >
                     <span className="font-medium text-ink">
-                      {number}. {name}
+                      {number}. {localized}
                     </span>
-                    <span className="text-ink-3">{getSurahArabicName(number)}</span>
+                    <span className="text-xs text-ink-3" dir="ltr">
+                      {english}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {locale === 'ur' ? (
+          <nav aria-label="موضوعات" className="mt-10">
+            <h2 className="text-xl font-bold text-ink">مقبول موضوعات</h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {TOPICS.map((t) => (
+                <li key={t.slug}>
+                  <Link
+                    href={topicPath('ur', t.slug)}
+                    className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    {t.copy.ur.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+
+        <section aria-labelledby="juz-index" className="mt-10">
+          <h2 id="juz-index" className="text-xl font-bold text-ink">
+            {locale === 'fa'
+              ? '۳۰ جزء قرآن کریم'
+              : locale === 'ps'
+                ? 'د قرآن کریم ۳۰ سپارې'
+                : 'قرآن مجید کے 30 پارے'}
+          </h2>
+          <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
+            {Array.from({ length: 30 }, (_, index) => {
+              const juz = index + 1;
+              const prefix = locale === 'fa' ? 'جزء' : locale === 'ps' ? 'سپاره' : 'پارہ';
+              return (
+                <li key={juz}>
+                  <Link
+                    href={hasJuzLocale(locale) ? buildJuzPath(locale, juz) : buildJuzPath('en', juz)}
+                    className="flex items-center justify-center rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    {prefix} {juz}
                   </Link>
                 </li>
               );

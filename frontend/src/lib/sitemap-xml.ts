@@ -1,6 +1,6 @@
-import { SITEMAP_LASTMOD, type SitemapEntry } from '@/lib/sitemap-data';
+import { normalizeLastmod, type SitemapEntry } from '@/lib/sitemap-data';
 
-/** XML-escape a URL before embedding it in `<loc>`. */
+/** XML-escape a URL or attribute value before embedding it in XML. */
 function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -17,7 +17,8 @@ export function renderUrlset(entries: SitemapEntry[]): string {
   const hasAlternates = entries.some((entry) => entry.alternates && entry.alternates.length > 0);
   const urls = entries
     .map((entry) => {
-      const lastmod = `<lastmod>${escapeXml(entry.lastModified || SITEMAP_LASTMOD)}</lastmod>`;
+      const lm = normalizeLastmod(entry.lastModified);
+      const lastmod = lm ? `<lastmod>${escapeXml(lm)}</lastmod>` : '';
       const alts = entry.alternates?.length
         ? entry.alternates
             .map(
@@ -35,12 +36,15 @@ export function renderUrlset(entries: SitemapEntry[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?><urlset ${nsAttr}>${urls}</urlset>`;
 }
 
-export function renderSitemapIndex(locs: string[]): string {
-  const sitemaps = locs
-    .map(
-      (loc) =>
-        `<sitemap><loc>${escapeXml(loc)}</loc><lastmod>${escapeXml(SITEMAP_LASTMOD)}</lastmod></sitemap>`,
-    )
+export function renderSitemapIndex(
+  items: Array<string | { loc: string; lastModified?: string }>,
+): string {
+  const sitemaps = items
+    .map((item) => {
+      const loc = typeof item === 'string' ? item : item.loc;
+      const lm = typeof item === 'string' ? undefined : normalizeLastmod(item.lastModified);
+      return `<sitemap><loc>${escapeXml(loc)}</loc>${lm ? `<lastmod>${escapeXml(lm)}</lastmod>` : ''}</sitemap>`;
+    })
     .join('');
   return `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="${URLSET_NS}">${sitemaps}</sitemapindex>`;
 }

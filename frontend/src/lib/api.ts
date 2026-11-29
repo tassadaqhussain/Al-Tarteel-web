@@ -339,6 +339,19 @@ export type AdminMailSettings = {
   passwordSet: boolean;
 };
 
+export type PublicSiteSettings = {
+  source: 'database' | 'env' | null;
+  analyticsProvider: '' | 'ga4' | 'plausible' | 'umami';
+  gaMeasurementId: string;
+  plausibleDomain: string;
+  plausibleScriptSrc: string;
+  umamiWebsiteId: string;
+  umamiScriptSrc: string;
+  googleSiteVerification: string;
+  bingSiteVerification: string;
+  analyticsEnabled: boolean;
+};
+
 export type AdminMailTemplate = {
   id: number;
   name: string;
@@ -380,6 +393,12 @@ export const adminApi = {
         visitorsLast30Days: number;
         pageViewsLast30Days: number;
         channelsLast30Days: Array<{ channel: string; visitors: number; pageViews: number }>;
+        topSearchesLast30Days?: Array<{
+          query: string;
+          count: number;
+          resultsCount: number | null;
+          lastSearchedAt: string;
+        }>;
       } | null;
       trafficNote: string;
       generatedAt: string;
@@ -471,6 +490,12 @@ export const adminApi = {
     notifyEmail?: string;
   }) =>
     api<AdminMailSettings>('/admin/mail/settings', {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  getSiteSettings: () => api<PublicSiteSettings>('/admin/site-settings'),
+  saveSiteSettings: (body: Partial<PublicSiteSettings>) =>
+    api<PublicSiteSettings>('/admin/site-settings', {
       method: 'PATCH',
       body: JSON.stringify(body),
     }),
@@ -691,11 +716,20 @@ export interface SemanticSearchResponse {
   cached?: boolean;
 }
 
+export interface PaginatedSearchResult<T> {
+  results: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export const searchApi = {
-  ayahs: (q: string, opts?: { limit?: number; surah?: number; translator?: string }) =>
-    api<SearchAyahResult[]>(`/search/ayahs`, { params: { q, ...opts } }),
-  translations: (q: string, opts?: { limit?: number; translator?: string }) =>
-    api<SearchTranslationResult[]>(`/search/translations`, { params: { q, ...opts } }),
+  ayahs: (q: string, opts?: { limit?: number; page?: number; surah?: number; translator?: string }) =>
+    api<PaginatedSearchResult<SearchAyahResult>>(`/search/ayahs`, { params: { q, ...opts } }),
+  translations: (q: string, opts?: { limit?: number; page?: number; translator?: string }) =>
+    api<PaginatedSearchResult<SearchTranslationResult>>(`/search/translations`, {
+      params: { q, ...opts },
+    }),
   semantic: (q: string, opts?: { limit?: number; language?: string; documentType?: string; surah?: number }) =>
     api<SemanticSearchResponse>(`/search/semantic`, { params: { q, ...opts } }).catch(() => ({
       enabled: false,
@@ -840,6 +874,7 @@ export interface AyahWithRelations {
   juz: number | null;
   hizb: number | null;
   ruku: number | null;
+  manzil?: number | null;
   page: number | null;
   textUthmani: string;
   textTajweed?: string | null;

@@ -12,11 +12,13 @@ import { DonationsModule } from './donations/donations.module';
 import { AiModule } from './ai/ai.module';
 import { HifzModule } from './hifz/hifz.module';
 import { FeedbackModule } from './feedback/feedback.module';
+import { SubscribeModule } from './subscribe/subscribe.module';
 import { AdminModule } from './admin/admin.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AiKnowledgeModule } from './ai-knowledge/ai-knowledge.module';
 import { CampaignsModule } from './campaigns/campaigns.module';
 import { MailModule } from './mail/mail.module';
+import { SiteSettingsModule } from './site-settings/site-settings.module';
 
 @Module({
   imports: [
@@ -29,6 +31,7 @@ import { MailModule } from './mail/mail.module';
     ]),
     PrismaModule,
     MailModule,
+    SiteSettingsModule,
     CacheModule,
     QuranModule,
     AudioModule,
@@ -39,6 +42,7 @@ import { MailModule } from './mail/mail.module';
     AiModule,
     HifzModule,
     FeedbackModule,
+    SubscribeModule,
     AnalyticsModule,
     AdminModule,
     CampaignsModule,

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { BookOpenCheck, ChevronRight } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { HifzDailyChart } from '@/components/hifz/HifzDailyChart';
@@ -15,6 +16,7 @@ import { lastLocalDateKeys } from '@/lib/hifz/compare';
 const POPULAR = [1, 36, 55, 67, 112, 113, 114, 18, 2];
 
 export default function HifzHomePage() {
+  const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const status = useAuthStore((s) => s.status);
   const daysMap = useHifzStore((s) => s.days);
@@ -67,6 +69,8 @@ export default function HifzHomePage() {
   }, [isAuthenticated]);
 
   const chartDays = remoteDays ?? localDays;
+  const hasAttempts =
+    Boolean(today && today.attempts > 0) || chartDays.some((d) => d.attempts > 0);
 
   const surahs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -85,7 +89,7 @@ export default function HifzHomePage() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]">
       <Header />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <main lang="en" dir="ltr" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <div className="mb-8 max-w-2xl">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-semibold text-[var(--accent)]">
             <BookOpenCheck className="h-3.5 w-3.5" />
@@ -99,24 +103,34 @@ export default function HifzHomePage() {
           {status !== 'loading' && !isAuthenticated && (
             <p className="mt-3 text-sm text-[var(--muted)]">
               Signed-out progress stays on this device.{' '}
-              <Link href={loginHref('/hifz')} className="font-medium text-[var(--accent)] hover:underline">
+              <button
+                type="button"
+                onClick={() => router.push(loginHref('/hifz'))}
+                className="font-medium text-[var(--accent)] hover:underline"
+              >
                 Sign in
-              </Link>{' '}
+              </button>{' '}
               to sync daily accuracy across devices.
             </p>
           )}
         </div>
 
-        <div className="mb-8 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Today</p>
-            <p className="mt-2 text-3xl font-bold">{today ? `${Math.round(today.avgAccuracy)}%` : '—'}</p>
-            <p className="text-sm text-[var(--muted)]">{today?.attempts ?? 0} attempts</p>
+        {hasAttempts ? (
+          <div className="mb-8 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Today</p>
+              <p className="mt-2 text-3xl font-bold">{today ? `${Math.round(today.avgAccuracy)}%` : '—'}</p>
+              <p className="text-sm text-[var(--muted)]">{today?.attempts ?? 0} attempts</p>
+            </div>
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:col-span-2">
+              <HifzDailyChart days={chartDays} className="border-0 bg-transparent p-0" />
+            </div>
           </div>
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:col-span-2">
-            <HifzDailyChart days={chartDays} className="border-0 bg-transparent p-0" />
+        ) : (
+          <div className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-6 text-sm text-[var(--muted)]">
+            No practice yet — pick a surah below to start.
           </div>
-        </div>
+        )}
 
         <section className="mb-8">
           <h2 className="mb-3 text-lg font-semibold">Start with a popular surah</h2>

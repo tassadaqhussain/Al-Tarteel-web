@@ -1,10 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Bookmark, ChevronRight, Settings, Target } from 'lucide-react';
+import { registerHref } from '@/lib/auth-redirect';
 import { useSettingsStore } from '@/stores/settingsStore';
+import { useAuthStore } from '@/stores/authStore';
 import { getSurahArabicName, getSurahMeta, getSurahPath } from '@/lib/surah-meta';
 import { useT } from '@/lib/i18n';
+import { trackContinueReadingClick } from '@/lib/analytics';
 import { PageSection } from '@/components/layout/MainContainer';
 
 const DEFAULT_CONTINUE = {
@@ -16,8 +20,11 @@ const DEFAULT_CONTINUE = {
 };
 
 export function ContinueReading() {
+  const router = useRouter();
   const { t } = useT();
   const lastRead = useSettingsStore((s) => s.lastRead);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const authStatus = useAuthStore((s) => s.status);
   const meta = lastRead
     ? getSurahMeta(lastRead.surahNumber, lastRead.surahName)
     : getSurahMeta(DEFAULT_CONTINUE.surahNumber);
@@ -34,18 +41,30 @@ export function ContinueReading() {
         <h2 className="text-lg font-bold text-ink sm:text-xl">
           {lastRead ? t('continueReading') : t('startReading')}
         </h2>
-        <Link
-          href="/my-quran"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-3 transition hover:text-[var(--accent)]"
-        >
-          <Bookmark className="h-4 w-4" />
-          {t('myQuran')}
-        </Link>
+        <div className="flex items-center gap-4">
+          {authStatus !== 'loading' && !isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => router.push(registerHref('/my-quran'))}
+              className="hidden text-xs font-medium text-[var(--accent)] hover:underline sm:inline"
+            >
+              Create free account to save progress
+            </button>
+          )}
+          <Link
+            href="/my-quran"
+            className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-ink-3 transition hover:text-[var(--accent)]"
+          >
+            <Bookmark className="h-4 w-4" />
+            {t('myQuran')}
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Link
           href={getSurahPath(surahNumber)}
+          onClick={() => trackContinueReadingClick(surahNumber, ayahNumber)}
           className="group flex min-h-[150px] flex-col justify-between rounded-xl border border-line bg-surface p-5 transition hover:border-[var(--accent)]/60 sm:min-h-[170px] sm:p-6"
         >
           <p

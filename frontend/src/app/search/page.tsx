@@ -107,8 +107,13 @@ function SearchPageContent() {
   const [correctedFrom, setCorrectedFrom] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('all');
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [ayahs, setAyahs] = useState<SearchAyahResult[]>([]);
+  const [ayahsTotal, setAyahsTotal] = useState(0);
   const [translations, setTranslations] = useState<SearchTranslationResult[]>([]);
+  const [translationsTotal, setTranslationsTotal] = useState(0);
+  const [translationsPage, setTranslationsPage] = useState(1);
+  const [translationsHasMore, setTranslationsHasMore] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
   const [surahFilter, setSurahFilter] = useState('');
@@ -219,29 +224,41 @@ function SearchPageContent() {
 
         const surahNum = surahFilter ? parseInt(surahFilter, 10) : undefined;
         let bestA: SearchAyahResult[] = [];
+        let bestATotal = 0;
         let bestT: SearchTranslationResult[] = [];
+        let bestTotal = 0;
+        let bestHasMore = false;
         let winner = primary;
 
         for (const variant of variants) {
-          const [a, t] = await Promise.all([
-            searchApi.ayahs(variant, { limit: 30, surah: surahNum }),
-            searchApi.translations(variant, { limit: 30 }),
+          const [aRes, tRes] = await Promise.all([
+            searchApi.ayahs(variant, { limit: 30, page: 1, surah: surahNum }),
+            searchApi.translations(variant, { limit: 30, page: 1 }),
           ]);
-          const ayahList = Array.isArray(a) ? a : [];
-          const trList = Array.isArray(t) ? t : [];
-          if (ayahList.length + trList.length > bestA.length + bestT.length) {
+          const ayahList = Array.isArray(aRes?.results) ? aRes.results : [];
+          const aTotal = typeof aRes?.total === 'number' ? aRes.total : ayahList.length;
+          const trList = Array.isArray(tRes?.results) ? tRes.results : [];
+          const trTotal = typeof tRes?.total === 'number' ? tRes.total : trList.length;
+          if (aTotal + trTotal > bestATotal + bestTotal) {
             bestA = ayahList;
+            bestATotal = aTotal;
             bestT = trList;
+            bestTotal = trTotal;
+            bestHasMore = trList.length < trTotal;
             winner = variant;
           }
           // Strong enough hit — stop early
-          if (ayahList.length + trList.length >= 5) break;
+          if (aTotal + trTotal >= 5) break;
         }
 
         setAyahs(bestA);
+        setAyahsTotal(bestATotal);
         setTranslations(bestT);
+        setTranslationsTotal(bestTotal);
+        setTranslationsPage(1);
+        setTranslationsHasMore(bestHasMore);
         setUsedQuery(winner);
-        trackSearch(winner, bestA.length + bestT.length, 'search_page');
+        trackSearch(winner, bestATotal + bestTotal, 'search_page');
         setCorrectedFrom(
           !opts?.forceExact && winner.toLowerCase() !== typed.toLowerCase() ? typed : null
         );
@@ -249,7 +266,11 @@ function SearchPageContent() {
         setRecent(getRecent());
       } catch {
         setAyahs([]);
+        setAyahsTotal(0);
         setTranslations([]);
+        setTranslationsTotal(0);
+        setTranslationsPage(1);
+        setTranslationsHasMore(false);
         setUsedQuery(primary);
         setCorrectedFrom(null);
       } finally {
@@ -258,6 +279,28 @@ function SearchPageContent() {
     },
     [router, surahFilter]
   );
+
+  const loadMoreTranslations = useCallback(async () => {
+    const q = (usedQuery || committed).trim();
+    if (!q || loadingMore || !translationsHasMore) return;
+    setLoadingMore(true);
+    try {
+      const nextPage = translationsPage + 1;
+      const res = await searchApi.translations(q, { limit: 30, page: nextPage });
+      const newItems = Array.isArray(res?.results) ? res.results : [];
+      if (newItems.length > 0) {
+        setTranslations((prev) => [...prev, ...newItems]);
+      }
+      const nextTotal = typeof res?.total === 'number' ? res.total : translationsTotal;
+      setTranslationsTotal(nextTotal);
+      setTranslationsPage(nextPage);
+      setTranslationsHasMore(nextPage * 30 < nextTotal && newItems.length > 0);
+    } catch {
+      /* ignore */
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [committed, loadingMore, translationsHasMore, translationsPage, translationsTotal, usedQuery]);
 
   const submitSearch = useCallback(
     (raw: string) => {
@@ -737,7 +780,7 @@ function SearchPageContent() {
               </div>
               <p className="text-sm text-ink-muted">
                 <span className="font-semibold text-ink">
-                  {ayahs.length + uniqueTranslations.length}
+                  {ayahsTotal + translationsTotal}
                 </span>{' '}
                 results for “{usedQuery || committed}”
               </p>
@@ -795,7 +838,7 @@ function SearchPageContent() {
               <section>
                 {tab === 'all' && (
                   <p className="mb-3 text-xs font-bold uppercase tracking-wider text-ink-faint">
-                    Translations · {uniqueTranslations.length}
+                    Translations · {translationsTotal}
                   </p>
                 )}
                 <div className="space-y-2.5">
@@ -820,6 +863,21 @@ function SearchPageContent() {
                     </Link>
                   ))}
                 </div>
+                {translationsHasMore && (
+                  <div className="mt-6 flex flex-col items-center gap-2">
+                    <p className="text-xs text-ink-muted">
+                      Showing {uniqueTranslations.length} of {translationsTotal} translation matches
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void loadMoreTranslations()}
+                      disabled={loadingMore}
+                      className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-6 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-60"
+                    >
+                      {loadingMore ? 'Loading more…' : 'Load more results'}
+                    </button>
+                  </div>
+                )}
               </section>
             )}
           </>

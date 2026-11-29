@@ -178,19 +178,33 @@ export function SurahAyahFeed({
     void loadPage(pageRef.current + 1);
   }, [loadPage]);
 
-  // Infinite scroll sentinel
+  // Infinite scroll sentinel + scroll fallback (handles PageDown / fast scroll / staying in view)
   useEffect(() => {
     const node = sentinelRef.current;
     if (!node || !hasMore) return;
+
+    const checkAndLoad = () => {
+      if (loadingRef.current || !sentinelRef.current) return;
+      const rect = sentinelRef.current.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 800) {
+        loadNext();
+      }
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) loadNext();
       },
-      { rootMargin: '400px 0px' }
+      { rootMargin: '800px 0px' }
     );
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener('scroll', checkAndLoad, { passive: true });
+    checkAndLoad();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', checkAndLoad);
+    };
   }, [hasMore, loadNext, ayahs.length]);
 
   // While reciting, keep loading pages until the spoken ayah is in the DOM.
@@ -248,11 +262,12 @@ export function SurahAyahFeed({
       <div
         ref={feedRef}
         className={cn(
-          readerViewMode === 'verse' && 'bg-surface',
+          readerViewMode === 'verse' &&
+            'space-y-3 sm:space-y-0 sm:[&>*:first-child]:rounded-t-2xl sm:[&>*:last-child]:rounded-b-2xl sm:rounded-2xl sm:border sm:border-line sm:bg-surface sm:divide-y sm:divide-line',
           readerViewMode === 'arabic' &&
-            'arabic-mushaf-feed bg-surface px-3 py-8 text-center sm:px-8 sm:py-10',
+            'arabic-mushaf-feed rounded-2xl border border-line bg-surface px-3 py-8 text-center sm:px-8 sm:py-10',
           readerViewMode === 'translation' &&
-            'space-y-1 bg-surface px-3 py-4 sm:px-6'
+            'space-y-1 rounded-2xl border border-line bg-surface px-3 py-4 sm:px-6'
         )}
       >
         {ayahs.map((ayah) => (

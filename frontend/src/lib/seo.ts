@@ -2,6 +2,15 @@ import type { Metadata } from 'next';
 import { getSurahPath, SURAH_MEANINGS, SURAH_SIMPLE_NAMES, getAyahPath } from '@/lib/surah-meta';
 import { SURAH_PAGE_SIZE } from '@/lib/surah-pagination';
 import { surahCopy } from '@/lib/i18n/seo-strings';
+import { getJuzMeta } from '@/lib/juz-meta';
+import { JUZ_LOCALES, juzPath, juzUrCopy } from '@/lib/i18n/juz-copy';
+import {
+  featuredAyahList,
+  indexableAyahLocales,
+  isAyahIndexable,
+  isFeaturedAyah,
+  languageIndexesAllAyahs,
+} from '@/lib/seo/ayah-policy';
 import { getSurahLocalizedName } from '@/lib/i18n/surah-localized-names';
 import { popularSurahSeoOverride } from '@/lib/i18n/surah-seo-overrides';
 import {
@@ -217,71 +226,111 @@ export function surahSeo(
       ].filter(Boolean) as string[],
       type: 'article',
       locale,
-      // Each slice contains different verses and has its own canonical and language siblings.
-      alternatePath: page > 1 ? `${path}?page=${page}` : path,
+      noIndex: page > 1,
+      // Only page 1 is indexed and carries reciprocal language alternates; ?page=N is noindex, follow.
+      alternatePath: page > 1 ? undefined : path,
     }),
   };
 }
 
-/** Unique metadata for Juz slices — self-canonical when page > 1. */
-export function juzSeo(juzNumber: number, page = 1) {
+/**
+ * Unique metadata for Juz pages — ?page=N is consistently noindex, follow.
+ * hreflang lists only the languages that really have a juz page (see JUZ_LOCALES).
+ */
+export function juzSeo(juzNumber: number, page = 1, locale: ContentLocale = DEFAULT_CONTENT_LOCALE) {
   const p = page > 1 ? page : 1;
-  const path = p > 1 ? `/juz/${juzNumber}?page=${p}` : `/juz/${juzNumber}`;
+  const meta = getJuzMeta(juzNumber);
+  const basePath = juzPath(locale, juzNumber);
+  const path = p > 1 ? `${basePath}?page=${p}` : basePath;
+
+  const hreflang: Record<string, string> = {};
+  for (const loc of JUZ_LOCALES) {
+    hreflang[localeConfig(loc).hreflang] = absoluteUrl(juzPath(loc, juzNumber));
+  }
+  hreflang['x-default'] = absoluteUrl(juzPath(DEFAULT_CONTENT_LOCALE, juzNumber));
+  const hreflangLanguages = p > 1 ? undefined : hreflang;
+
+  if (locale === 'ur') {
+    const copy = juzUrCopy(juzNumber, p);
+    return buildPageMetadata({
+      title: copy.title,
+      description: copy.description,
+      path,
+      noIndex: p > 1,
+      hreflangLanguages,
+      locale,
+      keywords: [
+        `پارہ ${juzNumber}`,
+        `${copy.label} اردو ترجمہ`,
+        meta.nameArabic,
+        'قرآن پارے',
+        `Para ${juzNumber}`,
+      ].filter(Boolean),
+      type: 'article',
+    });
+  }
+
+  const span = meta.startRef && meta.endRef ? `${meta.startRef} to ${meta.endRef}` : '';
   const title =
     p > 1
-      ? `Juz ${juzNumber} – Page ${p} | ${SITE_NAME}`
-      : `Juz ${juzNumber} – Read the Holy Quran | ${SITE_NAME}`;
+      ? `Juz ${juzNumber} (${meta.name}) – Page ${p} | ${SITE_NAME}`
+      : `Juz ${juzNumber} (${meta.name})${span ? ` – ${span}` : ''} | ${SITE_NAME}`;
   const description =
     p > 1
-      ? `Continue Juz (para) ${juzNumber} of the Holy Quran — page ${p} with Arabic text, translation, and audio on QuranPilot.`
-      : `Read Juz (para) ${juzNumber} of the Holy Quran with Uthmani script, English translation, and verse-by-verse audio on QuranPilot.`;
+      ? `Continue reading Juz ${juzNumber} (${meta.name}, ${span}) — page ${p} with Uthmani Arabic text, English translation, and audio on QuranPilot.`
+      : `Read Juz ${juzNumber} (${meta.name}, Para ${juzNumber}) of the Holy Quran, from ${span}, with Uthmani Arabic script, English translation, and verse-by-verse audio on QuranPilot.`;
 
   return buildPageMetadata({
     title,
     description,
     path,
-    keywords: [`Juz ${juzNumber}`, `Para ${juzNumber}`, 'Quran juz', 'Quran para'],
+    noIndex: p > 1,
+    hreflangLanguages,
+    keywords: [
+      `Juz ${juzNumber}`,
+      `Para ${juzNumber}`,
+      meta.name,
+      meta.nameArabic,
+      'Quran juz',
+      'Quran para',
+    ].filter(Boolean),
     type: 'article',
   });
 }
 
-/** High-intent ayahs with search-friendly names (used for sitemap + static generation). */
-export const FAMOUS_AYAHS: { surah: number; ayah: number }[] = [
-  { surah: 2, ayah: 255 },
-  { surah: 2, ayah: 285 },
-  { surah: 2, ayah: 286 },
-  { surah: 1, ayah: 1 },
-  { surah: 2, ayah: 1 },
-  { surah: 18, ayah: 1 },
-  { surah: 36, ayah: 1 },
-  { surah: 55, ayah: 1 },
-  { surah: 56, ayah: 1 },
-  { surah: 67, ayah: 1 },
-  { surah: 78, ayah: 1 },
-  { surah: 112, ayah: 1 },
-  { surah: 113, ayah: 1 },
-  { surah: 114, ayah: 1 },
-  { surah: 97, ayah: 1 },
-  { surah: 24, ayah: 35 },
-  { surah: 3, ayah: 18 },
-];
+/** Featured ayahs (see `seo/ayah-policy`) — used for static generation. */
+export const FAMOUS_AYAHS: { surah: number; ayah: number }[] = featuredAyahList();
 
 const AYAH_SEO_NAMES: Partial<Record<string, Partial<Record<ContentLocale, string>>>> = {
   '2:255': {
-    en: 'Ayatul Kursi',
-    ur: 'آیت الکرسی',
-    ps: 'آیت الکرسی',
-    fa: 'آیة الکرسی',
+    en: 'Ayatul Kursi (Verse of the Throne)',
+    ur: 'آیت الکرسی اردو ترجمہ کے ساتھ',
+    ps: 'آیت الکرسي له پښتو ژباړې سره',
+    fa: 'آیت الکرسی با ترجمه فارسی',
+  },
+  '2:285': {
+    en: 'Last 2 Ayahs of Surah Al-Baqarah (Amanar-Rasul)',
+    ur: 'سورہ البقرہ کی آخری دو آیات (آمن الرسول)',
+    ps: 'د سورت البقرې وروستي دوه آیتونه (آمن الرسول)',
+    fa: 'دو آیه پایانی سوره بقره (آمن الرسول)',
+  },
+  '2:286': {
+    en: 'Last Ayah of Surah Al-Baqarah (La Yukallifullahu)',
+    ur: 'سورہ البقرہ کی آخری آیت (لا یکلف اللہ)',
+    ps: 'د سورت البقرې وروستی آیت',
+    fa: 'آخرین آیه سوره بقره (لا یکلف الله)',
   },
   '24:35': {
     en: 'Light Verse (Ayat an-Nur)',
     ur: 'آیت نور',
     ps: 'د نور آیت',
+    fa: 'آیه نور',
   },
   '3:18': {
     en: 'Shahada Verse',
     ur: 'آیت شہادت',
     ps: 'د شهادت آیت',
+    fa: 'آیه شهادت',
   },
 };
 
@@ -289,10 +338,39 @@ function ayahSeoName(surah: number, ayah: number, locale: ContentLocale): string
   return AYAH_SEO_NAMES[`${surah}:${ayah}`]?.[locale] ?? AYAH_SEO_NAMES[`${surah}:${ayah}`]?.en ?? null;
 }
 
+export function isVersePageIndexed(locale: ContentLocale): boolean {
+  return languageIndexesAllAyahs(locale);
+}
+
+export { isFeaturedAyah };
+
+export function isAyahPageIndexed(locale: ContentLocale, surah: number, ayah: number): boolean {
+  return isAyahIndexable(locale, surah, ayah);
+}
+
+/** Localized "Surah X Ayah N" label — also the page name when an ayah has no special name. */
+export function ayahLabel(
+  locale: ContentLocale,
+  surahNumber: number,
+  ayahNumber: number,
+): string {
+  const en = SURAH_SIMPLE_NAMES[surahNumber] || `Surah ${surahNumber}`;
+  const name = locale === 'en' ? en : getSurahLocalizedName(surahNumber, locale);
+  if (locale === 'ur') return `سورہ ${name} آیت ${ayahNumber}`;
+  if (locale === 'ps') return `د سورت ${name} آیت ${ayahNumber}`;
+  if (locale === 'fa') return `سوره ${name} آیه ${ayahNumber}`;
+  return `Surah ${en} Ayah ${ayahNumber}`;
+}
+
 export function ayahSeo(
   surahNumber: number,
   ayahNumber: number,
-  opts?: { arabicName?: string; locale?: ContentLocale },
+  opts?: {
+    arabicName?: string;
+    locale?: ContentLocale;
+    /** First ~120 chars of this ayah's translation in the page language (never invented). */
+    translationSnippet?: string;
+  },
 ) {
   const locale = opts?.locale ?? DEFAULT_CONTENT_LOCALE;
   const englishSurah = SURAH_SIMPLE_NAMES[surahNumber] || `Surah ${surahNumber}`;
@@ -301,8 +379,16 @@ export function ayahSeo(
   const path = getAyahPath(surahNumber, ayahNumber);
   const localisedPath = localePath(locale, path);
 
-  const heading = `${famousName ? `${famousName} — ` : ''}${localizedSurah} ${surahNumber}:${ayahNumber}`;
-  const title = `${heading}${famousName ? '' : ' — Quran Ayah'} | ${SITE_NAME}`;
+  const heading = famousName
+    ? `${famousName} — ${localizedSurah} ${surahNumber}:${ayahNumber}`
+    : `${ayahLabel(locale, surahNumber, ayahNumber)} (${surahNumber}:${ayahNumber})`;
+  const titles: Record<ContentLocale, string> = {
+    en: `Surah ${englishSurah} Ayah ${ayahNumber} (${surahNumber}:${ayahNumber}) – Arabic, Translation & Audio`,
+    ur: `${ayahLabel('ur', surahNumber, ayahNumber)} اردو ترجمہ کے ساتھ`,
+    ps: `${ayahLabel('ps', surahNumber, ayahNumber)} له پښتو ژباړې سره`,
+    fa: `${ayahLabel('fa', surahNumber, ayahNumber)} با ترجمه فارسی`,
+  };
+  const title = `${famousName ? heading : titles[locale]} | ${SITE_NAME}`;
 
   const reference = `${localizedSurah} ${surahNumber}:${ayahNumber}`;
   const descriptions: Record<ContentLocale, string> = {
@@ -311,7 +397,28 @@ export function ayahSeo(
     ps: `${famousName ? `${famousName} — ` : ''}${reference} په QuranPilot کې له عربي عثماني متن، پښتو ژباړې او د آیت له تلاوت سره ولولئ او واورئ.`,
     fa: `${famousName ? `${famousName} — ` : ''}${reference} را با متن عربی عثمانی، ترجمه فارسی و تلاوت آیه به آیه در QuranPilot بخوانید و بشنوید.`,
   };
-  const description = descriptions[locale];
+  const snippet = opts?.translationSnippet?.trim();
+  const snippetDescriptions: Record<ContentLocale, string> = {
+    en: `${famousName ? `${famousName} — ` : ''}${reference}: ${snippet} Read with Arabic Uthmani text and verse audio on QuranPilot.`,
+    ur: `${famousName ? `${famousName} — ` : ''}${reference}: ${snippet} عربی متن اور آیت کی تلاوت کے ساتھ QuranPilot پر پڑھیں۔`,
+    ps: `${famousName ? `${famousName} — ` : ''}${reference}: ${snippet} له عربي متن او د آیت له تلاوت سره په QuranPilot کې ولولئ.`,
+    fa: `${famousName ? `${famousName} — ` : ''}${reference}: ${snippet} با متن عربی و تلاوت آیه در QuranPilot بخوانید.`,
+  };
+  const description = snippet ? snippetDescriptions[locale] : descriptions[locale];
+
+  const indexedAyahLocales = indexableAyahLocales(surahNumber, ayahNumber);
+  // A noindex page must not advertise itself in a hreflang cluster, and the indexable versions
+  // never list it either (they only list indexable locales).
+  const ayahHreflang =
+    isAyahPageIndexed(locale, surahNumber, ayahNumber) && indexedAyahLocales.length > 1
+      ? Object.fromEntries([
+          ...indexedAyahLocales.map((loc) => [
+            localeConfig(loc).hreflang,
+            absoluteUrl(localePath(loc, path)),
+          ]),
+          ['x-default', absoluteUrl(localePath(DEFAULT_CONTENT_LOCALE, path))],
+        ])
+      : undefined;
 
   return {
     path,
@@ -330,8 +437,9 @@ export function ayahSeo(
         'read Quran online',
       ].filter(Boolean) as string[],
       type: 'article',
+      noIndex: !isAyahPageIndexed(locale, surahNumber, ayahNumber),
       locale,
-      alternatePath: path,
+      hreflangLanguages: ayahHreflang,
     }),
   };
 }
@@ -342,36 +450,51 @@ export function ayahJsonLd(input: {
   surahName: string;
   path: string;
   locale?: ContentLocale;
+  /** Localized page description (same text as the meta description). */
+  description?: string;
+  /** Localized page name (e.g. «آیت الکرسی اردو ترجمہ کے ساتھ — البقرہ 2:255»). */
+  pageName?: string;
 }) {
   const locale = input.locale ?? DEFAULT_CONTENT_LOCALE;
   const famousName = ayahSeoName(input.surahNumber, input.ayahNumber, locale);
   const url = absoluteUrl(localePath(locale, input.path));
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    name: famousName || `${input.surahName} ${input.surahNumber}:${input.ayahNumber}`,
-    description: `Verse ${input.ayahNumber} of Surah ${input.surahName} in the Holy Quran.`,
-    inLanguage: locale === 'en' ? 'ar' : locale,
-    isPartOf: {
-      '@type': 'Book',
-      name: 'The Holy Quran',
-      inLanguage: 'ar',
+  const name = famousName || `${input.surahName} ${input.surahNumber}:${input.ayahNumber}`;
+  const lang = localeConfig(locale).hreflang;
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: input.pageName || name,
+      description:
+        input.description ||
+        `Verse ${input.ayahNumber} of Surah ${input.surahName} in the Holy Quran.`,
+      url,
+      inLanguage: lang,
+      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
     },
-    position: input.ayahNumber,
-    url,
-    mainEntityOfPage: url,
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_NAME,
-      url: SITE_URL,
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name,
+      description: `Verse ${input.ayahNumber} of Surah ${input.surahName} in the Holy Quran.`,
+      inLanguage: locale === 'en' ? 'ar' : locale,
+      isPartOf: {
+        '@type': 'Book',
+        name: 'The Holy Quran',
+        inLanguage: 'ar',
+      },
+      position: input.ayahNumber,
+      url,
+      mainEntityOfPage: url,
+      publisher: {
+        '@type': 'Organization',
+        name: SITE_NAME,
+        url: SITE_URL,
+      },
     },
-  };
+  ];
 }
 
-/**
- * WebSite JSON-LD without SearchAction — /search is noindex (hub + results).
- * Re-add SearchAction only when a crawlable, indexable search hub exists.
- */
 export function websiteJsonLd() {
   return {
     '@context': 'https://schema.org',
@@ -379,11 +502,24 @@ export function websiteJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     description: DEFAULT_DESCRIPTION,
-    inLanguage: ['en', 'ar'],
+    inLanguage: ['en', 'ar', 'ur', 'ps', 'fa'],
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
   };
 }
 
 export function organizationJsonLd() {
+  const sameAs = (process.env.NEXT_PUBLIC_SOCIAL_PROFILES || '')
+    .split(',')
+    .map((u) => u.trim())
+    .filter((u) => u.startsWith('https://'));
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -391,6 +527,7 @@ export function organizationJsonLd() {
     url: SITE_URL,
     logo: absoluteUrl('/images/logo.png'),
     description: 'Free online Quran reader with translations and audio.',
+    ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
 
@@ -402,31 +539,51 @@ export function surahJsonLd(input: {
   ayahCount?: number;
   path: string;
   locale?: ContentLocale;
+  description?: string;
 }) {
   const locale = input.locale ?? DEFAULT_CONTENT_LOCALE;
   const localizedName = getSurahLocalizedName(input.number, locale);
+  const displayName = locale === 'en' ? `Surah ${input.name}` : localizedName;
   const url = absoluteUrl(input.path);
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    name: locale === 'en' ? `Surah ${input.name}` : localizedName,
-    alternateName: [input.arabic, input.meaning, localizedName].filter(Boolean),
-    description: `Chapter ${input.number} of the Holy Quran${input.ayahCount ? ` with ${input.ayahCount} verses` : ''}.`,
-    inLanguage: locale === 'en' ? 'ar' : locale,
-    isPartOf: {
-      '@type': 'Book',
-      name: 'The Holy Quran',
-      inLanguage: 'ar',
+  const desc =
+    input.description ||
+    `Chapter ${input.number} of the Holy Quran${input.ayahCount ? ` with ${input.ayahCount} verses` : ''}.`;
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: displayName,
+      description: desc,
+      url,
+      inLanguage: localeConfig(locale).hreflang,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: SITE_NAME,
+        url: SITE_URL,
+      },
     },
-    position: input.number,
-    url,
-    mainEntityOfPage: url,
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_NAME,
-      url: SITE_URL,
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: displayName,
+      alternateName: [input.arabic, input.meaning, localizedName].filter(Boolean),
+      description: desc,
+      inLanguage: localeConfig(locale).hreflang,
+      isPartOf: {
+        '@type': 'Book',
+        name: 'The Holy Quran',
+        inLanguage: 'ar',
+      },
+      position: input.number,
+      url,
+      mainEntityOfPage: url,
+      publisher: {
+        '@type': 'Organization',
+        name: SITE_NAME,
+        url: SITE_URL,
+      },
     },
-  };
+  ];
 }
 
 export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
@@ -438,6 +595,25 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
       position: index + 1,
       name: item.name,
       item: absoluteUrl(item.path),
+    })),
+  };
+}
+
+export function faqJsonLd(
+  faqs: { question: string; answer: string }[],
+  inLanguage?: string,
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    ...(inLanguage ? { inLanguage } : {}),
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
     })),
   };
 }
@@ -482,19 +658,23 @@ export function learningPlanJsonLd(input: {
   const url = absoluteUrl(`/learning-plans/${input.slug}`);
   return {
     '@context': 'https://schema.org',
-    '@type': 'LearningResource',
+    '@type': 'Course',
     name: input.title,
     description: input.summary,
-    learningResourceType: 'Lesson Plan',
     educationalLevel: 'Beginner to Intermediate',
     isAccessibleForFree: true,
     inLanguage: 'en',
     url,
     mainEntityOfPage: url,
-    publisher: {
+    provider: {
       '@type': 'Organization',
       name: SITE_NAME,
       url: SITE_URL,
+    },
+    hasCourseInstance: {
+      '@type': 'CourseInstance',
+      courseMode: 'online',
+      courseWorkload: `P${input.days}D`,
     },
   };
 }

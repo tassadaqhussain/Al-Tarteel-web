@@ -10,33 +10,137 @@
 
 export type AnalyticsProvider = 'ga4' | 'plausible' | 'umami';
 
-const RAW_PROVIDER = process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER?.trim().toLowerCase() || '';
-export const ANALYTICS_PROVIDER: AnalyticsProvider | '' =
-  RAW_PROVIDER === 'ga4' || RAW_PROVIDER === 'plausible' || RAW_PROVIDER === 'umami'
-    ? RAW_PROVIDER
-    : '';
+type RuntimeAnalyticsConfig = {
+  analyticsProvider: AnalyticsProvider | '';
+  gaMeasurementId: string;
+  plausibleDomain: string;
+  plausibleScriptSrc: string;
+  umamiWebsiteId: string;
+  umamiScriptSrc: string;
+};
 
-export const PLAUSIBLE_DOMAIN = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN?.trim() || '';
-export const GA_MEASUREMENT_ID =
+function providerFromEnv(): AnalyticsProvider | '' {
+  const raw = process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER?.trim().toLowerCase() || '';
+  if (raw === 'none' || raw === 'disabled' || raw === 'false') return '';
+  if (raw === 'ga4' || raw === 'plausible' || raw === 'umami') return raw;
+  return '';
+}
+
+const ENV_GA =
   process.env.NEXT_PUBLIC_GA_ID?.trim() ||
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ||
   '';
-export const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID?.trim() || '';
-export const UMAMI_SCRIPT_SRC =
-  process.env.NEXT_PUBLIC_UMAMI_SRC?.trim() || 'https://cloud.umami.is/script.js';
+const ENV_PLAUSIBLE = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN?.trim() || '';
+const ENV_UMAMI = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID?.trim() || '';
+
+function resolveProvider(
+  explicit: AnalyticsProvider | '',
+  ga: string,
+  plausible: string,
+  umami: string,
+): AnalyticsProvider | '' {
+  if (explicit) return explicit;
+  if (ga) return 'ga4';
+  if (plausible) return 'plausible';
+  if (umami) return 'umami';
+  return '';
+}
+
+/** Env fallback; overridden at runtime by Admin → Site (`applySiteAnalyticsConfig`). */
+let runtime: RuntimeAnalyticsConfig = {
+  analyticsProvider: resolveProvider(providerFromEnv(), ENV_GA, ENV_PLAUSIBLE, ENV_UMAMI),
+  gaMeasurementId: ENV_GA,
+  plausibleDomain: ENV_PLAUSIBLE,
+  plausibleScriptSrc:
+    process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_SRC?.trim() || 'https://plausible.io/js/script.js',
+  umamiWebsiteId: ENV_UMAMI,
+  umamiScriptSrc: process.env.NEXT_PUBLIC_UMAMI_SRC?.trim() || 'https://cloud.umami.is/script.js',
+};
+
+/** Apply public `/site/config` values (DB admin settings, else env on API). */
+export function applySiteAnalyticsConfig(cfg: {
+  analyticsProvider?: string | null;
+  gaMeasurementId?: string | null;
+  plausibleDomain?: string | null;
+  plausibleScriptSrc?: string | null;
+  umamiWebsiteId?: string | null;
+  umamiScriptSrc?: string | null;
+}) {
+  const ga = (cfg.gaMeasurementId || '').trim() || ENV_GA;
+  const plausible = (cfg.plausibleDomain || '').trim() || ENV_PLAUSIBLE;
+  const umami = (cfg.umamiWebsiteId || '').trim() || ENV_UMAMI;
+  const raw = (cfg.analyticsProvider || '').trim().toLowerCase();
+  const explicit: AnalyticsProvider | '' =
+    raw === 'ga4' || raw === 'plausible' || raw === 'umami' ? raw : '';
+  // When API sends analyticsProvider (including ''), honor it — do not re-infer from IDs.
+  const provider =
+    cfg.analyticsProvider !== undefined && cfg.analyticsProvider !== null
+      ? explicit
+      : resolveProvider('', ga, plausible, umami);
+  runtime = {
+    analyticsProvider: provider,
+    gaMeasurementId: ga,
+    plausibleDomain: plausible,
+    plausibleScriptSrc:
+      (cfg.plausibleScriptSrc || '').trim() ||
+      process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_SRC?.trim() ||
+      'https://plausible.io/js/script.js',
+    umamiWebsiteId: umami,
+    umamiScriptSrc:
+      (cfg.umamiScriptSrc || '').trim() ||
+      process.env.NEXT_PUBLIC_UMAMI_SRC?.trim() ||
+      'https://cloud.umami.is/script.js',
+  };
+}
+
+export function getAnalyticsRuntime(): Readonly<RuntimeAnalyticsConfig> {
+  return runtime;
+}
+
+/** Live getters — prefer these over snapshot exports after runtime apply. */
+export function getAnalyticsProvider(): AnalyticsProvider | '' {
+  return runtime.analyticsProvider;
+}
+export function getGaMeasurementId(): string {
+  return runtime.gaMeasurementId;
+}
+export function getPlausibleDomain(): string {
+  return runtime.plausibleDomain;
+}
+export function getPlausibleScriptSrc(): string {
+  return runtime.plausibleScriptSrc;
+}
+export function getUmamiWebsiteId(): string {
+  return runtime.umamiWebsiteId;
+}
+export function getUmamiScriptSrc(): string {
+  return runtime.umamiScriptSrc;
+}
+
+/** Env-time snapshot (build/SSR). Client scripts should use getters after apply. */
+export const PLAUSIBLE_DOMAIN = runtime.plausibleDomain;
+export const GA_MEASUREMENT_ID = runtime.gaMeasurementId;
+export const UMAMI_WEBSITE_ID = runtime.umamiWebsiteId;
+export const UMAMI_SCRIPT_SRC = runtime.umamiScriptSrc;
+export const ANALYTICS_PROVIDER: AnalyticsProvider | '' = runtime.analyticsProvider;
+export const PLAUSIBLE_SCRIPT_SRC = runtime.plausibleScriptSrc;
 
 export const analyticsEnabled =
   (ANALYTICS_PROVIDER === 'ga4' && Boolean(GA_MEASUREMENT_ID)) ||
   (ANALYTICS_PROVIDER === 'plausible' && Boolean(PLAUSIBLE_DOMAIN)) ||
   (ANALYTICS_PROVIDER === 'umami' && Boolean(UMAMI_WEBSITE_ID));
 
+export function isAnalyticsEnabled(): boolean {
+  return (
+    (runtime.analyticsProvider === 'ga4' && Boolean(runtime.gaMeasurementId)) ||
+    (runtime.analyticsProvider === 'plausible' && Boolean(runtime.plausibleDomain)) ||
+    (runtime.analyticsProvider === 'umami' && Boolean(runtime.umamiWebsiteId))
+  );
+}
+
 export const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 export const GA_DEBUG_MODE =
   !IS_PRODUCTION || process.env.NEXT_PUBLIC_GA_DEBUG === 'true';
-
-/** Optional custom Plausible script host (self-hosted). Defaults to plausible.io. */
-export const PLAUSIBLE_SCRIPT_SRC =
-  process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_SRC?.trim() || 'https://plausible.io/js/script.js';
 
 declare global {
   interface Window {
@@ -135,7 +239,9 @@ export function trackPageView(path: string, customTitle?: string) {
   const cleanLocation = sanitizeUrl(window.location.href);
   const pageTitle = sanitizeText(customTitle || document.title);
 
-  if (ANALYTICS_PROVIDER === 'plausible' && PLAUSIBLE_DOMAIN && window.plausible) {
+  const provider = getAnalyticsProvider();
+
+  if (provider === 'plausible' && getPlausibleDomain() && window.plausible) {
     try {
       window.plausible('pageview', { props: { path: cleanPath } });
     } catch {
@@ -143,7 +249,7 @@ export function trackPageView(path: string, customTitle?: string) {
     }
   }
 
-  if (ANALYTICS_PROVIDER === 'umami' && UMAMI_WEBSITE_ID && window.umami) {
+  if (provider === 'umami' && getUmamiWebsiteId() && window.umami) {
     try {
       window.umami.track((props: Record<string, unknown>) => ({
         ...props,
@@ -155,7 +261,7 @@ export function trackPageView(path: string, customTitle?: string) {
     }
   }
 
-  if (ANALYTICS_PROVIDER === 'ga4' && GA_MEASUREMENT_ID && window.gtag) {
+  if (provider === 'ga4' && getGaMeasurementId() && window.gtag) {
     safeGtag('event', 'page_view', {
       page_path: cleanPath,
       page_location: cleanLocation,
@@ -198,6 +304,25 @@ export function trackSearch(query: string, resultsCount?: number, searchType = '
     ...(typeof resultsCount === 'number' ? { results_count: resultsCount } : {}),
     ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
   });
+
+  if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')) {
+    try {
+      const apiBase = (process.env.NEXT_PUBLIC_API_URL || '/api/v1').replace(/\/$/, '');
+      void fetch(`${apiBase}/analytics/search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: cleanQuery,
+          ...(typeof resultsCount === 'number' ? { resultsCount } : {}),
+          source: searchType,
+        }),
+        keepalive: true,
+        credentials: 'omit',
+      }).catch(() => {});
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 /**
@@ -279,6 +404,48 @@ export function trackShare(contentType: string, itemId: string, method?: string)
     content_type: sanitizeText(contentType),
     item_id: sanitizeText(itemId),
     ...(method ? { method: sanitizeText(method) } : {}),
+    ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
+  });
+}
+
+/**
+ * Conversion Event: start_plan
+ */
+export function trackStartPlan(planSlug: string, planTitle?: string) {
+  safeGtag('event', 'start_plan', {
+    plan_slug: sanitizeText(planSlug),
+    ...(planTitle ? { plan_title: sanitizeText(planTitle) } : {}),
+    ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
+  });
+}
+
+/**
+ * Conversion Event: newsletter_subscribe
+ */
+export function trackNewsletterSubscribe(source: string) {
+  safeGtag('event', 'newsletter_subscribe', {
+    source: sanitizeText(source),
+    ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
+  });
+}
+
+/**
+ * Conversion Event: ask_ai_open
+ */
+export function trackAskAiOpen(source = 'fab') {
+  safeGtag('event', 'ask_ai_open', {
+    source: sanitizeText(source),
+    ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
+  });
+}
+
+/**
+ * Conversion Event: continue_reading_click
+ */
+export function trackContinueReadingClick(surahNumber?: number, ayahNumber?: number) {
+  safeGtag('event', 'continue_reading_click', {
+    ...(typeof surahNumber === 'number' ? { surah_number: surahNumber } : {}),
+    ...(typeof ayahNumber === 'number' ? { ayah_number: ayahNumber } : {}),
     ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
   });
 }
