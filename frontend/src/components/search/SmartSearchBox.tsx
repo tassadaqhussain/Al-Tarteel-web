@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils';
 import { VoiceSearchButton } from '@/components/VoiceSearchButton';
 import { resolveDirectSearchHref } from '@/lib/search-navigation';
 import { trackSearch } from '@/lib/analytics';
+import { useT } from '@/lib/i18n';
+import { isPrefixedLocale, localePath } from '@/lib/i18n/content-locales';
 
 const SUGGEST_MIN_CHARS = 3;
 
@@ -36,6 +38,8 @@ export function SmartSearchBox({
   onSearchNavigate,
 }: Props) {
   const router = useRouter();
+  const { locale } = useT();
+  const localizedHref = (href: string) => localePath(isPrefixedLocale(locale) ? locale : 'en', href);
   const [query, setQuery] = useState(initialQuery);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [activeSuggest, setActiveSuggest] = useState(-1);
@@ -72,7 +76,7 @@ export function SmartSearchBox({
 
     const directHref = resolveDirectSearchHref(typed);
     if (directHref) {
-      router.push(directHref);
+      router.push(localizedHref(directHref));
       return;
     }
 
@@ -80,13 +84,13 @@ export function SmartSearchBox({
       onSearchNavigate(typed);
       return;
     }
-    router.push(`/search?q=${encodeURIComponent(typed)}`);
+    router.push(localizedHref(`/search?q=${encodeURIComponent(typed)}`));
   };
 
   const applySuggestion = (s: SearchSuggestion) => {
     setSuggestOpen(false);
     if (s.href) {
-      router.push(s.href);
+      router.push(localizedHref(s.href));
       return;
     }
     setQuery(s.query);

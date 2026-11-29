@@ -61,6 +61,10 @@ export function Header() {
   const router = useRouter();
   const { t, locale } = useT();
   const homeHref = isPrefixedLocale(locale) ? localePath(locale, '/') : '/';
+  const searchHref = (query?: string) => {
+    const path = query ? `/search?q=${encodeURIComponent(query)}` : '/search';
+    return isPrefixedLocale(locale) ? localePath(locale, path) : path;
+  };
   const [open, setOpen] = useState(false);
   const [navigateOpen, setNavigateOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
@@ -175,10 +179,10 @@ export function Header() {
     e.preventDefault();
     const q = query.trim();
     if (!q) {
-      router.push('/search');
+      router.push(searchHref());
       return;
     }
-    router.push(`/search?q=${encodeURIComponent(q)}`);
+    router.push(searchHref(q));
   };
 
   const startVoiceSearch = () => {
@@ -188,7 +192,7 @@ export function Header() {
     };
     const SpeechRecognition = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      router.push('/search');
+      router.push(searchHref());
       return;
     }
     const recognition = new SpeechRecognition();
@@ -197,7 +201,7 @@ export function Header() {
       const spoken = event.results[0]?.[0]?.transcript?.trim();
       if (spoken) {
         setQuery(spoken);
-        router.push(`/search?q=${encodeURIComponent(spoken)}`);
+        router.push(searchHref(spoken));
       }
     };
     recognition.start();

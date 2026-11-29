@@ -72,7 +72,7 @@ export function SiteFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/search" className="transition hover:text-white">
+                  <Link href={localePath(contentLocale, '/search')} className="transition hover:text-white">
                     {t('search')}
                   </Link>
                 </li>

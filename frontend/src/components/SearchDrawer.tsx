@@ -11,6 +11,8 @@ import { parseQuranPageSearch, resolveDirectSearchHref } from '@/lib/search-navi
 import { useVoiceSearch } from '@/hooks/useVoiceSearch';
 import { parseVoiceIntent } from '@/lib/voice/parseVoiceIntent';
 import { executeVoiceCommand } from '@/lib/voice/executeVoiceCommand';
+import { useT } from '@/lib/i18n';
+import { isPrefixedLocale, localePath } from '@/lib/i18n/content-locales';
 
 const POPULAR = [
   { label: 'Al-Mulk', href: getSurahPath(67) },
@@ -28,6 +30,7 @@ interface Props {
 
 export function SearchDrawer({ open, onOpenChange }: Props) {
   const router = useRouter();
+  const { locale } = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const { startListening } = useVoiceSearch();
@@ -78,7 +81,7 @@ export function SearchDrawer({ open, onOpenChange }: Props) {
 
     if (executed) return;
 
-    navigate(`/search?q=${encodeURIComponent(q)}`);
+    navigate(localePath(isPrefixedLocale(locale) ? locale : 'en', `/search?q=${encodeURIComponent(q)}`));
   };
 
   const onSubmit = (event: FormEvent) => {
