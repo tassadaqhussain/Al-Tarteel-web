@@ -11,6 +11,13 @@ function expandEnglishSearchTerms(raw: string): string[] {
   for (const lower of words) {
     if (!/^[a-z]{4,}$/.test(lower)) continue;
     terms.add(lower);
+    // Common Roman-Urdu / Arabic transliterations should resolve to the
+    // English translation index as well. This lets a visitor type "yateem"
+    // and receive the relevant ayahs in their selected translation.
+    if (['yateem', 'yatim', 'yetim'].includes(lower)) {
+      terms.add('orphan');
+      terms.add('orphans');
+    }
     if (lower.endsWith('ence')) terms.add(lower.slice(0, -4) + 'ent');
     else if (lower.endsWith('ent')) terms.add(lower.slice(0, -3) + 'ence');
     else if (lower.endsWith('ance')) terms.add(lower.slice(0, -4) + 'ant');
