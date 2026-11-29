@@ -107,9 +107,15 @@ export class SearchService {
     }
 
     const isAscii = /^[\x00-\x7F]+$/.test(trimmed);
-    const translatorSlug =
-      options.translatorSlug || (isAscii ? 'en-sahih-international' : undefined);
-    const cacheKey = `${translatorSlug || 'all'}:${trimmed.toLowerCase()}`;
+    const displayTranslatorSlug = options.translatorSlug;
+    // Latin queries such as "orphan" should still find verses when Urdu,
+    // Pashto or Farsi is selected. Search the English index in that case and
+    // replace each matching verse with the requested locale's translation.
+    const searchTranslatorSlug =
+      isAscii && displayTranslatorSlug && displayTranslatorSlug !== 'en-sahih-international'
+        ? 'en-sahih-international'
+        : displayTranslatorSlug || (isAscii ? 'en-sahih-international' : undefined);
+    const cacheKey = `${searchTranslatorSlug || 'all'}:${displayTranslatorSlug || 'source'}:${trimmed.toLowerCase()}`;
 
     let allMatches = this.trCache.get(cacheKey);
     if (!allMatches || allMatches.expiresAt <= Date.now()) {
@@ -131,7 +137,7 @@ export class SearchService {
           SELECT t.id
           FROM ayah_translations t
           JOIN translators tr ON tr.id = t.translator_id
-          WHERE (${translatorSlug ? Prisma.sql`tr.slug = ${translatorSlug}` : Prisma.sql`TRUE`})
+          WHERE (${searchTranslatorSlug ? Prisma.sql`tr.slug = ${searchTranslatorSlug}` : Prisma.sql`TRUE`})
             AND (${combinedCond})
           ORDER BY t.ayah_id ASC
         `);
@@ -157,7 +163,7 @@ export class SearchService {
             OR: terms.map((term) => ({
               text: { contains: term, mode: 'insensitive' as const },
             })),
-            ...(translatorSlug ? { translator: { slug: translatorSlug } } : {}),
+            ...(searchTranslatorSlug ? { translator: { slug: searchTranslatorSlug } } : {}),
           },
           orderBy: { ayahId: 'asc' },
           include: {
@@ -175,13 +181,32 @@ export class SearchService {
       const escaped = exactPhrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const exactWordRe = new RegExp(`\\b${escaped}\\b`, 'i');
 
+      const displayByAyahId = new Map<number, { text: string; translator: { id: number; slug: string; name: string } }>();
+      if (displayTranslatorSlug && displayTranslatorSlug !== searchTranslatorSlug && translations.length > 0) {
+        const localized = await this.prisma.ayahTranslation.findMany({
+          where: {
+            ayahId: { in: translations.map((translation) => translation.ayahId) },
+            translator: { slug: displayTranslatorSlug },
+          },
+          include: { translator: { select: { id: true, slug: true, name: true } } },
+        });
+        // A missing localized row should not hide a valid result; retain the
+        // source translation only for that individual ayah.
+        for (const translation of localized) {
+          displayByAyahId.set(translation.ayahId, {
+            text: translation.text,
+            translator: translation.translator,
+          });
+        }
+      }
+
       const mapped = translations
         .map((t: any) => ({
           ayahId: t.ayah.id,
           ayahNumber: t.ayah.number,
           surah: t.ayah.surah,
-          text: cleanTranslationText(t.text),
-          translator: t.translator,
+          text: cleanTranslationText(displayByAyahId.get(t.ayah.id)?.text || t.text),
+          translator: displayByAyahId.get(t.ayah.id)?.translator || t.translator,
         }))
         .sort((a, b) => {
           const aLower = a.text.toLowerCase();

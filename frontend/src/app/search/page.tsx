@@ -35,6 +35,30 @@ import { trackSearch } from '@/lib/analytics';
 import { useVoiceSearch } from '@/hooks/useVoiceSearch';
 import { useT } from '@/lib/i18n';
 import { defaultTranslationSlugForLocale } from '@/lib/i18n/preferred-translations';
+import { localePath, type ContentLocale } from '@/lib/i18n/content-locales';
+
+const SEARCH_COPY: Record<ContentLocale, { title: string; description: string; results: string }> = {
+  en: {
+    title: 'Search the Quran',
+    description: 'Find verses, translations, chapters, pages, and topics.',
+    results: 'results for',
+  },
+  ur: {
+    title: 'قرآن میں تلاش کریں',
+    description: 'آیات، تراجم، سورتیں، صفحات اور موضوعات تلاش کریں۔',
+    results: 'نتائج برائے',
+  },
+  ps: {
+    title: 'په قرآن کې لټون',
+    description: 'آیتونه، ژباړې، سورتونه، پاڼې او موضوعات ولټوئ.',
+    results: 'پایلې د',
+  },
+  fa: {
+    title: 'جستجو در قرآن',
+    description: 'آیات، ترجمه‌ها، سوره‌ها، صفحه‌ها و موضوعات را بیابید.',
+    results: 'نتایج برای',
+  },
+};
 
 const POPULAR = [
   { label: 'Ayat al-Kursi', q: 'Ayat al-Kursi' },
@@ -100,8 +124,15 @@ export default function SearchPage() {
 
 function SearchPageContent() {
   const router = useRouter();
-  const { locale } = useT();
+  const { locale, isRtl, t } = useT();
   const translator = defaultTranslationSlugForLocale(locale);
+  const contentLocale = locale as ContentLocale;
+  const copy = SEARCH_COPY[contentLocale] || SEARCH_COPY.en;
+  const localizedSurahHref = useCallback(
+    (number: number, opts?: { ayahId?: number | string; ayahNumber?: number }) =>
+      localePath(contentLocale, getSurahHref(number, opts)),
+    [contentLocale],
+  );
   const { startListening } = useVoiceSearch();
   const searchParams = useSearchParams();
   const initialQ = searchParams.get('q') ?? '';
@@ -139,7 +170,7 @@ function SearchPageContent() {
     if (!initialQ) return;
     const directHref = resolveDirectSearchHref(initialQ);
     if (directHref) {
-      router.replace(directHref);
+      router.replace(localePath(contentLocale, directHref));
       return;
     }
 
@@ -157,7 +188,7 @@ function SearchPageContent() {
         const first = pageAyahs[0];
         if (first?.surah?.number && first.number) {
           router.replace(
-            getSurahHref(first.surah.number, {
+            localizedSurahHref(first.surah.number, {
               ayahId: first.id,
               ayahNumber: first.number,
             }),
@@ -170,7 +201,7 @@ function SearchPageContent() {
     return () => {
       cancelled = true;
     };
-  }, [initialQ, router]);
+  }, [contentLocale, initialQ, localizedSurahHref, router]);
 
   const suggestions = useMemo(
     () => (query.trim().length >= SUGGEST_MIN_CHARS ? getSearchSuggestions(query, 8) : []),
@@ -217,7 +248,7 @@ function SearchPageContent() {
           const first = pageAyahs[0];
           if (first?.surah?.number && first.number) {
             router.push(
-              getSurahHref(first.surah.number, {
+              localizedSurahHref(first.surah.number, {
                 ayahId: first.id,
                 ayahNumber: first.number,
               })
@@ -281,7 +312,7 @@ function SearchPageContent() {
         setLoading(false);
       }
     },
-    [router, surahFilter, translator]
+    [localizedSurahHref, router, surahFilter, translator]
   );
 
   const loadMoreTranslations = useCallback(async () => {
@@ -311,12 +342,12 @@ function SearchPageContent() {
       const directHref = resolveDirectSearchHref(raw);
       if (directHref) {
         setSuggestOpen(false);
-        router.push(directHref);
+        router.push(localePath(contentLocale, directHref));
         return;
       }
       void runSearch(raw, { closeSuggest: true });
     },
-    [router, runSearch]
+    [contentLocale, router, runSearch]
   );
 
   // Debounced search
@@ -336,7 +367,7 @@ function SearchPageContent() {
   const applySuggestion = (s: SearchSuggestion) => {
     setSuggestOpen(false);
     if (s.href) {
-      router.push(s.href);
+      router.push(localePath(contentLocale, s.href));
       return;
     }
     setQuery(s.query);
@@ -402,7 +433,7 @@ function SearchPageContent() {
         const directHref = resolveDirectSearchHref(query);
         if (directHref) {
           setSuggestOpen(false);
-          router.push(directHref);
+          router.push(localePath(contentLocale, directHref));
           return;
         }
         applySuggestion(suggestions[activeSuggest]);
@@ -420,18 +451,18 @@ function SearchPageContent() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface-app">
+    <div className="flex min-h-screen flex-col bg-surface-app" dir={isRtl ? 'rtl' : 'ltr'}>
       <Header />
 
       <main className="mx-auto w-full max-w-none flex-1 px-4 pb-16 pt-8 sm:px-6 md:px-8 sm:pt-12 lg:px-12 xl:px-16 2xl:px-20">
         <header className="mb-6 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-            Search
+            {t('search')}
             </p>
-            <h1 className="text-3xl font-bold text-ink sm:text-4xl">Search the Quran</h1>
+            <h1 className="text-3xl font-bold text-ink sm:text-4xl">{copy.title}</h1>
             <p className="mt-2 text-sm text-ink-3 sm:text-base">
-              Find verses, translations, chapters, pages, and topics.
+              {copy.description}
             </p>
           </div>
           <p className="hidden text-sm font-medium text-ink-muted sm:block">
@@ -469,9 +500,9 @@ function SearchPageContent() {
                 }
               }}
               onKeyDown={onKeyDown}
-              placeholder="Search Surah, Ayah, page, or topic"
+              placeholder={t('searchPlaceholder')}
               className="min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-faint focus:outline-none"
-              aria-label="Search the Quran"
+              aria-label={copy.title}
               aria-autocomplete="list"
               aria-expanded={suggestOpen}
               autoComplete="off"
@@ -519,7 +550,7 @@ function SearchPageContent() {
                 aria-label="Search Quran"
                 className="inline-flex h-10 items-center gap-2 rounded bg-[var(--accent)] px-3.5 text-sm font-bold text-brand-contrast transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-45 sm:px-5"
               >
-                <span className="hidden sm:inline">Search</span>
+                <span className="hidden sm:inline">{t('searchButton')}</span>
                 <Search className="h-4 w-4 sm:hidden" />
                 <ArrowRight className="hidden h-4 w-4 sm:block" />
               </button>
@@ -728,7 +759,7 @@ function SearchPageContent() {
                 {SUGGESTED_SURAHS.map((s) => (
                   <Link
                     key={s.number}
-                    href={getSurahPath(s.number)}
+                    href={localePath(contentLocale, getSurahPath(s.number))}
                     className="group grid min-h-[92px] grid-cols-[48px_minmax(0,1fr)_minmax(64px,0.7fr)_20px] items-center gap-3 rounded border border-line bg-surface px-3.5 py-3 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)]/35 hover:shadow-md"
                   >
                     <span className="flex h-12 w-12 items-center justify-center rounded border border-brand/20 bg-brand/10 text-xs font-bold text-[var(--accent)]">
@@ -786,7 +817,7 @@ function SearchPageContent() {
                 <span className="font-semibold text-ink">
                   {ayahsTotal + translationsTotal}
                 </span>{' '}
-                results for “{usedQuery || committed}”
+                {copy.results} “{usedQuery || committed}”
               </p>
             </div>
 
@@ -801,7 +832,7 @@ function SearchPageContent() {
                   {visibleAyahs.map((a) => (
                     <Link
                       key={`${a.surah.number}-${a.number}`}
-                      href={getSurahHref(a.surah.number, {
+                      href={localizedSurahHref(a.surah.number, {
                         ayahId: a.id,
                         ayahNumber: a.number,
                       })}
@@ -849,7 +880,7 @@ function SearchPageContent() {
                   {visibleTranslations.map((t) => (
                     <Link
                       key={`${t.ayahId}-${t.translator.slug}`}
-                      href={getSurahHref(t.surah.number, {
+                      href={localizedSurahHref(t.surah.number, {
                         ayahId: t.ayahId,
                         ayahNumber: t.ayahNumber,
                       })}
