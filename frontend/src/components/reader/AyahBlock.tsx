@@ -88,13 +88,16 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
     ...initialAyah, words: fallbackWords?.key === wordDataKey ? fallbackWords.words : [],
   };
   useEffect(() => {
-    if (initialAyah.words?.length) return;
+    // Keep word-level data and its optional audio entirely out of the initial
+    // HTML/RSC response.  The Quran text and selected translation remain SSR;
+    // this progressive enhancement runs only when the reader asks for it.
+    if (initialAyah.words?.length || !showWordByWord) return;
     let cancelled = false;
     void loadReaderWords(surahNumber, initialAyah.number, wordByWordLocale).then(words => {
       if (!cancelled) setFallbackWords({ key: wordDataKey, words });
     }).catch(() => { /* Keep the original Quran text if the source is unavailable. */ });
     return () => { cancelled = true; };
-  }, [initialAyah.words, initialAyah.number, surahNumber, wordByWordLocale, wordDataKey]);
+  }, [initialAyah.words, initialAyah.number, showWordByWord, surahNumber, wordByWordLocale, wordDataKey]);
   const showTranslation = useSettingsStore((s) => s.showTranslation);
   const readerViewMode = useSettingsStore((s) => s.readerViewMode);
   const { add: addBookmark, remove: removeBookmark, isBookmarked, get: getBookmark, updateNote } = useBookmarksStore();

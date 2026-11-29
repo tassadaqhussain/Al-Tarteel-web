@@ -70,17 +70,19 @@ export function SurahAyahFeed({
     // Refetch whenever the selection differs from what the server rendered —
     // checking only for missing text meant extra translations never loaded.
     const missing = initialAyahs.some((ayah) => !ayah.translations?.some((item) => item.text?.trim()));
-    const missingWords = initialAyahs.some((ayah) => !ayah.words?.length);
     const ssrTranslations = translations || DEFAULT_TRANSLATION;
     const differsFromSsr = requestedTranslations !== ssrTranslations;
-    if (!missing && !missingWords && !differsFromSsr) return;
+    if (!missing && !differsFromSsr) return;
     let cancelled = false;
     void quranApi
       .ayahsBySurah(surahNumber, {
         page: initialPage,
         limit: SURAH_PAGE_SIZE,
         translations: requestedTranslations,
-        words: true,
+        // Word data (including word-audio URLs) is fetched by AyahBlock only
+        // when its word-by-word control is enabled.  It does not belong in the
+        // initial reader payload.
+        words: false,
       })
       .then((batch) => {
         if (cancelled || !Array.isArray(batch) || !batch.length) return;
@@ -144,7 +146,7 @@ export function SurahAyahFeed({
             page: p,
             limit: SURAH_PAGE_SIZE,
             translations: requestedTranslations,
-            words: true,
+            words: false,
           });
           const list = Array.isArray(batch) ? batch : [];
           setAyahs((prev) => {

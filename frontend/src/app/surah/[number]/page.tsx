@@ -16,7 +16,7 @@ import { SurahLearningPlans } from '@/components/learning/SurahLearningPlans';
 import { PinnedVersesBar } from '@/components/reader/PinnedVersesBar';
 import { CompareVerseModal } from '@/components/reader/CompareVerseModal';
 import { CleanTranslationUrl } from '@/components/reader/CleanTranslationUrl';
-import { getAyahPath, getSurahArabicName, getSurahMeta, getSurahPath, SURAH_MEANINGS } from '@/lib/surah-meta';
+import { getSurahArabicName, getSurahMeta, getSurahPath, SURAH_MEANINGS } from '@/lib/surah-meta';
 import { resolveTranslations } from '@/lib/translation-preference';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
@@ -357,30 +357,6 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
           endOfChapter={endOfChapter}
         />
         </section>
-
-        <nav
-          aria-label={`All verses in Surah ${surah.nameSimple}`}
-          className="mt-8 rounded-lg border border-line bg-surface-2/50 px-4 py-3"
-        >
-          <p className="mb-2 text-xs font-semibold text-ink-3">
-            Verses in Surah {surah.nameSimple} (1–{ayahCount})
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {Array.from({ length: ayahCount }, (_, i) => {
-              const n = i + 1;
-              return (
-                <Link
-                  key={n}
-                  href={localePath(activeLocale, getAyahPath(surahNumber, n))}
-                  prefetch={false}
-                  className="inline-flex min-w-[2.1rem] items-center justify-center rounded border border-line bg-surface px-1.5 py-0.5 text-xs tabular-nums text-ink-2 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                >
-                  {n}
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
 
         <SurahPaginationNav
           path={surahPath}

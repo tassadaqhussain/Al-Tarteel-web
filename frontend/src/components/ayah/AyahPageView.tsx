@@ -66,7 +66,9 @@ export async function renderAyahPage({
   const [surah, ayah] = await Promise.all([
     quranApi.surah(surahNumber).catch(() => null),
     quranApi
-      .ayah(surahNumber, ayahNumber, { translations: effectiveTranslations, words: true })
+      // Arabic plus the active translation are the crawlable payload. Word
+      // metadata/audio is progressively loaded only for the reader control.
+      .ayah(surahNumber, ayahNumber, { translations: effectiveTranslations, words: false })
       .catch(() => null),
   ]);
 
@@ -99,6 +101,12 @@ export async function renderAyahPage({
     path: getAyahPath(surahNumber, ayahNumber),
     locale: activeLocale,
   });
+
+  // A concise, verse-specific study excerpt makes the document materially
+  // distinct without adding a large study payload. It is optional because not
+  // every imported Quran dataset has tafsir coverage.
+  const tafsir = await quranApi.tafsir(ayah.id).catch(() => []);
+  const tafsirExcerpt = tafsir[0]?.text?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
   return (
     <div className="flex min-h-screen flex-col bg-surface-app">
@@ -140,6 +148,15 @@ export async function renderAyahPage({
             locale={activeLocale}
           />
         </div>
+
+        {tafsirExcerpt ? (
+          <section aria-labelledby="tafsir-excerpt" className="mt-8 rounded-lg border border-line bg-surface px-5 py-4">
+            <h2 id="tafsir-excerpt" className="text-base font-semibold text-ink">
+              Tafsir excerpt for {meta.nameSimple} {surahNumber}:{ayahNumber}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-ink-2">{tafsirExcerpt.slice(0, 700)}{tafsirExcerpt.length > 700 ? '…' : ''}</p>
+          </section>
+        ) : null}
 
         <nav
           aria-label="Ayah navigation"
