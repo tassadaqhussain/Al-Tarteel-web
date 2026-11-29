@@ -20,7 +20,7 @@ import { PinnedVersesBar } from '@/components/reader/PinnedVersesBar';
 import { CompareVerseModal } from '@/components/reader/CompareVerseModal';
 import { CleanTranslationUrl } from '@/components/reader/CleanTranslationUrl';
 import { StudyPanel } from '@/components/reader/StudyPanel';
-import { getAyahPath, getSurahArabicName, getSurahMeta, getSurahPath, SURAH_MEANINGS } from '@/lib/surah-meta';
+import { getSurahArabicName, getSurahMeta, getSurahPath, SURAH_MEANINGS } from '@/lib/surah-meta';
 import { resolveTranslations } from '@/lib/translation-preference';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
@@ -46,7 +46,6 @@ import {
   surahPageHeading,
   surahPageSubtitle,
   surahReaderToolbarMeta,
-  surahVerseDirectoryCopy,
 } from '@/lib/i18n/surah-ui-strings';
 import { READER_BAR_SHELL, READER_SHELL } from '@/components/layout/MainContainer';
 import { ReadingProgressBar } from '@/components/reader/ReadingProgressBar';
@@ -172,7 +171,6 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
 
   const habitCopy = surahHabitCardCopy(activeLocale);
   const crumbsCopy = surahBreadcrumbsLabels(activeLocale, surahNumber, surah.nameSimple);
-  const verseDirCopy = surahVerseDirectoryCopy(activeLocale, surahNumber, surah.nameSimple, ayahCount);
   const toolbarMeta = surahReaderToolbarMeta(
     activeLocale,
     initialAyahs[0]?.page || '610',
