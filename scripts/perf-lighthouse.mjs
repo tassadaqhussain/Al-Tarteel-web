@@ -24,7 +24,7 @@ const TARGET_PATHS = [
   '/al-baqarah/255',
   '/al-mulk/1',
   '/ur/al-mulk',
-  '/articles/how-many-years-did-it-take-to-build',
+  '/articles/how-long-did-it-take-to-build-the-kaaba',
 ];
 
 function median(values) {

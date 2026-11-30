@@ -56,10 +56,10 @@ function img(i: number) {
  */
 export const ARTICLES: Article[] = [
   {
-    slug: 'when-was-islam-created-at-first',
-    title: 'When Was Islam Created? Origins and History Explained',
+    slug: 'when-did-islam-begin',
+    title: 'When Did Islam Begin? Origins and History Explained',
     description:
-      'Learn when Islam began in Islamic belief and in 7th-century history, from the first revelation in Makkah (610 CE) to the global community today.',
+      'Discover when Islam began, from the first revelations to Prophet Muhammad (PBUH) in 610 CE to the foundational message of monotheism taught by all prophets.',
     durationMinutes: 7,
     category: 'Islam Basics',
     image: img(0),
@@ -136,7 +136,7 @@ export const ARTICLES: Article[] = [
     relatedSurahs: [96, 1, 112],
   },
   {
-    slug: 'how-many-years-did-it-take-to-build',
+    slug: 'how-long-did-it-take-to-build-the-kaaba',
     title: 'How Many Years Did It Take to Build the Kaaba?',
     description:
       'Does the Quran state how many years it took to build the Kaaba? Explore the scriptural account of Ibrahim and Ismail, plus every major rebuild in history.',

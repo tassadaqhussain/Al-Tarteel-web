@@ -707,3 +707,40 @@ export function tajweedLessonJsonLd(input: {
   };
 }
 
+export function softwareApplicationJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: SITE_NAME,
+    operatingSystem: 'All',
+    applicationCategory: 'EducationalApplication',
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    inLanguage: ['en', 'ar', 'ur', 'ps', 'fa'],
+  };
+}
+
+export function audioObjectJsonLd(input: {
+  name: string;
+  description: string;
+  contentUrl: string;
+  duration?: string;
+  reciterName?: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AudioObject',
+    name: input.name,
+    description: input.description,
+    contentUrl: input.contentUrl,
+    ...(input.duration ? { duration: input.duration } : {}),
+    ...(input.reciterName ? { author: { '@type': 'Person', name: input.reciterName } } : {}),
+  };
+}
+
+

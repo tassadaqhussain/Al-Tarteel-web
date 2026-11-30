@@ -53,7 +53,7 @@ const { html: juzPageTwo } = await request('/juz/1?page=2');
 assert.match(juzPageTwo, /href="\/juz\/1"[^>]*>\s*← Previous/);
 console.log('Production SEO HTTP checks passed: canonical redirects, invalid route 404s, verse content and crawlable noindex pages.');
 
-for (const path of ['/articles/understanding-surah-al-fatihah', '/articles/when-was-islam-created-at-first']) {
+for (const path of ['/articles/understanding-surah-al-fatihah', '/articles/when-did-islam-begin']) {
   const { response, html } = await request(path);
   assert.equal(response.status, 200, path);
   assert.match(html, /property="og:type" content="article"/);

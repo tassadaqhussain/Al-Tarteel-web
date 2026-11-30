@@ -12,6 +12,16 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/surah', destination: '/surahs', statusCode: 301 },
+      {
+        source: '/articles/how-many-years-did-it-take-to-build',
+        destination: '/articles/how-long-did-it-take-to-build-the-kaaba',
+        statusCode: 301,
+      },
+      {
+        source: '/articles/when-was-islam-created-at-first',
+        destination: '/articles/when-did-islam-begin',
+        statusCode: 301,
+      },
       ...Array.from({ length: 114 }, (_, index) => {
         const number = index + 1;
         return { source: `/surah/${number}`, destination: `/${getSurahSlug(number)}`, statusCode: 301 };

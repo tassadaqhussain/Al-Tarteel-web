@@ -6,7 +6,7 @@ import { ArrowRight, Calendar, Flame, Play, Share2 } from 'lucide-react';
 import { PageSection } from '@/components/layout/MainContainer';
 import { quranApi } from '@/lib/api';
 import { cleanTranslationText } from '@/lib/clean-translation';
-import { getSurahMeta, getSurahPath } from '@/lib/surah-meta';
+import { getAyahPath, getSurahMeta, getSurahPath } from '@/lib/surah-meta';
 import { startSurahPlayback } from '@/lib/audio/playback';
 import { useT } from '@/lib/i18n';
 import { getCuratedDailyVerse } from '@/lib/daily-motivation/curated-ayah';
@@ -27,7 +27,8 @@ export function TodaySection() {
   const progress = useDailyMotivationStore((s) => s.progress);
   const [shared, setShared] = useState(false);
 
-  const initialRef = getCuratedDailyVerse();
+  // Initial fallback is self-consistent (Ayat al-Kursi 2:255 matching 2:255 text).
+  // useEffect updates the curated verse and text atomically to prevent verse/text mismatch.
   const [ayah, setAyah] = useState<{
     surah: number;
     ayah: number;
@@ -35,9 +36,9 @@ export function TodaySection() {
     textUthmani: string;
     translation: string;
   }>({
-    surah: initialRef.surah,
-    ayah: initialRef.ayah,
-    surahName: getSurahMeta(initialRef.surah).nameSimple,
+    surah: 2,
+    ayah: 255,
+    surahName: getSurahMeta(2).nameSimple,
     textUthmani: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ',
     translation: 'Allah - there is no deity except Him, the Ever-Living, the Sustainer of all existence.',
   });
@@ -150,7 +151,7 @@ export function TodaySection() {
 
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line-subtle pt-4">
             <Link
-              href={getSurahPath(ayah.surah)}
+              href={getAyahPath(ayah.surah, ayah.ayah)}
               className="inline-flex min-h-11 items-center rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-contrast)] transition hover:opacity-90"
             >
               Read in context

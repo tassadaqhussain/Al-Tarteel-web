@@ -1,0 +1,35 @@
+# QuranPilot
+
+> QuranPilot (https://quranpilot.com) is an ad-free, verified, multilingual Holy Quran platform providing Uthmani Arabic script, authentic translations (English, Urdu, Pashto, Persian), verse-by-verse audio recitations, Tajweed learning, and study tools.
+
+## Core Content & Navigation
+
+- [All 114 Surahs](https://quranpilot.com/surahs): Browse all 114 chapters of the Quran with Arabic text, meanings, and verse counts.
+- [All 30 Juz](https://quranpilot.com/juz): Read the Quran organized by its 30 traditional parts (Paras).
+- [English Quran Edition](https://quranpilot.com/quran-english-translation): Complete Quran with Saheeh International English translation.
+- [Urdu Quran Edition](https://quranpilot.com/ur): Complete Quran with Bayan-ul-Quran Urdu translation and Para navigation.
+- [Pashto Quran Edition](https://quranpilot.com/ps): Complete Quran with Pashto translation by Zakaria & Abulsalam.
+- [Persian Quran Edition](https://quranpilot.com/fa): Complete Quran with Persian translation.
+
+## Thematic Collections & Guides
+
+- [The 4 Quls](https://quranpilot.com/4-quls): Surah Al-Kafirun, Al-Ikhlas, Al-Falaq, and An-Nas with translations and audio.
+- [Surah Al-Kahf on Friday](https://quranpilot.com/surahs-to-read-on-friday): Friday reading companion for Surah 18.
+- [Surahs Before Sleeping](https://quranpilot.com/surahs-before-sleeping): Surah Al-Mulk (67) and As-Sajdah (32) night reading.
+- [The Seven Manzils](https://quranpilot.com/manzil): Traditional 7-stage weekly Quran reading partition.
+- [Short Surahs for Prayer](https://quranpilot.com/short-surahs-for-prayer): 11 short surahs commonly recited in Salah.
+
+## Learning & Practice
+
+- [Tajweed Rules](https://quranpilot.com/tajweed): Interactive rules for Ghunnah, Ikhfa, Idgham, Iqlab, Qalqalah, and Madd.
+- [Learning Plans](https://quranpilot.com/learning-plans): Structured daily reading and reflection plans.
+- [Quran in a Year](https://quranpilot.com/quran-in-year): 50-week systematic Quran completion program.
+- [About QuranPilot](https://quranpilot.com/about): Mission, content provenance, authentic sources, and accuracy commitments.
+- [Contact & Error Reporting](https://quranpilot.com/contact): Direct channel to report any textual, translation, or audio mistake.
+
+## Sitemaps & Technical Feeds
+
+- [Sitemap Index](https://quranpilot.com/sitemap.xml)
+- [Surahs Sitemap](https://quranpilot.com/sitemaps/surahs.xml)
+- [Content Sitemap](https://quranpilot.com/sitemaps/content.xml)
+- [Locales Sitemap](https://quranpilot.com/sitemaps/locales.xml)

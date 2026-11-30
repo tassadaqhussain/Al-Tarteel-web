@@ -26,6 +26,7 @@ import {
   DEFAULT_OG_IMAGE_PATH,
   organizationJsonLd,
   websiteJsonLd,
+  softwareApplicationJsonLd,
 } from '@/lib/seo';
 
 const amiri = Amiri({
@@ -191,7 +192,7 @@ export default async function RootLayout({
         />
       </head>
       <body className={`${amiri.variable} ${amiriQuran.variable} ${figtree.variable} ${fredoka.variable} antialiased min-h-screen font-sans bg-[var(--bg)] text-[var(--fg)]`}>
-        <JsonLd data={[websiteJsonLd(), organizationJsonLd()]} />
+        <JsonLd data={[websiteJsonLd(), organizationJsonLd(), softwareApplicationJsonLd()]} />
         <ThemeProvider>
           <AuthProvider>
             <AudioPlayerProvider>
