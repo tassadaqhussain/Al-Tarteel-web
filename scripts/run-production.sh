@@ -287,6 +287,16 @@ if [[ -f "${NGINX_FILTER}" ]] && command -v nginx >/dev/null 2>&1; then
   nginx -t >/dev/null 2>&1 && systemctl reload nginx >/dev/null 2>&1 || true
 fi
 
+if [[ -d "/var/www/quranpilot-static" ]]; then
+  log "Syncing robots.txt and llms.txt to /var/www/quranpilot-static"
+  if curl -fsS --max-time 5 "http://127.0.0.1:${WEB_PORT}/robots.txt" > /tmp/qp-robots-new.txt 2>/dev/null; then
+    cp /tmp/qp-robots-new.txt /var/www/quranpilot-static/robots.txt
+  fi
+  if [[ -f "${APP_DIR}/frontend/public/llms.txt" ]]; then
+    cp "${APP_DIR}/frontend/public/llms.txt" /var/www/quranpilot-static/llms.txt
+  fi
+fi
+
 PUBLIC_ORIGIN="${FRONTEND_URL:-https://${DOMAIN}}"
 
 if [[ -n "${INDEXNOW_KEY:-}" && "${SKIP_INDEXNOW:-0}" != "1" ]]; then
