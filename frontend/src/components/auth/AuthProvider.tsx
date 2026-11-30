@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 import { loginHref } from '@/lib/auth-redirect';
 import { useBookmarksStore } from '@/stores/bookmarksStore';
+import { useSettingsStore } from '@/stores/settingsStore';
 import { usersApi } from '@/lib/api';
 
 type PendingAction = {
@@ -40,19 +41,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     void (async () => {
       try {
-        const remote = await usersApi.bookmarks();
-        useBookmarksStore.getState().replaceFromServer(
-          remote.map((b) => ({
-            ayahId: b.ayahId,
-            surahNumber: b.surah.number,
-            surahName: b.surah.nameSimple,
-            ayahNumber: b.ayah.number,
-            textUthmani: b.ayah.textUthmani,
-            note: b.note ?? '',
-            color: 'gold' as const,
-            createdAt: new Date(b.createdAt).getTime(),
-          })),
-        );
+        const [remoteBookmarks, remoteLastRead] = await Promise.all([
+          usersApi.bookmarks().catch(() => null),
+          usersApi.lastRead().catch(() => null),
+        ]);
+        if (remoteBookmarks) {
+          useBookmarksStore.getState().replaceFromServer(
+            remoteBookmarks.map((b) => ({
+              ayahId: b.ayahId,
+              surahNumber: b.surah.number,
+              surahName: b.surah.nameSimple,
+              ayahNumber: b.ayah.number,
+              textUthmani: b.ayah.textUthmani,
+              note: b.note ?? '',
+              color: 'gold' as const,
+              createdAt: new Date(b.createdAt).getTime(),
+            })),
+          );
+        }
+        if (remoteLastRead?.lastReadSurah && remoteLastRead.lastReadAyahNumber) {
+          const currentLocal = useSettingsStore.getState().lastRead;
+          if (!currentLocal) {
+            useSettingsStore.getState().setLastRead({
+              surahNumber: remoteLastRead.lastReadSurah.number,
+              surahName: remoteLastRead.lastReadSurah.nameSimple,
+              surahNameArabic: remoteLastRead.lastReadSurah.nameArabic,
+              ayahNumber: remoteLastRead.lastReadAyahNumber,
+              page: remoteLastRead.lastReadPage ?? undefined,
+              timestamp: Date.now(),
+            });
+          }
+        }
       } catch {
         /* keep local until retry */
       }

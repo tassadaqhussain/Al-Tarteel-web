@@ -187,7 +187,9 @@ export function DailyMotivation({
     : goalCurrent >= goalTarget;
 
   const continueHref = lastRead
-    ? getSurahPath(lastRead.surahNumber)
+    ? (lastRead.ayahNumber
+        ? `${getSurahPath(lastRead.surahNumber)}#ayah-number-${lastRead.ayahNumber}`
+        : getSurahPath(lastRead.surahNumber))
     : getSurahPath(2);
   const continueLabel = lastRead
     ? `${getSurahMeta(lastRead.surahNumber, lastRead.surahName).nameSimple} — ${lastRead.surahNumber}:${lastRead.ayahNumber}`

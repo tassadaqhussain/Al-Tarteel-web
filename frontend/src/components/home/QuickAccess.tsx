@@ -41,7 +41,11 @@ export function QuickAccess() {
       {lastRead && (
         <div className="mb-8">
           <Link
-            href={getSurahPath(lastRead.surahNumber)}
+            href={
+              lastRead.ayahNumber
+                ? `${getSurahPath(lastRead.surahNumber)}#ayah-number-${lastRead.ayahNumber}`
+                : getSurahPath(lastRead.surahNumber)
+            }
             className="group relative flex items-center justify-between overflow-hidden rounded-2xl border border-gold-500/20 bg-gradient-to-r from-emerald-900/40 to-emerald-900/10 px-6 py-5 backdrop-blur-sm transition-all duration-300 hover:border-gold-500/40 hover:from-emerald-900/60"
           >
             {/* Background glow */}

@@ -90,7 +90,11 @@ export function MobileNav({
           {lastRead && (
             <div className="mx-4 mt-4 sm:mx-7 sm:mt-5">
               <Link
-                href={getSurahPath(lastRead.surahNumber)}
+                href={
+                  lastRead.ayahNumber
+                    ? `${getSurahPath(lastRead.surahNumber)}#ayah-number-${lastRead.ayahNumber}`
+                    : getSurahPath(lastRead.surahNumber)
+                }
                 onClick={() => onOpenChange(false)}
                 className="group flex items-center justify-between rounded-xl border border-line bg-surface-2 px-4 py-3 transition hover:border-[var(--accent)]"
               >

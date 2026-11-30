@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { AyahBlock } from '@/components/reader/AyahBlock';
-import { quranApi, type AyahWithRelations } from '@/lib/api';
+import { quranApi, usersApi, type AyahWithRelations } from '@/lib/api';
 import { useAudioStore } from '@/stores/audioStore';
 import { useSettingsStore } from '@/stores/settingsStore';
+import { useAuthStore } from '@/stores/authStore';
 import { useDailyMotivationStore } from '@/stores/dailyMotivationStore';
 import { cn } from '@/lib/utils';
 
@@ -127,14 +128,18 @@ export function SurahAyahFeed({
     if (nextPage <= 1) params.delete('page');
     else params.set('page', String(nextPage));
     const qs = params.toString();
-    const href = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    const href = `${window.location.pathname}${qs ? `?${qs}` : ''}${hash || ''}`;
     window.history.replaceState(window.history.state, '', href);
   }, []);
 
   const loadPage = useCallback(
     async (targetPage: number) => {
-      if (loadingRef.current) return false;
       if (targetPage <= pageRef.current || targetPage > totalPages) return false;
+      if (loadingRef.current) {
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        return loadPage(targetPage);
+      }
 
       loadingRef.current = true;
       setLoading(true);
@@ -161,6 +166,9 @@ export function SurahAyahFeed({
           pageRef.current = p;
           setPage(p);
           syncUrlPage(p);
+        }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('quranpilot:ayah-mounted'));
         }
         return true;
       } catch {
@@ -215,47 +223,169 @@ export function SurahAyahFeed({
     if (targetPage > pageRef.current) void loadPage(targetPage);
   }, [current?.ayahId, current?.ayahNumber, current?.surahNumber, isPlaying, loadPage, surahNumber]);
 
+  // Check URL hash on mount or hashchange, and load up to the required page
+  useEffect(() => {
+    const checkHashAndLoad = () => {
+      if (typeof window === 'undefined') return;
+      const hash = window.location.hash;
+      const match = /^#ayah-(?:number-)?(\d+)$/.exec(hash);
+      if (!match) return;
+      const ayahNum = parseInt(match[1], 10);
+      if (!Number.isFinite(ayahNum) || ayahNum < 1) return;
+      const targetPage = Math.floor((ayahNum - 1) / SURAH_PAGE_SIZE) + 1;
+      if (targetPage > pageRef.current && targetPage <= totalPages) {
+        void loadPage(targetPage);
+      }
+    };
+
+    checkHashAndLoad();
+    window.addEventListener('hashchange', checkHashAndLoad);
+    window.addEventListener('popstate', checkHashAndLoad);
+    return () => {
+      window.removeEventListener('hashchange', checkHashAndLoad);
+      window.removeEventListener('popstate', checkHashAndLoad);
+    };
+  }, [loadPage, totalPages]);
+
   useEffect(() => {
     const onEnsure = (event: Event) => {
-      const detail = (event as CustomEvent<{ surahNumber: number; ayahNumber: number }>).detail;
-      if (!detail || detail.surahNumber !== surahNumber) return;
+      const detail = (event as CustomEvent<{ surahNumber?: number; ayahNumber: number }>).detail;
+      if (!detail) return;
+      if (detail.surahNumber && detail.surahNumber !== surahNumber) return;
       const targetPage = Math.floor((detail.ayahNumber - 1) / SURAH_PAGE_SIZE) + 1;
-      if (targetPage > pageRef.current) void loadPage(targetPage);
+      if (targetPage > pageRef.current && targetPage <= totalPages) {
+        void loadPage(targetPage);
+      }
     };
     window.addEventListener('quranpilot:ensure-ayah', onEnsure);
     return () => window.removeEventListener('quranpilot:ensure-ayah', onEnsure);
-  }, [loadPage, surahNumber]);
+  }, [loadPage, surahNumber, totalPages]);
 
-  // Credit unique visible ayahs toward today's reading goal (calm, no UI noise).
+  // Reading progress tracking:
+  // - Verse must stay >= 50% visible for 2s before qualifying.
+  // - Backend DB save is throttled to at most once every 6s, plus flushed on visibilitychange/pagehide.
+  const pendingSaveRef = useRef<{
+    ayahId: number;
+    surahNumber: number;
+    ayahNumber: number;
+    page: number;
+  } | null>(null);
+  const lastSavedAtRef = useRef<number>(0);
+  const saveThrottleTimerRef = useRef<number | null>(null);
+
+  const flushReadingProgress = useCallback(() => {
+    if (saveThrottleTimerRef.current) {
+      window.clearTimeout(saveThrottleTimerRef.current);
+      saveThrottleTimerRef.current = null;
+    }
+    const pending = pendingSaveRef.current;
+    if (!pending) return;
+    pendingSaveRef.current = null;
+    lastSavedAtRef.current = Date.now();
+    if (useAuthStore.getState().isAuthenticated) {
+      void usersApi.recordReading(pending).catch(() => {});
+    }
+  }, []);
+
+  const queueReadingProgress = useCallback(
+    (item: { ayahId: number; surahNumber: number; ayahNumber: number; page: number }) => {
+      pendingSaveRef.current = item;
+      const elapsed = Date.now() - lastSavedAtRef.current;
+      if (elapsed >= 6000) {
+        flushReadingProgress();
+      } else if (!saveThrottleTimerRef.current) {
+        saveThrottleTimerRef.current = window.setTimeout(
+          () => {
+            saveThrottleTimerRef.current = null;
+            flushReadingProgress();
+          },
+          6000 - elapsed,
+        );
+      }
+    },
+    [flushReadingProgress],
+  );
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushReadingProgress();
+      }
+    };
+    const onPageHide = () => {
+      flushReadingProgress();
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('beforeunload', onPageHide);
+
+    return () => {
+      flushReadingProgress();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('beforeunload', onPageHide);
+    };
+  }, [flushReadingProgress]);
+
+  // Credit unique visible ayahs toward today's reading goal and update reading progress.
   useEffect(() => {
     const root = feedRef.current;
     if (!root) return;
 
     const recordAyahView = useDailyMotivationStore.getState().recordAyahView;
     const setLastRead = useSettingsStore.getState().setLastRead;
+    const dwellTimers = new Map<number, number>();
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting || entry.intersectionRatio < 0.45) continue;
           const el = entry.target as HTMLElement;
           const num = Number(el.dataset.ayahNumber);
+          const ayahId = Number(el.dataset.ayahId);
           if (!Number.isFinite(num) || num < 1) continue;
-          recordAyahView(surahNumber, num);
-          setLastRead({
-            surahNumber,
-            surahName,
-            ayahNumber: num,
-            timestamp: Date.now(),
-          });
+
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+            if (!dwellTimers.has(num)) {
+              const timer = window.setTimeout(() => {
+                dwellTimers.delete(num);
+                recordAyahView(surahNumber, num);
+                setLastRead({
+                  surahNumber,
+                  surahName,
+                  ayahNumber: num,
+                  timestamp: Date.now(),
+                });
+                if (Number.isFinite(ayahId) && ayahId > 0) {
+                  queueReadingProgress({
+                    ayahId,
+                    surahNumber,
+                    ayahNumber: num,
+                    page: pageRef.current,
+                  });
+                }
+              }, 2000);
+              dwellTimers.set(num, timer);
+            }
+          } else {
+            const existing = dwellTimers.get(num);
+            if (existing) {
+              window.clearTimeout(existing);
+              dwellTimers.delete(num);
+            }
+          }
         }
       },
-      { threshold: [0.45], rootMargin: '-10% 0px -25% 0px' },
+      { threshold: [0.5], rootMargin: '-10% 0px -25% 0px' },
     );
 
     root.querySelectorAll<HTMLElement>('[data-ayah-number]').forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [ayahs, surahName, surahNumber]);
+    return () => {
+      dwellTimers.forEach((timer) => window.clearTimeout(timer));
+      dwellTimers.clear();
+      observer.disconnect();
+    };
+  }, [ayahs, queueReadingProgress, surahName, surahNumber]);
 
   return (
     <>

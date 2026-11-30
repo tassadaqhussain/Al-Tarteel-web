@@ -100,7 +100,11 @@ function MyQuranContent() {
               <h2 className="mb-4 text-xl font-bold text-ink">My Reading Bookmark</h2>
               {lastRead ? (
                 <Link
-                  href={getSurahPath(lastRead.surahNumber)}
+                  href={
+                    lastRead.ayahNumber
+                      ? `${getSurahPath(lastRead.surahNumber)}#ayah-number-${lastRead.ayahNumber}`
+                      : getSurahPath(lastRead.surahNumber)
+                  }
                   className="group flex items-center justify-between rounded-2xl border border-line bg-surface px-5 py-5 transition hover:border-[var(--accent)]"
                 >
                   <div>

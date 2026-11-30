@@ -29,15 +29,28 @@ export function ReadingTracker({
   const addMinutes = useDailyMotivationStore((s) => s.addMinutes);
 
   useEffect(() => {
+    const existing = useSettingsStore.getState().lastRead;
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    const match = /^#ayah-(?:number-)?(\d+)$/.exec(hash);
+    const hashAyah = match ? parseInt(match[1], 10) : null;
+
+    // Do not overwrite a further reading position or target hash ayah on page open
+    const targetAyah =
+      hashAyah && Number.isFinite(hashAyah) && hashAyah > 0
+        ? hashAyah
+        : existing?.surahNumber === surahNumber && existing.ayahNumber > firstAyahNumber
+          ? existing.ayahNumber
+          : firstAyahNumber;
+
     setLastRead({
       surahNumber,
       surahName,
       surahNameArabic: getSurahArabicName(surahNumber, surahNameArabic),
-      ayahNumber: firstAyahNumber,
+      ayahNumber: targetAyah,
       timestamp: Date.now(),
     });
     addRecentSurah(surahNumber);
-    recordAyahView(surahNumber, firstAyahNumber);
+    recordAyahView(surahNumber, targetAyah);
   }, [
     surahNumber,
     surahName,

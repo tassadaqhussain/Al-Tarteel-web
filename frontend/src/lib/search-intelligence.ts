@@ -20,22 +20,80 @@ export interface SearchSuggestion {
   score: number;
 }
 
-/** Common misspellings / alternate spellings → canonical search term */
+/** Common misspellings / romanizations / Arabic → canonical English search term */
 const TOPIC_ALIASES: Record<string, string[]> = {
-  patience: ['sabr', 'patient', 'perseverance'],
-  sabr: ['patience', 'patient'],
-  guidance: ['huda', 'hudan', 'guide', 'guided'],
-  mercy: ['rahma', 'rahmah', 'compassionate'],
-  gratitude: ['shukr', 'thankful', 'thanks'],
-  forgiveness: ['maghfirah', 'forgive', 'repent', 'tawbah'],
-  paradise: ['jannah', 'heaven', 'garden'],
-  hell: ['jahannam', 'fire', 'hellfire'],
-  prayer: ['salah', 'salat', 'worship'],
-  charity: ['zakat', 'sadaqah', 'sadaqa'],
-  faith: ['iman', 'believe', 'believers'],
-  knowledge: ['ilm', 'wisdom', 'learn'],
+  messenger: ['messengers', 'rasool', 'rasul', 'rasulullah', 'رسول', 'الرسل', 'رسل'],
+  rasool: ['messenger', 'messengers', 'rasul', 'رسول'],
+  rasul: ['messenger', 'messengers', 'rasool', 'رسول'],
+  prophet: ['prophets', 'nabi', 'نبي', 'النبي'],
+  patience: ['sabr', 'patient', 'perseverance', 'صبر'],
+  sabr: ['patience', 'patient', 'صبر'],
+  guidance: ['huda', 'hudan', 'guide', 'guided', 'هدى'],
+  mercy: ['rahma', 'rahmah', 'compassionate', 'rahman', 'رحمة', 'الرحمن'],
+  gratitude: ['shukr', 'thankful', 'thanks', 'شكر'],
+  forgiveness: ['maghfirah', 'forgive', 'repent', 'tawbah', 'توبة'],
+  paradise: ['jannah', 'heaven', 'garden', 'جنة'],
+  hell: ['jahannam', 'fire', 'hellfire', 'جهنم'],
+  prayer: ['salah', 'salat', 'worship', 'صلاة'],
+  charity: ['zakat', 'sadaqah', 'sadaqa', 'زكاة'],
+  faith: ['iman', 'believe', 'believers', 'ايمان'],
+  knowledge: ['ilm', 'wisdom', 'learn', 'علم'],
+  quran: ['koran', 'القران', 'القرآن'],
+  allah: ['god', 'الله'],
   'ayat al-kursi': ['ayatalkursi', 'kursi', 'throne verse', '2:255'],
   kursi: ['ayat al-kursi', 'ayatalkursi', 'throne'],
+  orphan: ['orphans', 'yateem', 'yatim', 'yatama', 'يتيم', 'یتیم'],
+  provision: ['sustenance', 'rizq', 'rizk', 'رزق'],
+  righteous: ['taqwa', 'takwa', 'muttaqin', 'muttaqeen', 'piety', 'تقوى'],
+  trust: ['tawakkul', 'tawakul', 'rely', 'توكل'],
+  supplicate: ['dua', 'duaa', 'call upon', 'دعاء'],
+  strive: ['jihad', 'جهاد'],
+  associate: ['shirk', 'mushrik', 'mushrikeen', 'شرك'],
+  disbelieve: ['kufr', 'kafir', 'kafireen', 'kuffar', 'كفر'],
+  hypocrite: ['munafiq', 'munafiqeen', 'munafiqun', 'nifaq', 'نفاق'],
+  lawful: ['halal', 'حلال'],
+  forbidden: ['haram', 'haraam', 'prohibited', 'حرام'],
+  usury: ['riba', 'interest', 'sood', 'ربا'],
+  marriage: ['nikah', 'nikaah', 'marry', 'نكاح'],
+  divorce: ['talaq', 'talaaq', 'طلاق'],
+  fasting: ['sawm', 'siyam', 'siyaam', 'roza', 'صوم'],
+  pilgrimage: ['hajj', 'حج'],
+  ablution: ['wudu', 'wudhu', 'وضوء'],
+  angel: ['angels', 'malaika', 'malaikah', 'farishta', 'ملائكة'],
+  satan: ['shaytan', 'shaitan', 'iblis', 'devil', 'شيطان'],
+  resurrection: ['qiyamah', 'qiyamat', 'hereafter', 'akhirah', 'akhirat', 'قيامة'],
+  justice: ['adl', 'insaf', 'insaaf', 'just', 'عدل'],
+  wrongdoing: ['zulm', 'dhulm', 'oppression', 'ظلم'],
+  trial: ['fitnah', 'fitna', 'test', 'فتنة'],
+  praise: ['hamd', 'alhamdulillah', 'حمد'],
+  glorify: ['tasbih', 'subhanallah', 'تسبيح'],
+  remembrance: ['dhikr', 'zikr', 'remember', 'ذكر'],
+  mosque: ['masjid', 'مسجد'],
+  parents: ['walidain', 'waldain', 'mother', 'father', 'والدين'],
+  light: ['noor', 'nur', 'نور'],
+  wisdom: ['hikmah', 'hikmat', 'wise', 'حكمة'],
+  namaz: ['prayer', 'salah', 'salat'],
+  yateem: ['orphan', 'orphans'],
+  yatim: ['orphan', 'orphans'],
+  rizq: ['provision', 'sustenance'],
+  taqwa: ['righteous', 'piety', 'fear allah'],
+  tawakkul: ['trust', 'rely'],
+  dua: ['supplicate', 'call'],
+  halal: ['lawful', 'permitted'],
+  haram: ['forbidden', 'unlawful'],
+  riba: ['usury', 'interest'],
+  nikah: ['marriage', 'marry'],
+  talaq: ['divorce'],
+  sawm: ['fasting', 'fast'],
+  roza: ['fasting', 'fast'],
+  hajj: ['pilgrimage'],
+  shaytan: ['satan', 'devil'],
+  shaitan: ['satan', 'devil'],
+  qiyamah: ['resurrection', 'day of judgment'],
+  akhirah: ['hereafter'],
+  zulm: ['wrongdoing', 'oppression'],
+  dhikr: ['remembrance', 'remember'],
+  zikr: ['remembrance', 'remember'],
 };
 
 /** Surah number → alternate names people type */
@@ -327,13 +385,18 @@ export function expandSearchVariants(query: string): string[] {
   if (c.bestSurah) variants.add(c.bestSurah.nameSimple);
 
   const n = normalizeSearchText(query);
+  const tokens = n.split(/\s+/).filter(Boolean);
   for (const [canonical, aliases] of Object.entries(TOPIC_ALIASES)) {
     const all = [canonical, ...aliases];
-    if (all.some((a) => similarity(n, a) >= 0.6)) {
+    const hit =
+      all.some((a) => similarity(n, a) >= 0.6) ||
+      tokens.some((tok) => all.some((a) => similarity(tok, a) >= 0.72));
+    if (hit) {
       variants.add(canonical);
-      aliases.slice(0, 2).forEach((a) => variants.add(a));
+      // Prefer English canonical first, then romanizations / Arabic
+      aliases.forEach((a) => variants.add(a));
     }
   }
 
-  return [...variants].filter(Boolean).slice(0, 5);
+  return [...variants].filter(Boolean).slice(0, 8);
 }

@@ -151,7 +151,11 @@ export function HeroContent() {
             </div>
 
             <Link
-              href={getSurahPath(surahNumber)}
+              href={
+                showContinue && lastRead?.ayahNumber
+                  ? `${getSurahPath(surahNumber)}#ayah-number-${currentAyah}`
+                  : getSurahPath(surahNumber)
+              }
               onClick={() => trackContinueReadingClick(surahNumber, currentAyah)}
               className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-contrast)] transition hover:opacity-90"
             >

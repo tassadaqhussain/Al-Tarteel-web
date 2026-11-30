@@ -907,7 +907,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
             : undefined
         }
         className={cn(
-          'group relative transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
+          'group relative transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] scroll-mt-28 sm:scroll-mt-32',
           readerViewMode === 'verse' &&
             'rounded-2xl border border-line bg-surface p-4 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-6 sm:py-6',
           readerViewMode === 'arabic' && 'inline',
@@ -923,7 +923,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
       >
         <span
           id={`ayah-number-${ayah.number}`}
-          className="scroll-mt-36"
+          className="block scroll-mt-28 sm:scroll-mt-32"
           aria-hidden
         />
         {pinned && versePinned && readerViewMode !== 'arabic' && (
