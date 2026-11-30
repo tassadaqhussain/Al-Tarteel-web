@@ -87,6 +87,11 @@ export default async function SurahsPage() {
                   Persian
                 </Link>{' '}
                 translation hubs.
+                {' '}Need help sounding out Arabic?{' '}
+                <Link href="/quran-transliteration" className="font-bold text-brand hover:underline">
+                  Use Quran transliteration
+                </Link>
+                .
               </p>
             </div>
 
