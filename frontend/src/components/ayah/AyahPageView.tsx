@@ -19,7 +19,6 @@ import {
   localePath,
   type ContentLocale,
 } from '@/lib/i18n/content-locales';
-import { LOCALE_TEXT_TRANSLATION_SLUG } from '@/lib/i18n/locale-translation-slugs';
 import { getSurahLocalizedName } from '@/lib/i18n/surah-localized-names';
 import {
   FAMOUS_AYAHS,
@@ -148,10 +147,9 @@ export async function renderAyahPage({
   const ayahCount = getSurahAyahCount(surahNumber);
   if (ayahNumber < 1 || ayahNumber > ayahCount) notFound();
 
-  const defaultTranslations =
-    activeLocale === 'en' && !trans
-      ? `${LOCALE_TEXT_TRANSLATION_SLUG.en},${LOCALE_TEXT_TRANSLATION_SLUG.ur}`
-      : localeConfig(activeLocale).translationSlug;
+  // Keep the reader payload scoped to the selected language. Extra
+  // translations can be requested explicitly through the translation control.
+  const defaultTranslations = localeConfig(activeLocale).translationSlug;
 
   const effectiveTranslations = resolveTranslations({
     cookieValue: undefined,
@@ -216,6 +214,10 @@ export async function renderAyahPage({
     ...baseAyah,
     words: baseAyah.words?.length ? baseAyah.words : serverWords,
   };
+  // Word data is already rendered by the server for crawlable word-by-word
+  // content. Do not serialize every word into the interactive client reader;
+  // it fetches the active locale's words only when that control is opened.
+  const ayahForReader = { ...ayah, words: [] };
 
   const tafsirs = fetchedAyah ? await quranApi.tafsir(ayah.id).catch(() => []) : [];
 
@@ -380,7 +382,7 @@ export async function renderAyahPage({
 
         <div className="mt-8">
           <AyahBlock
-            ayah={ayah}
+            ayah={ayahForReader}
             surahNumber={surahNumber}
             surahName={meta.nameSimple}
             hasTranslations={Boolean(ayah.translations?.length)}

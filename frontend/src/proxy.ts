@@ -6,6 +6,27 @@ import { parseAyahNumber } from '@/lib/surah-pagination';
 const MIN_SERVER_ACTION_ID_LENGTH = 40;
 const CANONICAL_HOST = 'quranpilot.com';
 const WWW_HOST = 'www.quranpilot.com';
+const PRIVATE_ROUTE_ROOTS = new Set([
+  'admin',
+  'api',
+  'bookmarks',
+  'donate',
+  'forgot-password',
+  'login',
+  'my-quran',
+  'profile',
+  'register',
+  'reset-password',
+  'settings',
+]);
+
+function isCacheablePublicPage(pathname: string): boolean {
+  const segments = pathname.split('/').filter(Boolean);
+  const root = ['ur', 'ps', 'fa'].includes(segments[0]) ? segments[1] : segments[0];
+  // Search result pages are high-cardinality and intentionally noindex; cache
+  // the durable public content, not arbitrary queries.
+  return !PRIVATE_ROUTE_ROOTS.has(root || '') && root !== 'search';
+}
 
 function canonicalOriginRedirect(request: NextRequest, pathname: string): NextResponse {
   const search = request.nextUrl.search || '';
@@ -101,11 +122,18 @@ export function proxy(request: NextRequest) {
     request: { headers: requestHeaders },
   });
 
-  if (pathname === '/search') {
+  if (pathname === '/search' || /^\/(ur|ps|fa)\/search$/.test(pathname)) {
     const q = searchParams.get('q')?.trim();
     if (q) {
       response.headers.set('X-Robots-Tag', 'noindex, follow');
     }
+  }
+
+  if ((request.method === 'GET' || request.method === 'HEAD') && isCacheablePublicPage(pathname)) {
+    response.headers.set(
+      'Cache-Control',
+      'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
+    );
   }
 
   return response;
