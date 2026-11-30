@@ -1,6 +1,6 @@
 import type { ContentLocale } from '@/lib/i18n/content-locales';
 
-export type TranslationHubId = 'english' | 'urdu' | 'pashto';
+export type TranslationHubId = 'english' | 'urdu' | 'pashto' | 'persian';
 
 export type TranslationHubConfig = {
   id: TranslationHubId;
@@ -53,6 +53,7 @@ export const TRANSLATION_HUBS: Record<TranslationHubId, TranslationHubConfig> = 
     relatedLinks: [
       { label: 'Quran Urdu translation hub', href: '/quran-urdu-translation' },
       { label: 'Quran Pashto translation hub', href: '/quran-pashto-translation' },
+      { label: 'Quran Persian translation hub', href: '/quran-persian-translation', hrefLang: 'fa' },
       { label: 'Full surah directory', href: '/surahs' },
       { label: 'Learning plans', href: '/learning-plans' },
     ],
@@ -92,6 +93,7 @@ export const TRANSLATION_HUBS: Record<TranslationHubId, TranslationHubConfig> = 
       { label: 'اردو قرآن ہوم', href: '/ur', hrefLang: 'ur' },
       { label: 'English translation hub', href: '/quran-english-translation', hrefLang: 'en' },
       { label: 'Pashto translation hub', href: '/quran-pashto-translation', hrefLang: 'ps' },
+      { label: 'Persian translation hub', href: '/quran-persian-translation', hrefLang: 'fa' },
       { label: 'Learning plans', href: '/learning-plans' },
     ],
   },
@@ -130,7 +132,46 @@ export const TRANSLATION_HUBS: Record<TranslationHubId, TranslationHubConfig> = 
       { label: 'پښتو قرآن کریم', href: '/ps', hrefLang: 'ps' },
       { label: 'English translation hub', href: '/quran-english-translation', hrefLang: 'en' },
       { label: 'Urdu translation hub', href: '/quran-urdu-translation', hrefLang: 'ur' },
+      { label: 'Persian translation hub', href: '/quran-persian-translation', hrefLang: 'fa' },
       { label: 'Learning plans', href: '/learning-plans' },
+    ],
+  },
+
+  persian: {
+    id: 'persian',
+    path: '/quran-persian-translation',
+    locale: 'fa',
+    title: 'ترجمه فارسی قرآن – همه ۱۱۴ سوره را آنلاین بخوانید',
+    metaDescription:
+      'قرآن کریم را با ترجمه فارسی آنلاین بخوانید. همه ۱۱۴ سوره با متن عربی عثمانی، ترجمه فارسی و صوت آیه به آیه در QuranPilot.',
+    keywords: [
+      'ترجمه فارسی قرآن',
+      'قرآن فارسی',
+      'قرآن با ترجمه فارسی',
+      'خواندن قرآن آنلاین فارسی',
+      'Quran Persian translation',
+    ],
+    h1: 'ترجمه فارسی قرآن',
+    intro:
+      'قرآن کریم را با ترجمه فارسی در QuranPilot بخوانید. هر سوره صفحه‌ای مستقل با متن عربی عثمانی و ترجمه فارسی دارد تا خواندن و جست‌وجوی قرآن ساده و در دسترس باشد.',
+    body: [
+      'همه ۱۱۴ سوره را از فهرست زیر باز کنید. در هر صفحه متن عربی، ترجمه فارسی، تلاوت آیه به آیه و ابزارهای مطالعه مانند معنی واژه‌ها و نشانک‌ها در دسترس است.',
+      'برای خواندن روزانه می‌توانید از جزءها، برنامه‌های یادگیری و سوره‌های پرخواننده مانند یس، کهف و ملک استفاده کنید. صفحه اصلی فارسی نیز مسیرهای بیشتری برای مطالعه قرآن دارد.',
+    ],
+    featuresHeading: 'در هر صفحه سوره فارسی',
+    features: [
+      'متن عربی عثمانی با شماره آیه',
+      'ترجمه فارسی در کنار هر آیه',
+      'تلاوت آیه به آیه از قاریان منتخب',
+      'معنی واژه‌ها، نشانک‌ها و پیگیری مطالعه',
+    ],
+    surahIndexHeading: 'همه ۱۱۴ سوره با ترجمه فارسی',
+    relatedHeading: 'صفحه‌های مرتبط',
+    relatedLinks: [
+      { label: 'صفحه اصلی قرآن فارسی', href: '/fa', hrefLang: 'fa' },
+      { label: 'English translation hub', href: '/quran-english-translation', hrefLang: 'en' },
+      { label: 'Urdu translation hub', href: '/quran-urdu-translation', hrefLang: 'ur' },
+      { label: 'Pashto translation hub', href: '/quran-pashto-translation', hrefLang: 'ps' },
     ],
   },
 };

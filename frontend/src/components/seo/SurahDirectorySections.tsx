@@ -129,7 +129,7 @@ export function SurahDirectorySections({ surahs }: { surahs: Surah[] }) {
           Quran translations
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-2">
-          Read the Quran in English, Urdu, or Pashto — each language has a dedicated hub with all 114 surah pages
+          Read the Quran in English, Urdu, Pashto, or Persian — each language has a dedicated hub with all 114 surah pages
           server-rendered in that translation.
         </p>
         <ul className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
@@ -146,6 +146,11 @@ export function SurahDirectorySections({ surahs }: { surahs: Surah[] }) {
           <li>
             <Link href="/quran-pashto-translation" hrefLang="ps" className="text-brand hover:underline">
               Pashto translation
+            </Link>
+          </li>
+          <li>
+            <Link href="/quran-persian-translation" hrefLang="fa" className="text-brand hover:underline">
+              Persian translation
             </Link>
           </li>
         </ul>

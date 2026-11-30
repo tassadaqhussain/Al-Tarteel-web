@@ -163,6 +163,14 @@ export function LocaleHome({ locale }: { locale: PrefixedLocale }) {
               — English URL index for all 114 surahs in Pashto.
             </p>
           ) : null}
+          {locale === 'fa' ? (
+            <p className="mt-3 text-sm text-ink-2">
+              <Link href="/quran-persian-translation" className="font-medium text-brand hover:underline">
+                صفحه ترجمه فارسی قرآن
+              </Link>{' '}
+              — فهرست کامل ۱۱۴ سوره با ترجمه فارسی.
+            </p>
+          ) : null}
         </nav>
       </main>
 

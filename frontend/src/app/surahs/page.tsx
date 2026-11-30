@@ -81,6 +81,10 @@ export default async function SurahsPage() {
                 , and{' '}
                 <Link href="/quran-pashto-translation" hrefLang="ps" className="font-bold text-brand hover:underline">
                   Pashto
+                </Link>
+                , and{' '}
+                <Link href="/quran-persian-translation" hrefLang="fa" className="font-bold text-brand hover:underline">
+                  Persian
                 </Link>{' '}
                 translation hubs.
               </p>

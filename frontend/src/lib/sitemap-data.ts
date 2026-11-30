@@ -121,6 +121,7 @@ function coreEntries(): SitemapEntry[] {
     { url: `${SITE_URL}/quran-english-translation`, changeFrequency: 'weekly', priority: 0.92 },
     { url: `${SITE_URL}/quran-urdu-translation`, changeFrequency: 'weekly', priority: 0.92 },
     { url: `${SITE_URL}/quran-pashto-translation`, changeFrequency: 'weekly', priority: 0.92 },
+    { url: `${SITE_URL}/quran-persian-translation`, changeFrequency: 'weekly', priority: 0.92 },
     { url: `${SITE_URL}/articles`, changeFrequency: 'monthly', priority: 0.75 },
     { url: `${SITE_URL}/learning-plans`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/quran-in-year`, changeFrequency: 'monthly', priority: 0.65 },

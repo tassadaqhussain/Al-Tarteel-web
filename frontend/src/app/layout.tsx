@@ -180,7 +180,7 @@ export default async function RootLayout({
               "'feedback','about','contact','sources','privacy','terms','reciters','articles','hifz','tajweed'," +
               "'learning-plans','quran-in-year','reading-goal','4-quls','manzil','short-surahs-for-prayer'," +
               "'surahs-before-sleeping','surahs-to-read-on-friday'," +
-              "'quran-english-translation','quran-urdu-translation','quran-pashto-translation'," +
+              "'quran-english-translation','quran-urdu-translation','quran-pashto-translation','quran-persian-translation'," +
               "'login','register','forgot-password','reset-password','admin','ur','ps','fa'];" +
               "if(p.indexOf('/surah/')===0||p.indexOf('/juz/')===0||" +
               "(seg.length===1&&known.indexOf(seg[0])<0&&seg[0].indexOf('.')<0))e='default';" +
