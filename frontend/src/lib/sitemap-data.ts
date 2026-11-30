@@ -136,6 +136,21 @@ function coreEntries(): SitemapEntry[] {
       priority: 0.55,
       alternates: buildAlternates('/contact'),
     },
+    {
+      url: `${SITE_URL}/sources`,
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+    {
+      url: `${SITE_URL}/privacy`,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/terms`,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
     ...Array.from({ length: 30 }, (_, i) => ({
       url: `${SITE_URL}/juz/${i + 1}`,
       dateKey: `juz:${i + 1}`,

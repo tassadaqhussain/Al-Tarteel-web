@@ -10,20 +10,39 @@ export default function robots(): MetadataRoute.Robots {
     '/*?returnUrl=',
   ];
 
+  const allowAiTraining = process.env.ALLOW_AI_TRAINING === 'true';
+
+  const rules: MetadataRoute.Robots['rules'] = [
+    {
+      userAgent: '*',
+      allow: '/',
+      disallow: commonDisallow,
+    },
+    // Explicitly allow legitimate search & answer engine citation crawlers
+    {
+      userAgent: [
+        'Googlebot',
+        'Bingbot',
+        'OAI-SearchBot',
+        'ChatGPT-User',
+        'PerplexityBot',
+        'Claude-SearchBot',
+      ],
+      allow: '/',
+      disallow: commonDisallow,
+    },
+  ];
+
+  // Distinguish AI training scrapers from search indexers (configurable via ALLOW_AI_TRAINING)
+  if (!allowAiTraining) {
+    rules.push({
+      userAgent: ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'],
+      disallow: ['/'],
+    });
+  }
+
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: commonDisallow,
-      },
-      // Explicitly allow AI search and citation crawlers to index public educational content
-      {
-        userAgent: ['OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Bingbot', 'Googlebot'],
-        allow: '/',
-        disallow: commonDisallow,
-      },
-    ],
+    rules,
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

@@ -38,9 +38,14 @@ for (let number = 1; number <= 114; number++) {
     collected.push(...result);
     for (const locale of ['en', 'ur', 'ps', 'fa']) {
       const meta = seo.surahSeo(number, { ayahCount: count, page, locale }).metadata;
-      assert.equal(meta.robots.index, true);
-      assert.equal(meta.robots.googleBot.index, true);
-      assert.equal(meta.alternates.canonical, meta.alternates.languages[locale]);
+      assert.equal(meta.robots.index, page === 1, `surah ${number}, page ${page}: index`);
+      assert.equal(meta.robots.googleBot.index, page === 1, `surah ${number}, page ${page}: googleBot.index`);
+      assert.equal(meta.robots.follow, true, `surah ${number}, page ${page}: follow`);
+      if (page === 1) {
+        assert.equal(meta.alternates.canonical, meta.alternates.languages[locale]);
+      } else {
+        assert.equal(meta.alternates.languages, undefined, `page ${page} should not emit hreflang alternates`);
+      }
       assert.equal(new URL(meta.alternates.canonical).search, page > 1 ? `?page=${page}` : '');
     }
     slices++;
@@ -60,7 +65,7 @@ for (const locale of ['ur', 'ps', 'fa']) {
   assert.ok(!seo.ayahSeo(2, 255, { locale }).metadata.description.startsWith('Read '));
 }
 const activeNames = sitemap.activeSitemapNames();
-assert.ok(activeNames.includes('core') && activeNames.includes('surahs') && activeNames.includes('ayahs-1'));
+assert.ok(activeNames.includes('core') && activeNames.includes('surahs') && activeNames.includes('ayahs-en-1'));
 const entries = activeNames.flatMap(sitemap.sitemapEntries);
 assert.equal(new Set(entries.map((e) => e.url)).size, entries.length);
 assert.ok(entries.some((e) => e.url === `${seo.SITE_URL}/al-baqarah/255`));
@@ -68,18 +73,29 @@ for (const name of activeNames) {
   const chunk = sitemap.sitemapEntries(name);
   assert.ok(chunk.length > 0 && chunk.length <= 5000, `${name}: ${chunk.length} URLs (must be 1..5000)`);
 }
+assert.equal(seo.isVersePageIndexed('en'), true);
+assert.equal(seo.isVersePageIndexed('ur'), true);
+assert.equal(seo.isVersePageIndexed('ps'), false);
+assert.equal(seo.isVersePageIndexed('fa'), false);
 for (const locale of ['ur', 'ps', 'fa']) {
-  assert.equal(seo.isVersePageIndexed(locale), false);
   assert.ok(entries.some((e) => e.url === `${seo.SITE_URL}/${locale}/al-baqarah`));
-  assert.ok(!entries.some((e) => e.url === `${seo.SITE_URL}/${locale}/al-baqarah/255`));
+  // 2:255 is a featured ayah, so it is in sitemap for all locales
+  assert.ok(entries.some((e) => e.url === `${seo.SITE_URL}/${locale}/al-baqarah/255`));
+  // A non-featured ayah like 12:24 is only in en and ur sitemaps
+  if (locale === 'ps' || locale === 'fa') {
+    assert.ok(!entries.some((e) => e.url === `${seo.SITE_URL}/${locale}/yusuf/24`));
+  }
 }
 const rendered = xml.renderUrlset(entries);
 const isoUtcRe = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 for (const match of rendered.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) {
   assert.ok(isoUtcRe.test(match[1]), `Inconsistent lastmod format: ${match[1]}`);
 }
-assert.ok(rendered.includes(`<lastmod>${sitemap.SITEMAP_LASTMOD}</lastmod>`), 'Every URL uses normalized ISO UTC lastmod');
-assert.ok(xml.renderSitemapIndex(['https://example.com/sitemap.xml']).includes(`<lastmod>${sitemap.SITEMAP_LASTMOD}</lastmod>`));
+assert.ok(
+  xml
+    .renderSitemapIndex([{ loc: 'https://example.com/sitemap.xml', lastModified: '2026-04-09T00:00:00.000Z' }])
+    .includes('<lastmod>2026-04-09T00:00:00.000Z</lastmod>'),
+);
 assert.ok(xml.renderUrlset([{ url: 'https://example.com/?a=1&b=2', changeFrequency: 'monthly', priority: 1 }]).includes('?a=1&amp;b=2'));
 assert.equal((rendered.match(/<url>/g) || []).length, entries.length);
 // Verify hreflang alternates exist on homepage and surahs
@@ -123,14 +139,18 @@ assert.equal(articleMeta.openGraph.publishedTime, '2026-04-09');
 assert.equal(articleMeta.openGraph.images[0].url, `${seo.SITE_URL}/images/article_2.png`);
 assert.equal(articleMeta.twitter.images[0], articleMeta.openGraph.images[0].url);
 assert.equal(seo.buildPageMetadata({ title: 'Home', description: 'Home' }).openGraph.images[0].url, `${seo.SITE_URL}/opengraph-image`);
-assert.equal(seo.ayahSeo(2, 255).heading, 'Ayatul Kursi — Al-Baqarah 2:255');
+assert.equal(seo.ayahSeo(2, 255).heading, 'Ayatul Kursi (Verse of the Throne) — Al-Baqarah 2:255');
 assert.ok(seo.ayahSeo(2, 255, { locale: 'ur' }).heading.startsWith('آیت الکرسی'));
 for (const ayah of [285, 286]) {
   assert.ok(entries.some((e) => e.url === `${seo.SITE_URL}/al-baqarah/${ayah}`));
+  // 2:285 and 2:286 are featured ayahs (Amanar-Rasul / last 2 ayahs of Baqarah), so they are indexed in all locales
   for (const locale of ['ur', 'ps', 'fa']) {
-    assert.equal(seo.ayahSeo(2, ayah, { locale }).metadata.robots.index, false);
+    assert.equal(seo.ayahSeo(2, ayah, { locale }).metadata.robots.index, true);
   }
 }
+// Non-featured ayah (e.g., 12:24) is noindex in ps and fa
+assert.equal(seo.ayahSeo(12, 24, { locale: 'ps' }).metadata.robots.index, false);
+assert.equal(seo.ayahSeo(12, 24, { locale: 'fa' }).metadata.robots.index, false);
 console.log('Article previews, verse headings and featured verse sitemap checks passed.');
 
 

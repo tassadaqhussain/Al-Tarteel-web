@@ -16,6 +16,12 @@ export function SiteFooter() {
     contentLocale === 'ur' ? 'تعارف' : contentLocale === 'ps' ? 'زموږ په اړه' : contentLocale === 'fa' ? 'درباره ما' : 'About';
   const contactLabel =
     contentLocale === 'ur' ? 'رابطہ' : contentLocale === 'ps' ? 'اړیکه' : contentLocale === 'fa' ? 'تماس' : 'Contact';
+  const sourcesLabel =
+    contentLocale === 'ur' ? 'ذرائع و پالیسی' : contentLocale === 'ps' ? 'سرچینې' : contentLocale === 'fa' ? 'منابع' : 'Sources & Policy';
+  const privacyLabel =
+    contentLocale === 'ur' ? 'رازداری' : contentLocale === 'ps' ? 'حریم پټتیا' : contentLocale === 'fa' ? 'حریم خصوصی' : 'Privacy';
+  const termsLabel =
+    contentLocale === 'ur' ? 'شرائط' : contentLocale === 'ps' ? 'شرایط' : contentLocale === 'fa' ? 'شرایط' : 'Terms';
 
   return (
     <footer
@@ -84,6 +90,21 @@ export function SiteFooter() {
                 <li>
                   <Link href={localePath(contentLocale, '/contact')} className="transition hover:text-white">
                     {contactLabel}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/sources" className="transition hover:text-white">
+                    {sourcesLabel}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/privacy" className="transition hover:text-white">
+                    {privacyLabel}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="transition hover:text-white">
+                    {termsLabel}
                   </Link>
                 </li>
                 <li>
