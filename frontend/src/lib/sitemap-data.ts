@@ -124,6 +124,7 @@ function coreEntries(): SitemapEntry[] {
     { url: `${SITE_URL}/learning-plans`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/quran-in-year`, changeFrequency: 'monthly', priority: 0.65 },
     { url: `${SITE_URL}/tajweed`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/reciters`, changeFrequency: 'monthly', priority: 0.65 },
     {
       url: `${SITE_URL}/about`,
       changeFrequency: 'monthly',

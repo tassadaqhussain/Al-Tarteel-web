@@ -16,6 +16,8 @@ export function SiteFooter() {
     contentLocale === 'ur' ? 'تعارف' : contentLocale === 'ps' ? 'زموږ په اړه' : contentLocale === 'fa' ? 'درباره ما' : 'About';
   const contactLabel =
     contentLocale === 'ur' ? 'رابطہ' : contentLocale === 'ps' ? 'اړیکه' : contentLocale === 'fa' ? 'تماس' : 'Contact';
+  const recitersLabel =
+    contentLocale === 'ur' ? 'قراء' : contentLocale === 'ps' ? 'قاریان' : contentLocale === 'fa' ? 'قاریان' : 'Reciters';
   const sourcesLabel =
     contentLocale === 'ur' ? 'ذرائع و پالیسی' : contentLocale === 'ps' ? 'سرچینې' : contentLocale === 'fa' ? 'منابع' : 'Sources & Policy';
   const privacyLabel =
@@ -65,6 +67,11 @@ export function SiteFooter() {
                 <li>
                   <Link href="/tajweed" className="transition hover:text-white">
                     {t('tajweed')}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/reciters" className="transition hover:text-white">
+                    {recitersLabel}
                   </Link>
                 </li>
                 <li>

@@ -40,11 +40,10 @@ export default function ArticlesPage() {
             Learn Quran &amp; Islam basics
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-muted sm:text-lg">
-            Fresh reading every day. Browse guides on belief, prayer, the Quran, history, and character—
-            then return tomorrow for a new featured selection on the homepage.
+            Essential guides on belief, prayer, the Quran, history, and character—written for beginners and lifelong learners.
           </p>
           <p className="mt-3 text-sm font-medium text-brand">
-            {articles.length} articles · daily featured rotation
+            {articles.length} curated educational guides
           </p>
         </div>
 
@@ -53,7 +52,7 @@ export default function ArticlesPage() {
             <ArticleCard
               key={article.slug}
               article={article}
-              badge={todays.has(article.slug) ? 'Today' : undefined}
+              badge={todays.has(article.slug) ? 'Featured' : undefined}
               priority={index === 0}
             />
           ))}
