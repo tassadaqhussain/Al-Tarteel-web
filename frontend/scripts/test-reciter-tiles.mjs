@@ -1,5 +1,6 @@
 /**
- * Homepage reciter tiles use Lucide icons — never a shared PNG or AI-style art.
+ * Homepage reciter section and ReciterTile use clean monogram/Lucide visuals (never shared PNG/AI art)
+ * and expose crawlable links to /reciters and /reciters/[slug].
  * Run: node scripts/test-reciter-tiles.mjs
  */
 
@@ -14,10 +15,8 @@ const VARIANTS = ['alafasy', 'sudais', 'basit', 'dosari', 'balila', 'ousi'];
 const section = readFileSync(join(root, '../src/components/home/RecitersSection.tsx'), 'utf8');
 assert.equal(section.includes('reciter_avatar.png'), false, 'must not use the shared reciter PNG');
 assert.equal(section.includes('next/image'), false);
-assert.match(section, /ReciterTile/);
-for (const variant of VARIANTS) {
-  assert.match(section, new RegExp(`variant: '${variant}'`));
-}
+assert.match(section, /href="\/reciters"/);
+assert.match(section, /\/reciters\/\$\{r\.profileSlug\}/);
 
 const tile = readFileSync(join(root, '../src/components/audio/ReciterTile.tsx'), 'utf8');
 assert.equal(tile.includes('<img'), false);

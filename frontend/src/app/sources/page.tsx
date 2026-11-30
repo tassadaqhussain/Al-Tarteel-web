@@ -122,20 +122,25 @@ export default function SourcesPage() {
               </p>
               <ul className="list-inside list-disc space-y-1.5 ps-2">
                 <li>
-                  <strong className="text-ink">English:</strong> Saheeh International (widely respected
-                  modern translation by Aminah Assami, Amatullah Bantley, and Mary Kennedy).
+                  <strong className="text-ink">English:</strong> Saheeh International (
+                  <code>en-sahih-international</code>), alongside M.A.S. Abdel Haleem, Taqi Usmani,
+                  M. Pickthall, and A. Yusuf Ali.
                 </li>
                 <li>
-                  <strong className="text-ink">Urdu:</strong> Maulana Fateh Muhammad Jalandhry and
-                  Tahir-ul-Qadri classical verified Urdu translations.
+                  <strong className="text-ink">Urdu:</strong> Bayan-ul-Quran (
+                  <code>bayan-ul-quran</code>), Fateh Muhammad Jalandhry, Maulana Muhammad Junagarhi,
+                  Tafheem-e-Qur&apos;an (Syed Abul A&apos;la Maududi), and Shaykh al-Hind Mahmud
+                  al-Hasan (Tafsir-e-Usmani).
                 </li>
                 <li>
-                  <strong className="text-ink">Pashto:</strong> Respected scholarly translation by
-                  Abdulhai and Islamic scholars.
+                  <strong className="text-ink">Pashto:</strong> Zakaria Abulsalam (
+                  <code>ps-zakaria-abulsalam-118</code>) and Rowwad Translation Center (
+                  <code>ps-pashto-translation-rowwad-translation-center-919</code>).
                 </li>
                 <li>
-                  <strong className="text-ink">Persian (Farsi):</strong> Verified Persian translation
-                  by Hussain Ansariyan.
+                  <strong className="text-ink">Persian (Farsi):</strong> IslamHouse.com Persian
+                  translation (<code>fa-islamhouse-com-135</code>) and Hussein Taji Kal Dari, plus
+                  spoken Persian translations by Naser Makarem Shirazi and Mohammad Mahdi Fooladvand.
                 </li>
               </ul>
             </div>

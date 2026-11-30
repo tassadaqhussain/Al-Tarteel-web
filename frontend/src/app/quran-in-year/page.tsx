@@ -2,19 +2,25 @@ import Link from 'next/link';
 import { BookOpen, Mail } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Header } from '@/components/Header';
+import { SiteFooter } from '@/components/SiteFooter';
 import { MyProgress } from '@/components/quran-in-year/MyProgress';
 import { FaqSection } from '@/components/quran-in-year/FaqSection';
 import {
+  TOTAL_PROGRAM_WEEKS,
   formatVerseLabel,
   getCalendarWeek,
   getCurrentProgramWeek,
+  getFaqItems,
   getReflectionPrompts,
   weekReadingHref,
 } from '@/lib/quranic-calendar';
-import { buildPageMetadata } from '@/lib/seo';
+import { SITE_NAME, SITE_URL, absoluteUrl, buildPageMetadata, faqJsonLd } from '@/lib/seo';
 import { getSurahPath } from '@/lib/surah-meta';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { QuranInYearSubscribe } from '@/components/quran-in-year/QuranInYearSubscribe';
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Quran in a Year — Reading Schedule',
@@ -30,10 +36,25 @@ export default function QuranInYearPage() {
   const prompts = getReflectionPrompts(week.week);
   const whatsappUrl = process.env.NEXT_PUBLIC_WHATSAPP_URL?.trim();
   const telegramUrl = process.env.NEXT_PUBLIC_TELEGRAM_URL?.trim();
+  const pageUrl = absoluteUrl('/quran-in-year');
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Quran in a Year — 46-Week Reading Schedule',
+      description:
+        'A 46-week structured reading schedule to read and understand the entire Holy Quran from one Ramadan to the next.',
+      url: pageUrl,
+      inLanguage: 'en',
+      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+    },
+    faqJsonLd(getFaqItems()),
+  ];
 
   return (
     <div className="min-h-screen bg-surface text-ink">
       <Header />
+      <JsonLd data={structuredData} />
 
       <main lang="en" dir="ltr">
         <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
@@ -112,6 +133,9 @@ export default function QuranInYearPage() {
               <p className="mt-1 text-6xl font-bold tabular-nums tracking-tight text-ink">
                 {week.week}
               </p>
+              <p className="mt-1 text-xs font-medium text-ink-muted">
+                of {TOTAL_PROGRAM_WEEKS}
+              </p>
             </div>
           </div>
         </div>
@@ -175,14 +199,7 @@ export default function QuranInYearPage() {
       <FaqSection />
       </main>
 
-      <footer className="border-t border-line bg-surface-app py-10">
-        <div className="mx-auto max-w-6xl px-6 text-center">
-          <p className="font-serif text-lg font-bold text-ink">QuranPilot</p>
-          <p className="mt-2 text-sm text-ink-muted">
-            © {new Date().getFullYear()} QuranPilot. Built for guidance and wisdom.
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -14,15 +14,16 @@ import { cn } from '@/lib/utils';
 
 const RECITERS: Array<{
   id: string;
+  profileSlug: string;
   initials: string;
   name: string;
   desc: MessageKey;
   audioSlug?: string;
 }> = [
-  { id: 'alafasy', initials: 'MA', name: 'Mishary Rashid Alafasy', desc: 'reciterDescAlafasy', audioSlug: 'alafasy' },
-  { id: 'sudais', initials: 'AS', name: 'Abdul Rahman Al-Sudais', desc: 'reciterDescSudais', audioSlug: 'sudais' },
-  { id: 'basit', initials: 'AB', name: 'Abdul Basit Abdus Samad', desc: 'reciterDescBasit', audioSlug: 'abdul-basit-murattal' },
-  { id: 'dosari', initials: 'YD', name: 'Yasser Al-Dosari', desc: 'reciterDescHaramImam', audioSlug: 'dussary' },
+  { id: 'alafasy', profileSlug: 'mishary-rashid-alafasy', initials: 'MA', name: 'Mishary Rashid Alafasy', desc: 'reciterDescAlafasy', audioSlug: 'alafasy' },
+  { id: 'sudais', profileSlug: 'abdul-rahman-al-sudais', initials: 'AS', name: 'Abdul Rahman Al-Sudais', desc: 'reciterDescSudais', audioSlug: 'sudais' },
+  { id: 'basit', profileSlug: 'abdul-basit-abdul-samad', initials: 'AB', name: 'Abdul Basit Abdus Samad', desc: 'reciterDescBasit', audioSlug: 'abdul-basit-murattal' },
+  { id: 'dosari', profileSlug: 'yasser-al-dosari', initials: 'YD', name: 'Yasser Al-Dosari', desc: 'reciterDescHaramImam', audioSlug: 'dussary' },
 ];
 
 export function RecitersSection() {
@@ -64,11 +65,11 @@ export function RecitersSection() {
           </h2>
         </div>
         <Link
-          href="/al-fatihah"
+          href="/reciters"
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline"
         >
           <Headphones className="h-4 w-4" aria-hidden />
-          <span>Open audio reader →</span>
+          <span>Explore all reciters →</span>
         </Link>
       </div>
 
@@ -99,7 +100,11 @@ export function RecitersSection() {
                   {r.initials}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="truncate text-sm font-bold text-ink">{r.name}</h3>
+                  <h3 className="truncate text-sm font-bold text-ink">
+                    <Link href={`/reciters/${r.profileSlug}`} className="hover:text-[var(--accent)] hover:underline">
+                      {r.name}
+                    </Link>
+                  </h3>
                   <p className="mt-0.5 truncate text-xs text-ink-muted">
                     <Msg k={r.desc} />
                   </p>

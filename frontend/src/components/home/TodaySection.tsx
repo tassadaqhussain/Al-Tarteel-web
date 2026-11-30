@@ -15,9 +15,11 @@ import {
   useDailyMotivationStore,
 } from '@/stores/dailyMotivationStore';
 import {
+  TOTAL_PROGRAM_WEEKS,
   formatVerseLabel,
   getCalendarWeek,
   getCurrentProgramWeek,
+  getProgramYearPercent,
   weekReadingHref,
 } from '@/lib/quranic-calendar';
 
@@ -85,7 +87,7 @@ export function TodaySection() {
 
   const weekNum = getCurrentProgramWeek();
   const week = getCalendarWeek(weekNum) ?? getCalendarWeek(1)!;
-  const yearPct = Math.min(100, Math.max(2, Math.round((week.week / 50) * 100)));
+  const yearPct = getProgramYearPercent(week.week);
 
   useEffect(() => {
     if (!shared) return;
@@ -263,7 +265,7 @@ export function TodaySection() {
               <Calendar className="h-4 w-4 text-ink-muted" aria-hidden />
             </div>
             <p className="mt-3 font-serif text-2xl font-bold text-ink">
-              Week {week.week} of 50
+              Week {week.week} of {TOTAL_PROGRAM_WEEKS}
             </p>
             <p className="mt-1 text-xs font-medium text-ink-muted">
               {yearPct}% through the year

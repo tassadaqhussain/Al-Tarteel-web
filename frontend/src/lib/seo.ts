@@ -99,6 +99,7 @@ export function buildPageMetadata({
   hreflangLanguages,
   image,
   publishedTime,
+  modifiedTime,
 }: {
   title: string;
   description: string;
@@ -108,6 +109,7 @@ export function buildPageMetadata({
   type?: 'website' | 'article';
   image?: { path: string; alt: string };
   publishedTime?: string;
+  modifiedTime?: string;
   /** Locale this page is written in — drives og:locale and the hreflang set. */
   locale?: ContentLocale;
   /**
@@ -151,6 +153,7 @@ export function buildPageMetadata({
     openGraph: {
       type,
       ...(type === 'article' && publishedTime ? { publishedTime } : {}),
+      ...(type === 'article' && modifiedTime ? { modifiedTime } : {}),
       url,
       siteName: SITE_NAME,
       title: ogTitle,

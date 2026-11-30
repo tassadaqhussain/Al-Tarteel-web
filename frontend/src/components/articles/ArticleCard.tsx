@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 
 interface Props {
   article: Article;
-  /** Show a small badge (e.g. New today) */
+  /** Show a small badge (e.g. Featured) */
   badge?: string;
   className?: string;
   priority?: boolean;

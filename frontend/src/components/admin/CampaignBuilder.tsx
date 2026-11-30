@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Send,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   adminApi,
@@ -251,6 +252,20 @@ export function CampaignBuilder() {
     setShowForm(false);
   };
 
+  useEffect(() => {
+    if (!showForm) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') resetForm();
+    };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [showForm]);
+
   const openNew = () => {
     setForm(EMPTY_CAMPAIGN_FORM);
     setEditingId(null);
@@ -409,6 +424,14 @@ export function CampaignBuilder() {
   const [dispatchResults, setDispatchResults] = useState<
     Array<{ channel: string; ok: boolean; detail: string }>
   >([]);
+  const [insightsLoading, setInsightsLoading] = useState(false);
+  const [pageInsights, setPageInsights] = useState<{
+    visitorsLast7Days: number;
+    pageViewsLast7Days: number;
+    visitorsLast30Days: number;
+    pageViewsLast30Days: number;
+    topChannels: Array<{ channel: string; visitors: number; pageViews: number }>;
+  } | null>(null);
   const [connections, setConnections] = useState({
     webhookUrl: '',
     telegramBotToken: '',
@@ -417,6 +440,11 @@ export function CampaignBuilder() {
     metaAccessToken: '',
     instagramAccountId: '',
   });
+
+  const editingCampaign = useMemo(
+    () => (editingId == null ? null : items.find((item) => item.id === editingId) ?? null),
+    [editingId, items],
+  );
 
   useEffect(() => {
     try {
@@ -430,6 +458,38 @@ export function CampaignBuilder() {
       .then((s) => setSmtpConfigured(s.configured))
       .catch(() => setSmtpConfigured(false));
   }, []);
+
+  useEffect(() => {
+    if (!showForm) return;
+    let cancelled = false;
+    setInsightsLoading(true);
+    adminApi
+      .stats()
+      .then((stats) => {
+        if (cancelled) return;
+        const traffic = stats.traffic;
+        if (!traffic) {
+          setPageInsights(null);
+          return;
+        }
+        setPageInsights({
+          visitorsLast7Days: traffic.visitorsLast7Days,
+          pageViewsLast7Days: traffic.pageViewsLast7Days,
+          visitorsLast30Days: traffic.visitorsLast30Days,
+          pageViewsLast30Days: traffic.pageViewsLast30Days,
+          topChannels: (traffic.channelsLast30Days || []).slice(0, 4),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setPageInsights(null);
+      })
+      .finally(() => {
+        if (!cancelled) setInsightsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showForm, form.destination]);
 
   const updateConnection = (key: keyof typeof connections, value: string) => {
     setConnections((prev) => {
@@ -670,19 +730,42 @@ export function CampaignBuilder() {
       {error ? <AdminErrorBanner message={error} /> : null}
 
       {showForm && (
-        <AdminCard className="mb-8">
-          <form onSubmit={(e) => void onSaveDraft(e)} className="space-y-5">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold text-ink dark:text-slate-100">
-                {editingId ? `Edit campaign #${editingId}` : 'New campaign'}
-              </h2>
-              <Button type="button" variant="ghost" size="sm" onClick={resetForm}>
-                Cancel
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-[2px] sm:p-4"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) resetForm();
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="campaign-modal-title"
+            className="flex max-h-[min(92vh,920px)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-950"
+          >
+          <form
+            onSubmit={(e) => void onSaveDraft(e)}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-5">
+              <div className="min-w-0">
+                <h2
+                  id="campaign-modal-title"
+                  className="truncate text-base font-semibold text-ink dark:text-slate-100"
+                >
+                  {editingId ? `Edit campaign #${editingId}` : 'Create campaign'}
+                </h2>
+                <p className="text-xs text-ink-3">
+                  Edit on the left · live preview on the right
+                </p>
+              </div>
+              <Button type="button" variant="ghost" size="sm" onClick={resetForm} aria-label="Close">
+                <X className="h-4 w-4" />
               </Button>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-              <div className="space-y-4">
+            <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_22rem]">
+              <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-ink-3" htmlFor="campaign-name">
                     Internal name
@@ -805,380 +888,467 @@ export function CampaignBuilder() {
                     placeholder="https://quranpilot.com/og-image.png"
                   />
                 </div>
-              </div>
 
-              <div>
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium text-ink-3">Live Ad Preview</p>
-                  <span className="text-[11px] font-medium text-ink-4">
-                    {form.channels.length}/{allChannelIds.length} channels
-                  </span>
-                </div>
 
-                <div className="mb-2.5 flex flex-wrap gap-1 rounded-lg border border-line bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/70">
-                  {(
-                    [
-                      ['facebook', 'Facebook'],
-                      ['instagram', 'Instagram'],
-                      ['x', 'X'],
-                      ['in_app', 'In-App'],
-                      ['whatsapp', 'WhatsApp'],
-                    ] as const
-                  ).map(([id, label]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setPreviewChannel(id)}
-                      className={`flex-1 rounded-md px-2 py-1 text-[11px] font-semibold transition ${
-                        previewChannel === id
-                          ? 'bg-white text-emerald-800 shadow-xs dark:bg-slate-800 dark:text-emerald-300'
-                          : 'text-ink-3 hover:text-ink'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                {previewChannel === 'facebook' && (
-                  <div className="overflow-hidden rounded-xl border border-line bg-white shadow-xs dark:border-slate-700 dark:bg-slate-950">
-                    <div className="flex items-center gap-2.5 px-3.5 py-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-white">
-                        QP
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-ink dark:text-slate-100">QuranPilot</p>
-                        <p className="text-[10px] text-ink-4">Sponsored · Omni-channel</p>
-                      </div>
-                    </div>
-                    <p className="px-3.5 pb-2.5 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
-                      {form.body || 'Build a steady daily Quran habit with guided reading, tajweed, and audio.'}
-                    </p>
-                    {form.imageUrl ? (
-                      <img
-                        src={form.imageUrl}
-                        alt={form.headline || 'Campaign creative'}
-                        className="h-40 w-full object-cover bg-slate-100 dark:bg-slate-900"
-                      />
-                    ) : (
-                      <div className="flex h-32 flex-col justify-between bg-gradient-to-br from-emerald-900 via-emerald-800 to-slate-900 p-4 text-white">
-                        <span className="w-fit rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
-                          QuranPilot
-                        </span>
-                        <p className="line-clamp-2 text-sm font-semibold leading-snug">
-                          {form.headline || 'Read and reflect on the Quran daily'}
-                        </p>
-                      </div>
-                    )}
-                    <div className="flex items-center justify-between gap-2 border-t border-line bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-900">
-                      <div className="min-w-0">
-                        <p className="truncate text-[10px] uppercase tracking-wide text-ink-4">
-                          quranpilot.com{form.destination || '/'}
-                        </p>
-                        <p className="truncate text-xs font-semibold text-ink dark:text-slate-100">
-                          {form.headline || 'Headline'}
-                        </p>
-                      </div>
-                      <span className="shrink-0 rounded-md bg-emerald-800 px-2.5 py-1.5 text-[11px] font-semibold text-white">
-                        {form.ctaLabel || 'Start reading'}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {previewChannel === 'instagram' && (
-                  <div className="overflow-hidden rounded-xl border border-line bg-white shadow-xs dark:border-slate-700 dark:bg-slate-950">
-                    <div className="flex items-center gap-2 px-3.5 py-2.5">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-800 text-[10px] font-bold text-white">
-                        QP
-                      </span>
-                      <p className="text-xs font-semibold text-ink dark:text-slate-100">quranpilot.app</p>
-                    </div>
-                    {form.imageUrl ? (
-                      <img
-                        src={form.imageUrl}
-                        alt={form.headline || 'Instagram creative'}
-                        className="h-44 w-full object-cover bg-slate-100 dark:bg-slate-900"
-                      />
-                    ) : (
-                      <div className="flex h-40 flex-col justify-center bg-gradient-to-br from-slate-900 via-emerald-950 to-emerald-900 p-5 text-center text-white">
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-300">
-                          QuranPilot
-                        </p>
-                        <p className="mt-1.5 text-sm font-semibold leading-snug">
-                          {form.headline || 'Headline'}
-                        </p>
-                      </div>
-                    )}
-                    <div className="flex items-center justify-between bg-emerald-800 px-3.5 py-2 text-xs font-semibold text-white">
-                      <span>{form.ctaLabel || 'Start reading'}</span>
-                      <span>→</span>
-                    </div>
-                    <p className="px-3.5 py-2.5 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
-                      <span className="font-semibold text-ink dark:text-slate-100">quranpilot.app</span>{' '}
-                      {form.body || 'Body copy appears here.'}
-                    </p>
-                  </div>
-                )}
-
-                {previewChannel === 'x' && (
-                  <div className="rounded-xl border border-line bg-white p-3.5 shadow-xs dark:border-slate-700 dark:bg-slate-950">
-                    <div className="flex items-start gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-white">
-                        QP
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-semibold text-ink dark:text-slate-100">QuranPilot</span>
-                          <span className="text-[11px] text-ink-4">@quranpilot</span>
-                        </div>
-                        <p className="mt-1 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
-                          <span className="font-semibold text-ink dark:text-slate-100">
-                            {form.headline || 'Headline'}
-                          </span>{' '}
-                          — {form.body || 'Body copy appears here.'}
-                        </p>
-                        <div className="mt-2.5 rounded-lg border border-line bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
-                          <p className="truncate font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
-                            quranpilot.com{form.destination || '/'}
-                          </p>
-                          <p className="truncate text-xs font-medium text-ink dark:text-slate-100">
-                            {form.ctaLabel || 'Start reading'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {previewChannel === 'in_app' && (
-                  <div className="rounded-xl border border-emerald-700/30 bg-emerald-950/[0.04] p-4 dark:border-emerald-700/40 dark:bg-emerald-950/30">
-                    <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                      In-App Surface
-                    </span>
-                    <p className="mt-2 text-sm font-semibold text-ink dark:text-slate-100">
-                      {form.headline || 'Headline'}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-ink-3">
-                      {form.body || 'Body copy appears here.'}
-                    </p>
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                      <span className="inline-flex rounded-full bg-emerald-800 px-3 py-1 text-[11px] font-semibold text-white">
-                        {form.ctaLabel || 'Start reading'}
-                      </span>
-                      <span className="truncate font-mono text-[11px] text-ink-4">{form.destination || '/'}</span>
-                    </div>
-                  </div>
-                )}
-
-                {previewChannel === 'whatsapp' && (
-                  <div className="rounded-xl border border-line bg-slate-100 p-3.5 dark:border-slate-700 dark:bg-slate-900">
-                    <div className="rounded-lg bg-white p-3 shadow-xs dark:bg-slate-950">
-                      <p className="text-xs font-bold text-ink dark:text-slate-100">
-                        *{form.headline || 'Headline'}*
+                <div className="rounded-xl border border-emerald-700/20 bg-emerald-950/[0.03] p-3.5 dark:border-emerald-800/40 dark:bg-emerald-950/20">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-ink dark:text-slate-100">
+                        Placement ({form.channels.length} of {allChannelIds.length} areas)
                       </p>
-                      <p className="mt-1 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
-                        {form.body || 'Body copy appears here.'}
-                      </p>
-                      <p className="mt-2 text-xs font-medium text-emerald-700 underline dark:text-emerald-400">
-                        https://quranpilot.com{form.destination || '/'}
+                      <p className="text-xs text-ink-3">
+                        Choose in-app surfaces and social channels for this campaign.
                       </p>
                     </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-emerald-700/20 bg-emerald-950/[0.03] p-3.5 dark:border-emerald-800/40 dark:bg-emerald-950/20">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-ink dark:text-slate-100">
-                    Omni-channel placement ({form.channels.length} of {allChannelIds.length} active)
-                  </p>
-                  <p className="text-xs text-ink-3">
-                    Place this single campaign across every QuranPilot in-app surface and social channel at once.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setForm((f) => ({ ...f, channels: allSelected ? ['in_app_global'] : [...allChannelIds] }))}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      allSelected
-                        ? 'border border-emerald-700/40 bg-emerald-800 text-white'
-                        : 'border border-line bg-white text-ink hover:border-emerald-700 dark:border-slate-700 dark:bg-slate-900'
-                    }`}
-                  >
-                    {allSelected ? 'All 12 channels selected' : 'Select all 12 channels'}
-                  </button>
-                  {liveDrafts.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={copyAllExternal}
-                      className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-emerald-700 dark:border-slate-700 dark:bg-slate-900"
-                    >
-                      {copiedAll ? 'Copied all channels' : 'Copy all channel texts'}
-                    </button>
-                  )}
-                </div>
-              </div>
-              {liveDrafts.length > 0 && (
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-2.5 dark:border-slate-800">
-                  <span className="mr-1 text-[11px] font-medium text-ink-4">Quick share:</span>
-                  {liveDrafts.map((draft) =>
-                    draft.shareUrl ? (
-                      <a
-                        key={draft.channel}
-                        href={draft.shareUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-md border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-2 transition hover:border-emerald-700 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:hover:text-emerald-300"
-                      >
-                        {draft.label} ↗
-                      </a>
-                    ) : (
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
-                        key={draft.channel}
                         type="button"
-                        onClick={() => navigator.clipboard?.writeText(draft.text)}
-                        className="rounded-md border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-2 transition hover:border-emerald-700 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:hover:text-emerald-300"
+                        onClick={() => setForm((f) => ({ ...f, channels: allSelected ? ['in_app_global'] : [...allChannelIds] }))}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                          allSelected
+                            ? 'border border-emerald-700/40 bg-emerald-800 text-white'
+                            : 'border border-line bg-white text-ink hover:border-emerald-700 dark:border-slate-700 dark:bg-slate-900'
+                        }`}
                       >
-                        Copy {draft.label}
+                        {allSelected ? 'All areas selected' : 'Select all areas'}
                       </button>
-                    ),
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="text-sm font-medium text-ink-3">In-app surfaces</p>
-                <button
-                  type="button"
-                  className="text-xs font-semibold text-[var(--accent)] hover:underline"
-                  onClick={() => setGroup(inAppIds, !inAppIds.every((id) => form.channels.includes(id)))}
-                >
-                  {inAppIds.every((id) => form.channels.includes(id)) ? 'Clear' : 'Select all'}
-                </button>
-              </div>
-              <ChannelGrid channels={IN_APP_CHANNELS} selected={form.channels} onToggle={toggleChannel} />
-            </div>
-
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="text-sm font-medium text-ink-3">Social & email</p>
-                <button
-                  type="button"
-                  className="text-xs font-semibold text-[var(--accent)] hover:underline"
-                  onClick={() => setGroup(externalIds, !externalIds.every((id) => form.channels.includes(id)))}
-                >
-                  {externalIds.every((id) => form.channels.includes(id)) ? 'Clear' : 'Select all'}
-                </button>
-              </div>
-              <ChannelGrid channels={EXTERNAL_CHANNELS} selected={form.channels} onToggle={toggleChannel} />
-            </div>
-
-            {copies.length > 0 && (
-              <div>
-                <p className="mb-2 text-sm font-medium text-ink-3">Channel copy</p>
-                <div className="space-y-2">
-                  {copies.map((copy) => (
-                    <div
-                      key={copy.channel}
-                      className="rounded-lg border border-line px-3 py-2.5 dark:border-slate-700"
-                    >
-                      <div className="mb-1 flex items-center justify-between gap-2">
-                        <p className="text-sm font-medium text-ink dark:text-slate-100">
-                          {channelLabel(copy.channel)}
-                        </p>
-                        <div className="flex items-center gap-1">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => void copyText(copy.channel, copy.text)}
-                          >
-                            {copiedChannel === copy.channel ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                            {copiedChannel === copy.channel ? 'Copied' : 'Copy'}
-                          </Button>
-                          {copy.shareUrl ? (
-                            <a
-                              href={copy.shareUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-sm text-ink-3 hover:bg-slate-100 dark:hover:bg-slate-800"
-                            >
-                              <ExternalLink className="h-3.5 w-3.5" />
-                              Open
-                            </a>
-                          ) : null}
-                        </div>
-                      </div>
-                      <p className="whitespace-pre-wrap text-xs leading-relaxed text-ink-3">{copy.text}</p>
+                      {liveDrafts.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={copyAllExternal}
+                          className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-emerald-700 dark:border-slate-700 dark:bg-slate-900"
+                        >
+                          {copiedAll ? 'Copied all' : 'Copy channel texts'}
+                        </button>
+                      )}
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" variant="outline" disabled={saving || publishing || dispatching}>
-                {saving ? (
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
-                ) : null}
-                Save draft
-              </Button>
-              <Button type="button" onClick={() => void onPublish()} disabled={saving || publishing || dispatching}>
-                {publishing ? (
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                ) : (
-                  <Megaphone />
-                )}
-                Publish to channels
-              </Button>
-              {(hasWebhook || hasTelegram || hasMeta) && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => void onDispatch()}
-                  disabled={saving || publishing || dispatching || !editingId}
-                  title={!editingId ? 'Save or publish the campaign first' : 'Send directly to your connected channels'}
-                >
-                  {dispatching ? (
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
-                  ) : (
-                    <Send className="h-4 w-4" />
+                  </div>
+                  {liveDrafts.length > 0 && (
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-2.5 dark:border-slate-800">
+                      <span className="mr-1 text-[11px] font-medium text-ink-4">Quick share:</span>
+                      {liveDrafts.map((draft) =>
+                        draft.shareUrl ? (
+                          <a
+                            key={draft.channel}
+                            href={draft.shareUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-md border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-2 transition hover:border-emerald-700 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:hover:text-emerald-300"
+                          >
+                            {draft.label} ↗
+                          </a>
+                        ) : (
+                          <button
+                            key={draft.channel}
+                            type="button"
+                            onClick={() => navigator.clipboard?.writeText(draft.text)}
+                            className="rounded-md border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-2 transition hover:border-emerald-700 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:hover:text-emerald-300"
+                          >
+                            Copy {draft.label}
+                          </button>
+                        ),
+                      )}
+                    </div>
                   )}
-                  Dispatch to connected APIs
-                </Button>
-              )}
-            </div>
+                </div>
 
-            {dispatchResults.length > 0 && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
-                <p className="mb-2 text-xs font-semibold text-ink dark:text-slate-100">
-                  Channel Dispatch Results
-                </p>
-                <div className="space-y-1.5">
-                  {dispatchResults.map((res) => (
-                    <div key={res.channel} className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium capitalize text-ink-2">{res.channel}</span>
-                      <span
-                        className={cn(
-                          'font-medium',
-                          res.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
-                        )}
-                      >
-                        {res.detail}
+                <div>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-ink-3">In-app surfaces</p>
+                    <button
+                      type="button"
+                      className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                      onClick={() => setGroup(inAppIds, !inAppIds.every((id) => form.channels.includes(id)))}
+                    >
+                      {inAppIds.every((id) => form.channels.includes(id)) ? 'Clear' : 'Select all'}
+                    </button>
+                  </div>
+                  <ChannelGrid channels={IN_APP_CHANNELS} selected={form.channels} onToggle={toggleChannel} />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-ink-3">Social & email</p>
+                    <button
+                      type="button"
+                      className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                      onClick={() => setGroup(externalIds, !externalIds.every((id) => form.channels.includes(id)))}
+                    >
+                      {externalIds.every((id) => form.channels.includes(id)) ? 'Clear' : 'Select all'}
+                    </button>
+                  </div>
+                  <ChannelGrid channels={EXTERNAL_CHANNELS} selected={form.channels} onToggle={toggleChannel} />
+                </div>
+
+                {copies.length > 0 && (
+                  <div>
+                    <p className="mb-2 text-sm font-medium text-ink-3">Channel copy</p>
+                    <div className="space-y-2">
+                      {copies.map((copy) => (
+                        <div
+                          key={copy.channel}
+                          className="rounded-lg border border-line px-3 py-2.5 dark:border-slate-700"
+                        >
+                          <div className="mb-1 flex items-center justify-between gap-2">
+                            <p className="text-sm font-medium text-ink dark:text-slate-100">
+                              {channelLabel(copy.channel)}
+                            </p>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => void copyText(copy.channel, copy.text)}
+                              >
+                                {copiedChannel === copy.channel ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                                {copiedChannel === copy.channel ? 'Copied' : 'Copy'}
+                              </Button>
+                              {copy.shareUrl ? (
+                                <a
+                                  href={copy.shareUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-sm text-ink-3 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                >
+                                  <ExternalLink className="h-3.5 w-3.5" />
+                                  Open
+                                </a>
+                              ) : null}
+                            </div>
+                          </div>
+                          <p className="whitespace-pre-wrap text-xs leading-relaxed text-ink-3">{copy.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {dispatchResults.length > 0 && (
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
+                    <p className="mb-2 text-xs font-semibold text-ink dark:text-slate-100">
+                      Publish / dispatch status
+                    </p>
+                    <div className="space-y-1.5">
+                      {dispatchResults.map((res) => (
+                        <div key={res.channel} className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-medium capitalize text-ink-2">{res.channel}</span>
+                          <span
+                            className={cn(
+                              'font-medium',
+                              res.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
+                            )}
+                          >
+                            {res.detail}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <aside className="flex min-h-0 flex-col border-t border-slate-200 dark:border-slate-800 lg:border-l lg:border-t-0">
+                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:px-4">
+                  <div>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <p className="text-sm font-medium text-ink-3">Post preview</p>
+                      <span className="text-[11px] font-medium text-ink-4">
+                        {form.channels.length}/{allChannelIds.length} areas
                       </span>
                     </div>
-                  ))}
+                    <div className="mb-2.5 flex flex-wrap gap-1 rounded-lg border border-line bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/70">
+                      {(
+                        [
+                          ['facebook', 'FB'],
+                          ['instagram', 'IG'],
+                          ['x', 'X'],
+                          ['in_app', 'App'],
+                          ['whatsapp', 'WA'],
+                        ] as const
+                      ).map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => setPreviewChannel(id)}
+                          className={`flex-1 rounded-md px-1.5 py-1 text-[11px] font-semibold transition ${
+                            previewChannel === id
+                              ? 'bg-white text-emerald-800 shadow-xs dark:bg-slate-800 dark:text-emerald-300'
+                              : 'text-ink-3 hover:text-ink'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {previewChannel === 'facebook' && (
+                      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-xs dark:border-slate-700 dark:bg-slate-950">
+                        <div className="flex items-center gap-2.5 px-3.5 py-2.5">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-white">
+                            QP
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-semibold text-ink dark:text-slate-100">QuranPilot</p>
+                            <p className="text-[10px] text-ink-4">Sponsored · Omni-channel</p>
+                          </div>
+                        </div>
+                        <p className="line-clamp-4 px-3.5 pb-2.5 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
+                          {form.body || 'Build a steady daily Quran habit with guided reading, tajweed, and audio.'}
+                        </p>
+                        {form.imageUrl ? (
+                          <img
+                            src={form.imageUrl}
+                            alt={form.headline || 'Campaign creative'}
+                            className="h-36 w-full object-cover bg-slate-100 dark:bg-slate-900"
+                          />
+                        ) : (
+                          <div className="flex h-28 flex-col justify-between bg-gradient-to-br from-emerald-900 via-emerald-800 to-slate-900 p-4 text-white">
+                            <span className="w-fit rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
+                              QuranPilot
+                            </span>
+                            <p className="line-clamp-2 text-sm font-semibold leading-snug">
+                              {form.headline || 'Read and reflect on the Quran daily'}
+                            </p>
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between gap-2 border-t border-line bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+                          <div className="min-w-0">
+                            <p className="truncate text-[10px] uppercase tracking-wide text-ink-4">
+                              quranpilot.com{form.destination || '/'}
+                            </p>
+                            <p className="truncate text-xs font-semibold text-ink dark:text-slate-100">
+                              {form.headline || 'Headline'}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-md bg-emerald-800 px-2.5 py-1.5 text-[11px] font-semibold text-white">
+                            {form.ctaLabel || 'Start reading'}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {previewChannel === 'instagram' && (
+                      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-xs dark:border-slate-700 dark:bg-slate-950">
+                        <div className="flex items-center gap-2 px-3.5 py-2.5">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-800 text-[10px] font-bold text-white">
+                            QP
+                          </span>
+                          <p className="text-xs font-semibold text-ink dark:text-slate-100">quranpilot.app</p>
+                        </div>
+                        {form.imageUrl ? (
+                          <img
+                            src={form.imageUrl}
+                            alt={form.headline || 'Instagram creative'}
+                            className="h-40 w-full object-cover bg-slate-100 dark:bg-slate-900"
+                          />
+                        ) : (
+                          <div className="flex h-36 flex-col justify-center bg-gradient-to-br from-slate-900 via-emerald-950 to-emerald-900 p-5 text-center text-white">
+                            <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-300">
+                              QuranPilot
+                            </p>
+                            <p className="mt-1.5 text-sm font-semibold leading-snug">
+                              {form.headline || 'Headline'}
+                            </p>
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between bg-emerald-800 px-3.5 py-2 text-xs font-semibold text-white">
+                          <span>{form.ctaLabel || 'Start reading'}</span>
+                          <span>→</span>
+                        </div>
+                        <p className="line-clamp-3 px-3.5 py-2.5 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
+                          <span className="font-semibold text-ink dark:text-slate-100">quranpilot.app</span>{' '}
+                          {form.body || 'Body copy appears here.'}
+                        </p>
+                      </div>
+                    )}
+
+                    {previewChannel === 'x' && (
+                      <div className="rounded-xl border border-line bg-white p-3.5 shadow-xs dark:border-slate-700 dark:bg-slate-950">
+                        <div className="flex items-start gap-2.5">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-white">
+                            QP
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-semibold text-ink dark:text-slate-100">QuranPilot</span>
+                              <span className="text-[11px] text-ink-4">@quranpilot</span>
+                            </div>
+                            <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
+                              <span className="font-semibold text-ink dark:text-slate-100">
+                                {form.headline || 'Headline'}
+                              </span>{' '}
+                              — {form.body || 'Body copy appears here.'}
+                            </p>
+                            <div className="mt-2.5 rounded-lg border border-line bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
+                              <p className="truncate font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
+                                quranpilot.com{form.destination || '/'}
+                              </p>
+                              <p className="truncate text-xs font-medium text-ink dark:text-slate-100">
+                                {form.ctaLabel || 'Start reading'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {previewChannel === 'in_app' && (
+                      <div className="rounded-xl border border-emerald-700/30 bg-emerald-950/[0.04] p-4 dark:border-emerald-700/40 dark:bg-emerald-950/30">
+                        <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                          In-App Surface
+                        </span>
+                        <p className="mt-2 text-sm font-semibold text-ink dark:text-slate-100">
+                          {form.headline || 'Headline'}
+                        </p>
+                        <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-ink-3">
+                          {form.body || 'Body copy appears here.'}
+                        </p>
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <span className="inline-flex rounded-full bg-emerald-800 px-3 py-1 text-[11px] font-semibold text-white">
+                            {form.ctaLabel || 'Start reading'}
+                          </span>
+                          <span className="truncate font-mono text-[11px] text-ink-4">{form.destination || '/'}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {previewChannel === 'whatsapp' && (
+                      <div className="rounded-xl border border-line bg-slate-100 p-3.5 dark:border-slate-700 dark:bg-slate-900">
+                        <div className="rounded-lg bg-white p-3 shadow-xs dark:bg-slate-950">
+                          <p className="text-xs font-bold text-ink dark:text-slate-100">
+                            *{form.headline || 'Headline'}*
+                          </p>
+                          <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
+                            {form.body || 'Body copy appears here.'}
+                          </p>
+                          <p className="mt-2 truncate text-xs font-medium text-emerald-700 underline dark:text-emerald-400">
+                            https://quranpilot.com{form.destination || '/'}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-line bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-4">Publishing status</p>
+                    <p className="mt-1.5 text-sm font-semibold capitalize text-ink dark:text-slate-100">
+                      {editingCampaign?.status ?? 'draft'}
+                      {!editingId ? ' · new' : ''}
+                    </p>
+                    <ul className="mt-2 max-h-28 space-y-1 overflow-y-auto text-[11px] text-ink-3">
+                      {(editingCampaign?.channels ?? []).filter((c) => c.enabled).length === 0 ? (
+                        <li>No published areas yet — save & publish to set status.</li>
+                      ) : (
+                        (editingCampaign?.channels ?? [])
+                          .filter((c) => c.enabled)
+                          .map((c) => (
+                            <li key={c.channel} className="flex items-center justify-between gap-2">
+                              <span className="font-medium text-ink-2">{channelLabel(c.channel)}</span>
+                              <span className="shrink-0 text-ink-4">
+                                {c.publishedAt ? formatAdminDate(c.publishedAt) : 'queued'}
+                              </span>
+                            </li>
+                          ))
+                      )}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-xl border border-line bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-4">Page insights</p>
+                    <p className="mt-1 truncate font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
+                      {form.destination || '/'}
+                    </p>
+                    {pageInsights ? (
+                      <div className="mt-2 grid grid-cols-2 gap-2 text-center">
+                        <div className="rounded-lg bg-white px-2 py-2 dark:bg-slate-950">
+                          <p className="text-base font-bold tabular-nums text-ink dark:text-slate-100">
+                            {pageInsights.visitorsLast7Days}
+                          </p>
+                          <p className="text-[10px] text-ink-4">Visitors · 7d</p>
+                        </div>
+                        <div className="rounded-lg bg-white px-2 py-2 dark:bg-slate-950">
+                          <p className="text-base font-bold tabular-nums text-ink dark:text-slate-100">
+                            {pageInsights.pageViewsLast7Days}
+                          </p>
+                          <p className="text-[10px] text-ink-4">Views · 7d</p>
+                        </div>
+                        <div className="rounded-lg bg-white px-2 py-2 dark:bg-slate-950">
+                          <p className="text-base font-bold tabular-nums text-ink dark:text-slate-100">
+                            {pageInsights.visitorsLast30Days}
+                          </p>
+                          <p className="text-[10px] text-ink-4">Visitors · 30d</p>
+                        </div>
+                        <div className="rounded-lg bg-white px-2 py-2 dark:bg-slate-950">
+                          <p className="text-base font-bold tabular-nums text-ink dark:text-slate-100">
+                            {pageInsights.pageViewsLast30Days}
+                          </p>
+                          <p className="text-[10px] text-ink-4">Views · 30d</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-[11px] text-ink-3">
+                        {insightsLoading ? 'Loading insights…' : 'Site traffic insights unavailable.'}
+                      </p>
+                    )}
+                    {pageInsights?.topChannels?.length ? (
+                      <div className="mt-2 space-y-1 border-t border-line pt-2 dark:border-slate-800">
+                        <p className="text-[10px] font-medium text-ink-4">Top channels · 30d</p>
+                        {pageInsights.topChannels.map((ch) => (
+                          <div key={ch.channel} className="flex justify-between gap-2 text-[11px]">
+                            <span className="truncate text-ink-2">{ch.channel}</span>
+                            <span className="tabular-nums text-ink-4">{ch.visitors} vis</span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
+              </aside>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/90 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/80 sm:px-5">
+              <p className="text-[11px] text-ink-4">
+                Escape to close · preview stays visible while you edit
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" variant="ghost" size="sm" onClick={resetForm}>
+                  Cancel
+                </Button>
+                <Button type="submit" variant="outline" disabled={saving || publishing || dispatching}>
+                  {saving ? (
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+                  ) : null}
+                  Save draft
+                </Button>
+                <Button type="button" onClick={() => void onPublish()} disabled={saving || publishing || dispatching}>
+                  {publishing ? (
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  ) : (
+                    <Megaphone />
+                  )}
+                  Publish
+                </Button>
+                {(hasWebhook || hasTelegram || hasMeta) && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void onDispatch()}
+                    disabled={saving || publishing || dispatching || !editingId}
+                    title={!editingId ? 'Save or publish the campaign first' : 'Send directly to your connected channels'}
+                  >
+                    {dispatching ? (
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+                    ) : (
+                      <Send className="h-4 w-4" />
+                    )}
+                    Dispatch
+                  </Button>
+                )}
               </div>
-            )}
+            </div>
           </form>
-        </AdminCard>
+          </div>
+        </div>
       )}
 
       {loading && items.length === 0 ? (
@@ -1210,12 +1380,38 @@ export function CampaignBuilder() {
                     <p className="mt-2 text-sm font-semibold text-ink dark:text-slate-100">{item.name}</p>
                     <p className="mt-1 text-sm leading-relaxed text-ink-2">{item.headline}</p>
                     <p className="mt-3 text-xs text-ink-3">
-                      {enabled.map((c) => channelLabel(c.channel)).join(' · ') || 'No channels'}
+                      Areas:{' '}
+                      {enabled.map((c) => channelLabel(c.channel)).join(' · ') || 'None selected'}
                     </p>
                     <p className="mt-1 truncate text-xs text-ink-3">
                       Destination:{' '}
                       <span className="font-medium text-[var(--accent)]">{item.destination}</span>
                     </p>
+                    {enabled.length > 0 ? (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {enabled.map((c) => (
+                          <span
+                            key={c.channel}
+                            className={cn(
+                              'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium',
+                              c.publishedAt
+                                ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+                            )}
+                            title={
+                              c.publishedAt
+                                ? `Published ${formatAdminDate(c.publishedAt)}`
+                                : 'Enabled, not published yet'
+                            }
+                          >
+                            {channelLabel(c.channel)}
+                            <span className="opacity-70">
+                              {c.publishedAt ? '· live' : '· pending'}
+                            </span>
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-1">
                     <Button type="button" variant="ghost" size="sm" onClick={() => void onEdit(item)}>

@@ -33,3 +33,57 @@ export async function loadReaderWords(surah: number, ayah: number, locale: strin
   }
   return (await request)[`${surah}:${ayah}`] ?? [];
 }
+
+/**
+ * Server-side word-by-word fetcher using the verified Quran.com v4 endpoint
+ * (cached for 24h via Next.js data cache). Returns [] on network failure.
+ */
+export async function fetchServerAyahWords(
+  surah: number,
+  ayah: number,
+  locale: string,
+): Promise<ReaderWord[]> {
+  const language = ['en', 'ur', 'fa', 'bn', 'id', 'tr', 'hi'].includes(locale) ? locale : 'en';
+  try {
+    const res = await fetch(
+      `https://api.quran.com/api/v4/verses/by_key/${surah}:${ayah}?words=true&word_fields=text_uthmani&language=${language}`,
+      { next: { revalidate: 86400 }, signal: AbortSignal.timeout(4000) },
+    );
+    if (!res.ok) return [];
+    const data = (await res.json()) as { verse?: { words?: SourceWord[] } };
+    return normalizeWords(data.verse?.words || []);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Formats fallback Buckwalter/Tanzil Roman transliteration when word-level
+ * transliteration is temporarily unavailable (converts `/` hamza and `AA` ayn).
+ */
+export function formatFallbackTransliteration(raw?: string | null): string {
+  if (!raw) return '';
+  return raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/([a-z])\/([a-z])/gi, "$1'$2")
+    .replace(/([aeiou])AA(?=[aeiou])/g, '$1 ʿ')
+    .replace(/AA/g, 'ʿ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Produces clean, readable transliteration from verified word-by-word data,
+ * falling back to sanitized Roman transliteration only when word data is offline.
+ */
+export function buildAyahTransliteration(
+  words: ReadonlyArray<{ transliteration?: string | null }>,
+  fallbackRoman?: string | null,
+): string {
+  const fromWords = words
+    .map((w) => w.transliteration?.trim())
+    .filter(Boolean)
+    .join(' ');
+  if (fromWords) return fromWords;
+  return formatFallbackTransliteration(fallbackRoman);
+}

@@ -1,0 +1,62 @@
+name: SEO & Content Integrity CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  seo-regression:
+    name: Quran Integrity, SEO Unit & Build Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Check no visible TODO markers
+        working-directory: frontend
+        run: npm run prebuild
+
+      - name: TypeScript typecheck
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Critical Quran content integrity & calendar tests
+        working-directory: frontend
+        run: npm run test:content-integrity
+
+      - name: Reciprocal hreflang & sitemap alternates check
+        working-directory: frontend
+        run: npm run check:hreflang
+
+      - name: SEO unit, pagination, canonical & 301 redirect tests
+        working-directory: frontend
+        run: npm run test:seo-unit
+
+      - name: Tajweed, ayah preview & reciter component guards
+        working-directory: frontend
+        run: |
+          npm run test:tajweed
+          npm run test:ayah-preview
+          npm run test:reciter-tiles
+
+      - name: Production Next.js build verification
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_SITE_URL: https://quranpilot.com
+          NEXT_PUBLIC_API_URL: https://quranpilot.com/api/v1
+        run: npm run build

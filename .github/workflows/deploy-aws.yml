@@ -15,8 +15,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  seo-gate:
+    name: Pre-Deploy Quran Integrity & SEO Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci
+      - working-directory: frontend
+        run: |
+          npm run prebuild
+          npx tsc --noEmit
+          npm run test:content-integrity
+          npm run check:hreflang
+          npm run test:seo-unit
+          npm run test:tajweed
+          npm run test:ayah-preview
+          npm run test:reciter-tiles
+
   deploy:
     name: SSH deploy to EC2
+    needs: [seo-gate]
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions:

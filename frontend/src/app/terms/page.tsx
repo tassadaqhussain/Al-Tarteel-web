@@ -99,10 +99,11 @@ export default function TermsPage() {
             </h2>
             <p className="mt-3 text-sm leading-7 sm:text-[15px]">
               The Arabic text conforms to the standard Uthmani script (Medina Mushaf). Translations
-              (including Saheeh International in English, Fateh Muhammad Jalandhry in Urdu, Abdulhai
-              and Pashto scholars, and Persian translators) and audio recitations by renowned Qaris are
-              reproduced under educational fair use and respected open licenses. The QuranPilot interface,
-              custom features, and layout are protected by applicable intellectual property rights.
+              (including Saheeh International in English, Bayan-ul-Quran and Fateh Muhammad Jalandhry
+              in Urdu, Zakaria Abulsalam in Pashto, and IslamHouse.com in Persian) and audio
+              recitations by renowned Qaris are reproduced with full attribution from respected open
+              Quranic datasets. The QuranPilot interface, custom features, and layout are protected
+              by applicable intellectual property rights.
             </p>
           </section>
 

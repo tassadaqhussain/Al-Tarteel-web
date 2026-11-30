@@ -121,33 +121,45 @@ export function getCalendarWeek(weekNumber: number): CalendarWeek | undefined {
   return getAllCalendarWeeks().find((w) => w.week === weekNumber);
 }
 
-/** Current program week (1–46), based on schedule dates with cycle wrap. */
+export const TOTAL_PROGRAM_WEEKS = 46;
+const LUNAR_YEAR_DAYS = 354;
+const POST_LAST_WEEK_GAP_DAYS = 35; // 7 days of Week 46 + ~28 days of Ramadan/Eid break
+
+function toUtcMidnight(date: Date): number {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/** Current program week (1–46), based on schedule dates with lunar-year cycle wrap. */
 export function getCurrentProgramWeek(date = new Date()): number {
   const weeks = getAllCalendarWeeks();
   if (weeks.length === 0) return 1;
 
-  const today = new Date(date);
-  today.setHours(0, 0, 0, 0);
+  const todayUtc = toUtcMidnight(date);
+  const firstUtc = toUtcMidnight(weeks[0].date);
+  const lastUtc = toUtcMidnight(weeks[weeks.length - 1].date);
 
-  const first = weeks[0].date;
-  const last = weeks[weeks.length - 1].date;
+  if (todayUtc < firstUtc) return 1;
 
-  if (today < first) return 1;
-
-  if (today > last) {
-    const daysPast = Math.floor((today.getTime() - last.getTime()) / 86400000);
-    // Rough next-cycle progress after Sha'ban / Ramadan gap (~4–5 weeks)
-    const cycleOffset = Math.floor(daysPast / 7) - 5;
-    const w = ((cycleOffset % 46) + 46) % 46;
-    return w + 1;
+  if (todayUtc > lastUtc) {
+    const daysPast = Math.floor((todayUtc - lastUtc) / 86_400_000);
+    // Keep Week 46 active through Week 46 itself and the Ramadan/Eid completion window.
+    if (daysPast < POST_LAST_WEEK_GAP_DAYS) return TOTAL_PROGRAM_WEEKS;
+    const dayInLunarCycle = (daysPast - POST_LAST_WEEK_GAP_DAYS) % LUNAR_YEAR_DAYS;
+    return Math.min(TOTAL_PROGRAM_WEEKS, Math.floor(dayInLunarCycle / 7) + 1);
   }
 
   let current = weeks[0].week;
   for (const week of weeks) {
-    if (week.date <= today) current = week.week;
+    if (toUtcMidnight(week.date) <= todayUtc) current = week.week;
     else break;
   }
   return current;
+}
+
+/** Percentage through the 46-week Quran in a Year schedule (2%–100%). */
+export function getProgramYearPercent(weekNumber: number): number {
+  const clamped = Math.min(TOTAL_PROGRAM_WEEKS, Math.max(1, weekNumber));
+  return Math.min(100, Math.max(2, Math.round((clamped / TOTAL_PROGRAM_WEEKS) * 100)));
 }
 
 export function getHijriMonthName(month: number): string {
@@ -163,7 +175,8 @@ export function formatWeekReadingLabel(week: CalendarWeek): string {
 }
 
 export function weekReadingHref(week: CalendarWeek): string {
-  return getSurahPath(week.start.surah);
+  const base = getSurahPath(week.start.surah);
+  return week.start.ayah > 1 ? `${base}#ayah-number-${week.start.ayah}` : base;
 }
 
 export function getProgressGroups(): ProgressGroup[] {

@@ -83,6 +83,8 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ADMIN_NAME: ${ADMIN_NAME:-Admin}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      BING_SITE_VERIFICATION: ${BING_SITE_VERIFICATION:-}
     volumes:
       - ./backend/storage/audio:/app/storage/audio:ro
       - ./backend/storage/tts:/app/storage/tts

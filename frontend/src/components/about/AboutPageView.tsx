@@ -369,8 +369,18 @@ export function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Co
             {copy.privacyTitle}
           </h2>
           <p className="mt-3 text-sm leading-7 text-ink-2 sm:text-[15px]">
-            {copy.privacyBody}
-            {/* TODO: Link to dedicated /privacy page once published. */}
+            {copy.privacyBody}{' '}
+            <Link href="/privacy" className="font-semibold text-[var(--accent)] hover:underline">
+              Privacy Policy
+            </Link>{' '}
+            ·{' '}
+            <Link href="/terms" className="font-semibold text-[var(--accent)] hover:underline">
+              Terms of Service
+            </Link>{' '}
+            ·{' '}
+            <Link href="/sources" className="font-semibold text-[var(--accent)] hover:underline">
+              Sources &amp; Editorial Policy
+            </Link>
           </p>
         </section>
 

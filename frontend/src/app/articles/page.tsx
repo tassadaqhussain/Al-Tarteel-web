@@ -11,7 +11,7 @@ import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Articles — Quran & Islam Basics',
   description:
-    'Short daily articles on Quran, prayer, Islamic history, and faith foundations—written for beginners and lifelong learners.',
+    'Curated articles and study guides on Quran, prayer, Islamic history, and faith foundations—written for beginners and lifelong learners.',
   path: '/articles',
   keywords: [
     'Islam articles',

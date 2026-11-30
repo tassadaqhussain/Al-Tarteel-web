@@ -1,5 +1,6 @@
 import { ARTICLES } from '@/lib/articles';
 import { LEARNING_PLANS } from '@/lib/learning-plans';
+import { RECITERS_DIRECTORY } from '@/lib/reciters-data';
 import { getSurahPath, getAyahPath } from '@/lib/surah-meta';
 import { SURAH_AYAH_COUNTS } from '@/lib/surah-pagination';
 import { SITE_URL, absoluteUrl, isAyahPageIndexed } from '@/lib/seo';
@@ -120,7 +121,7 @@ function coreEntries(): SitemapEntry[] {
     { url: `${SITE_URL}/quran-english-translation`, changeFrequency: 'weekly', priority: 0.92 },
     { url: `${SITE_URL}/quran-urdu-translation`, changeFrequency: 'weekly', priority: 0.92 },
     { url: `${SITE_URL}/quran-pashto-translation`, changeFrequency: 'weekly', priority: 0.92 },
-    { url: `${SITE_URL}/articles`, changeFrequency: 'daily', priority: 0.75 },
+    { url: `${SITE_URL}/articles`, changeFrequency: 'monthly', priority: 0.75 },
     { url: `${SITE_URL}/learning-plans`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/quran-in-year`, changeFrequency: 'monthly', priority: 0.65 },
     { url: `${SITE_URL}/tajweed`, changeFrequency: 'monthly', priority: 0.6 },
@@ -195,10 +196,15 @@ function topicEntries(): SitemapEntry[] {
   );
 }
 
-/** Learning plans + articles + topic pages. */
+/** Learning plans + articles + reciters + topic pages. */
 function contentEntries(): SitemapEntry[] {
   return [
     ...topicEntries(),
+    ...RECITERS_DIRECTORY.map((reciter) => ({
+      url: `${SITE_URL}/reciters/${reciter.slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.65,
+    })),
     ...LEARNING_PLANS.map((plan) => ({
       url: `${SITE_URL}/learning-plans/${plan.slug}`,
       changeFrequency: 'monthly' as const,

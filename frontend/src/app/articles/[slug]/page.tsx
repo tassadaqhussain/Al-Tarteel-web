@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     type: 'article',
     image: { path: article.image, alt: article.title },
     publishedTime: article.publishedAt,
+    modifiedTime: article.updatedAt,
   });
 }
 

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import { Header } from '@/components/Header';
+import { SiteFooter } from '@/components/SiteFooter';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { LearningPlanTracker } from '@/components/learning/LearningPlanTracker';
@@ -63,10 +64,11 @@ export default async function LearningPlanDetailPage({ params }: Props) {
   });
 
   return (
-    <div className="min-h-screen bg-surface-app text-ink">
+    <div className="flex min-h-screen flex-col bg-surface-app text-ink">
       <JsonLd data={schema} />
       <Header />
 
+      <main lang="en" dir="ltr" className="flex-1">
       <div className={`bg-slate-800 bg-gradient-to-br ${plan.imageTone}`}>
         <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
           <Link
@@ -85,7 +87,7 @@ export default async function LearningPlanDetailPage({ params }: Props) {
         </div>
       </div>
 
-      <main lang="en" dir="ltr" className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <Breadcrumbs
           items={[
             { name: 'Home', path: '/' },
@@ -131,7 +133,9 @@ export default async function LearningPlanDetailPage({ params }: Props) {
         )}
 
         <DailyAyahSubscribeCard source="learning_plan" />
+      </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

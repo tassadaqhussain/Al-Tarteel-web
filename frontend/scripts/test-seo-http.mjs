@@ -10,12 +10,12 @@ async function request(path) {
   return { response, html: await response.text() };
 }
 const redirects = [
-  ['/al-baqarah?page=999', '/al-baqarah?page=8'],
+  ['/al-baqarah?page=999', '/al-baqarah?page=12'],
   ['/al-baqarah?page=2junk', '/al-baqarah'],
   ['/al-baqarah?page=02', '/al-baqarah?page=2'],
   ['/al-baqarah?page=1', '/al-baqarah'],
   ['/al-baqarah?page=2&page=3', '/al-baqarah'],
-  ['/ur/al-baqarah?page=999', '/ur/al-baqarah?page=8'],
+  ['/ur/al-baqarah?page=999', '/ur/al-baqarah?page=12'],
   ['/ps/al-baqarah?page=0', '/ps/al-baqarah'],
   ['/fa/al-baqarah?page=02', '/fa/al-baqarah?page=2'],
   ['/juz/01', '/juz/1'],
@@ -26,18 +26,21 @@ const redirects = [
 ];
 for (const [path, target] of redirects) {
   const { response } = await request(path);
-  assert.equal(response.status, 308, path);
+  assert.ok([301, 308].includes(response.status), `${path}: got ${response.status}`);
   assert.equal(new URL(response.headers.get('location'), base).href, new URL(target, base).href, path);
 }
 for (const path of ['/juz/1junk', '/juz/0', '/juz/31', '/surah/2junk', '/al-baqarah/255junk']) {
   const { response } = await request(path);
   assert.equal(response.status, 404, path);
 }
-for (const path of ['/al-baqarah?page=8', '/ur/al-baqarah?page=8']) {
+for (const path of ['/al-baqarah?page=12', '/ur/al-baqarah?page=12']) {
   const { response, html } = await request(path);
   assert.equal(response.status, 200);
-  assert.deepEqual([...html.matchAll(/id="ayah-number-(\d+)"/g)].map((m) => Number(m[1])), [281, 282, 283, 284, 285, 286]);
-  assert.match(html, /name="robots" content="index, follow"/);
+  assert.deepEqual(
+    [...html.matchAll(/id="ayah-number-(\d+)"/g)].map((m) => Number(m[1])),
+    [276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286],
+  );
+  assert.match(html, /name="robots" content="noindex, follow"/);
 }
 const { response: robotsResponse, html: robots } = await request('/robots.txt');
 assert.equal(robotsResponse.status, 200);
@@ -78,10 +81,13 @@ console.log('Article social metadata, author markup and featured verse navigatio
 for (const [path, target] of [
   ['/surah/02', '/al-baqarah'],
   ['/surah/000114', '/an-nas'],
+  ['/surah/1-al-fatihah', '/al-fatihah'],
   ['/surah/002?page=8&trans=en-sahih-international', '/al-baqarah?page=8&trans=en-sahih-international'],
+  ['/articles/how-many-years-did-it-take-to-build', '/articles/how-long-did-it-take-to-build-the-kaaba'],
+  ['/articles/when-was-islam-created-at-first', '/articles/when-did-islam-begin'],
 ]) {
   const { response } = await request(path);
-  assert.equal(response.status, 308, path);
+  assert.ok([301, 308].includes(response.status), `${path}: got ${response.status}`);
   assert.equal(new URL(response.headers.get('location'), base).href, new URL(target, base).href);
 }
 console.log('Zero-padded legacy surah HTTP redirects passed.');

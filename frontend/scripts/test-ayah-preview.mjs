@@ -65,7 +65,7 @@ assert.match(previewSource, /ayahPreviewUi\(/);
 assert.match(previewSource, /normalizeAyahList\(/);
 
 const homeSource = readFileSync(join(root, '../src/app/page.tsx'), 'utf8');
-assert.match(homeSource, /ayahsBySurah\(/);
-assert.match(homeSource, /initialAyahs/);
+assert.match(homeSource, /<TodaySection \/>/);
+assert.match(homeSource, /<PopularSurahsRow \/>/);
 
 console.log('test-ayah-preview: ok');

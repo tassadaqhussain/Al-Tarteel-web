@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Headphones, Play, BookOpen, CheckCircle, Radio, Mic } from 'lucide-react';
+import { ArrowRight, Headphones, Mic, Play, Radio } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { RECITERS_DIRECTORY } from '@/lib/reciters-data';
 import { SITE_NAME, SITE_URL, absoluteUrl, buildPageMetadata } from '@/lib/seo';
+import { getSurahPath } from '@/lib/surah-meta';
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageMetadata({
   title: `Quran Reciters — Listen to World-Renowned Qaris | ${SITE_NAME}`,
   description:
-    'Listen to world-renowned Quran reciters including Mishary Rashid Alafasy, Abdul Basit Abdus Samad, Abdul Rahman Al-Sudais, and Yasser Al-Dosari in crystal-clear audio.',
+    'Listen to world-renowned Quran reciters including Mishary Rashid Alafasy, Abdul Basit Abdul Samad, Abdul Rahman Al-Sudais, Mahmoud Khalil Al-Husary, and Yasser Al-Dosari.',
   path: '/reciters',
   keywords: [
     'Quran reciters',
@@ -20,137 +22,55 @@ export const metadata: Metadata = buildPageMetadata({
     'Mishary Alafasy',
     'Abdul Basit',
     'Sudais Quran recitation',
+    'Al-Husary',
     'Murattal vs Mujawwad',
     'Quran audio player',
   ],
 });
 
-interface ReciterProfile {
-  id: string;
-  name: string;
-  nameArabic: string;
-  origin: string;
-  style: string;
-  riwayah: string;
-  bio: string;
-  initials: string;
-  featuredSurahs: { name: string; path: string }[];
-}
-
-const RECITERS_DATA: ReciterProfile[] = [
-  {
-    id: 'alafasy',
-    name: 'Mishary Rashid Alafasy',
-    nameArabic: 'مشاري راشد العفاسي',
-    origin: 'Kuwait',
-    style: 'Murattal',
-    riwayah: 'Hafs an Asim',
-    bio: 'Imam, qari, and nasheed artist known worldwide for his melodious, resonant recitation and crystal-clear pronunciation of tajweed rules.',
-    initials: 'MA',
-    featuredSurahs: [
-      { name: 'Al-Fatihah', path: '/al-fatihah' },
-      { name: 'Al-Baqarah', path: '/al-baqarah' },
-      { name: 'Yasin', path: '/ya-sin' },
-      { name: 'Al-Mulk', path: '/al-mulk' },
-    ],
-  },
-  {
-    id: 'sudais',
-    name: 'Abdul Rahman Al-Sudais',
-    nameArabic: 'عبد الرحمن السدیس',
-    origin: 'Saudi Arabia',
-    style: 'Murattal',
-    riwayah: 'Hafs an Asim',
-    bio: 'Chief of the Presidency for the Affairs of the Two Holy Mosques and legendary Imam of the Grand Mosque (Masjid al-Haram) in Makkah.',
-    initials: 'AS',
-    featuredSurahs: [
-      { name: 'Al-Fatihah', path: '/al-fatihah' },
-      { name: 'Ar-Rahman', path: '/ar-rahman' },
-      { name: 'Al-Kahf', path: '/al-kahf' },
-      { name: 'Al-Waqiah', path: '/al-waqiah' },
-    ],
-  },
-  {
-    id: 'basit',
-    name: 'Abdul Basit Abdus Samad',
-    nameArabic: 'عبد الباسط عبد الصمد',
-    origin: 'Egypt',
-    style: 'Murattal & Mujawwad',
-    riwayah: 'Hafs an Asim',
-    bio: 'The "Golden Throat" of Egypt and one of the most revered Qaris of the 20th century, renowned for breath control and emotive pitch mastery.',
-    initials: 'AB',
-    featuredSurahs: [
-      { name: 'Al-Fatihah', path: '/al-fatihah' },
-      { name: 'Maryam', path: '/maryam' },
-      { name: 'Yusuf', path: '/yusuf' },
-      { name: 'An-Naba', path: '/an-naba' },
-    ],
-  },
-  {
-    id: 'dosari',
-    name: 'Yasser Al-Dosari',
-    nameArabic: 'ياسر الدوسري',
-    origin: 'Saudi Arabia',
-    style: 'Murattal',
-    riwayah: 'Hafs an Asim',
-    bio: 'Distinguished Imam at Masjid al-Haram and associate professor of Islamic law, recognized for moving, soulful vocal inflection.',
-    initials: 'YD',
-    featuredSurahs: [
-      { name: 'Al-Kahf', path: '/al-kahf' },
-      { name: 'Al-Mulk', path: '/al-mulk' },
-      { name: 'Al-Insan', path: '/al-insan' },
-      { name: 'Qaf', path: '/qaf' },
-    ],
-  },
-  {
-    id: 'husary',
-    name: 'Mahmoud Khalil Al-Husary',
-    nameArabic: 'محمود خليل الحصري',
-    origin: 'Egypt',
-    style: 'Murattal (Instructional Benchmark)',
-    riwayah: 'Hafs an Asim',
-    bio: 'Celebrated as the archetype of accurate Quranic phonetics. First reciter to record the complete Mushaf in Hafs, Warsh, and Qalun riwayahs.',
-    initials: 'MH',
-    featuredSurahs: [
-      { name: 'Al-Fatihah', path: '/al-fatihah' },
-      { name: 'Al-Baqarah', path: '/al-baqarah' },
-      { name: 'Al-Ikhlas', path: '/al-ikhlas' },
-      { name: 'An-Nas', path: '/an-nas' },
-    ],
-  },
-];
-
 export default function RecitersPage() {
   const pageUrl = absoluteUrl('/reciters');
 
-  const recitersJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: `Quran Reciters Directory – ${SITE_NAME}`,
-    description:
-      'Biographies, audio recordings, and recitation styles of world-renowned Holy Quran Qaris.',
-    url: pageUrl,
-    numberOfItems: RECITERS_DATA.length,
-    itemListElement: RECITERS_DATA.map((r, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      item: {
-        '@type': 'Person',
-        name: r.name,
-        alternateName: r.nameArabic,
-        description: r.bio,
-        jobTitle: 'Quran Reciter (Qari)',
-        nationality: r.origin,
-      },
-    })),
-  };
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: `Quran Reciters Directory – ${SITE_NAME}`,
+      description:
+        'Biographies, audio recordings, and recitation styles of world-renowned Holy Quran Qaris.',
+      url: pageUrl,
+      inLanguage: 'en',
+      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: `Featured Quran Reciters – ${SITE_NAME}`,
+      url: pageUrl,
+      numberOfItems: RECITERS_DIRECTORY.length,
+      itemListElement: RECITERS_DIRECTORY.map((r, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: absoluteUrl(`/reciters/${r.slug}`),
+        item: {
+          '@type': 'Person',
+          name: r.name,
+          alternateName: r.nameArabic,
+          description: r.shortBio,
+          jobTitle: 'Quran Reciter (Qari)',
+          nationality: r.origin,
+          url: absoluteUrl(`/reciters/${r.slug}`),
+        },
+      })),
+    },
+  ];
 
   return (
     <div className="flex min-h-screen flex-col bg-surface-app text-ink">
       <Header />
-      <JsonLd data={[recitersJsonLd]} />
+      <JsonLd data={structuredData} />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
+      <main lang="en" dir="ltr" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <Breadcrumbs
           items={[
             { name: 'Home', path: '/' },
@@ -173,9 +93,9 @@ export default function RecitersPage() {
             </div>
           </div>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-2">
-            The Holy Quran was revealed as a spoken recitation. Listen to verified verse-by-verse
-            recitations from history&apos;s most respected Qaris, available across all 114 Surahs on
-            QuranPilot with synchronized Uthmani script and translations.
+            The Holy Quran was revealed as a spoken recitation. Explore verified biographies,
+            recitation styles, and complete 114-Surah audio recordings from history&apos;s most
+            respected Qaris, synchronized with Uthmani Arabic script and translations on QuranPilot.
           </p>
         </header>
 
@@ -190,9 +110,9 @@ export default function RecitersPage() {
               Murattal (مرتل) Recitation
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              A steady, calm, and measured recitation pacing focusing on crystal-clear tajweed rules and
-              phonetic precision. Ideal for daily reading, listening while following the text, and
-              memorization practice.
+              A steady, calm, and measured recitation pacing focusing on clear Tajweed articulation
+              and phonetic precision. Ideal for daily reading, listening while following the text,
+              and memorization (Hifz) practice.
             </p>
           </div>
           <div>
@@ -201,8 +121,8 @@ export default function RecitersPage() {
               Mujawwad (مجود) Recitation
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              A melodious, slower, highly artistic vocal recitation designed for public assemblies and
-              deep contemplation, utilizing traditional melodic maqamat to stir reflection in listeners.
+              A slower, contemplative vocal recitation designed for attentive listening and deep
+              reflection, highlighting full Tajweed elongations and classical phrasing.
             </p>
           </div>
         </section>
@@ -214,9 +134,9 @@ export default function RecitersPage() {
           </h2>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {RECITERS_DATA.map((r) => (
+            {RECITERS_DIRECTORY.map((r) => (
               <article
-                key={r.id}
+                key={r.slug}
                 className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-xs transition hover:border-[var(--accent)] hover:shadow-md"
               >
                 <div>
@@ -225,8 +145,12 @@ export default function RecitersPage() {
                       {r.initials}
                     </span>
                     <div>
-                      <h3 className="font-serif text-xl font-bold text-ink">{r.name}</h3>
-                      <p className="font-amiri text-base text-[var(--accent)]" dir="rtl">
+                      <h3 className="font-serif text-xl font-bold text-ink">
+                        <Link href={`/reciters/${r.slug}`} className="hover:text-[var(--accent)]">
+                          {r.name}
+                        </Link>
+                      </h3>
+                      <p className="font-arabic text-base text-[var(--accent)]" dir="rtl" lang="ar">
                         {r.nameArabic}
                       </p>
                     </div>
@@ -244,18 +168,15 @@ export default function RecitersPage() {
                     </span>
                   </div>
 
-                  <p className="mt-3.5 text-sm leading-relaxed text-ink-2">{r.bio}</p>
+                  <p className="mt-3.5 text-sm leading-relaxed text-ink-2">{r.shortBio}</p>
                 </div>
 
                 <div className="mt-6 border-t border-line-subtle pt-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-ink-3">
-                    Popular Recitations:
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {r.featuredSurahs.map((s) => (
+                  <div className="flex flex-wrap gap-1.5">
+                    {r.featuredSurahs.slice(0, 4).map((s) => (
                       <Link
-                        key={s.path}
-                        href={s.path}
+                        key={s.number}
+                        href={getSurahPath(s.number)}
                         className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-app px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
                       >
                         <Play className="h-3 w-3 fill-current" aria-hidden />
@@ -263,6 +184,13 @@ export default function RecitersPage() {
                       </Link>
                     ))}
                   </div>
+                  <Link
+                    href={`/reciters/${r.slug}`}
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)] hover:underline"
+                  >
+                    <span>View {r.name} profile &amp; all 114 Surahs</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  </Link>
                 </div>
               </article>
             ))}
@@ -276,9 +204,9 @@ export default function RecitersPage() {
               Switch Reciters in Real Time
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-emerald-100 sm:text-base">
-              While reading any Surah on QuranPilot, click the audio player in the navigation bar to
-              change reciters instantly. Choose between Mishary Alafasy, Abdul Rahman Al-Sudais, and
-              Abdul Basit Abdus Samad without losing your place.
+              While reading any Surah on QuranPilot, open the audio bar to switch seamlessly between
+              more than 30 Arabic reciters and spoken translations in English, Urdu, Pashto, and
+              Persian without losing your verse position.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <Link
@@ -288,10 +216,10 @@ export default function RecitersPage() {
                 Browse All 114 Surahs
               </Link>
               <Link
-                href="/al-mulk"
+                href="/tajweed"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
               >
-                Listen to Surah Al-Mulk →
+                Study Tajweed Rules →
               </Link>
             </div>
           </div>

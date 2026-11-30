@@ -173,6 +173,8 @@ for (const [from, to] of [
   ['/surah', '/surahs'],
   ['/surah/', '/surahs'],
   ['/surah/67', '/al-mulk'],
+  ['/surah/1-al-fatihah', '/al-fatihah'],
+  ['/surah/2-al-baqarah', '/al-baqarah'],
   ['/67', '/al-mulk'],
   ['/2/255', '/al-baqarah/255'],
   ['/surah/2/255', '/al-baqarah/255'],

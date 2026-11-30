@@ -26,8 +26,8 @@ function resolveNumericRedirect(pathname: string): string | null {
   const localePrefix = localeMatch ? `/${localeMatch[1]}` : '';
   const rest = localeMatch ? localeMatch[2] : pathname;
 
-  // /surah/{n} or /surah/{n}/{ayah} (including zero-padded)
-  const surahMatch = /^\/surah\/(\d+)(?:\/(\d+))?$/.exec(rest);
+  // /surah/{n}, /surah/{n}-{slug}, or /surah/{n}/{ayah} (including zero-padded)
+  const surahMatch = /^\/surah\/(\d+)(?:-[a-z0-9-]+)?(?:\/(\d+))?$/i.exec(rest);
   if (surahMatch) {
     const surahNum = Number(surahMatch[1]);
     if (Number.isInteger(surahNum) && surahNum >= 1 && surahNum <= 114) {

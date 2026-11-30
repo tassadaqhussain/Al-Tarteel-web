@@ -41,7 +41,7 @@ export default function TajweedIndexPage() {
             </p>
           </div>
           <Link
-            href="/surah/1-al-fatihah"
+            href={getSurahPath(1)}
             className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             <span>Open Mushaf Reader</span>
