@@ -60,10 +60,15 @@ assert.equal(pagination.parseAyahNumber('255', 2), 255);
 for (const locale of ['ur', 'ps', 'fa']) {
   assert.equal(routing.pathForUiLocale('/surahs', locale), `/${locale}`);
   assert.equal(routing.pathForUiLocale('/al-baqarah/255', locale), `/${locale}/al-baqarah/255`);
-  assert.equal(routing.pathForUiLocale('/articles/understanding-surah-al-fatihah', locale), '/articles/understanding-surah-al-fatihah');
-  assert.equal(routing.pathForUiLocale('/settings', locale), '/settings');
+  // Shared sections are served under the locale prefix (proxy.ts rewrites them onto the English route).
+  assert.equal(routing.pathForUiLocale('/articles/understanding-surah-al-fatihah', locale), `/${locale}/articles/understanding-surah-al-fatihah`);
+  assert.equal(routing.pathForUiLocale('/settings', locale), `/${locale}/settings`);
   assert.ok(!seo.ayahSeo(2, 255, { locale }).metadata.description.startsWith('Read '));
 }
+// Interface-only locales keep the same page under their prefix; English drops the prefix.
+assert.equal(routing.pathForUiLocale('/articles/understanding-surah-al-fatihah', 'fr'), '/fr/articles/understanding-surah-al-fatihah');
+assert.equal(routing.pathForUiLocale('/al-baqarah/255', 'tr'), '/tr/al-baqarah/255');
+assert.equal(routing.pathForUiLocale('/fr/settings', 'en'), '/settings');
 const activeNames = sitemap.activeSitemapNames();
 assert.ok(activeNames.includes('core') && activeNames.includes('surahs') && activeNames.includes('ayahs-en-1'));
 const entries = activeNames.flatMap(sitemap.sitemapEntries);
