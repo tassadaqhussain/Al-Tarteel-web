@@ -1,7 +1,6 @@
 import type { UiLocale } from '@/stores/settingsStore';
 import {
   DEFAULT_CONTENT_LOCALE,
-  isPrefixedLocale,
   localePath,
   type ContentLocale,
   type PrefixedLocale,
@@ -10,6 +9,12 @@ import { getTopic, isTopicLocale } from '@/lib/topics';
 import { hasJuzLocale } from '@/lib/i18n/juz-copy';
 import { parseAyahNumber } from '@/lib/surah-pagination';
 import { getSurahNumberFromSlug, getSurahPath, getAyahPath } from '@/lib/surah-meta';
+import {
+  isUnlocalizedPath,
+  isUrlPrefixLocale,
+  withLocalePrefix,
+  type AppLocale,
+} from '@/lib/i18n/app-locales';
 
 export const UI_TO_CONTENT_LOCALE: Partial<Record<UiLocale, ContentLocale>> = {
   en: 'en',
@@ -65,7 +70,7 @@ const KNOWN_APP_SEGMENTS = new Set([
 ]);
 
 export type ParsedPath = {
-  localePrefix: PrefixedLocale | null;
+  localePrefix: Exclude<AppLocale, 'en'> | null;
   segments: string[];
   pathname: string;
 };
@@ -73,7 +78,7 @@ export type ParsedPath = {
 export function parseAppPath(pathname: string): ParsedPath {
   const segments = pathname.split('/').filter(Boolean);
   const first = segments[0];
-  if (first && isPrefixedLocale(first)) {
+  if (first && isUrlPrefixLocale(first)) {
     return {
       localePrefix: first,
       segments: segments.slice(1),
@@ -108,6 +113,13 @@ export function pathForUiLocale(pathname: string, targetLocale: UiLocale): strin
   const contentLocale = uiLocaleToContentLocale(targetLocale);
   const { segments } = parseAppPath(pathname);
   const search = typeof window !== 'undefined' ? window.location.search : '';
+
+  // Interface-only locales (fr, tr, ar, …): same page, under the locale prefix.
+  if (!isContentLocaleUi(targetLocale)) {
+    const rest = `/${segments.join('/')}`;
+    if (isUnlocalizedPath(rest)) return `${rest}${search}`;
+    return `${withLocalePrefix(targetLocale as AppLocale, rest)}${search}`;
+  }
 
   const surahNumber = getSurahNumberFromPath(pathname);
   if (surahNumber) {
@@ -149,6 +161,9 @@ export function pathForUiLocale(pathname: string, targetLocale: UiLocale): strin
     return `${localePath(contentLocale, `/${segments[0]}`)}${search}`;
   }
 
-  // Articles, account pages and other shared tools do not have translated routes.
-  return `/${segments.join('/')}${search}`;
+  // Shared sections (articles, Tajweed, account pages, …) are served under the
+  // locale prefix by rewriting onto the English route (see proxy.ts).
+  const rest = `/${segments.join('/')}`;
+  if (isUnlocalizedPath(rest)) return `${rest}${search}`;
+  return `${withLocalePrefix(contentLocale, rest)}${search}`;
 }

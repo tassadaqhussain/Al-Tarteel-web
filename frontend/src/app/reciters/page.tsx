@@ -1,5 +1,7 @@
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight, Headphones, Mic, Play, Radio } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -28,7 +30,9 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default function RecitersPage() {
+export default async function RecitersPage() {
+  const { ui } = await getUi();
+  const rc = ui.reciters;
   const pageUrl = absoluteUrl('/reciters');
 
   const structuredData = [
@@ -70,11 +74,11 @@ export default function RecitersPage() {
       <Header />
       <JsonLd data={structuredData} />
 
-      <main lang="en" dir="ltr" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <Breadcrumbs
           items={[
-            { name: 'Home', path: '/' },
-            { name: 'Quran Reciters', path: '/reciters' },
+            { name: ui.common.home, path: '/' },
+            { name: rc.breadcrumb, path: '/reciters' },
           ]}
         />
 
@@ -85,17 +89,15 @@ export default function RecitersPage() {
             </span>
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-                Audio Recitations &amp; Qaris
+                {rc.eyebrow}
               </p>
               <h1 className="mt-1 font-serif text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                World-Renowned Quran Reciters
+                {rc.title}
               </h1>
             </div>
           </div>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-2">
-            The Holy Quran was revealed as a spoken recitation. Explore verified biographies,
-            recitation styles, and complete 114-Surah audio recordings from history&apos;s most
-            respected Qaris, synchronized with Uthmani Arabic script and translations on QuranPilot.
+            {rc.intro}
           </p>
         </header>
 
@@ -107,22 +109,19 @@ export default function RecitersPage() {
           <div>
             <h2 id="styles-heading" className="flex items-center gap-2 text-lg font-bold text-ink">
               <Mic className="h-5 w-5 text-[var(--accent)]" aria-hidden />
-              Murattal (مرتل) Recitation
+              {rc.murattalTitle}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              A steady, calm, and measured recitation pacing focusing on clear Tajweed articulation
-              and phonetic precision. Ideal for daily reading, listening while following the text,
-              and memorization (Hifz) practice.
+              {rc.murattalBody}
             </p>
           </div>
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
               <Radio className="h-5 w-5 text-[var(--accent)]" aria-hidden />
-              Mujawwad (مجود) Recitation
+              {rc.mujawwadTitle}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              A slower, contemplative vocal recitation designed for attentive listening and deep
-              reflection, highlighting full Tajweed elongations and classical phrasing.
+              {rc.mujawwadBody}
             </p>
           </div>
         </section>
@@ -130,7 +129,7 @@ export default function RecitersPage() {
         {/* Reciter Profiles */}
         <section aria-labelledby="reciters-list-heading" className="mt-10">
           <h2 id="reciters-list-heading" className="sr-only">
-            Featured Reciters List
+            {rc.listHeading}
           </h2>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -188,7 +187,7 @@ export default function RecitersPage() {
                     href={`/reciters/${r.slug}`}
                     className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)] hover:underline"
                   >
-                    <span>View {r.name} profile &amp; all 114 Surahs</span>
+                    <span>{fmt(rc.viewProfile, { name: r.name })}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                   </Link>
                 </div>
@@ -201,25 +200,23 @@ export default function RecitersPage() {
         <section className="mt-12 rounded-3xl border border-white/10 bg-[#064E3B] p-8 text-white sm:p-10">
           <div className="max-w-2xl">
             <h2 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
-              Switch Reciters in Real Time
+              {rc.switchTitle}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-emerald-100 sm:text-base">
-              While reading any Surah on QuranPilot, open the audio bar to switch seamlessly between
-              more than 30 Arabic reciters and spoken translations in English, Urdu, Pashto, and
-              Persian without losing your verse position.
+              {rc.switchBody}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <Link
                 href="/surahs"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#064E3B] shadow-sm transition hover:bg-emerald-50"
               >
-                Browse All 114 Surahs
+                {rc.browseSurahs}
               </Link>
               <Link
                 href="/tajweed"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
               >
-                Study Tajweed Rules →
+                {rc.studyTajweed}
               </Link>
             </div>
           </div>

@@ -1,4 +1,7 @@
-import Link from 'next/link';
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { quranApi } from '@/lib/api';
@@ -262,7 +265,11 @@ export async function renderAyahPage({
     translationSnippet: pageSnippet,
   });
   const manzilNum = 'manzil' in ayah && typeof ayah.manzil === 'number' ? ayah.manzil : null;
-  const ui = ayahUi(activeLocale, {
+  const { ui: dict } = await getUi();
+  const ap = dict.ayahPage;
+  const en = activeLocale === 'en';
+  const verseRef = `${meta.nameSimple} ${surahNumber}:${ayahNumber}`;
+  const baseUi = ayahUi(activeLocale, {
     surahName: displayName,
     surahNumber,
     ayahNumber,
@@ -273,6 +280,18 @@ export async function renderAyahPage({
     manzil: manzilNum,
     revelation: revelationType,
   });
+  const ui = en
+    ? {
+        ...baseUi,
+        translitHeading: ap.translitAria,
+        surrounding: ap.surrounding,
+        related: ap.related,
+        prev: ap.prev,
+        next: ap.next,
+        fullSurah: fmt(ap.fullSurah, { name: displayName }),
+        juzLink: (n: number) => fmt(dict.common.juzN, { n }),
+      }
+    : baseUi;
   const surahContext = activeLocale === 'en' ? null : getSurahIntro(surahNumber, activeLocale).summary;
   const juzHref = ayah.juz
     ? juzPath(hasJuzLocale(activeLocale) ? activeLocale : 'en', ayah.juz)
@@ -305,16 +324,16 @@ export async function renderAyahPage({
       <CleanTranslationUrl />
       <JsonLd data={structuredData} />
       <main
-        lang={localeConfig(activeLocale).hreflang}
-        dir={localeConfig(activeLocale).dir}
+        lang={en ? undefined : localeConfig(activeLocale).hreflang}
+        dir={en ? undefined : localeConfig(activeLocale).dir}
         className={`${READER_SHELL} flex-1 py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] sm:py-8`}
       >
         <Breadcrumbs
           items={[
-            { name: crumbs.home, path: localePath(activeLocale, '/') },
-            { name: activeLocale === 'en' ? 'Quran' : crumbs.surahs, path: activeLocale === 'en' ? '/surahs' : localePath(activeLocale, '/') },
+            { name: en ? dict.common.home : crumbs.home, path: localePath(activeLocale, '/') },
+            { name: en ? ap.quran : crumbs.surahs, path: activeLocale === 'en' ? '/surahs' : localePath(activeLocale, '/') },
             { name: activeLocale === 'en' ? displayName : crumbs.surah, path: surahPath },
-            { name: `${ayahWord(activeLocale)} ${ayahNumber}`, path: ayahPath },
+            { name: en ? fmt(ap.ayahN, { n: ayahNumber }) : `${ayahWord(activeLocale)} ${ayahNumber}`, path: ayahPath },
           ]}
         />
 
@@ -334,12 +353,18 @@ export async function renderAyahPage({
           <p className="mt-2 text-sm text-ink-muted">
             {activeLocale === 'en' ? (
               <>
-                Surah {meta.nameSimple} ({meta.meaning}) · Chapter {surahNumber} of 114 · Verse{' '}
-                {ayahNumber} of {ayahCount} · {revelationLabel}
-                {ayah.juz ? ` · Juz ${ayah.juz}` : ''}
-                {ayah.page ? ` · Mushaf Page ${ayah.page}` : ''}
-                {ayah.ruku ? ` · Ruku ${ayah.ruku}` : ''}
-                {manzilNum ? ` · Manzil ${manzilNum}` : ''}
+                {fmt(ap.subline, {
+                  name: meta.nameSimple,
+                  meaning: surahMeaning(dict, surahNumber),
+                  n: surahNumber,
+                  ayah: ayahNumber,
+                  count: ayahCount,
+                  revelation: dict.surahUi.revelation[revelationType] || revelationLabel,
+                })}
+                {ayah.juz ? fmt(ap.sublineJuz, { n: ayah.juz }) : ''}
+                {ayah.page ? fmt(ap.sublinePage, { n: ayah.page }) : ''}
+                {ayah.ruku ? fmt(ap.sublineRuku, { n: ayah.ruku }) : ''}
+                {manzilNum ? fmt(ap.sublineManzil, { n: manzilNum }) : ''}
               </>
             ) : (
               ui.positionText
@@ -396,9 +421,7 @@ export async function renderAyahPage({
             className="mt-6 rounded-xl border border-line bg-surface p-5"
           >
             <h2 className="text-sm font-bold uppercase tracking-wider text-ink-muted">
-              {activeLocale === 'en'
-                ? `Arabic Transliteration (${meta.nameSimple} ${surahNumber}:${ayahNumber})`
-                : ui.translitHeading}
+              {en ? fmt(ap.translitHeading, { ref: verseRef }) : ui.translitHeading}
             </h2>
             <p dir="ltr" lang="ar-Latn" className="mt-2 text-start text-sm leading-7 text-ink-2 sm:text-base">
               {fullTransliteration}
@@ -408,13 +431,11 @@ export async function renderAyahPage({
 
         {wordsWithMeanings.length > 0 && (
           <section
-            aria-label={`Word by word meaning for ${meta.nameSimple} ${surahNumber}:${ayahNumber}`}
+            aria-label={en ? fmt(ap.wordAria, { ref: verseRef }) : ui.wordHeading}
             className="mt-6 rounded-xl border border-line bg-surface p-5"
           >
             <h2 className="text-base font-bold text-ink">
-              {activeLocale === 'en'
-                ? `Word-by-Word Meaning (${meta.nameSimple} ${surahNumber}:${ayahNumber})`
-                : ui.wordHeading}
+              {en ? fmt(ap.wordHeading, { ref: verseRef }) : ui.wordHeading}
             </h2>
             <div className="mt-3 flex flex-wrap gap-2" dir="rtl">
               {wordsWithMeanings.map((word) => (
@@ -454,6 +475,8 @@ export async function renderAyahPage({
         {isAyatulKursi && activeLocale === 'en' && (
           <section
             aria-label="About Ayatul Kursi"
+            lang="en"
+            dir="ltr"
             className="mt-6 space-y-4 rounded-xl border border-line bg-surface p-6"
           >
             <h2 className="text-lg font-bold text-ink">
@@ -479,11 +502,11 @@ export async function renderAyahPage({
 
         {tafsirs.length > 0 && (
           <section
-            aria-label={`Tafsir for ${meta.nameSimple} ${surahNumber}:${ayahNumber}`}
+            aria-label={fmt(ap.tafsirAria, { ref: verseRef })}
             className="mt-6 space-y-4 rounded-xl border border-line bg-surface p-6"
           >
             <h2 className="text-lg font-bold text-ink">
-              Tafsir &amp; Commentary ({meta.nameSimple} {surahNumber}:{ayahNumber})
+              {fmt(ap.tafsirHeading, { ref: verseRef })}
             </h2>
             <div className="space-y-4">
               {tafsirs.slice(0, 2).map((item) => (
@@ -504,7 +527,7 @@ export async function renderAyahPage({
         {/* Surrounding Verses (Previous & Next Ayah with Arabic + Translation snippets) */}
         {(prevRef || nextRef) && (
           <section
-            aria-label="Surrounding verses"
+            aria-label={ap.surroundingAria}
             className="mt-6 space-y-3 rounded-xl border border-line bg-surface p-5 sm:p-6"
           >
             <h2 className="text-base font-bold text-ink">{ui.surrounding}</h2>
@@ -513,7 +536,7 @@ export async function renderAyahPage({
                 <div className="flex flex-col justify-between rounded-xl border border-line-subtle bg-surface-2/40 p-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                      {activeLocale === 'en' ? 'Previous Ayah' : ui.prev} · {prevSurahMeta.nameSimple} {prevRef.surah}:{prevRef.ayah}
+                      {en ? ap.previousAyah : ui.prev} · {prevSurahMeta.nameSimple} {prevRef.surah}:{prevRef.ayah}
                     </p>
                     {prevAyahData?.textUthmani ? (
                       <p
@@ -530,8 +553,7 @@ export async function renderAyahPage({
                       </p>
                     ) : (
                       <p className="mt-1.5 text-xs leading-6 text-ink-muted">
-                        Read Surah {prevSurahMeta.nameSimple} verse {prevRef.ayah} ({prevRef.surah}:
-                        {prevRef.ayah}) with Arabic text, translation, and audio.
+                        {fmt(ap.prevFallback, { name: prevSurahMeta.nameSimple, ayah: prevRef.ayah, ref: `${prevRef.surah}:${prevRef.ayah}` })}
                       </p>
                     )}
                   </div>
@@ -540,7 +562,7 @@ export async function renderAyahPage({
                     className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
-                    {activeLocale === 'en' ? 'Read ' : ''}{prevSurahMeta.nameSimple} {prevRef.surah}:{prevRef.ayah}
+                    {en ? fmt(ap.readRef, { name: prevSurahMeta.nameSimple, ref: `${prevRef.surah}:${prevRef.ayah}` }) : `${prevSurahMeta.nameSimple} ${prevRef.surah}:${prevRef.ayah}`}
                   </Link>
                 </div>
               ) : (
@@ -551,7 +573,7 @@ export async function renderAyahPage({
                 <div className="flex flex-col justify-between rounded-xl border border-line-subtle bg-surface-2/40 p-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                      {activeLocale === 'en' ? 'Next Ayah' : ui.next} · {nextSurahMeta.nameSimple} {nextRef.surah}:{nextRef.ayah}
+                      {en ? ap.nextAyah : ui.next} · {nextSurahMeta.nameSimple} {nextRef.surah}:{nextRef.ayah}
                     </p>
                     {nextAyahData?.textUthmani ? (
                       <p
@@ -568,8 +590,7 @@ export async function renderAyahPage({
                       </p>
                     ) : (
                       <p className="mt-1.5 text-xs leading-6 text-ink-muted">
-                        Continue to Surah {nextSurahMeta.nameSimple} verse {nextRef.ayah} (
-                        {nextRef.surah}:{nextRef.ayah}) with Arabic text, translation, and audio.
+                        {fmt(ap.nextFallback, { name: nextSurahMeta.nameSimple, ayah: nextRef.ayah, ref: `${nextRef.surah}:${nextRef.ayah}` })}
                       </p>
                     )}
                   </div>
@@ -577,7 +598,7 @@ export async function renderAyahPage({
                     href={nextHref}
                     className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
                   >
-                    {activeLocale === 'en' ? 'Read ' : ''}{nextSurahMeta.nameSimple} {nextRef.surah}:{nextRef.ayah}
+                    {en ? fmt(ap.readRef, { name: nextSurahMeta.nameSimple, ref: `${nextRef.surah}:${nextRef.ayah}` }) : `${nextSurahMeta.nameSimple} ${nextRef.surah}:${nextRef.ayah}`}
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden />
                   </Link>
                 </div>
@@ -587,7 +608,7 @@ export async function renderAyahPage({
         )}
 
         <section
-          aria-label="Related ayahs"
+          aria-label={ap.relatedAria}
           className="mt-6 rounded-xl border border-line bg-surface p-5"
         >
           <h2 className="text-base font-bold text-ink">{ui.related}</h2>
@@ -608,10 +629,10 @@ export async function renderAyahPage({
 
         {alternateLocales.length > 0 && (
           <nav
-            aria-label="Other languages for this ayah"
+            aria-label={ap.otherLangAria}
             className="mt-6 flex flex-wrap items-center gap-2 text-xs text-ink-muted"
           >
-            <span className="font-medium text-ink-3">Read in other languages:</span>
+            <span className="font-medium text-ink-3">{ap.otherLang}</span>
             {alternateLocales.map((loc) => {
               const cfg = localeConfig(loc);
               return (

@@ -11,6 +11,8 @@ import {
   resolvePrimaryTranslationSlug,
 } from '@/lib/translation-preference';
 import { quranApi } from '@/lib/api';
+import { useT } from '@/lib/i18n';
+import { useReaderCopy } from '@/components/i18n/useReaderCopy';
 
 /** Pill control styling shared by Listen / Info / Translation (Quran.com chapter header). */
 const BUTTON_CLASS =
@@ -33,6 +35,8 @@ export function ChapterControls({
   effectiveTranslations,
   primaryTranslatorName,
 }: Props) {
+  const { locale } = useT();
+  const copy = useReaderCopy().chapterControls;
   const [translationOpen, setTranslationOpen] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
@@ -82,9 +86,9 @@ export function ChapterControls({
         startAyah: current?.surahNumber === surahNumber ? current.ayahNumber : 1,
       });
     } catch (error) {
-      setAudioError(error instanceof Error ? error.message : 'Audio could not load. Please try again.');
+      setAudioError(error instanceof Error ? error.message : copy.audioLoadError);
     }
-  }, [current?.ayahNumber, current?.surahNumber, isThisSurahPlaying, surahNumber]);
+  }, [copy.audioLoadError, current?.ayahNumber, current?.surahNumber, isThisSurahPlaying, surahNumber]);
 
   const primarySlug = resolvePrimaryTranslationSlug(
     mounted ? translationSlugs : [],
@@ -98,10 +102,10 @@ export function ChapterControls({
 
   const translationLabel =
     effectiveCount > 1
-      ? `Translation: ${friendlyName} +${effectiveCount - 1}`
+      ? `${copy.translationPrefix(friendlyName)} +${effectiveCount - 1}`
       : effectiveCount === 1
-        ? `Translation: ${friendlyName}`
-        : 'Select Translation';
+        ? copy.translationPrefix(friendlyName)
+        : copy.selectTranslation;
 
   return (
     <>
@@ -116,7 +120,7 @@ export function ChapterControls({
           ) : (
             <Play className="h-4 w-4 fill-current" />
           )}
-          <span>{isThisSurahPlaying ? 'Pause' : 'Listen'}</span>
+          <span>{isThisSurahPlaying ? copy.pause : copy.listen}</span>
         </button>
 
         <button
@@ -139,7 +143,7 @@ export function ChapterControls({
           }`}
         >
           <BookOpen className="h-4 w-4" />
-          <span>Reading view</span>
+          <span>{copy.readingView}</span>
         </button>
       </div>
 

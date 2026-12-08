@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export function TajweedPracticeLoader({ exampleRefs, lessonSlug, relatedRuleIds, onPracticed }: Props) {
+  const ui = useUi();
   const [examples, setExamples] = useState<LoadedExample[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export function TajweedPracticeLoader({ exampleRefs, lessonSlug, relatedRuleIds,
       ),
     )
       .then((loaded) => { if (!cancelled) setExamples(loaded); })
-      .catch(() => { if (!cancelled) setError('Could not load ayah text — is the API running?'); })
+      .catch(() => { if (!cancelled) setError(ui.tajweedUi.loadAyahError); })
       .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
@@ -61,7 +63,7 @@ export function TajweedPracticeLoader({ exampleRefs, lessonSlug, relatedRuleIds,
     return (
       <div className="flex items-center gap-2 py-6 text-sm text-ink-3">
         <RefreshCw className="h-4 w-4 animate-spin" />
-        Loading practice ayahs…
+        {ui.tajweedUi.loadingPractice}
       </div>
     );
   }
@@ -69,7 +71,7 @@ export function TajweedPracticeLoader({ exampleRefs, lessonSlug, relatedRuleIds,
   if (error || !examples) {
     return (
       <p className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-ink-3">
-        {error ?? 'Could not load examples.'}
+        {error ?? ui.tajweedUi.loadExamplesError}
       </p>
     );
   }

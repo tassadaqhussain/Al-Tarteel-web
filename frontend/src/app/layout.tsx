@@ -16,6 +16,9 @@ import { CampaignBanner } from '@/components/campaign/CampaignBanner';
 import { LocaleSync } from '@/components/LocaleSync';
 import { LocaleFromPath } from '@/components/LocaleFromPath';
 import { LocaleSuggestionBanner } from '@/components/LocaleSuggestionBanner';
+import { LocaleProvider } from '@/components/i18n/LocaleProvider';
+import { getUiDict } from '@/lib/i18n/ui/load';
+import { isAppLocale, isRtlAppLocale, URL_PREFIX_LOCALES, RTL_APP_LOCALES } from '@/lib/i18n/app-locales';
 import { fetchPublicSiteConfig } from '@/lib/site-config';
 import {
   DEFAULT_DESCRIPTION,
@@ -136,9 +139,8 @@ export default async function RootLayout({
 }>) {
   const reqHeaders = await headers();
   const rawLocale = reqHeaders.get('x-qp-locale');
-  const ssrLocale =
-    rawLocale === 'ur' || rawLocale === 'ps' || rawLocale === 'fa' ? rawLocale : 'en';
-  const ssrDir = ssrLocale === 'en' ? 'ltr' : 'rtl';
+  const ssrLocale = isAppLocale(rawLocale) ? rawLocale : 'en';
+  const ssrDir = isRtlAppLocale(ssrLocale) ? 'rtl' : 'ltr';
   const siteConfig = await fetchPublicSiteConfig();
   const analyticsProviderAttr =
     process.env.NODE_ENV === 'production' && siteConfig.analyticsEnabled
@@ -176,6 +178,8 @@ export default async function RootLayout({
               // slugs read as reader routes. Any single unknown segment is a
               // surah slug; ThemeProvider re-checks properly after hydration.
               "var p=location.pathname,seg=p.split('/').filter(Boolean);" +
+              `var pre=${JSON.stringify(URL_PREFIX_LOCALES)},rtl=${JSON.stringify(RTL_APP_LOCALES)};` +
+              "var loc=pre.indexOf(seg[0])>-1?seg[0]:'en';if(loc!=='en'){seg=seg.slice(1);p='/'+seg.join('/');}" +
               "var known=['search','surahs','bookmarks','settings','profile','my-quran','donate','admin'," +
               "'feedback','about','contact','sources','privacy','terms','reciters','articles','hifz','tajweed'," +
               "'learning-plans','quran-in-year','reading-goal','4-quls','manzil','short-surahs-for-prayer'," +
@@ -188,13 +192,14 @@ export default async function RootLayout({
               "r.classList.add('view-mode-'+(s.readerViewMode||'verse'));" +
               // Locale is decided strictly by URL prefix (/ = en, /ur, /ps, /fa).
               // Never swap a canonical URL's lang/dir based on localStorage or cookies.
-              "if(['ur','ps','fa'].indexOf(seg[0])>-1){r.lang=seg[0];r.dir='rtl';}else{r.lang='en';r.dir='ltr';}" +
+              "r.lang=loc;r.dir=rtl.indexOf(loc)>-1?'rtl':'ltr';" +
               "}catch(e){}})();",
           }}
         />
       </head>
       <body className={`${amiri.variable} ${amiriQuran.variable} ${figtree.variable} ${fredoka.variable} antialiased min-h-screen font-sans bg-[var(--bg)] text-[var(--fg)]`}>
         <JsonLd data={[websiteJsonLd(), organizationJsonLd(), softwareApplicationJsonLd()]} />
+        <LocaleProvider locale={ssrLocale} ui={getUiDict(ssrLocale)}>
         <ThemeProvider>
           <AuthProvider>
             <AudioPlayerProvider>
@@ -216,6 +221,7 @@ export default async function RootLayout({
             </AudioPlayerProvider>
           </AuthProvider>
         </ThemeProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

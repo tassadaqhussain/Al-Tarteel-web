@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { getSurahArabicName, getSurahMeta, getSurahPath } from '@/lib/surah-meta';
 import { getSurahAyahCount } from '@/lib/surah-pagination';
@@ -10,21 +10,24 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useT } from '@/lib/i18n';
 import { SmartSearchBox } from '@/components/search/SmartSearchBox';
+import { useUi } from '@/components/i18n/LocaleProvider';
 import { trackContinueReadingClick } from '@/lib/analytics';
+import { fmt } from '@/lib/i18n/format';
 
-function formatTimeAgo(ts: number): string {
+function formatTimeAgo(ts: number, h: { justNow: string; minutesAgo: string; hoursAgo: string; daysAgo: string }): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-  if (diffSec < 60) return 'just now';
+  if (diffSec < 60) return h.justNow;
   const min = Math.floor(diffSec / 60);
-  if (min < 60) return `${min}m ago`;
+  if (min < 60) return fmt(h.minutesAgo, { n: min });
   const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h ago`;
+  if (hr < 24) return fmt(h.hoursAgo, { n: hr });
   const days = Math.floor(hr / 24);
-  return `${days}d ago`;
+  return fmt(h.daysAgo, { n: days });
 }
 
 export function HeroContent() {
   const { t } = useT();
+  const ui = useUi();
   const lastRead = useSettingsStore((s) => s.lastRead);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const showContinue = Boolean(isAuthenticated && lastRead);
@@ -63,7 +66,7 @@ export function HeroContent() {
       <div className="text-center sm:text-left">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#B4832E]/30 bg-surface/85 px-3.5 py-1 text-xs font-semibold text-[#8A5E14] shadow-sm backdrop-blur-sm dark:border-amber-400/25 dark:text-amber-300">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
-          114 Surahs · Word-by-Word · Audio &amp; Tafsir
+          {ui.hero.badge}
         </div>
 
         <h1 className="mx-auto max-w-2xl font-serif text-3xl font-bold leading-[1.12] tracking-tight text-ink sm:mx-0 sm:text-5xl lg:text-[3.35rem]">
@@ -83,13 +86,13 @@ export function HeroContent() {
         />
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-          <span className="text-xs font-medium text-ink-muted">Quick jump:</span>
+          <span className="text-xs font-medium text-ink-muted">{ui.hero.quickJump}</span>
           {[
             { label: 'Al-Fatihah', href: '/al-fatihah' },
             { label: 'Al-Kahf', href: '/al-kahf' },
             { label: 'Ya-Sin', href: '/ya-sin' },
             { label: 'Al-Mulk', href: '/al-mulk' },
-            { label: 'Ayatul Kursi', href: '/al-baqarah/255' },
+            { label: ui.hero.ayatulKursi, href: '/al-baqarah/255' },
           ].map((item) => (
             <Link
               key={item.href}
@@ -140,7 +143,7 @@ export function HeroContent() {
                 <span>
                   {currentAyah} of {totalAyahs} verses
                 </span>
-                <span>{t('lastReadAgo').replace('{time}', formatTimeAgo(lastRead.timestamp))}</span>
+                <span>{t('lastReadAgo').replace('{time}', formatTimeAgo(lastRead.timestamp, ui.hero))}</span>
               </div>
               <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
                 <div
@@ -168,10 +171,10 @@ export function HeroContent() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
-                  Start reading
+                  {ui.hero.startReading}
                 </p>
-                <p className="mt-1 text-base font-bold text-ink">Start with Al-Fatihah</p>
-                <p className="text-xs text-ink-muted">The Opening · 7 verses</p>
+                <p className="mt-1 text-base font-bold text-ink">{ui.hero.startWithFatihah}</p>
+                <p className="text-xs text-ink-muted">{ui.hero.fatihahMeta}</p>
               </div>
               <span
                 className="font-arabic text-2xl leading-none text-ink"
@@ -195,7 +198,7 @@ export function HeroContent() {
               className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-contrast)] transition hover:opacity-90"
             >
               <BookOpen className="h-4 w-4" aria-hidden />
-              <span>Start reading</span>
+              <span>{ui.hero.startReading}</span>
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </>

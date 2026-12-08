@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { cn } from '@/lib/utils';
 import { CARD_BASE, CARD_INTERACTIVE, EYEBROW, GOLD_TEXT } from './tokens';
 

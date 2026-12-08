@@ -1,5 +1,6 @@
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import {
   BookOpen,
   Headphones,
@@ -34,7 +35,9 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default function SourcesPage() {
+export default async function SourcesPage() {
+  const { locale, ui } = await getUi();
+  const lg = ui.legal.sources;
   const pageUrl = absoluteUrl('/sources');
 
   const sourcesJsonLd = {
@@ -60,27 +63,27 @@ export default function SourcesPage() {
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <Breadcrumbs
           items={[
-            { name: 'Home', path: '/' },
-            { name: 'Sources & Editorial Policy', path: '/sources' },
+            { name: ui.common.home, path: '/' },
+            { name: lg.crumb, path: '/sources' },
           ]}
         />
 
         <header className="mt-6 border-b border-line pb-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-            Factual Accountability & E-E-A-T
+            {lg.eyebrow}
           </p>
           <h1 className="mt-2 font-serif text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            Quran Data Sources & Editorial Policy
+            {lg.title}
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-2">
-            The Holy Quran is the literal word of Allah revealed to Prophet Muhammad (peace be upon
-            him). At QuranPilot, we hold content accuracy and scholarly integrity as sacred
-            responsibilities. This page outlines our data sources, translation licensing, editorial
-            standards, and our policy regarding artificial intelligence and scholarly review.
+            {lg.intro}
           </p>
         </header>
 
-        <div className="mt-8 space-y-8 text-ink-2">
+        {locale !== 'en' && (
+          <p className="mt-6 rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-muted">{ui.legal.englishOnly}</p>
+        )}
+        <div lang="en" className="mt-8 space-y-8 text-ink-2">
           {/* Section 1: Arabic Text */}
           <section className="rounded-2xl border border-line bg-surface p-6 sm:p-7">
             <h2 className="flex items-center gap-2 text-xl font-bold text-ink">

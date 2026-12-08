@@ -1,7 +1,9 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { useState, useEffect, Suspense } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import {
   ChevronLeft,
   Sun,
@@ -113,6 +115,8 @@ function ChipGroup<T extends string>({
 
 // ── Main page ──────────────────────────────────────────────────────────────────
 export default function SettingsPage() {
+  const st = useUi().settings;
+  const appLocale = useAppLocale();
   const { theme, setTheme } = useTheme();
   const {
     fontSize,
@@ -135,7 +139,6 @@ export default function SettingsPage() {
     translationReciterSlug,
     setTranslationReciterSlug,
   } = useSettingsStore();
-  const uiLocale = useSettingsStore((s) => s.uiLocale);
   const { applyUiLocale, applying } = useApplyUiLocale();
 
   const [translators, setTranslators] = useState<Translator[]>([]);
@@ -154,7 +157,7 @@ export default function SettingsPage() {
       .then((data) => setTafsirSources(Array.isArray(data) ? data : []))
       .catch(() => {
         setTafsirSources([]);
-        setTafsirError('Could not load tafsir sources. Check your connection and try again.');
+        setTafsirError(st.tafsirError);
       })
       .finally(() => setTafsirLoading(false));
     audioApi.reciters().then((data) => {
@@ -185,28 +188,28 @@ export default function SettingsPage() {
             className="flex items-center gap-1 text-sm text-[var(--accent)] transition-colors hover:text-[var(--accent)]"
           >
             <ChevronLeft className="h-4 w-4" />
-            Home
+            {st.home}
           </Link>
-          <h1 className="text-sm font-semibold text-ink">Settings</h1>
+          <h1 className="text-sm font-semibold text-ink">{st.title}</h1>
           <div className="w-16" />
         </div>
       </div>
 
-      <main lang="en" dir="ltr" className="mx-auto max-w-2xl space-y-5 px-4 py-8">
+      <main className="mx-auto max-w-2xl space-y-5 px-4 py-8">
         {/* ── Experience Profile ───────────────────────────────────────────── */}
-        <Section title="Experience Profile" icon={<Smile className="h-4 w-4" />}>
+        <Section title={st.experience} icon={<Smile className="h-4 w-4" />}>
           <div className="p-5">
             <p className="mb-4 text-xs text-[var(--muted)]">
-              Tailor the reader's look, size, and layout to match your age or preference.
+              {st.experienceHint}
             </p>
             <AgeModeSelector variant="grid" />
           </div>
         </Section>
 
-        <Section title="Interface language" icon={<Languages className="h-4 w-4" />}>
+        <Section title={st.language} icon={<Languages className="h-4 w-4" />}>
           <div className="px-5 py-4">
             <p className="mb-3 text-xs text-[var(--muted)]">
-              Changes navigation labels and picks the default Quran translation for this language when available.
+              {st.languageHint}
             </p>
             <div className="flex flex-wrap gap-2">
               {LANGUAGES.map((lang) => (
@@ -217,7 +220,7 @@ export default function SettingsPage() {
                   onClick={() => void applyUiLocale(lang.code as UiLocale)}
                   className={cn(
                     'rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
-                    uiLocale === lang.code
+                    appLocale === lang.code
                       ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
                       : 'border-[var(--border)] text-[var(--muted)] hover:border-[var(--accent)]/50 hover:text-[var(--fg)]'
                   )}
@@ -230,13 +233,13 @@ export default function SettingsPage() {
         </Section>
 
         {/* ── Appearance ──────────────────────────────────────────────────── */}
-        <Section title="Appearance" icon={<Sun className="h-4 w-4" />}>
-          <Row label="Theme" description="Choose your preferred color scheme">
+        <Section title={st.appearance} icon={<Sun className="h-4 w-4" />}>
+          <Row label={st.theme} description={st.themeHint}>
             <div className="flex gap-1.5">
               {([
-                { value: 'light', icon: <Sun className="h-4 w-4" />, label: 'Light' },
-                { value: 'dark', icon: <Moon className="h-4 w-4" />, label: 'Dark' },
-                { value: 'system', icon: <Monitor className="h-4 w-4" />, label: 'System' },
+                { value: 'light', icon: <Sun className="h-4 w-4" />, label: st.light },
+                { value: 'dark', icon: <Moon className="h-4 w-4" />, label: st.dark },
+                { value: 'system', icon: <Monitor className="h-4 w-4" />, label: st.system },
               ] as const).map((t) => (
                 <button
                   key={t.value}
@@ -260,8 +263,8 @@ export default function SettingsPage() {
         </Section>
 
         {/* ── Reader ──────────────────────────────────────────────────────── */}
-        <Section title="Reader" icon={<BookOpen className="h-4 w-4" />}>
-          <Row label="Font Size" description="Arabic text size while reading">
+        <Section title={st.reader} icon={<BookOpen className="h-4 w-4" />}>
+          <Row label={st.fontSize} description={st.fontSizeHint}>
             <ChipGroup<FontSize>
               options={[
                 { value: 'sm', label: 'S' },
@@ -274,65 +277,65 @@ export default function SettingsPage() {
             />
           </Row>
 
-          <Row label="Mushaf Style" description="Text rendering style">
+          <Row label={st.mushaf} description={st.mushafHint}>
             <ChipGroup<MushafType>
               options={[
-                { value: 'uthmani', label: 'Uthmani' },
-                { value: 'indopak', label: 'IndoPak' },
-                { value: 'simple', label: 'Simple' },
+                { value: 'uthmani', label: st.uthmani },
+                { value: 'indopak', label: st.indopak },
+                { value: 'simple', label: st.simple },
               ]}
               value={mushafType}
               onChange={setMushafType}
             />
           </Row>
 
-          <Row label="Reading Mode" description="How verses are displayed">
+          <Row label={st.readingMode} description={st.readingModeHint}>
             <ChipGroup<ReadingMode>
               options={[
-                { value: 'paged', label: 'Paged' },
-                { value: 'continuous', label: 'Continuous' },
+                { value: 'paged', label: st.paged },
+                { value: 'continuous', label: st.continuous },
               ]}
               value={readingMode}
               onChange={setReadingMode}
             />
           </Row>
 
-          <Row label="Show Translation" description="Display translation below each verse">
+          <Row label={st.showTranslation} description={st.showTranslationHint}>
             <Toggle checked={showTranslation} onChange={setShowTranslation} />
           </Row>
 
-          <Row label="Show Transliteration" description="Display Latin transliteration">
+          <Row label={st.showTransliteration} description={st.showTransliterationHint}>
             <Toggle checked={showTransliteration} onChange={setShowTransliteration} />
           </Row>
 
-          <Row label="Word-by-Word" description="Show meaning for each word">
+          <Row label={st.wordByWord} description={st.wordByWordHint}>
             <Toggle checked={showWordByWord} onChange={setShowWordByWord} />
           </Row>
         </Section>
 
         {/* ── Translations ────────────────────────────────────────────────── */}
-        <Section title="Translations" icon={<Languages className="h-4 w-4" />}>
+        <Section title={st.translations} icon={<Languages className="h-4 w-4" />}>
           {activeTranslators.length === 0 ? (
             <div className="px-5 py-6 text-center">
-              <p className="text-sm text-[var(--muted)]">No translations selected.</p>
+              <p className="text-sm text-[var(--muted)]">{st.noTranslations}</p>
             </div>
           ) : (
             activeTranslators.map((t) => (
-              <Row key={t.slug} label={t.name} description={t.languageCode ? `Language: ${t.languageCode}` : undefined} />
+              <Row key={t.slug} label={t.name} description={t.languageCode ? fmt(st.languageCode, { code: t.languageCode }) : undefined} />
             ))
           )}
           <div className="px-5 py-4">
             <Button variant="outline" size="sm" onClick={() => setTranslationSheetOpen(true)}>
-              Manage Translations
+              {st.manageTranslations}
             </Button>
           </div>
         </Section>
 
         {/* ── Tafsir ──────────────────────────────────────────────────────── */}
-        <Section title="Tafsir" icon={<BookMarked className="h-4 w-4" />}>
+        <Section title={st.tafsir} icon={<BookMarked className="h-4 w-4" />}>
           {tafsirLoading ? (
             <div className="px-5 py-4">
-              <p className="text-sm text-[var(--muted)]">Loading sources…</p>
+              <p className="text-sm text-[var(--muted)]">{st.loadingSources}</p>
             </div>
           ) : tafsirError ? (
             <div className="px-5 py-4">
@@ -341,20 +344,20 @@ export default function SettingsPage() {
           ) : tafsirSources.length === 0 ? (
             <div className="px-5 py-4">
               <p className="text-sm text-[var(--muted)]">
-                No tafsir sources available right now.
+                {st.noTafsir}
               </p>
             </div>
           ) : (
             <>
               {activeTafsir && (
-                <Row label="Active Source" description={activeTafsir.author ?? undefined}>
+                <Row label={st.activeSource} description={activeTafsir.author ?? undefined}>
                   <span className="rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-medium text-[var(--accent)]">
                     {activeTafsir.name}
                   </span>
                 </Row>
               )}
               <div className="px-5 py-4">
-                <p className="mb-3 text-xs font-medium uppercase tracking-wider text-[var(--muted)]">Available Sources</p>
+                <p className="mb-3 text-xs font-medium uppercase tracking-wider text-[var(--muted)]">{st.availableSources}</p>
                 <div className="max-h-80 space-y-1 overflow-y-auto">
                   {tafsirSources.map((src) => (
                     <button
@@ -386,22 +389,22 @@ export default function SettingsPage() {
         </Section>
 
         {/* ── Audio ───────────────────────────────────────────────────────── */}
-        <Section title="Audio" icon={<Mic2 className="h-4 w-4" />}>
+        <Section title={st.audio} icon={<Mic2 className="h-4 w-4" />}>
           {reciters.length === 0 ? (
             <div className="px-5 py-4">
-              <p className="text-sm text-[var(--muted)]">Loading reciters…</p>
+              <p className="text-sm text-[var(--muted)]">{st.loadingReciters}</p>
             </div>
           ) : (
             <>
               {activeReciter && (
-                <Row label="Active Reciter" description="Used when playing audio">
+                <Row label={st.activeReciter} description={st.activeReciterHint}>
                   <span className="rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-medium text-[var(--accent)]">
                     {activeReciter.name}
                   </span>
                 </Row>
               )}
               <div className="px-5 py-4">
-                <p className="mb-3 text-xs font-medium uppercase tracking-wider text-[var(--muted)]">Available Reciters</p>
+                <p className="mb-3 text-xs font-medium uppercase tracking-wider text-[var(--muted)]">{st.availableReciters}</p>
                 <div className="space-y-1">
                   {arabicReciters.map((r) => (
                     <button
@@ -429,8 +432,8 @@ export default function SettingsPage() {
                 </div>
               </div>
               <div className="border-t border-[var(--border)] px-5 py-4">
-                <p className="mb-1 text-xs font-medium uppercase tracking-wider text-[var(--muted)]">Voice translation</p>
-                <p className="mb-3 text-xs text-[var(--muted)]">Plays after each Arabic verse when selected.</p>
+                <p className="mb-1 text-xs font-medium uppercase tracking-wider text-[var(--muted)]">{st.voiceTranslation}</p>
+                <p className="mb-3 text-xs text-[var(--muted)]">{st.voiceTranslationHint}</p>
                 <div className="space-y-1">
                   <button
                     type="button"
@@ -441,7 +444,7 @@ export default function SettingsPage() {
                     )}
                   >
                     <p className={cn('font-medium', !translationReciterSlug ? 'text-[var(--accent)]' : 'text-[var(--fg)]')}>
-                      Off — Arabic only
+                      {st.voiceOff}
                     </p>
                     {!translationReciterSlug && <Check className="h-4 w-4 text-[var(--accent)]" />}
                   </button>
@@ -476,8 +479,8 @@ export default function SettingsPage() {
 
         {/* ── About ───────────────────────────────────────────────────────── */}
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-center">
-          <p className="text-xs text-[var(--muted)]">QuranPilot · Quran Reader</p>
-          <p className="mt-0.5 text-[10px] text-[var(--muted)]/60">All data sourced from authenticated Islamic texts</p>
+          <p className="text-xs text-[var(--muted)]">{st.about}</p>
+          <p className="mt-0.5 text-[10px] text-[var(--muted)]/60">{st.aboutHint}</p>
         </div>
       </main>
 

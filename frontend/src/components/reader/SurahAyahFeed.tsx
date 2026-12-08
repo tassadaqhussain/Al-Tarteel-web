@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
@@ -42,6 +43,7 @@ export function SurahAyahFeed({
   const [ayahs, setAyahs] = useState(initialAyahs);
   const [page, setPage] = useState(initialPage);
   const [loading, setLoading] = useState(false);
+  const rd = useUi().reader;
   const [error, setError] = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const feedRef = useRef<HTMLDivElement | null>(null);
@@ -172,7 +174,7 @@ export function SurahAyahFeed({
         }
         return true;
       } catch {
-        setError('Could not load more verses. Scroll again to retry.');
+        setError(rd.loadMoreError);
         return false;
       } finally {
         loadingRef.current = false;
@@ -424,7 +426,7 @@ export function SurahAyahFeed({
               onClick={loadNext}
               className="rounded-[4px] border border-line bg-surface px-4 py-2 text-sm text-ink-2 hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
-              Load more verses
+              {rd.loadMore}
             </button>
           )}
           {error && <p className="text-sm text-danger">{error}</p>}

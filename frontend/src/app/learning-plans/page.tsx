@@ -1,5 +1,8 @@
+import { planText } from '@/lib/i18n/ui/plan-text';
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
 import { LEARNING_PLANS } from '@/lib/learning-plans';
@@ -15,16 +18,18 @@ export const metadata: Metadata = buildPageMetadata({
   keywords: ['Quran learning', 'Quran study plan', 'learn Al-Fatihah', 'Islamic education'],
 });
 
-export default function LearningPlansPage() {
+export default async function LearningPlansPage() {
+  const { ui } = await getUi();
+  const lp = ui.learningPlans;
   return (
     <div className="flex min-h-screen flex-col bg-surface-app text-ink">
       <Header />
 
-      <main lang="en" dir="ltr" className="mx-auto w-full max-w-none flex-1 px-4 py-10 sm:px-6 md:px-8 lg:px-12 lg:py-14 xl:px-16 2xl:px-20">
+      <main className="mx-auto w-full max-w-none flex-1 px-4 py-10 sm:px-6 md:px-8 lg:px-12 lg:py-14 xl:px-16 2xl:px-20">
         <Breadcrumbs
           items={[
-            { name: 'Home', path: '/' },
-            { name: 'Learning Plans', path: '/learning-plans' },
+            { name: ui.common.home, path: '/' },
+            { name: lp.breadcrumb, path: '/learning-plans' },
           ]}
         />
         <div className="mx-auto mb-10 max-w-2xl text-center">
@@ -32,12 +37,10 @@ export default function LearningPlansPage() {
             <BookOpen className="h-6 w-6" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Learning Plans
+            {lp.title}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-muted sm:text-lg">
-            Boost your knowledge with easy-to-follow lessons that keep you growing in your journey
-            with the Quran. Start a Learning Plan today! Your progress is tracked until you reach
-            the finish line.
+            {lp.intro}
           </p>
         </div>
 
@@ -54,17 +57,17 @@ export default function LearningPlansPage() {
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.22),transparent_45%)]" />
                 {plan.featured && (
                   <span className="absolute right-3 top-3 rounded-full bg-sky-200 px-2 py-0.5 text-[11px] font-semibold text-sky-900">
-                    Featured
+                    {lp.featured}
                   </span>
                 )}
                 <p className="relative line-clamp-3 text-sm font-semibold leading-snug text-white">
-                  {plan.title}
+                  {planText(ui, plan).title}
                 </p>
               </div>
               <div className="p-4">
-                <p className="line-clamp-2 text-sm text-ink-muted">{plan.summary}</p>
+                <p className="line-clamp-2 text-sm text-ink-muted">{planText(ui, plan).summary}</p>
                 <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-                  {plan.days}-day plan
+                  {fmt(ui.common.dayPlan, { n: plan.days })}
                 </p>
               </div>
             </Link>

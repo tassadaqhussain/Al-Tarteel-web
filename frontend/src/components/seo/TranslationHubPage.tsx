@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
@@ -13,7 +14,8 @@ import {
 import { localeConfig, localePath } from '@/lib/i18n/content-locales';
 import type { TranslationHubConfig } from '@/lib/i18n/translation-hubs';
 
-export function TranslationHubPage({ hub }: { hub: TranslationHubConfig }) {
+export async function TranslationHubPage({ hub }: { hub: TranslationHubConfig }) {
+  const { ui } = await getUi();
   const config = localeConfig(hub.locale);
   const dir = hub.locale === 'en' ? 'ltr' : config.dir;
   const lang = hub.locale === 'en' ? 'en' : config.hreflang;
@@ -41,8 +43,8 @@ export function TranslationHubPage({ hub }: { hub: TranslationHubConfig }) {
       <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
         <Breadcrumbs
           items={[
-            { name: 'Home', path: '/' },
-            { name: 'Surahs', path: '/surahs' },
+            { name: ui.common.home, path: '/' },
+            { name: ui.surahs.breadcrumb, path: '/surahs' },
             { name: hub.h1, path: hub.path },
           ]}
         />

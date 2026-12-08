@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -6,13 +7,20 @@ import { getFaqItems } from '@/lib/quranic-calendar';
 import { cn } from '@/lib/utils';
 
 export function FaqSection() {
-  const items = getFaqItems();
+  const qy = useUi().quranInYear;
+  const items = getFaqItems().map((item, i) => {
+    const n = (i + 1) as 1 | 2 | 3 | 4 | 5;
+    return {
+      question: qy.faq[`q${n}`] || item.question,
+      answer: qy.faq[`a${n}`] || item.answer,
+    };
+  });
   const [open, setOpen] = useState<number | null>(0);
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <h2 className="mb-5 text-2xl font-bold text-ink sm:text-3xl">
-        Frequently Asked Questions
+        {qy.faqTitle}
       </h2>
       <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
         {items.map((item, i) => {

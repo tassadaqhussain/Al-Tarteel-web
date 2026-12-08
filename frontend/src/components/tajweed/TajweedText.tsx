@@ -1,4 +1,6 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -26,6 +28,7 @@ export function TajweedText({
   showColors = true,
 }: Props) {
   const tokens = useMemo(() => parseTajweedHtml(textTajweed), [textTajweed]);
+  const ui = useUi();
   const [active, setActive] = useState<{ rule: TajweedRule; sample: string } | null>(null);
 
   if (!tokens.length) {
@@ -54,7 +57,7 @@ export function TajweedText({
       return <span key={index}>{token.value}</span>;
     }
     const rule = getTajweedRule(token.ruleId);
-    const label = rule ? `${rule.name} (${rule.nameArabic})` : 'Tajweed rule';
+    const label = rule ? `${rule.name} (${rule.nameArabic})` : ui.tajweedUi.tajweedRule;
     const clickable = interactive && showColors;
 
     return (
@@ -65,7 +68,7 @@ export function TajweedText({
         title={label}
         role={clickable ? 'button' : undefined}
         tabIndex={clickable ? 0 : undefined}
-        aria-label={clickable ? `Tajweed rule: ${label}` : undefined}
+        aria-label={clickable ? fmt(ui.tajweedUi.tajweedRuleLabel, { label }) : undefined}
         onClick={
           clickable
             ? (e) => {

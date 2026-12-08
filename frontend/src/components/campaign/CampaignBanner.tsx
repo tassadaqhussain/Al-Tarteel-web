@@ -1,7 +1,8 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { campaignApi, type PublicCampaign } from '@/lib/api';
@@ -36,6 +37,7 @@ function matchesSurface(campaign: PublicCampaign, surface: string): boolean {
 }
 
 export function CampaignBanner() {
+  const misc = useUi().misc;
   const pathname = usePathname() || '/';
   const [campaign, setCampaign] = useState<PublicCampaign | null>(null);
   const [dismissed, setDismissed] = useState(false);
@@ -106,7 +108,7 @@ export function CampaignBanner() {
         </Link>
         <button
           type="button"
-          aria-label="Dismiss campaign"
+          aria-label={misc.dismissCampaign}
           className="shrink-0 rounded-md p-1 text-ink-3 hover:bg-surface-2 hover:text-ink"
           onClick={() => {
             sessionStorage.setItem(`qp-campaign-dismissed-${campaign.id}`, '1');

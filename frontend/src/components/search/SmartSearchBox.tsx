@@ -1,5 +1,7 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
+import { localizeHref } from '@/lib/i18n/localize-href';
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookMarked, Hash, Search, X } from 'lucide-react';
@@ -37,9 +39,10 @@ export function SmartSearchBox({
   initialQuery = '',
   onSearchNavigate,
 }: Props) {
+  const miscUi = useUi().misc;
   const router = useRouter();
   const { locale } = useT();
-  const localizedHref = (href: string) => localePath(isPrefixedLocale(locale) ? locale : 'en', href);
+  const localizedHref = (href: string) => localizeHref(locale, href);
   const [query, setQuery] = useState(initialQuery);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [activeSuggest, setActiveSuggest] = useState(-1);
@@ -181,7 +184,7 @@ export function SmartSearchBox({
                 inputRef.current?.focus();
               }}
               className="mr-1 rounded-full p-1.5 text-ink-faint hover:bg-surface-3 hover:text-ink-2"
-              aria-label="Clear"
+              aria-label={miscUi.clearInput}
             >
               <X className="h-4 w-4" />
             </button>

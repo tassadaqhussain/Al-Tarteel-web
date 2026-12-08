@@ -1,4 +1,6 @@
 'use client';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -50,6 +52,8 @@ function PaymentForm({
   onError: (message: string) => void;
   returnUrl: string;
 }) {
+  const dn = useUi().donate;
+  const english = useAppLocale() === 'en';
   const stripe = useStripe();
   const elements = useElements();
   const [submitting, setSubmitting] = useState(false);
@@ -69,7 +73,7 @@ function PaymentForm({
 
     // If redirected, this won't run. Errors stay on-page (validation, card declined).
     if (error) {
-      onError(error.message || 'Payment could not be completed.');
+      onError((english && error.message) || dn.paymentFailed);
       setSubmitting(false);
     }
   };
@@ -92,14 +96,14 @@ function PaymentForm({
       >
         {submitting ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" /> Processing…
+            <Loader2 className="h-4 w-4 animate-spin" /> {dn.processing}
           </>
         ) : (
-          'Donate securely with Stripe'
+          dn.donateSecurely
         )}
       </button>
       <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-brand">
-        <ShieldCheck className="h-3.5 w-3.5" /> Card details are handled by Stripe — we never store them.
+        <ShieldCheck className="h-3.5 w-3.5" /> {dn.cardHandled}
       </p>
     </form>
   );
@@ -112,15 +116,18 @@ export function StripeDonatePayment({
   onError,
 }: StripeDonatePaymentProps) {
   const router = useRouter();
+  const dn = useUi().donate;
+  const locale = useAppLocale();
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const stripePromise = useMemo(() => loadStripe(publishableKey), [publishableKey]);
 
   const returnUrl = useMemo(() => {
-    if (typeof window === 'undefined') return '/donate/success';
-    return `${window.location.origin}/donate/success`;
-  }, []);
+    const path = localizeHref(locale, '/donate/success');
+    if (typeof window === 'undefined') return path;
+    return `${window.location.origin}${path}`;
+  }, [locale]);
 
   useEffect(() => {
     let cancelled = false;
@@ -132,14 +139,14 @@ export function StripeDonatePayment({
       .then((intent) => {
         if (cancelled) return;
         if (intent.demo) {
-          router.push(`/donate/success?payment_intent=${intent.paymentIntentId}&demo=1`);
+          router.push(localizeHref(locale, `/donate/success?payment_intent=${intent.paymentIntentId}&demo=1`));
           return;
         }
         setClientSecret(intent.clientSecret);
       })
       .catch((err) => {
         if (cancelled) return;
-        onError(err instanceof Error ? err.message : 'Could not start Stripe payment.');
+        onError((locale === 'en' && err instanceof Error && err.message) || dn.stripeStartFailed);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

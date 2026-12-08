@@ -1,10 +1,11 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ChevronDown } from 'lucide-react';
 import {
-  formatWeekReadingLabel,
   getHijriMonthName,
   getProgressGroups,
   weekReadingHref,
@@ -14,6 +15,7 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { cn } from '@/lib/utils';
 
 export function MyProgress({ currentWeek }: { currentWeek: number }) {
+  const qy = useUi().quranInYear;
   const groups = useMemo(() => getProgressGroups(), []);
   const tracking = useSettingsStore((s) => s.quranYearTracking);
   const completed = useSettingsStore((s) => s.quranYearCompletedWeeks);
@@ -27,13 +29,13 @@ export function MyProgress({ currentWeek }: { currentWeek: number }) {
     <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-ink sm:text-3xl">My Progress</h2>
+          <h2 className="text-2xl font-bold text-ink sm:text-3xl">{qy.progress}</h2>
           <p className="mt-2 text-sm text-ink-3 sm:text-base">
-            Feel free to go back and complete the weeks that you&apos;ve missed!
+            {qy.progressHint}
           </p>
           {tracking && (
             <p className="mt-2 text-sm font-medium text-[var(--accent)]">
-              {completed.length}/46 Weeks Completed
+              {fmt(qy.completed, { done: completed.length, total: 46 })}
             </p>
           )}
         </div>
@@ -42,7 +44,7 @@ export function MyProgress({ currentWeek }: { currentWeek: number }) {
           onClick={() => setTracking(!tracking)}
           className="shrink-0 text-sm font-medium text-ink-2 underline underline-offset-4 transition hover:text-[var(--accent)]"
         >
-          {tracking ? 'Stop tracking' : 'Start tracking'}
+          {tracking ? qy.stopTracking : qy.startTracking}
         </button>
       </div>
 
@@ -59,7 +61,9 @@ export function MyProgress({ currentWeek }: { currentWeek: number }) {
                   open ? 'bg-surface-3' : 'bg-surface hover:bg-surface-2'
                 )}
               >
-                <span className="text-base font-bold text-ink">{group.label}</span>
+                <span className="text-base font-bold text-ink">
+                  {fmt(qy.groupLabel, { from: group.from, to: group.to })}
+                </span>
                 <ChevronDown
                   className={cn(
                     'h-5 w-5 text-ink-faint transition-transform',
@@ -100,6 +104,9 @@ function GroupWeeks({
   completed: number[];
   onToggle: (week: number) => void;
 }) {
+  const qy = useUi().quranInYear;
+  const label = (ref: CalendarWeek['start']) =>
+    fmt(qy.verseLabel, { name: ref.nameSimple, ayah: ref.ayah, ref: `${ref.surah}:${ref.ayah}` });
   let lastMonth = -1;
 
   return (
@@ -118,16 +125,16 @@ function GroupWeeks({
               </p>
             )}
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 pl-1 sm:pl-3">
-              <span className="text-sm font-bold text-ink">Week {week.week}:</span>
+              <span className="text-sm font-bold text-ink">{fmt(qy.weekN, { n: week.week })}</span>
               <Link
                 href={weekReadingHref(week)}
                 className="text-sm font-medium text-[var(--accent)] underline underline-offset-2 transition hover:text-[var(--accent)]"
               >
-                {formatWeekReadingLabel(week)}
+                {fmt(qy.weekRange, { from: label(week.start), to: label(week.end) })}
               </Link>
               {isCurrent && (
                 <span className="rounded-full bg-warning-surface px-2.5 py-0.5 text-xs font-semibold text-warning">
-                  Current
+                  {qy.current}
                 </span>
               )}
               {tracking && (
@@ -141,7 +148,7 @@ function GroupWeeks({
                       : 'bg-surface-3 text-ink-muted hover:bg-line'
                   )}
                 >
-                  {isDone ? 'Complete' : 'Mark done'}
+                  {isDone ? qy.complete : qy.markDone}
                 </button>
               )}
             </div>

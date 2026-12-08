@@ -1,4 +1,7 @@
 'use client';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import { fmt } from '@/lib/i18n/format';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -34,14 +37,14 @@ function formatPreset(amount: number, currency: string) {
   return `${code} ${amount.toLocaleString()}`;
 }
 
-function intervalAdverb(interval: Interval) {
-  if (interval === 'week') return 'weekly';
-  if (interval === 'year') return 'yearly';
-  return 'monthly';
-}
-
 export function DonationCard() {
   const router = useRouter();
+  const dn = useUi().donate;
+  const locale = useAppLocale();
+  const adverb = (iv: Interval) =>
+    iv === 'week' ? dn.adverbWeekly : iv === 'year' ? dn.adverbYearly : dn.adverbMonthly;
+  const intervalLabel = (id: string, fallback: string) =>
+    id === 'week' ? dn.weekly : id === 'year' ? dn.yearly : id === 'month' ? dn.monthly : fallback;
   const searchParams = useSearchParams();
   const canceled = searchParams.get('canceled') === '1';
 
@@ -108,19 +111,21 @@ export function DonationCard() {
   };
 
   const amountHint = useMemo(() => {
-    if (mode === 'once') return 'one-time';
-    return intervalAdverb(interval);
-  }, [interval, mode]);
+    if (mode === 'once') return dn.oneTime;
+    return adverb(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interval, mode, dn]);
 
   const ctaLabel = useMemo(() => {
-    if (mode === 'once') return 'Donate';
-    return `Donate ${intervalAdverb(interval)}`;
-  }, [interval, mode]);
+    if (mode === 'once') return dn.donate;
+    return fmt(dn.donateInterval, { interval: adverb(interval) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interval, mode, dn]);
 
   const handleDonate = () => {
     setError(null);
     if (!amount || amount < 1) {
-      setError('Enter a valid donation amount.');
+      setError(dn.invalidAmount);
       return;
     }
     saveDonateDraft({
@@ -131,7 +136,7 @@ export function DonationCard() {
       dedicate,
       dedicationName: dedicate ? dedicationName.trim() || undefined : undefined,
     });
-    router.push('/donate/checkout');
+    router.push(localizeHref(locale, '/donate/checkout'));
   };
 
   return (
@@ -139,18 +144,18 @@ export function DonationCard() {
       <div className="overflow-hidden rounded-[1.35rem] bg-surface shadow-[0_12px_40px_rgba(15,23,42,0.1)]">
         <div className="px-6 pb-2 pt-7 sm:px-8 sm:pt-8">
           <h1 className="text-center text-[1.35rem] font-bold leading-snug tracking-tight text-ink sm:text-[1.5rem]">
-            Help Millions Connect with the Quran
+            {dn.title}
           </h1>
 
           {(config.demoMode || !config.configured) && (
             <p className="mt-3 rounded-full bg-warning-surface px-3 py-1.5 text-center text-xs font-semibold text-warning">
-              Demo mode — add Stripe keys to enable live payments
+              {dn.demoMode}
             </p>
           )}
 
           {canceled && (
             <p className="mt-4 rounded-xl bg-warning-surface px-3 py-2 text-center text-sm text-warning">
-              Checkout canceled — you can try again anytime.
+              {dn.canceled}
             </p>
           )}
 
@@ -158,7 +163,7 @@ export function DonationCard() {
           <div
             className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1"
             role="tablist"
-            aria-label="Donation type"
+            aria-label={dn.typeAria}
           >
             <button
               type="button"
@@ -172,7 +177,7 @@ export function DonationCard() {
                   : 'bg-transparent text-ink hover:bg-surface/60'
               )}
             >
-              Give once
+              {dn.giveOnce}
             </button>
             <button
               type="button"
@@ -186,7 +191,7 @@ export function DonationCard() {
                   : 'bg-transparent text-ink hover:bg-surface/60'
               )}
             >
-              Recurring
+              {dn.recurring}
               <Heart
                 className={cn(
                   'h-3.5 w-3.5',
@@ -197,14 +202,14 @@ export function DonationCard() {
           </div>
 
           <p className="mt-5 text-center text-sm text-ink-3">
-            Choose an amount to donate{' '}
+            {dn.chooseAmount}{' '}
             <span className="font-bold text-ink">{amountHint}</span>
           </p>
 
           {mode === 'recurring' && (
             <div className="mt-4">
               <label htmlFor="donate-frequency" className="mb-1.5 block text-sm font-medium text-ink-2">
-                Frequency
+                {dn.frequency}
               </label>
               <div className="relative">
                 <select
@@ -215,7 +220,7 @@ export function DonationCard() {
                 >
                   {config.intervals.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.label}
+                      {intervalLabel(item.id, item.label)}
                     </option>
                   ))}
                 </select>
@@ -251,7 +256,7 @@ export function DonationCard() {
               <span className="text-sm font-semibold text-ink">{currency.toUpperCase()}</span>
               <div className="relative mt-0.5">
                 <select
-                  aria-label="Currency"
+                  aria-label={dn.currencyAria}
                   value={currency}
                   onChange={(e) => onCurrencyChange(e.target.value as DonationCurrency)}
                   className="w-full appearance-none bg-transparent pr-4 text-[11px] font-medium text-ink-muted outline-none"
@@ -272,7 +277,7 @@ export function DonationCard() {
               onChange={(e) => onCustomChange(e.target.value)}
               onBlur={() => setCustomDraft(amount > 0 ? amount.toLocaleString() : '')}
               className="min-w-0 flex-1 bg-surface px-4 py-3 text-right text-[1.75rem] font-bold tabular-nums leading-none text-ink outline-none"
-              aria-label="Custom amount"
+              aria-label={dn.customAria}
             />
           </div>
 
@@ -284,11 +289,11 @@ export function DonationCard() {
               className="h-4 w-4 rounded border-line-strong text-[var(--accent)] focus:ring-[var(--accent)]"
             />
             <span className="inline-flex items-center gap-1.5 font-medium">
-              Dedicate my donation
+              {dn.dedicate}
               <span className="group relative">
                 <Info className="h-3.5 w-3.5 text-ink-faint" aria-hidden />
                 <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-48 -translate-x-1/2 rounded-lg bg-tooltip px-2.5 py-1.5 text-center text-[11px] font-normal text-tooltip-ink shadow-lg group-hover:block">
-                  Optionally name someone this gift honors. Shown only on our records.
+                  {dn.dedicateHint}
                 </span>
               </span>
             </span>
@@ -299,7 +304,7 @@ export function DonationCard() {
               type="text"
               value={dedicationName}
               onChange={(e) => setDedicationName(e.target.value)}
-              placeholder="In honor / memory of…"
+              placeholder={dn.dedicatePlaceholder}
               maxLength={120}
               className="mt-2 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
             />
@@ -325,8 +330,7 @@ export function DonationCard() {
       </div>
 
       <p className="mt-5 px-4 text-center text-xs leading-relaxed text-ink-muted">
-        QuranPilot is building free access to the Quran for everyone. Secure payments by Stripe —
-        card details never touch our servers.
+        {dn.footer}
       </p>
     </div>
   );

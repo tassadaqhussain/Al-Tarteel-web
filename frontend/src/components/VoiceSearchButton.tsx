@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import React from 'react';
 import { Mic } from 'lucide-react';
@@ -12,6 +13,7 @@ interface VoiceSearchButtonProps {
 }
 
 export function VoiceSearchButton({ className, variant = 'icon', label }: VoiceSearchButtonProps) {
+  const misc = useUi().misc;
   const { isListening, startListening } = useVoiceSearch();
 
   const handleClick = (e: React.MouseEvent) => {
@@ -29,12 +31,12 @@ export function VoiceSearchButton({ className, variant = 'icon', label }: VoiceS
           isListening && 'ring-4 ring-emerald-400 ring-offset-2 animate-pulse',
           className
         )}
-        aria-label="Voice Search"
+        aria-label={misc.voiceSearch}
       >
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
           <Mic className="h-4 w-4" />
         </span>
-        <span className="hidden sm:inline">{label || 'Voice'}</span>
+        <span className="hidden sm:inline">{label || misc.voice}</span>
       </button>
     );
   }
@@ -49,10 +51,10 @@ export function VoiceSearchButton({ className, variant = 'icon', label }: VoiceS
           isListening && 'border-emerald-600 bg-brand/10 text-brand animate-pulse',
           className
         )}
-        aria-label="Voice Search"
+        aria-label={misc.voiceSearch}
       >
         <Mic className="h-4 w-4 text-[var(--accent)]" />
-        <span>{label || 'Voice Search'}</span>
+        <span>{label || misc.voiceSearch}</span>
       </button>
     );
   }
@@ -66,8 +68,8 @@ export function VoiceSearchButton({ className, variant = 'icon', label }: VoiceS
         isListening && 'bg-brand/15 text-brand ring-2 ring-emerald-500 animate-pulse',
         className
       )}
-      aria-label="Global Voice Search"
-      title="Voice Search & Commands"
+      aria-label={misc.globalVoiceSearch}
+      title={misc.voiceCommands}
     >
       <Mic className="h-5 w-5" strokeWidth={1.75} />
       {isListening && (

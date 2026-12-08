@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useState, useEffect } from 'react';
 import { BookMarked, Loader2 } from 'lucide-react';
@@ -51,6 +52,7 @@ export function TafsirPanel({
   ayahText,
   translations = [],
 }: Props) {
+  const miscUi = useUi().misc;
   const { tafsirSlug, setTafsirSlug } = useSettingsStore();
 
   const [sources, setSources] = useState<TafsirSource[]>([]);
@@ -145,7 +147,7 @@ export function TafsirPanel({
                     Loading tafsirs
                   </div>
                 ) : sortedSources.length === 0 ? (
-                  <p className="text-sm text-[var(--muted)]">No tafsir sources available</p>
+                  <p className="text-sm text-[var(--muted)]">{miscUi.noTafsirSources}</p>
                 ) : (
                   sortedSources.map((src) => {
                     const isActive = src.slug === activeSource?.slug;

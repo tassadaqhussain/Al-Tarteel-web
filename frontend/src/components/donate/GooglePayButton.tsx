@@ -1,4 +1,6 @@
 'use client';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -68,6 +70,9 @@ export function GooglePayButton({
   className,
 }: Props) {
   const router = useRouter();
+  const dn = useUi().donate;
+  const locale = useAppLocale();
+  const english = locale === 'en';
   const stripeRef = useRef<Stripe | null>(null);
   const paymentRequestRef = useRef<PaymentRequest | null>(null);
   const [wallet, setWallet] = useState<WalletKind>(null);
@@ -154,7 +159,7 @@ export function GooglePayButton({
 
             if (intent.demo) {
               event.complete('success');
-              router.push(`/donate/success?payment_intent=${intent.paymentIntentId}&demo=1`);
+              router.push(localizeHref(locale, `/donate/success?payment_intent=${intent.paymentIntentId}&demo=1`));
               return;
             }
 
@@ -166,7 +171,7 @@ export function GooglePayButton({
 
             if (confirmError) {
               event.complete('fail');
-              setError(confirmError.message || 'Google Pay payment failed.');
+              setError((english && confirmError.message) || dn.googlePayFailed);
               setLoading(false);
               return;
             }
@@ -175,17 +180,17 @@ export function GooglePayButton({
               const { error: actionError } = await stripe.confirmCardPayment(intent.clientSecret);
               if (actionError) {
                 event.complete('fail');
-                setError(actionError.message || 'Authentication failed.');
+                setError((english && actionError.message) || dn.authFailed);
                 setLoading(false);
                 return;
               }
             }
 
             event.complete('success');
-            router.push(`/donate/success?payment_intent=${intent.paymentIntentId}`);
+            router.push(localizeHref(locale, `/donate/success?payment_intent=${intent.paymentIntentId}`));
           } catch (err) {
             event.complete('fail');
-            setError(err instanceof Error ? err.message : 'Google Pay failed.');
+            setError((english && err instanceof Error && err.message) || dn.googlePayGeneric);
             setLoading(false);
           }
         });
@@ -233,7 +238,7 @@ export function GooglePayButton({
           country,
           hideName,
         });
-        router.push(`/donate/success?payment_intent=${intent.paymentIntentId}&demo=1`);
+        router.push(localizeHref(locale, `/donate/success?payment_intent=${intent.paymentIntentId}&demo=1`));
         return;
       }
       const { url } = await donationsApi.checkout({
@@ -250,7 +255,7 @@ export function GooglePayButton({
       });
       window.location.assign(url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Demo payment failed.');
+      setError((english && err instanceof Error && err.message) || dn.demoPaymentFailed);
       setLoading(false);
     }
   };
@@ -281,7 +286,7 @@ export function GooglePayButton({
         disabled={loading}
         onClick={onClick}
         className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[var(--accent)] text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-60"
-        aria-label="Donate with Google Pay"
+        aria-label={dn.googlePayAria}
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" />

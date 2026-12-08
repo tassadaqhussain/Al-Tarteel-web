@@ -1,5 +1,7 @@
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Header } from '@/components/Header';
@@ -45,6 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TajweedLessonPage({ params }: Props) {
+  const { ui } = await getUi();
+  const tj = ui.tajweed;
   const { slug } = await params;
   const lesson = getTajweedLesson(slug);
   if (!lesson) notFound();
@@ -63,12 +67,12 @@ export default async function TajweedLessonPage({ params }: Props) {
       />
       <Header />
 
-      <main lang="en" dir="ltr" className={`${SITE_SHELL} flex-1 py-8 sm:py-10`}>
+      <main className={`${SITE_SHELL} flex-1 py-8 sm:py-10`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Breadcrumbs
             items={[
-              { name: 'Home', path: '/' },
-              { name: 'Tajweed', path: '/tajweed' },
+              { name: ui.common.home, path: '/' },
+              { name: tj.breadcrumb, path: '/tajweed' },
               { name: lesson.name, path: `/tajweed/${lesson.slug}` },
             ]}
           />
@@ -77,7 +81,7 @@ export default async function TajweedLessonPage({ params }: Props) {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-3 transition hover:text-[var(--accent)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-            All lessons
+            {tj.allLessons}
           </Link>
         </div>
 
@@ -85,7 +89,7 @@ export default async function TajweedLessonPage({ params }: Props) {
         <header className="mt-4 flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
           <div className="max-w-3xl">
             <p className="text-xs font-medium text-ink-muted">
-              Lesson {lessonIndex} of {TAJWEED_LESSONS.length}
+              {fmt(tj.lessonOf, { n: lessonIndex, total: TAJWEED_LESSONS.length })}
             </p>
             <div className="mt-1 flex flex-wrap items-baseline gap-3">
               <h1 className="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
@@ -95,7 +99,7 @@ export default async function TajweedLessonPage({ params }: Props) {
                 {lesson.nameArabic}
               </span>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-ink-3 sm:text-base">
+            <p lang="en" className="mt-2 text-sm leading-relaxed text-ink-3 sm:text-base">
               {lesson.summary}
             </p>
           </div>
@@ -108,7 +112,7 @@ export default async function TajweedLessonPage({ params }: Props) {
 
           <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3">
             <div className="rounded-xl border border-line bg-surface p-5">
-              <h2 className="text-sm font-semibold text-ink">Lessons</h2>
+              <h2 className="text-sm font-semibold text-ink">{tj.lessons}</h2>
               <ul className="mt-3 divide-y divide-line-subtle border-t border-line-subtle">
                 {TAJWEED_LESSONS.map((item, idx) => {
                   const isCurrent = item.slug === lesson.slug;

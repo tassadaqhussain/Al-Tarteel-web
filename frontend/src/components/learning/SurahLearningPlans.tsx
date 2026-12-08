@@ -1,8 +1,10 @@
-import Link from 'next/link';
+import { planText } from '@/lib/i18n/ui/plan-text';
+import { surahUi } from '@/lib/i18n/ui/surah-ui';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import { GraduationCap } from 'lucide-react';
 import { getLearningPlansForSurah } from '@/lib/learning-plans';
 import { DEFAULT_CONTENT_LOCALE, type ContentLocale } from '@/lib/i18n/content-locales';
-import { surahLearningPlansCopy } from '@/lib/i18n/surah-ui-strings';
 
 interface Props {
   surahNumber: number;
@@ -11,7 +13,7 @@ interface Props {
 }
 
 /** Crawlable internal links from a surah reader page into relevant learning plans. */
-export function SurahLearningPlans({
+export async function SurahLearningPlans({
   surahNumber,
   surahName,
   locale = DEFAULT_CONTENT_LOCALE,
@@ -19,7 +21,8 @@ export function SurahLearningPlans({
   const plans = getLearningPlansForSurah(surahNumber);
   if (plans.length === 0) return null;
 
-  const copy = surahLearningPlansCopy(locale, surahNumber, surahName);
+  const { ui } = await getUi();
+  const copy = surahUi(locale, ui).learningPlans(surahNumber, surahName);
 
   return (
     <section
@@ -39,10 +42,10 @@ export function SurahLearningPlans({
                   className="group block rounded-lg border border-line px-4 py-3 transition hover:border-[var(--accent)] hover:bg-surface-2"
                 >
                   <span className="font-medium text-ink group-hover:text-[var(--accent)]">
-                    {plan.title}
+                    {locale === 'en' ? planText(ui, plan).title : plan.title}
                   </span>
                   <span className="mt-0.5 block text-xs text-ink-3">
-                    {copy.daysLabel(plan.days)} · {plan.summary}
+                    {copy.daysLabel(plan.days)} · {locale === 'en' ? planText(ui, plan).summary : plan.summary}
                   </span>
                 </Link>
               </li>

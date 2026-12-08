@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import { ChevronRight } from 'lucide-react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { breadcrumbJsonLd } from '@/lib/seo';
@@ -21,8 +22,9 @@ type BreadcrumbsProps = {
  * Crawlable breadcrumb trail + matching BreadcrumbList JSON-LD.
  * Pass a path on every item including the current page for schema completeness.
  */
-export function Breadcrumbs({ items, className, withJsonLd = true }: BreadcrumbsProps) {
+export async function Breadcrumbs({ items, className, withJsonLd = true }: BreadcrumbsProps) {
   if (items.length === 0) return null;
+  const { ui } = await getUi();
 
   const schemaItems = items
     .filter((item): item is BreadcrumbItem & { path: string } => Boolean(item.path))
@@ -31,7 +33,7 @@ export function Breadcrumbs({ items, className, withJsonLd = true }: Breadcrumbs
   return (
     <>
       {withJsonLd && schemaItems.length > 0 && <JsonLd data={breadcrumbJsonLd(schemaItems)} />}
-      <nav aria-label="Breadcrumb" className={cn('mb-3 text-xs text-ink-muted', className)}>
+      <nav aria-label={ui.breadcrumbs.aria} className={cn('mb-3 text-xs text-ink-muted', className)}>
         <ol className="flex flex-wrap items-center gap-1">
           {items.map((item, index) => {
             const isLast = index === items.length - 1;

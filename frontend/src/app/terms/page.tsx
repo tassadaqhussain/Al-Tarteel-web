@@ -1,5 +1,6 @@
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { FileText, BookOpen, AlertCircle, Scale, ShieldAlert, Mail } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -18,7 +19,9 @@ export const metadata: Metadata = buildPageMetadata({
   keywords: ['QuranPilot terms of service', 'terms', 'acceptable use', 'Quran integrity'],
 });
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { locale, ui } = await getUi();
+  const lg = ui.legal.terms;
   const pageUrl = absoluteUrl('/terms');
 
   const termsJsonLd = {
@@ -43,26 +46,27 @@ export default function TermsPage() {
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <Breadcrumbs
           items={[
-            { name: 'Home', path: '/' },
-            { name: 'Terms of Service', path: '/terms' },
+            { name: ui.common.home, path: '/' },
+            { name: lg.crumb, path: '/terms' },
           ]}
         />
 
         <header className="mt-6 border-b border-line pb-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-            Service Terms & Agreement
+            {lg.eyebrow}
           </p>
           <h1 className="mt-2 font-serif text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            Terms of Service
+            {lg.title}
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-2">
-            Welcome to QuranPilot. By accessing or using our website and mobile applications, you
-            agree to comply with and be bound by the following Terms of Service. Please read them
-            carefully.
+            {lg.intro}
           </p>
         </header>
 
-        <div className="mt-8 space-y-8 text-ink-2">
+        {locale !== 'en' && (
+          <p className="mt-6 rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-muted">{ui.legal.englishOnly}</p>
+        )}
+        <div lang="en" className="mt-8 space-y-8 text-ink-2">
           {/* Section 1 */}
           <section className="rounded-2xl border border-line bg-surface p-6 sm:p-7">
             <h2 className="flex items-center gap-2 text-xl font-bold text-ink">

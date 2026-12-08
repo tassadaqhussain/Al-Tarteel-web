@@ -1,4 +1,6 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useMemo, useState } from 'react';
 import { Check, Copy, X } from 'lucide-react';
@@ -28,6 +30,8 @@ export function AdvancedCopyModal({
   translations = [],
   transliteration,
 }: Props) {
+  const ui = useUi();
+  const rd = ui.reader;
   const [mode, setMode] = useState<CopyMode>('both');
   const [copied, setCopied] = useState(false);
 
@@ -49,10 +53,10 @@ export function AdvancedCopyModal({
   };
 
   const options: { id: CopyMode; label: string }[] = [
-    { id: 'arabic', label: 'Arabic only' },
-    { id: 'translation', label: 'Translation only' },
-    { id: 'both', label: 'Arabic + translation' },
-    { id: 'all', label: 'Arabic + translation + transliteration' },
+    { id: 'arabic', label: rd.copyArabic },
+    { id: 'translation', label: rd.copyTranslation },
+    { id: 'both', label: rd.copyBoth },
+    { id: 'all', label: rd.copyAll },
   ];
 
   return (
@@ -63,13 +67,13 @@ export function AdvancedCopyModal({
             type="button"
             onClick={() => onOpenChange(false)}
             className="absolute right-4 top-4 rounded-full p-2 text-ink-faint hover:bg-surface-3 hover:text-ink-2"
-            aria-label="Close"
+            aria-label={ui.common.close}
           >
             <X className="h-4 w-4" />
           </button>
-          <DialogTitle className="text-xl font-bold text-ink">Advanced Copy</DialogTitle>
+          <DialogTitle className="text-xl font-bold text-ink">{rd.advancedCopy}</DialogTitle>
           <DialogDescription className="mt-1 text-sm text-ink-muted">
-            Choose what to copy for {surahName} {surahNumber}:{ayahNumber}
+            {fmt(rd.chooseWhatToCopy, { ref: `${surahName} ${surahNumber}:${ayahNumber}` })}
           </DialogDescription>
 
           <div className="mt-5 space-y-2">
@@ -101,7 +105,7 @@ export function AdvancedCopyModal({
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-brand-contrast hover:opacity-95"
           >
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? 'Copied' : 'Copy to clipboard'}
+            {copied ? rd.copied : rd.copyToClipboard}
           </button>
         </div>
       </DialogContent>

@@ -1,5 +1,8 @@
+import { planText } from '@/lib/i18n/ui/plan-text';
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import { Header } from '@/components/Header';
@@ -51,6 +54,9 @@ export default async function LearningPlanDetailPage({ params }: Props) {
   }
 
   const readerHref = getPlanHref(plan);
+  const { ui } = await getUi();
+  const lp = ui.learningPlans;
+  const pt = planText(ui, plan);
   const surahMeta = plan.surahNumber ? getSurahMeta(plan.surahNumber) : null;
   const relatedPlans = plan.surahNumber
     ? getLearningPlansForSurah(plan.surahNumber).filter((p) => p.slug !== plan.slug)
@@ -68,7 +74,7 @@ export default async function LearningPlanDetailPage({ params }: Props) {
       <JsonLd data={schema} />
       <Header />
 
-      <main lang="en" dir="ltr" className="flex-1">
+      <main className="flex-1">
       <div className={`bg-slate-800 bg-gradient-to-br ${plan.imageTone}`}>
         <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
           <Link
@@ -76,11 +82,11 @@ export default async function LearningPlanDetailPage({ params }: Props) {
             className="mb-6 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/25"
           >
             <ArrowLeft className="h-4 w-4" />
-            Learning Plans
+            {lp.breadcrumb}
           </Link>
-          <h1 className="text-2xl font-bold leading-snug text-white sm:text-3xl">{plan.title}</h1>
+          <h1 className="text-2xl font-bold leading-snug text-white sm:text-3xl">{pt.title}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">
-            {plan.summary}
+            {pt.summary}
           </p>
 
           <LearningPlanTracker plan={plan} readerHref={readerHref} />
@@ -90,9 +96,9 @@ export default async function LearningPlanDetailPage({ params }: Props) {
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <Breadcrumbs
           items={[
-            { name: 'Home', path: '/' },
-            { name: 'Learning Plans', path: '/learning-plans' },
-            { name: plan.title, path: `/learning-plans/${plan.slug}` },
+            { name: ui.common.home, path: '/' },
+            { name: lp.breadcrumb, path: '/learning-plans' },
+            { name: pt.title, path: `/learning-plans/${plan.slug}` },
           ]}
         />
 
@@ -102,21 +108,21 @@ export default async function LearningPlanDetailPage({ params }: Props) {
             className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90"
           >
             <BookOpen className="h-4 w-4" />
-            {surahMeta ? `Read Surah ${surahMeta.nameSimple}` : 'Open related reading'}
+            {surahMeta ? fmt(lp.readSurah, { name: surahMeta.nameSimple }) : lp.openRelated}
           </Link>
           {surahMeta && (
             <Link
               href={getSurahPath(plan.surahNumber!)}
               className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-ink transition hover:border-[var(--accent)]"
             >
-              Full surah reader · {surahMeta.nameArabic}
+              {fmt(lp.fullReader, { name: surahMeta.nameArabic })}
             </Link>
           )}
         </div>
 
         {relatedPlans.length > 0 && surahMeta && (
           <aside className="mb-8 rounded-2xl border border-line bg-surface-2 p-4">
-            <h2 className="text-sm font-semibold text-ink">More plans for Surah {surahMeta.nameSimple}</h2>
+            <h2 className="text-sm font-semibold text-ink">{fmt(lp.morePlansFor, { name: surahMeta.nameSimple })}</h2>
             <ul className="mt-3 space-y-2">
               {relatedPlans.map((related) => (
                 <li key={related.slug}>
@@ -124,7 +130,7 @@ export default async function LearningPlanDetailPage({ params }: Props) {
                     href={`/learning-plans/${related.slug}`}
                     className="text-sm font-medium text-[var(--accent)] hover:underline"
                   >
-                    {related.title}
+                    {planText(ui, related).title}
                   </Link>
                 </li>
               ))}

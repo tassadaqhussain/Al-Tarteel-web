@@ -1,4 +1,4 @@
-import { isPrefixedLocale } from '@/lib/i18n/content-locales';
+import { isUrlPrefixLocale } from '@/lib/i18n/app-locales';
 import { getSurahNumberFromSlug } from '@/lib/surah-meta';
 
 /**
@@ -7,7 +7,7 @@ import { getSurahNumberFromSlug } from '@/lib/surah-meta';
  */
 export function isQuranReaderPath(pathname: string): boolean {
   const parts = pathname.split('/').filter(Boolean);
-  const start = parts[0] && isPrefixedLocale(parts[0]) ? 1 : 0;
+  const start = parts[0] && isUrlPrefixLocale(parts[0]) ? 1 : 0;
   const head = parts[start] ?? '';
   if (!head || head.includes('.')) return false;
   if (head === 'surah' || head === 'juz') return true;

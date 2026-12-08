@@ -1,19 +1,23 @@
-import Link from 'next/link';
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight } from 'lucide-react';
 import { getSurahArabicName, getSurahMeta, getSurahPath } from '@/lib/surah-meta';
 import { getSurahAyahCount } from '@/lib/surah-pagination';
 import { PageSection } from '@/components/layout/MainContainer';
 import { Msg } from '@/components/i18n/Msg';
+import { getUi } from '@/lib/i18n/ui/server';
+import { fmt } from '@/lib/i18n/format';
 
 const POPULAR_SURAH_NUMBERS = [1, 2, 18, 36, 55, 56, 67, 78, 112];
 
-export function PopularSurahsRow() {
+export async function PopularSurahsRow() {
+  const { ui } = await getUi();
   return (
     <PageSection>
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8A5E14] dark:text-amber-300">
-            Frequently Recited
+            {ui.home.frequentlyRecited}
           </p>
           <h2 className="mt-1 font-serif text-[26px] font-bold tracking-tight text-ink">
             <Msg k="popularSurahs" />
@@ -30,7 +34,7 @@ export function PopularSurahsRow() {
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {POPULAR_SURAH_NUMBERS.map((num) => {
-          const meta = getSurahMeta(num);
+          const meta = { ...getSurahMeta(num), meaning: surahMeaning(ui, num) };
           const arabic = getSurahArabicName(num, meta.nameArabic);
           const verses = getSurahAyahCount(num);
           return (
@@ -51,7 +55,7 @@ export function PopularSurahsRow() {
                     {meta.meaning && meta.meaning.toLowerCase() !== meta.nameSimple.toLowerCase()
                       ? `${meta.meaning} · `
                       : ''}
-                    {verses} verses
+                    {fmt(ui.common.verses, { n: verses })}
                   </p>
                 </div>
               </div>

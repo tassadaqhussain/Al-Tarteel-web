@@ -1,4 +1,7 @@
-import Link from 'next/link';
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import type { Surah } from '@/lib/api';
 import {
   getSurahArabicName,
@@ -25,14 +28,18 @@ function surahMeta(number: number, surahs: Surah[]) {
 function SurahLinkList({
   numbers,
   surahs,
+  versesLabel,
+  meaningOf,
 }: {
   numbers: number[];
   surahs: Surah[];
+  versesLabel: string;
+  meaningOf: (n: number) => string;
 }) {
   return (
     <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
       {numbers.map((number) => {
-        const meta = surahMeta(number, surahs);
+        const meta = { ...surahMeta(number, surahs), meaning: meaningOf(number) };
         return (
           <li key={number}>
             <Link
@@ -47,7 +54,7 @@ function SurahLinkList({
                   <span className="mt-0.5 block truncate text-xs text-ink-muted">{meta.meaning}</span>
                 ) : null}
                 {meta.ayahs ? (
-                  <span className="mt-0.5 block text-xs text-ink-faint">{meta.ayahs} verses</span>
+                  <span className="mt-0.5 block text-xs text-ink-faint">{fmt(versesLabel, { n: meta.ayahs })}</span>
                 ) : null}
               </span>
               <span className="shrink-0 text-base text-ink-3">{meta.arabic}</span>
@@ -59,16 +66,19 @@ function SurahLinkList({
   );
 }
 
-export function SurahDirectorySections({ surahs }: { surahs: Surah[] }) {
+export async function SurahDirectorySections({ surahs }: { surahs: Surah[] }) {
+  const { ui } = await getUi();
+  const d = ui.surahDirectory;
+  const verseName = (surah: number, ayah: number) =>
+    (d.verseNames as Record<string, string>)[`v${surah}_${ayah}`];
   return (
     <div className="mt-8 space-y-10">
       <section aria-labelledby="featured-verses">
         <h2 id="featured-verses" className="text-xl font-bold text-ink sm:text-2xl">
-          Featured Quran verses
+          {d.featuredTitle}
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2 sm:text-base">
-          Read Ayatul Kursi, the Light Verse, and the final two verses of Al-Baqarah
-          with Arabic text, English translation, and audio.
+          {d.featuredBody}
         </p>
         <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {[[2, 255], [24, 35], [2, 285], [2, 286]].map(([surah, ayah]) => (
@@ -77,7 +87,7 @@ export function SurahDirectorySections({ surahs }: { surahs: Surah[] }) {
                 href={getAyahPath(surah, ayah)}
                 className="block rounded-lg border border-line bg-surface px-3 py-3 text-sm font-semibold text-ink hover:border-brand/30 hover:bg-surface-2"
               >
-                {ayahSeo(surah, ayah).heading}
+                {verseName(surah, ayah) ? `${verseName(surah, ayah)} — ${surahMeta(surah, surahs).name} ${surah}:${ayah}` : ayahSeo(surah, ayah).heading}
               </Link>
             </li>
           ))}
@@ -86,22 +96,21 @@ export function SurahDirectorySections({ surahs }: { surahs: Surah[] }) {
       {SURAH_COLLECTIONS.map((collection) => (
         <section key={collection.id} aria-labelledby={`collection-${collection.id}`}>
           <h2 id={`collection-${collection.id}`} className="text-xl font-bold text-ink sm:text-2xl">
-            {collection.title}
+            {(d.collections as Record<string, { title: string; description: string }>)[collection.id]?.title ?? collection.title}
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2 sm:text-base">
-            {collection.description}
+            {(d.collections as Record<string, { title: string; description: string }>)[collection.id]?.description ?? collection.description}
           </p>
-          <SurahLinkList numbers={collection.numbers} surahs={surahs} />
+          <SurahLinkList numbers={collection.numbers} surahs={surahs} versesLabel={ui.common.verses} meaningOf={(n) => surahMeaning(ui, n)} />
         </section>
       ))}
 
       <section aria-labelledby="collection-juz">
         <h2 id="collection-juz" className="text-xl font-bold text-ink sm:text-2xl">
-          Surahs by Juz
+          {d.byJuzTitle}
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2 sm:text-base">
-          The Quran is divided into 30 ajza (parts). Open any juz to read its surahs in order, or jump to the
-          opening chapter of each juz below.
+          {d.byJuzBody}
         </p>
         <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {JUZ_START_SURAHS.map((startSurah, index) => {
@@ -113,9 +122,9 @@ export function SurahDirectorySections({ surahs }: { surahs: Surah[] }) {
                   href={`/juz/${juz}`}
                   className="block rounded-lg border border-line bg-surface px-3 py-2.5 text-sm hover:border-brand/30 hover:bg-surface-2"
                 >
-                  <span className="font-semibold text-ink">Juz {juz}</span>
+                  <span className="font-semibold text-ink">{fmt(ui.common.juzN, { n: juz })}</span>
                   <span className="mt-0.5 block truncate text-xs text-ink-muted">
-                    Starts {meta.name}
+                    {fmt(d.startsWith, { name: meta.name })}
                   </span>
                 </Link>
               </li>
@@ -126,31 +135,30 @@ export function SurahDirectorySections({ surahs }: { surahs: Surah[] }) {
 
       <section aria-labelledby="translation-hubs" className="rounded-xl border border-emerald-900/10 bg-emerald-50/40 p-5 sm:p-6">
         <h2 id="translation-hubs" className="text-xl font-bold text-ink">
-          Quran translations
+          {d.translationsTitle}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-2">
-          Read the Quran in English, Urdu, Pashto, or Persian — each language has a dedicated hub with all 114 surah pages
-          server-rendered in that translation.
+          {d.translationsBody}
         </p>
         <ul className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
           <li>
             <Link href="/quran-english-translation" className="text-brand hover:underline">
-              English (Saheeh International)
+              {d.englishHub}
             </Link>
           </li>
           <li>
             <Link href="/quran-urdu-translation" hrefLang="ur" className="text-brand hover:underline">
-              Urdu translation
+              {d.urduHub}
             </Link>
           </li>
           <li>
             <Link href="/quran-pashto-translation" hrefLang="ps" className="text-brand hover:underline">
-              Pashto translation
+              {d.pashtoHub}
             </Link>
           </li>
           <li>
             <Link href="/quran-persian-translation" hrefLang="fa" className="text-brand hover:underline">
-              Persian translation
+              {d.persianHub}
             </Link>
           </li>
         </ul>

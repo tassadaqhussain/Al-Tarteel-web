@@ -1,6 +1,8 @@
 'use client';
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useRouter } from 'next/navigation';
 import { Bookmark, ChevronRight, Settings, Target } from 'lucide-react';
 import { registerHref } from '@/lib/auth-redirect';
@@ -23,6 +25,7 @@ export function ContinueReading() {
   const router = useRouter();
   const { t } = useT();
   const lastRead = useSettingsStore((s) => s.lastRead);
+  const uiDict = useUi();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const authStatus = useAuthStore((s) => s.status);
   const meta = lastRead
@@ -32,7 +35,7 @@ export function ContinueReading() {
   const surahNumber = lastRead?.surahNumber ?? DEFAULT_CONTINUE.surahNumber;
   const surahName = lastRead?.surahName ?? meta.nameSimple;
   const arabic = getSurahArabicName(surahNumber, lastRead?.surahNameArabic || meta.nameArabic);
-  const meaning = meta.meaning || DEFAULT_CONTINUE.meaning;
+  const meaning = surahMeaning(uiDict, surahNumber) || meta.meaning || DEFAULT_CONTINUE.meaning;
   const ayahNumber = lastRead?.ayahNumber ?? DEFAULT_CONTINUE.ayahNumber;
 
   return (

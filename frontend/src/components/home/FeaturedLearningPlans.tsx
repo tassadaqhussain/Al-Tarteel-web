@@ -1,13 +1,17 @@
-import Link from 'next/link';
+import { planText } from '@/lib/i18n/ui/plan-text';
+import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight } from 'lucide-react';
 import { getFeaturedLearningPlans } from '@/lib/learning-plans';
 import { getSurahArabicName } from '@/lib/surah-meta';
 import { PageSection } from '@/components/layout/MainContainer';
 import { Msg } from '@/components/i18n/Msg';
+import { getUi } from '@/lib/i18n/ui/server';
+import { fmt } from '@/lib/i18n/format';
 
 const BAND_COLORS = ['#065F46', '#1E3A5F', '#6B4423'];
 
-export function FeaturedLearningPlans() {
+export async function FeaturedLearningPlans() {
+  const { ui } = await getUi();
   const plans = getFeaturedLearningPlans(3);
 
   return (
@@ -75,14 +79,14 @@ export function FeaturedLearningPlans() {
               <div className="p-5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#8A5E14] dark:text-amber-300">
-                    {plan.days}-day plan
+                    {fmt(ui.common.dayPlan, { n: plan.days })}
                   </p>
                   <span className="text-xs font-semibold text-[var(--accent)] opacity-80 transition group-hover:opacity-100">
-                    Start →
+                    {ui.common.start}
                   </span>
                 </div>
                 <h3 className="mt-1.5 font-serif text-lg font-bold leading-snug text-ink group-hover:text-[var(--accent)]">
-                  {plan.title}
+                  {planText(ui, plan).title}
                 </h3>
               </div>
             </Link>

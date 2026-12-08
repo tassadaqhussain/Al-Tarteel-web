@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { Headphones, Loader2, Pause, Play } from 'lucide-react';
 import { Msg } from '@/components/i18n/Msg';
 import type { MessageKey } from '@/lib/i18n/messages';
@@ -10,6 +10,7 @@ import { useAudioStore } from '@/stores/audioStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { startSurahPlayback } from '@/lib/audio/playback';
 import { trackSelectContent } from '@/lib/analytics';
+import { useUi } from '@/components/i18n/LocaleProvider';
 import { cn } from '@/lib/utils';
 
 const RECITERS: Array<{
@@ -27,6 +28,7 @@ const RECITERS: Array<{
 ];
 
 export function RecitersSection() {
+  const ui = useUi();
   const reciterSlug = useAudioStore((s) => s.reciterSlug);
   const isPlaying = useAudioStore((s) => s.isPlaying);
   const setPlaying = useAudioStore((s) => s.setPlaying);
@@ -69,7 +71,7 @@ export function RecitersSection() {
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline"
         >
           <Headphones className="h-4 w-4" aria-hidden />
-          <span>Explore all reciters →</span>
+          <span>{ui.recitersHome.exploreAll}</span>
         </Link>
       </div>
 
@@ -130,10 +132,10 @@ export function RecitersSection() {
                     ) : (
                       <Play className="h-3.5 w-3.5" />
                     )}
-                    <span>{isThisActive ? 'Pause sample' : 'Play sample'}</span>
+                    <span>{isThisActive ? ui.recitersHome.pauseSample : ui.recitersHome.playSample}</span>
                   </button>
                 ) : (
-                  <p className="py-2 text-center text-xs text-ink-muted">Sample coming soon</p>
+                  <p className="py-2 text-center text-xs text-ink-muted">{ui.recitersHome.sampleSoon}</p>
                 )}
               </div>
             </article>

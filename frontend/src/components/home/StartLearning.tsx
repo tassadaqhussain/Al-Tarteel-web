@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight } from 'lucide-react';
 import { ArticleCard } from '@/components/articles/ArticleCard';
 import { getDailyFeaturedArticles } from '@/lib/articles';

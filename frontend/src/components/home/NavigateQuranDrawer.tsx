@@ -1,7 +1,10 @@
 'use client';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import { fmt } from '@/lib/i18n/format';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useRouter } from 'next/navigation';
 import { ChevronUp, Search, X } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -169,6 +172,9 @@ export function NavigateQuranDrawer({
   currentSurahName,
 }: Props) {
   const router = useRouter();
+  const ui = useUi();
+  const misc = ui.misc;
+  const locale = useAppLocale();
   const [tab, setTab] = useState<NavTab>('surah');
   const [filter, setFilter] = useState('');
   const [surahs, setSurahs] = useState<Surah[]>(FALLBACK_SURAHS);
@@ -204,7 +210,7 @@ export function NavigateQuranDrawer({
 
   const heading = titleSurah
     ? `${titleSurah.number}. ${currentSurahName || titleSurah.nameSimple}`
-    : 'Navigate Quran';
+    : misc.navigateQuran;
 
   const filteredSurahs = useMemo(() => {
     const q = filter.trim().toLowerCase();
@@ -246,17 +252,17 @@ export function NavigateQuranDrawer({
     if (surah < 1 || surah > 114) return;
     onOpenChange(false);
     const page = Math.max(1, Math.ceil(ayah / SURAH_PAGE_SIZE));
-    router.push(page > 1 ? `${getSurahPath(surah)}?page=${page}` : getSurahPath(surah));
+    router.push(localizeHref(locale, page > 1 ? `${getSurahPath(surah)}?page=${page}` : getSurahPath(surah)));
   };
 
   const placeholder =
     tab === 'surah'
-      ? 'Search Surah'
+      ? misc.searchSurah
       : tab === 'juz'
-        ? 'Search Juz'
+        ? misc.searchJuz
         : tab === 'page'
-          ? 'Search Page'
-          : 'e.g. 2:255 or 36:1';
+          ? misc.searchPage
+          : misc.versePlaceholder;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -295,7 +301,7 @@ export function NavigateQuranDrawer({
                       : 'text-ink-muted hover:text-ink'
                   )}
                 >
-                  {t.label}
+                  {misc.navTabs[t.id]}
                 </button>
               ))}
             </div>
@@ -303,7 +309,7 @@ export function NavigateQuranDrawer({
               type="button"
               onClick={() => onOpenChange(false)}
               className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-muted transition hover:bg-surface hover:text-ink"
-              aria-label="Close"
+              aria-label={ui.common.close}
             >
               <X className="h-4 w-4" />
             </button>
@@ -382,7 +388,7 @@ export function NavigateQuranDrawer({
                   className="flex items-center gap-4 rounded-full px-4 py-3 text-[15px] text-ink transition hover:bg-surface-3"
                 >
                   <span className="w-7 shrink-0 tabular-nums text-ink-muted">{j}</span>
-                  <span className="min-w-0 flex-1 truncate">Juz {j}</span>
+                  <span className="min-w-0 flex-1 truncate">{fmt(ui.common.juzN, { n: j })}</span>
                   <span className="truncate text-sm text-ink-faint">{startName}</span>
                 </Link>
               );
@@ -397,15 +403,22 @@ export function NavigateQuranDrawer({
                 className="flex items-center gap-4 rounded-full px-4 py-3 text-[15px] text-ink transition hover:bg-surface-3"
               >
                 <span className="w-10 shrink-0 tabular-nums text-ink-muted">{p}</span>
-                <span>Page {p}</span>
+                <span>{fmt(misc.pageN, { n: p })}</span>
               </Link>
             ))}
 
           {tab === 'verse' && (
             <div className="px-3 py-2 text-sm text-ink-muted">
               <p>
-                Enter a reference like <span className="font-medium text-ink-2">2:255</span> and
-                press Enter.
+                {misc.verseHint.split(/\[([^\]]+)\]/).map((part, i) =>
+                  i % 2 === 1 ? (
+                    <span key={i} className="font-medium text-ink-2">
+                      {part}
+                    </span>
+                  ) : (
+                    part
+                  ),
+                )}
               </p>
               <div className="mt-3 space-y-1">
                 {[
@@ -429,7 +442,7 @@ export function NavigateQuranDrawer({
           )}
 
           {tab === 'surah' && filteredSurahs.length === 0 && (
-            <p className="px-3 py-8 text-center text-sm text-ink-faint">No surahs found</p>
+            <p className="px-3 py-8 text-center text-sm text-ink-faint">{misc.noSurahsFound}</p>
           )}
         </div>
       </SheetContent>

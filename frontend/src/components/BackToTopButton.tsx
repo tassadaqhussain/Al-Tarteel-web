@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -8,6 +9,7 @@ import { isQuranReaderPath } from '@/lib/reader-path';
 import { cn } from '@/lib/utils';
 
 export function BackToTopButton() {
+  const misc = useUi().misc;
   const [visible, setVisible] = useState(false);
   const [scrollingDownMobile, setScrollingDownMobile] = useState(false);
   const pathname = usePathname();
@@ -47,8 +49,8 @@ export function BackToTopButton() {
         'bottom-[calc(var(--audio-bar-height,0px)+5rem)] sm:bottom-[calc(var(--audio-bar-height,0px)+6rem)]',
         show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0',
       )}
-      aria-label="Back to top"
-      title="Back to top"
+      aria-label={misc.backToTop}
+      title={misc.backToTop}
     >
       <ChevronUp className="h-5 w-5" aria-hidden />
     </button>

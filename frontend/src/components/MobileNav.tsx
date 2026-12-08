@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useRouter } from 'next/navigation';
 import {
   BookOpen,
@@ -26,6 +26,7 @@ import { getSurahPath } from '@/lib/surah-meta';
 import { LANGUAGES } from '@/lib/i18n/languages';
 import { loginHref, registerHref } from '@/lib/auth-redirect';
 import { useT } from '@/lib/i18n';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 export function MobileNav({
   open,
@@ -44,6 +45,7 @@ export function MobileNav({
 }) {
   const experienceMode = useSettingsStore((s) => s.experienceMode);
   const { t, locale } = useT();
+  const ui = useUi();
   const languageLabel = LANGUAGES.find((l) => l.code === locale)?.label ?? 'English';
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const user = useAuthStore((s) => s.user);
@@ -119,7 +121,7 @@ export function MobileNav({
               { label: t('quranInYear'), href: '/quran-in-year', icon: LayoutGrid, id: 'quran-year' },
               { label: t('settings'), href: '/settings', icon: Settings, id: 'settings' },
               { label: t('feedback'), href: '/feedback', icon: MessageSquareHeart, id: 'feedback' },
-              ...(user?.isAdmin ? [{ label: 'Admin', href: '/admin', icon: Shield, id: 'admin' }] : []),
+              ...(user?.isAdmin ? [{ label: ui.chrome.admin, href: '/admin', icon: Shield, id: 'admin' }] : []),
               ...(isAuthenticated
                 ? [{ label: t('profile'), href: '/profile', icon: Smile, id: 'profile' }]
                 : []),

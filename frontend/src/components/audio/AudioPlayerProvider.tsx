@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useRef, useCallback, useEffect } from 'react';
 import { useAudioStore, type AudioAyahRef } from '@/stores/audioStore';
@@ -11,7 +12,6 @@ import {
 import { createPlayRequest } from '@/lib/audio/play-request';
 import { trackAudioEvent } from '@/lib/analytics';
 
-const OFFLINE_NOTICE = 'Internet connection is required to continue.';
 
 function resolveReciterSlug(): string {
   return useAudioStore.getState().reciterSlug || 'default';
@@ -35,6 +35,9 @@ function cacheKeyFor(item: AudioAyahRef): string {
 }
 
 export function AudioPlayerProvider({ children }: { children: React.ReactNode }) {
+  const audioUi = useUi().audio;
+  const noticeRef = useRef(audioUi);
+  noticeRef.current = audioUi;
   const playRequest = useRef(createPlayRequest());
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const lastSurahRef = useRef<number | null>(null);
@@ -137,7 +140,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (el.error) el.load();
     playRequest.current.play(el, () => {
       setPlaying(false);
-      setPlaybackNotice('Playback could not start. Tap play to try again.');
+      setPlaybackNotice(noticeRef.current.startFailed);
     });
     trackAudioEvent('play', {
       surahNumber: current?.surahNumber,
@@ -204,7 +207,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         const online = typeof navigator === 'undefined' ? true : navigator.onLine;
         if (!temporaryAudioCache.has(key) && !online) {
           setPlaying(false);
-          setPlaybackNotice(OFFLINE_NOTICE);
+          setPlaybackNotice(noticeRef.current.offline);
           return;
         }
       }
@@ -220,7 +223,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       setCurrentTime(0);
       setDuration(0);
       setPlaying(false);
-      setPlaybackNotice(online ? 'This recording could not load. Tap play to retry or choose another reciter.' : OFFLINE_NOTICE);
+      setPlaybackNotice(online ? noticeRef.current.loadFailed : noticeRef.current.offline);
     };
 
     el.addEventListener('timeupdate', onTimeUpdate);

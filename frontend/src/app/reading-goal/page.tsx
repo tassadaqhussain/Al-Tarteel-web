@@ -1,7 +1,9 @@
 'use client';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
@@ -64,6 +66,9 @@ const GOALS: {
 
 export default function ReadingGoalPage() {
   const router = useRouter();
+  const rg = useUi().readingGoal;
+  const locale = useAppLocale();
+  const goalText = (id: ReadingGoalId) => rg.goals[id];
   const existing = useSettingsStore((s) => s.readingGoal);
   const setReadingGoal = useSettingsStore((s) => s.setReadingGoal);
   const [selected, setSelected] = useState<ReadingGoalId | null>(existing?.id ?? 'minutes-10');
@@ -77,14 +82,14 @@ export default function ReadingGoalPage() {
       title: selectedGoal.title,
       startedAt: Date.now(),
     });
-    router.push(selectedGoal.hrefAfter || '/');
+    router.push(localizeHref(locale, selectedGoal.hrefAfter || '/'));
   };
 
   return (
     <div className="flex min-h-screen flex-col bg-surface-app text-ink">
       <Header />
 
-      <main lang="en" dir="ltr" className="relative flex flex-1 flex-col justify-center overflow-x-clip">
+      <main className="relative flex flex-1 flex-col justify-center overflow-x-clip">
         {/* Soft ambient backdrop matching QuranPilot emerald & warm gold palette */}
         <div
           aria-hidden
@@ -96,16 +101,15 @@ export default function ReadingGoalPage() {
           <div className="lg:sticky lg:top-28 lg:w-[44%] lg:shrink-0">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/20 bg-[var(--accent)]/10 px-3 py-1 text-xs font-semibold tracking-wide text-[var(--accent)]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              Daily Reading Habit
+              {rg.badge}
             </span>
 
             <h1 className="mt-4 font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15]">
-              Pick a preset goal or create your own
+              {rg.title}
             </h1>
 
             <p className="mt-4 max-w-md text-base leading-relaxed text-ink-2 sm:text-lg">
-              Choose a rhythm that fits your day. Consistency with a few verses brings lasting
-              connection with the Book of Allah.
+              {rg.intro}
             </p>
 
             {/* Quranic reflection card */}
@@ -117,16 +121,16 @@ export default function ReadingGoalPage() {
               >
                 وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا
               </p>
-              <p className="mt-2 text-sm italic text-ink-2">
+              <p lang="en" className="mt-2 text-sm italic text-ink-2">
                 &ldquo;And recite the Qur&rsquo;an with measured recitation.&rdquo;
               </p>
               <div className="mt-2 flex items-center justify-between text-xs text-ink-muted">
-                <span>Surah Al-Muzzammil · 73:4</span>
+                <span>{rg.verseRef}</span>
                 <Link
                   href="/al-muzzammil/4"
                   className="font-medium text-[var(--accent)] hover:underline"
                 >
-                  Read verse →
+                  {rg.readVerse}
                 </Link>
               </div>
             </div>
@@ -136,13 +140,13 @@ export default function ReadingGoalPage() {
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/15 text-[var(--accent)]">
                   <Check className="h-3 w-3" strokeWidth={2.5} />
                 </span>
-                No sign-in required — saved automatically on your device
+                {rg.noSignIn}
               </li>
               <li className="flex items-center gap-2.5">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/15 text-[var(--accent)]">
                   <Check className="h-3 w-3" strokeWidth={2.5} />
                 </span>
-                Switch plans or adjust your pace anytime
+                {rg.switchAnytime}
               </li>
             </ul>
           </div>
@@ -178,16 +182,16 @@ export default function ReadingGoalPage() {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-base font-bold text-ink">{goal.title}</p>
+                      <p className="text-base font-bold text-ink">{goalText(goal.id).title}</p>
                       {goal.recommended && (
                         <span className="rounded-full bg-[var(--accent)]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
-                          Recommended
+                          {rg.recommended}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-sm leading-relaxed text-ink-muted">{goal.description}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-ink-muted">{goalText(goal.id).description}</p>
                     <span className="mt-2.5 inline-block rounded-md bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-ink-3">
-                      {goal.pace}
+                      {goalText(goal.id).pace}
                     </span>
                   </div>
 
@@ -210,16 +214,16 @@ export default function ReadingGoalPage() {
               <div className="text-center text-sm text-ink-muted sm:text-left">
                 {existing ? (
                   <>
-                    Current goal:{' '}
-                    <span className="font-semibold text-ink">{existing.title}</span>
+                    {rg.currentGoal}{' '}
+                    <span className="font-semibold text-ink">{rg.goals[existing.id]?.title ?? existing.title}</span>
                     {' · '}
                     <Link href="/" className="font-medium text-[var(--accent)] hover:underline">
-                      Back home
+                      {rg.backHome}
                     </Link>
                   </>
                 ) : (
                   <Link href="/" className="font-medium text-[var(--accent)] hover:underline">
-                    ← Back home
+                    {rg.backHomeArrow}
                   </Link>
                 )}
               </div>
@@ -235,7 +239,7 @@ export default function ReadingGoalPage() {
                     : 'cursor-not-allowed bg-surface-3 text-ink-faint',
                 )}
               >
-                Continue
+                {rg.continue}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>

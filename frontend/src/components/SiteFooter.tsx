@@ -1,30 +1,20 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { SiteLogo } from '@/components/SiteLogo';
 import { useT } from '@/lib/i18n';
 import { SITE_SHELL } from '@/components/layout/MainContainer';
 import { CONTENT_LOCALES, isPrefixedLocale, localeConfig, localePath, type ContentLocale } from '@/lib/i18n/content-locales';
 import { DONATE_ENABLED } from '@/lib/features';
+import { useUi } from '@/components/i18n/LocaleProvider';
 import { useAudioStore } from '@/stores/audioStore';
 
 export function SiteFooter() {
   const { t, locale } = useT();
   const hasAudioBar = useAudioStore((s) => s.playlist.length > 0);
   const contentLocale: ContentLocale = isPrefixedLocale(locale) ? locale : 'en';
-  const aboutLabel =
-    contentLocale === 'ur' ? 'تعارف' : contentLocale === 'ps' ? 'زموږ په اړه' : contentLocale === 'fa' ? 'درباره ما' : 'About';
-  const contactLabel =
-    contentLocale === 'ur' ? 'رابطہ' : contentLocale === 'ps' ? 'اړیکه' : contentLocale === 'fa' ? 'تماس' : 'Contact';
-  const recitersLabel =
-    contentLocale === 'ur' ? 'قراء' : contentLocale === 'ps' ? 'قاریان' : contentLocale === 'fa' ? 'قاریان' : 'Reciters';
-  const sourcesLabel =
-    contentLocale === 'ur' ? 'ذرائع و پالیسی' : contentLocale === 'ps' ? 'سرچینې' : contentLocale === 'fa' ? 'منابع' : 'Sources & Policy';
-  const privacyLabel =
-    contentLocale === 'ur' ? 'رازداری' : contentLocale === 'ps' ? 'حریم پټتیا' : contentLocale === 'fa' ? 'حریم خصوصی' : 'Privacy';
-  const termsLabel =
-    contentLocale === 'ur' ? 'شرائط' : contentLocale === 'ps' ? 'شرایط' : contentLocale === 'fa' ? 'شرایط' : 'Terms';
-
+  const ui = useUi();
+  const { about: aboutLabel, contact: contactLabel, reciters: recitersLabel, sourcesPolicy: sourcesLabel, privacy: privacyLabel, terms: termsLabel } = ui.chrome;
   return (
     <footer
       data-site-footer
@@ -37,12 +27,12 @@ export function SiteFooter() {
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <Link href={localePath(contentLocale, '/')} className="flex items-center gap-3 font-serif text-xl font-bold">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white shadow-sm">
-                <SiteLogo size={30} className="h-7 w-7" alt="QuranPilot logo" />
+                <SiteLogo size={30} className="h-7 w-7" alt={ui.chrome.logoAlt} />
               </span>
               <span>QuranPilot</span>
             </Link>
 
-            <nav aria-label="Footer navigation">
+            <nav aria-label={ui.chrome.footerNav}>
               <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-emerald-50/85">
                 <li>
                   <Link href="/surahs" className="transition hover:text-white">
@@ -131,7 +121,7 @@ export function SiteFooter() {
           </div>
 
           <div className="flex flex-col gap-4 border-t border-white/10 pt-4 md:flex-row md:items-center md:justify-between md:pe-14">
-            <nav aria-label="Quran translation languages">
+            <nav aria-label={ui.chrome.translationLanguages}>
               <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs sm:text-sm">
                 {CONTENT_LOCALES.map((locale) => (
                   <li key={locale}>

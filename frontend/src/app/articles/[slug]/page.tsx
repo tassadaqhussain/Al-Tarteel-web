@@ -1,6 +1,9 @@
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, BookOpen, Clock, HelpCircle } from 'lucide-react';
 import { Header } from '@/components/Header';
@@ -10,7 +13,6 @@ import { ArticleCard } from '@/components/articles/ArticleCard';
 import {
   ARTICLES,
   formatArticleDate,
-  formatArticleDuration,
   getArticleBySlug,
   getDailyFeaturedArticles,
 } from '@/lib/articles';
@@ -43,6 +45,8 @@ export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
   const article = getArticleBySlug(slug);
   if (!article) notFound();
+  const { locale, ui } = await getUi();
+  const a = ui.articles;
 
   const related = getDailyFeaturedArticles(4)
     .filter((item) => item.slug !== article.slug)
@@ -97,46 +101,49 @@ export default async function ArticlePage({ params }: Props) {
       <Header />
       <JsonLd data={structuredData} />
 
-      <main lang="en" dir="ltr" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <Link
           href="/articles"
           className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand"
         >
           <ArrowLeft className="h-4 w-4" />
-          All articles
+          {a.allArticles}
         </Link>
 
         <header className="mb-8">
+          {locale !== 'en' && (
+            <p className="mb-3 rounded-xl bg-surface-2 px-3 py-2 text-xs text-ink-muted">{a.englishOnly}</p>
+          )}
           <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
             <span>{article.category}</span>
             <span className="text-ink-faint">·</span>
             <span className="inline-flex items-center gap-1 font-semibold normal-case tracking-normal text-ink-muted">
               <Clock className="h-3.5 w-3.5" />
-              {formatArticleDuration(article.durationMinutes)}
+              {fmt(a.minRead, { n: article.durationMinutes })}
             </span>
             <span className="text-ink-faint">·</span>
             <time dateTime={article.publishedAt} className="font-semibold normal-case tracking-normal text-ink-muted">
-              Published {formatArticleDate(article.publishedAt)}
+              {fmt(a.published, { date: formatArticleDate(article.publishedAt, locale) })}
             </time>
             {article.updatedAt && article.updatedAt !== article.publishedAt && (
               <>
                 <span className="text-ink-faint">·</span>
                 <time dateTime={article.updatedAt} className="font-semibold normal-case tracking-normal text-ink-muted">
-                  Updated {formatArticleDate(article.updatedAt)}
+                  {fmt(a.updated, { date: formatArticleDate(article.updatedAt, locale) })}
                 </time>
               </>
             )}
           </div>
           <p className="mb-3 text-sm text-ink-muted">
-            By{' '}
+            {a.by}{' '}
             <Link href="/" rel="author" className="font-semibold text-brand hover:underline">
-              {article.author || `${SITE_NAME} Editorial`}
+              {article.author || fmt(a.editorial, { site: SITE_NAME })}
             </Link>
           </p>
-          <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          <h1 lang="en" className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             {article.title}
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-ink-3 sm:text-lg">
+          <p lang="en" className="mt-4 text-base leading-relaxed text-ink-3 sm:text-lg">
             {article.description}
           </p>
         </header>
@@ -152,7 +159,7 @@ export default async function ArticlePage({ params }: Props) {
           />
         </div>
 
-        <article className="space-y-8 rounded-3xl border border-line-subtle bg-surface p-6 shadow-sm sm:p-8">
+        <article lang="en" className="space-y-8 rounded-3xl border border-line-subtle bg-surface p-6 shadow-sm sm:p-8">
           {article.sections.map((section, i) => (
             <section key={i} className="space-y-3">
               {section.heading && (
@@ -191,7 +198,7 @@ export default async function ArticlePage({ params }: Props) {
 
           {article.sources && article.sources.length > 0 && (
             <section className="border-t border-line-subtle pt-6">
-              <h2 className="text-base font-bold text-ink">Sources &amp; References</h2>
+              <h2 className="text-base font-bold text-ink">{a.sources}</h2>
               <ul className="mt-2.5 list-disc space-y-1 pl-5 text-sm text-ink-muted">
                 {article.sources.map((src, idx) => (
                   <li key={idx}>{src}</li>
@@ -203,14 +210,14 @@ export default async function ArticlePage({ params }: Props) {
 
         {article.faqs && article.faqs.length > 0 && (
           <section
-            aria-label="Frequently Asked Questions"
+            aria-label={a.faq}
             className="mt-8 rounded-3xl border border-line-subtle bg-surface p-6 shadow-sm sm:p-8"
           >
             <h2 className="flex items-center gap-2 text-xl font-bold text-ink">
               <HelpCircle className="h-5 w-5 text-[var(--accent)]" aria-hidden />
-              Frequently Asked Questions
+              {a.faq}
             </h2>
-            <dl className="mt-4 space-y-3">
+            <dl lang="en" className="mt-4 space-y-3">
               {article.faqs.map((faq, idx) => (
                 <div key={idx} className="rounded-2xl border border-line-subtle bg-surface-2/50 p-4">
                   <dt className="text-sm font-semibold text-ink sm:text-base">{faq.question}</dt>
@@ -223,12 +230,12 @@ export default async function ArticlePage({ params }: Props) {
 
         {article.relatedSurahs && article.relatedSurahs.length > 0 && (
           <section
-            aria-label="Related Surahs"
+            aria-label={a.relatedSurahsAria}
             className="mt-8 rounded-3xl border border-line-subtle bg-surface p-6 shadow-sm sm:p-8"
           >
             <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
               <BookOpen className="h-5 w-5 text-[var(--accent)]" aria-hidden />
-              Related Surahs to Read
+              {a.relatedSurahs}
             </h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {article.relatedSurahs.map((surahNumber) => {
@@ -239,9 +246,9 @@ export default async function ArticlePage({ params }: Props) {
                     href={getSurahPath(surahNumber)}
                     className="rounded-2xl border border-line bg-surface-2/50 p-4 transition hover:border-[var(--accent)]"
                   >
-                    <p className="text-xs font-semibold text-[var(--accent)]">Surah {surahNumber}</p>
+                    <p className="text-xs font-semibold text-[var(--accent)]">{fmt(a.surahN, { n: surahNumber })}</p>
                     <p className="mt-1 font-bold text-ink">{meta.nameSimple}</p>
-                    <p className="mt-0.5 text-xs text-ink-muted">{meta.meaning}</p>
+                    <p className="mt-0.5 text-xs text-ink-muted">{surahMeaning(ui, surahNumber)}</p>
                   </Link>
                 );
               })}
@@ -256,7 +263,7 @@ export default async function ArticlePage({ params }: Props) {
               className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink-2 transition hover:border-emerald-800/30"
             >
               <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="truncate">{prev.title}</span>
+              <span lang="en" className="truncate">{prev.title}</span>
             </Link>
           ) : (
             <span />
@@ -266,7 +273,7 @@ export default async function ArticlePage({ params }: Props) {
               href={`/articles/${next.slug}`}
               className="inline-flex max-w-full items-center justify-end gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink-2 transition hover:border-emerald-800/30 sm:ml-auto"
             >
-              <span className="truncate">{next.title}</span>
+              <span lang="en" className="truncate">{next.title}</span>
               <ArrowRight className="h-4 w-4 shrink-0" />
             </Link>
           )}
@@ -274,11 +281,13 @@ export default async function ArticlePage({ params }: Props) {
 
         {related.length > 0 && (
           <section className="mt-14">
-            <h2 className="mb-6 text-xl font-bold text-ink">More to read today</h2>
+            <h2 className="mb-6 text-xl font-bold text-ink">{a.moreToRead}</h2>
+            <div lang="en">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => (
                 <ArticleCard key={item.slug} article={item} />
               ))}
+            </div>
             </div>
           </section>
         )}

@@ -1,4 +1,6 @@
-import Link from 'next/link';
+import { overlayCopy } from '@/lib/i18n/ui/overlay';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import { notFound } from 'next/navigation';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -25,7 +27,7 @@ import {
   type TopicLocale,
 } from '@/lib/topics';
 
-const UI = {
+export const TOPIC_UI = {
   en: {
     home: 'Home',
     topics: 'Topics',
@@ -95,7 +97,8 @@ export async function renderTopicPage(locale: TopicLocale, { params }: Props) {
   if (!topic) notFound();
 
   const copy = topic.copy[locale];
-  const ui = UI[locale];
+  const { ui: dict } = await getUi();
+  const ui = locale === 'en' ? overlayCopy<(typeof TOPIC_UI)['en']>(TOPIC_UI.en, dict.pageCopy.topic) : TOPIC_UI[locale];
   const cfg = localeConfig(locale);
   const path = topicPath(locale, topic.slug);
   const surahName = (n: number) =>
@@ -119,7 +122,7 @@ export async function renderTopicPage(locale: TopicLocale, { params }: Props) {
   const surahNumbers = Array.from(new Set(topic.inline.map((i) => i.surah)));
 
   return (
-    <div lang={cfg.hreflang} dir={cfg.dir} className="flex min-h-screen flex-col bg-surface-app">
+    <div lang={locale === 'en' ? undefined : cfg.hreflang} dir={locale === 'en' ? undefined : cfg.dir} className="flex min-h-screen flex-col bg-surface-app">
       <JsonLd
         data={{
           '@context': 'https://schema.org',

@@ -1,5 +1,8 @@
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Headphones, Play } from 'lucide-react';
 import { Header } from '@/components/Header';
@@ -42,6 +45,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ReciterProfilePage({ params }: Props) {
+  const { ui } = await getUi();
+  const rc = ui.reciters;
   const { slug } = await params;
   const reciter = getReciterBySlug(slug);
   if (!reciter) notFound();
@@ -83,12 +88,12 @@ export default async function ReciterProfilePage({ params }: Props) {
       <Header />
       <JsonLd data={structuredData} />
 
-      <main lang="en" dir="ltr" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Breadcrumbs
             items={[
-              { name: 'Home', path: '/' },
-              { name: 'Quran Reciters', path: '/reciters' },
+              { name: ui.common.home, path: '/' },
+              { name: rc.breadcrumb, path: '/reciters' },
               { name: reciter.name, path: `/reciters/${reciter.slug}` },
             ]}
           />
@@ -97,7 +102,7 @@ export default async function ReciterProfilePage({ params }: Props) {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-3 transition hover:text-[var(--accent)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-            All reciters
+            {rc.allReciters}
           </Link>
         </div>
 
@@ -109,7 +114,7 @@ export default async function ReciterProfilePage({ params }: Props) {
               </span>
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-                  Quran Reciter · {reciter.origin}
+                  {fmt(rc.reciterOrigin, { origin: reciter.origin })}
                 </p>
                 <h1 className="mt-1 font-serif text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                   {reciter.name}
@@ -126,7 +131,7 @@ export default async function ReciterProfilePage({ params }: Props) {
                   </span>
                   {reciter.alternateAudioSlugs?.map((alt) => (
                     <span key={alt.slug} className="rounded-md bg-surface-2 px-2.5 py-1 text-ink-2">
-                      Also available: {alt.label}
+                      {fmt(rc.alsoAvailable, { label: alt.label })}
                     </span>
                   ))}
                 </div>
@@ -138,7 +143,7 @@ export default async function ReciterProfilePage({ params }: Props) {
                 audioSlug={reciter.audioSlug}
                 reciterName={reciter.name}
                 surahNumber={1}
-                label="Play Surah Al-Fatihah"
+                label={rc.playFatihah}
               />
             </div>
           </div>
@@ -155,7 +160,7 @@ export default async function ReciterProfilePage({ params }: Props) {
           <div className="flex items-center gap-2">
             <Headphones className="h-5 w-5 text-[var(--accent)]" aria-hidden />
             <h2 id="featured-recitations-heading" className="text-xl font-bold text-ink sm:text-2xl">
-              Recommended Surahs to Listen with {reciter.name}
+              {fmt(rc.recommendedTitle, { name: reciter.name })}
             </h2>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -171,20 +176,20 @@ export default async function ReciterProfilePage({ params }: Props) {
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
-                        Surah {item.number} · {getSurahAyahCount(item.number)} Ayahs
+                        {fmt(rc.surahAyahs, { n: item.number, count: getSurahAyahCount(item.number) })}
                       </span>
                       <span className="font-arabic text-xl text-ink" dir="rtl" lang="ar">
                         {meta.nameArabic}
                       </span>
                     </div>
                     <h3 className="mt-1.5 text-lg font-bold text-ink group-hover:text-[var(--accent)]">
-                      Surah {meta.nameSimple} ({meta.meaning})
+                      {fmt(rc.surahWithMeaning, { name: meta.nameSimple, meaning: surahMeaning(ui, item.number) })}
                     </h3>
                     <p className="mt-2 text-xs leading-relaxed text-ink-2 sm:text-sm">{item.reason}</p>
                   </div>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)]">
                     <Play className="h-3 w-3 fill-current" aria-hidden />
-                    Open in Quran Reader
+                    {rc.openInReader}
                   </span>
                 </Link>
               );
@@ -195,10 +200,10 @@ export default async function ReciterProfilePage({ params }: Props) {
         {/* Complete 114 Surah Index */}
         <section aria-labelledby="all-surahs-heading" className="mt-12 rounded-2xl border border-line bg-surface p-6 sm:p-7">
           <h2 id="all-surahs-heading" className="text-lg font-bold text-ink sm:text-xl">
-            All 114 Surahs Available in {reciter.name}&apos;s Recitation
+            {fmt(rc.allSurahsTitle, { name: reciter.name })}
           </h2>
           <p className="mt-1.5 text-sm text-ink-3">
-            Open any chapter below and select {reciter.name} in the audio bar for synchronized verse-by-verse playback.
+            {fmt(rc.allSurahsBody, { name: reciter.name })}
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {Array.from({ length: 114 }, (_, i) => i + 1).map((num) => {
@@ -219,7 +224,7 @@ export default async function ReciterProfilePage({ params }: Props) {
         {/* Other Reciters */}
         <section aria-labelledby="other-reciters-heading" className="mt-10">
           <h2 id="other-reciters-heading" className="text-lg font-bold text-ink">
-            Explore Other Quran Reciters
+            {rc.exploreOthers}
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {otherReciters.map((other) => (

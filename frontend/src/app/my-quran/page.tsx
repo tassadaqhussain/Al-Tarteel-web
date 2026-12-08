@@ -1,7 +1,11 @@
 'use client';
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import { fmt } from '@/lib/i18n/format';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { Suspense, useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Bookmark, Check, Clock, StickyNote } from 'lucide-react';
 import { Header } from '@/components/Header';
@@ -18,6 +22,9 @@ type Tab = 'saved' | 'recent' | 'notes';
 
 function MyQuranContent() {
   const router = useRouter();
+  const ui = useUi();
+  const mq = ui.myQuran;
+  const locale = useAppLocale();
   const [tab, setTab] = useState<Tab>('saved');
   const bookmarks = useBookmarksStore((s) => s.bookmarks);
   const lastRead = useSettingsStore((s) => s.lastRead);
@@ -47,23 +54,23 @@ function MyQuranContent() {
             type="button"
             onClick={() => router.back()}
             className="flex h-10 w-10 items-center justify-center rounded-full text-ink-3 transition hover:bg-surface hover:text-ink"
-            aria-label="Go back"
+            aria-label={mq.goBack}
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">My Quran</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">{mq.title}</h1>
         </div>
       </div>
 
-      <main lang="en" dir="ltr" className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
         {/* Tabs */}
         <div className="mx-auto mb-10 flex max-w-md justify-center">
           <div className="inline-flex w-full rounded-full bg-surface-3 p-1 sm:w-auto">
             {(
               [
-                ['saved', 'Saved'],
-                ['recent', 'Recent'],
-                ['notes', 'Notes & Reflections'],
+                ['saved', mq.tabSaved],
+                ['recent', mq.tabRecent],
+                ['notes', mq.tabNotes],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -86,18 +93,18 @@ function MyQuranContent() {
         {tab === 'saved' && (
           <div className="space-y-10">
             <section>
-              <h2 className="mb-4 text-xl font-bold text-ink">Assalamu Alaikum</h2>
+              <h2 className="mb-4 text-xl font-bold text-ink">{mq.greeting}</h2>
               <DailyMotivation variant="full" showGoalPicker showAyahOfDay showTajweedOfDay />
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-bold text-ink">Tajweed Journey</h2>
+              <h2 className="mb-4 text-xl font-bold text-ink">{mq.tajweedJourney}</h2>
               <TajweedJourneyPanel showPersonal />
             </section>
 
             {/* Reading bookmark */}
             <section>
-              <h2 className="mb-4 text-xl font-bold text-ink">My Reading Bookmark</h2>
+              <h2 className="mb-4 text-xl font-bold text-ink">{mq.readingBookmark}</h2>
               {lastRead ? (
                 <Link
                   href={
@@ -109,12 +116,12 @@ function MyQuranContent() {
                 >
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-                      Continue reading
+                      {mq.continueReading}
                     </p>
                     <p className="mt-1 text-lg font-semibold text-ink">
                       {lastRead.surahNumber}. {lastRead.surahName}
                     </p>
-                    <p className="text-sm text-ink-muted">Verse {lastRead.ayahNumber}</p>
+                    <p className="text-sm text-ink-muted">{fmt(mq.verseN, { n: lastRead.ayahNumber })}</p>
                   </div>
                   <span className="font-arabic text-3xl text-ink-2" dir="rtl" lang="ar">
                     {getSurahArabicName(lastRead.surahNumber, lastRead.surahNameArabic)}
@@ -122,7 +129,7 @@ function MyQuranContent() {
                 </Link>
               ) : (
                 <p className="py-10 text-center text-ink-faint">
-                  Start reading and save a Reading Bookmark!
+                  {mq.noReadingBookmark}
                 </p>
               )}
             </section>
@@ -130,16 +137,16 @@ function MyQuranContent() {
             {/* Saved bookmarks list */}
             <section>
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-bold text-ink">Saved Verses</h2>
+                <h2 className="text-xl font-bold text-ink">{mq.savedVerses}</h2>
                 {bookmarks.length > 0 && (
                   <Link href="/bookmarks" className="text-sm font-medium text-[var(--accent)] hover:underline">
-                    Manage all
+                    {mq.manageAll}
                   </Link>
                 )}
               </div>
               {bookmarks.length === 0 ? (
                 <p className="rounded-2xl border border-dashed border-line py-10 text-center text-ink-faint">
-                  No saved verses yet. Bookmark ayahs while reading.
+                  {mq.noSaved}
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -164,38 +171,38 @@ function MyQuranContent() {
 
             {/* Collections */}
             <section>
-              <h2 className="mb-4 text-xl font-bold text-ink">Collections</h2>
+              <h2 className="mb-4 text-xl font-bold text-ink">{mq.collections}</h2>
               <div className="rounded-2xl border border-line px-6 py-6">
                 <ul className="space-y-3 text-sm text-ink-2">
                   <li className="flex items-start gap-3">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={3} />
-                    Create custom collections
+                    {mq.collectionsCreate}
                   </li>
                   <li className="flex items-start gap-3">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={3} />
-                    Compare and contrast verses
+                    {mq.collectionsCompare}
                   </li>
                   <li className="flex items-start gap-3">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={3} />
                     <Link href="/hifz" className="font-medium text-[var(--accent)] hover:underline">
-                      Practice hifz with blank ayahs
+                      {mq.collectionsHifz}
                     </Link>
                   </li>
                 </ul>
                 {readingGoal && (
                   <p className="mt-4 text-sm text-ink-muted">
-                    Active goal:{' '}
+                    {mq.activeGoal}{' '}
                     <Link href="/reading-goal" className="font-medium text-[var(--accent)] hover:underline">
-                      {readingGoal.title}
+                      {ui.readingGoal.goals[readingGoal.id]?.title ?? readingGoal.title}
                     </Link>
                   </p>
                 )}
                 <button
                   type="button"
-                  onClick={() => router.push(loginHref('/my-quran'))}
+                  onClick={() => router.push(localizeHref(locale, loginHref('/my-quran')))}
                   className="mt-6 inline-flex rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90"
                 >
-                  Sign in
+                  {mq.signIn}
                 </button>
               </div>
             </section>
@@ -204,10 +211,10 @@ function MyQuranContent() {
 
         {tab === 'recent' && (
           <section>
-            <h2 className="mb-4 text-xl font-bold text-ink">Recently Read</h2>
+            <h2 className="mb-4 text-xl font-bold text-ink">{mq.recentlyRead}</h2>
             {recentSurahs.length === 0 && !lastRead ? (
               <p className="py-10 text-center text-ink-faint">
-                Your recent surahs will appear here as you read.
+                {mq.noRecent}
               </p>
             ) : (
               <div className="space-y-2">
@@ -231,7 +238,7 @@ function MyQuranContent() {
                         <p className="font-semibold text-ink">
                           {n}. {meta.nameSimple}
                         </p>
-                        <p className="text-xs text-ink-muted">{meta.meaning}</p>
+                        <p className="text-xs text-ink-muted">{surahMeaning(ui, n)}</p>
                       </div>
                       <span className="font-arabic text-xl text-ink-3" dir="rtl">
                         {meta.nameArabic}
@@ -246,19 +253,19 @@ function MyQuranContent() {
 
         {tab === 'notes' && (
           <section>
-            <h2 className="mb-4 text-xl font-bold text-ink">Notes & Reflections</h2>
+            <h2 className="mb-4 text-xl font-bold text-ink">{mq.notesTitle}</h2>
             {notes.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-line px-6 py-12 text-center">
                 <StickyNote className="mx-auto mb-3 h-8 w-8 text-ink-faint" />
-                <p className="text-ink-faint">No notes yet.</p>
+                <p className="text-ink-faint">{mq.noNotes}</p>
                 <p className="mt-1 text-sm text-ink-faint">
-                  Add reflections when you bookmark a verse.
+                  {mq.noNotesHint}
                 </p>
                 <Link
                   href="/bookmarks"
                   className="mt-5 inline-flex text-sm font-medium text-[var(--accent)] hover:underline"
                 >
-                  Open bookmarks
+                  {mq.openBookmarks}
                 </Link>
               </div>
             ) : (
@@ -285,8 +292,9 @@ function MyQuranContent() {
 }
 
 export default function MyQuranPage() {
+  const loading = useUi().common.loading;
   return (
-    <Suspense fallback={<div className="p-8 text-center text-sm text-ink-muted">Loading…</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-sm text-ink-muted">{loading}</div>}>
       <RequireAuth>
         <MyQuranContent />
       </RequireAuth>

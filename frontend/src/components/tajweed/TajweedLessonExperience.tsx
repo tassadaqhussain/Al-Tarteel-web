@@ -1,6 +1,8 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getSurahPath } from '@/lib/surah-meta';
 import {
@@ -26,7 +28,10 @@ type Props = { slug: TajweedLessonSlug };
  */
 export function TajweedLessonExperience({ slug }: Props) {
   const lesson = getTajweedLesson(slug)!;
-  const motivation = getLessonMotivation(slug);
+  const ui = useUi();
+  const coach = ui.tajweedCoach;
+  const tl = ui.tajweedLesson;
+  const motivation = getLessonMotivation(slug, coach);
   const nextSlug = getNextLessonSlug(slug);
   const nextLesson = nextSlug ? getTajweedLesson(nextSlug) : null;
 
@@ -58,13 +63,13 @@ export function TajweedLessonExperience({ slug }: Props) {
     markCheckpoint(slug, pct);
     const state =
       pct === 25 ? 'quarter_complete' : pct === 50 ? 'half_complete' : 'almost_complete';
-    setBanner(getMotivation({ state, rule: slug }));
+    setBanner(getMotivation({ state, rule: slug }, coach));
   };
 
   const startLesson = () => {
     setSessionStep(slug, 1);
     markOpened(slug);
-    setBanner(getMotivation({ state: 'lesson_started', rule: slug }));
+    setBanner(getMotivation({ state: 'lesson_started', rule: slug }, coach));
   };
 
   const goStep = (step: number) => {
@@ -74,7 +79,7 @@ export function TajweedLessonExperience({ slug }: Props) {
     if (step === 4) {
       raiseCheckpoint(75);
       markComplete(slug);
-      setBanner(getMotivation({ state: 'lesson_completed', rule: slug }));
+      setBanner(getMotivation({ state: 'lesson_completed', rule: slug }, coach));
     }
   };
 
@@ -94,22 +99,22 @@ export function TajweedLessonExperience({ slug }: Props) {
       <div className="mt-8 space-y-4">
         <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-            Today&apos;s Tajweed
+            {tl.todaysTajweed}
           </p>
           <h2 className="mt-2 text-2xl font-bold text-ink">{lesson.name}</h2>
           <p className="font-arabic text-xl text-ink-3" lang="ar" dir="rtl">
             {lesson.nameArabic}
           </p>
-          {lessonEstimateLabel(slug) && (
-            <p className="mt-2 text-sm text-ink-muted">{lessonEstimateLabel(slug)}</p>
+          {lessonEstimateLabel(slug, coach) && (
+            <p className="mt-2 text-sm text-ink-muted">{lessonEstimateLabel(slug, coach)}</p>
           )}
           <div className="mt-5 space-y-3 text-sm text-ink-2">
             <p>
-              <span className="font-semibold text-ink">Goal: </span>
+              <span className="font-semibold text-ink">{tl.goal}</span>
               {motivation.objective}
             </p>
             <p>
-              <span className="font-semibold text-ink">Why it matters: </span>
+              <span className="font-semibold text-ink">{tl.whyItMatters}</span>
               {motivation.whyItMatters}
             </p>
             <p className="rounded-xl bg-surface-2 px-4 py-3 text-ink-3">
@@ -121,7 +126,7 @@ export function TajweedLessonExperience({ slug }: Props) {
             onClick={startLesson}
             className="mt-6 inline-flex rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
           >
-            Start Lesson
+            {tl.startLesson}
           </button>
         </div>
       </div>
@@ -133,18 +138,18 @@ export function TajweedLessonExperience({ slug }: Props) {
       <div className="mt-8 space-y-5">
         <div className="rounded-2xl border border-brand/20 bg-brand/[0.06] p-6">
           <p className="text-xs font-semibold uppercase tracking-wide text-brand">
-            Lesson Complete
+            {tl.lessonComplete}
           </p>
           <h2 className="mt-2 text-2xl font-bold text-ink">
             {lesson.name} ✓
           </h2>
           <ul className="mt-4 space-y-1.5 text-sm text-ink-2">
-            <li>• Explanation</li>
-            <li>• Listening guidance</li>
-            <li>• Recognition examples</li>
+            <li>{tl.explanationItem}</li>
+            <li>{tl.listeningItem}</li>
+            <li>{tl.examplesItem}</li>
           </ul>
           <p className="mt-4 rounded-xl bg-surface/80 px-4 py-3 text-sm text-ink-2">
-            {getMotivation({ state: 'lesson_completed', rule: slug })}
+            {getMotivation({ state: 'lesson_completed', rule: slug }, coach)}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -152,14 +157,14 @@ export function TajweedLessonExperience({ slug }: Props) {
               onClick={() => markPracticed(slug, lesson.exampleRefs.length || 1)}
               className="rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:border-[var(--accent)]"
             >
-              Review Examples
+              {tl.reviewExamples}
             </Link>
             {nextLesson && (
               <Link
                 href={`/tajweed/${nextLesson.slug}`}
                 className="rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
               >
-                Next: {nextLesson.name} →
+                {fmt(tl.nextLesson, { name: nextLesson.name })}
               </Link>
             )}
           </div>
@@ -179,14 +184,14 @@ export function TajweedLessonExperience({ slug }: Props) {
     <div className="mt-8 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
         <div>
-          <p className="text-xs font-semibold text-ink-faint">Progress</p>
-          <div className="mt-1 flex items-center gap-1.5" aria-label={`${stepPercent}% complete`}>
+          <p className="text-xs font-semibold text-ink-faint">{tl.progress}</p>
+          <div className="mt-1 flex items-center gap-1.5" aria-label={fmt(tl.percentComplete, { n: Math.round(stepPercent) })}>
             {dots}
             <span className="ms-2 text-sm font-semibold text-ink-2">{Math.round(stepPercent)}%</span>
           </div>
         </div>
         <span className="rounded-full bg-surface-3 px-3 py-1 text-xs font-semibold text-ink-3">
-          {MASTERY_LABELS[mastery]}
+          {coach.mastery[mastery]}
         </span>
       </div>
 
@@ -201,34 +206,34 @@ export function TajweedLessonExperience({ slug }: Props) {
 
       {sessionStep === 1 && (
         <Section
-          title="Explanation"
-          actionLabel="Continue"
+          title={tl.explanation}
+          actionLabel={tl.continue}
           onAction={() => goStep(2)}
         >
           <p>{lesson.summary}</p>
           <p className="mt-3 text-sm text-ink-3">
-            <span className="font-semibold text-ink">Why it matters: </span>
+            <span className="font-semibold text-ink">{tl.whyItMatters}</span>
             {motivation.whyItMatters}
           </p>
           <p className="mt-3 text-sm text-ink-3">
-            <span className="font-semibold text-ink">Goal: </span>
+            <span className="font-semibold text-ink">{tl.goal}</span>
             {motivation.objective}
           </p>
         </Section>
       )}
 
       {sessionStep === 2 && (
-        <Section title="Pronunciation & when it occurs" actionLabel="Continue" onAction={() => goStep(3)}>
+        <Section title={tl.pronunciationTitle} actionLabel={tl.continue} onAction={() => goStep(3)}>
           <div className="space-y-4">
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
-                Pronunciation
+                {tl.pronunciation}
               </h3>
               <p className="mt-1">{lesson.pronunciation}</p>
             </div>
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
-                When it occurs
+                {tl.whenItOccurs}
               </h3>
               <p className="mt-1">{lesson.when}</p>
             </div>
@@ -241,13 +246,12 @@ export function TajweedLessonExperience({ slug }: Props) {
 
       {sessionStep === 3 && (
         <Section
-          title="Recognition & recitation practice"
-          actionLabel="Complete lesson"
+          title={tl.practiceTitle}
+          actionLabel={tl.completeLesson}
           onAction={() => goStep(4)}
         >
           <p className="text-sm text-ink-3">
-            Open verified ayah pages with Tajweed ON, or practice reciting the example ayahs below.
-            Colours come only from the stored Quran.com annotations.
+            {tl.practiceBody}
           </p>
           <ul className="mt-4 space-y-2">
             {lesson.relatedRuleIds.map((id) => {
@@ -270,7 +274,7 @@ export function TajweedLessonExperience({ slug }: Props) {
                   className="block rounded-xl border border-line px-4 py-3 text-sm hover:border-[var(--accent)]"
                 >
                   <span className="font-semibold text-[var(--accent)]">
-                    Surah {ex.surah}, Ayah {ex.ayah}
+                    {fmt(tl.surahAyah, { surah: ex.surah, ayah: ex.ayah })}
                   </span>
                   <span className="mt-1 block text-ink-3">{ex.note}</span>
                 </Link>
@@ -279,7 +283,7 @@ export function TajweedLessonExperience({ slug }: Props) {
           </ul>
           <div className="mt-6 border-t border-line pt-5">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-3">
-              Recite & get feedback
+              {tl.reciteFeedback}
             </p>
             <TajweedPracticeLoader
               exampleRefs={lesson.exampleRefs}
@@ -334,6 +338,7 @@ function LessonBody({
   onPractice: () => void;
 }) {
   const lesson = getTajweedLesson(slug)!;
+  const ui = useUi();
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-sm text-ink-muted">
@@ -347,7 +352,7 @@ function LessonBody({
         onClick={onPractice}
         className="text-sm font-semibold text-[var(--accent)] hover:underline"
       >
-        Count another practice visit
+        {ui.tajweedLesson.countPractice}
       </button>
     </div>
   );

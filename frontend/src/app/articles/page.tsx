@@ -1,5 +1,7 @@
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { BookOpen } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -22,7 +24,9 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default function ArticlesPage() {
+export default async function ArticlesPage() {
+  const { ui } = await getUi();
+  const a = ui.articles;
   const articles = getArticlesSorted();
   const todays = new Set(getDailyFeaturedArticles(3).map((a) => a.slug));
 
@@ -30,29 +34,29 @@ export default function ArticlesPage() {
     <div className="flex min-h-screen flex-col bg-surface-app text-ink">
       <Header />
 
-      <main lang="en" dir="ltr" className="mx-auto w-full max-w-none flex-1 px-4 py-10 sm:px-6 md:px-8 lg:px-12 lg:py-14 xl:px-16 2xl:px-20">
-        <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'Articles', path: '/articles' }]} />
+      <main className="mx-auto w-full max-w-none flex-1 px-4 py-10 sm:px-6 md:px-8 lg:px-12 lg:py-14 xl:px-16 2xl:px-20">
+        <Breadcrumbs items={[{ name: ui.common.home, path: '/' }, { name: a.crumb, path: '/articles' }]} />
         <div className="mx-auto mb-10 max-w-2xl text-center">
           <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)]">
             <BookOpen className="h-6 w-6" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Learn Quran &amp; Islam basics
+            {a.title}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-muted sm:text-lg">
-            Essential guides on belief, prayer, the Quran, history, and character—written for beginners and lifelong learners.
+            {a.intro}
           </p>
           <p className="mt-3 text-sm font-medium text-brand">
-            {articles.length} curated educational guides
+            {fmt(a.count, { n: articles.length })}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div lang="en" className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((article, index) => (
             <ArticleCard
               key={article.slug}
               article={article}
-              badge={todays.has(article.slug) ? 'Featured' : undefined}
+              badge={todays.has(article.slug) ? a.featured : undefined}
               priority={index === 0}
             />
           ))}
@@ -63,7 +67,7 @@ export default function ArticlesPage() {
             href="/learning-plans"
             className="text-sm font-semibold text-brand hover:text-brand"
           >
-            Prefer structured lessons? Explore Learning Plans →
+            {a.plansLink}
           </Link>
         </div>
       </main>

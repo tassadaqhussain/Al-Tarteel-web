@@ -1,7 +1,8 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { Suspense, useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Search,
@@ -118,9 +119,9 @@ const POPULAR = [
   { label: 'Al-Fatihah', q: 'Al-Fatihah' },
   { label: 'Ya-Sin', q: 'Ya-Sin' },
   { label: 'Ar-Rahman', q: 'Ar-Rahman' },
-  { label: 'Patience', q: 'patience' },
-  { label: 'Guidance', q: 'guidance' },
-];
+  { label: 'Patience', q: 'patience', key: 'patience' },
+  { label: 'Guidance', q: 'guidance', key: 'guidance' },
+] as const;
 
 const SUGGESTED_SURAHS = [
   { number: 1, name: 'Al-Fatihah' },
@@ -180,7 +181,11 @@ function SearchPageContent() {
   const { locale, isRtl, t } = useT();
   const translator = defaultTranslationSlugForLocale(locale);
   const contentLocale = locale as ContentLocale;
-  const copy = SEARCH_COPY[contentLocale] || SEARCH_COPY.en;
+  const { searchCopy: searchOverrides, misc: miscUi, searchPopular: popularUi } = useUi();
+  const copy = useMemo(
+    () => ({ ...(SEARCH_COPY[contentLocale] || SEARCH_COPY.en), ...searchOverrides }) as SearchCopy,
+    [contentLocale, searchOverrides],
+  );
   const localizedSurahHref = useCallback(
     (number: number, opts?: { ayahId?: number | string; ayahNumber?: number }) =>
       localePath(contentLocale, getSurahHref(number, opts)),
@@ -566,7 +571,7 @@ function SearchPageContent() {
                   type="button"
                   onClick={clearSearch}
                   className="flex h-9 w-9 items-center justify-center rounded text-ink-faint transition hover:bg-surface-3 hover:text-ink-2"
-                  aria-label="Clear"
+                  aria-label={miscUi.clearInput}
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -600,7 +605,7 @@ function SearchPageContent() {
                 type="button"
                 onClick={() => query.trim() && submitSearch(query)}
                 disabled={!query.trim() || loading}
-                aria-label="Search Quran"
+                aria-label={miscUi.searchQuran}
                 className="inline-flex h-10 items-center gap-2 rounded bg-[var(--accent)] px-3.5 text-sm font-bold text-brand-contrast transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-45 sm:px-5"
               >
                 <span className="hidden sm:inline">{t('searchButton')}</span>
@@ -788,7 +793,7 @@ function SearchPageContent() {
                     onClick={() => setQuery(p.q)}
                     className="rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink-2 shadow-sm transition hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/5 hover:text-[var(--accent)]"
                   >
-                    {p.label}
+                    {'key' in p ? popularUi[p.key] : p.label}
                   </button>
                 ))}
               </div>

@@ -1,4 +1,6 @@
 'use client';
+import { overlayCopy } from '@/lib/i18n/ui/overlay';
+import { useUi, useAppLocale } from '@/components/i18n/LocaleProvider';
 
 import { FormEvent, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -8,7 +10,7 @@ import { DEFAULT_CONTENT_LOCALE, type ContentLocale } from '@/lib/i18n/content-l
 
 type ContactType = 'mistake' | 'feature' | 'general';
 
-const FORM_COPY: Record<
+export const FORM_COPY: Record<
   ContentLocale,
   {
     legend: string;
@@ -139,7 +141,10 @@ const FORM_COPY: Record<
 };
 
 export function ContactForm({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: ContentLocale }) {
-  const copy = FORM_COPY[locale];
+  const ui = useUi();
+  const english = useAppLocale() === 'en';
+  const cf = ui.contactForm;
+  const copy = locale === 'en' ? overlayCopy(FORM_COPY.en, ui.pageCopy.contactForm) : FORM_COPY[locale];
   const searchParams = useSearchParams();
   const [type, setType] = useState<ContactType>('general');
   const [reference, setReference] = useState('');
@@ -169,7 +174,7 @@ export function ContactForm({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Cont
     setDone(null);
 
     if (message.trim().length < 10) {
-      setError('Please write at least 10 characters so we can review your message properly.');
+      setError(cf.tooShort);
       return;
     }
 
@@ -190,14 +195,14 @@ export function ContactForm({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Cont
       });
       const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
       if (!res.ok) {
-        setError(data.error || 'Could not send your message. Please try again.');
+        setError((english && data.error) || cf.sendFailed);
         return;
       }
-      setDone(data.message || 'Thank you! Your message has been received.');
+      setDone((english && data.message) || cf.thanks);
       setMessage('');
       setReference('');
     } catch {
-      setError('Network error while sending your message. Please try again or email us directly.');
+      setError(cf.network);
     } finally {
       setSubmitting(false);
     }
@@ -283,7 +288,7 @@ export function ContactForm({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Cont
             type="text"
             value={reference}
             onChange={(e) => setReference(e.target.value)}
-            placeholder="e.g. 67:1 or Al-Mulk 1"
+            placeholder={cf.refPlaceholder}
             className="mt-1.5 w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-[var(--accent)] focus:outline-none"
           />
         </div>

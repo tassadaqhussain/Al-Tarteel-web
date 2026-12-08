@@ -71,6 +71,7 @@ const {
 const { buildAyahTransliteration, formatFallbackTransliteration } = load('lib/word-data');
 const { RECITERS_DIRECTORY } = load('lib/reciters-data');
 const { t } = load('lib/i18n/messages');
+const { getReaderUiStrings } = load('lib/i18n/reader-ui-strings');
 
 // 1. Surah count and ayah count integrity
 assert.equal(SURAH_AYAH_COUNTS.length, 114, 'Must have exactly 114 surahs');
@@ -183,8 +184,28 @@ const ayahViewSrc = fs.readFileSync(path.join(root, 'components/ayah/AyahPageVie
 assert.ok(!ayahViewSrc.includes('Translations of Surah '), 'AyahPageView must not duplicate AyahBlock translations');
 assert.ok(!ayahViewSrc.includes('Context: Surah '), 'AyahPageView must not emit repetitive templated context boilerplate');
 
+// 8. Reader UI localization & RTL support
+const enReaderUi = getReaderUiStrings('en');
+for (const loc of ['en', 'fa', 'ur', 'ps']) {
+  const ui = getReaderUiStrings(loc);
+  assert.ok(ui.settings.tabArabic && ui.settings.tabTranslation && ui.settings.tabWordByWord);
+  assert.ok(ui.settings.previewTranslation && ui.settings.reset && ui.settings.done);
+  assert.ok(ui.translationSheet.title && ui.reciterSheet.title && ui.toolbar.readerSettings);
+  assert.ok(ui.chapterControls.listen && ui.verseMenu.menuAriaLabel);
+  if (loc !== 'en') {
+    assert.notEqual(ui.settings.tabArabic, enReaderUi.settings.tabArabic, `${loc} settings tabArabic must be localized`);
+    assert.notEqual(ui.settings.previewTranslation, enReaderUi.settings.previewTranslation, `${loc} Bismillah preview must be localized`);
+    assert.notEqual(ui.settings.reset, enReaderUi.settings.reset, `${loc} reset button must be localized`);
+    assert.notEqual(ui.settings.done, enReaderUi.settings.done, `${loc} done button must be localized`);
+  }
+}
+const readerSettingsSrc = fs.readFileSync(path.join(root, 'components/reader/ReaderSettingsSheet.tsx'), 'utf8');
+assert.ok(!readerSettingsSrc.includes('Show Tajweed colours while reading'), 'ReaderSettingsSheet must not hardcode English labels');
+assert.ok(!readerSettingsSrc.includes('In the Name of Allah—the Most Compassionate, Most Merciful.'), 'ReaderSettingsSheet must not hardcode English Bismillah preview');
+
 console.log('✓ All 114 Surahs verified (6,236 total ayahs).');
 console.log('✓ 366-day Ayah of the Day rotation & atomic state verified.');
 console.log('✓ 46-week Quran in a Year progression & multi-year lunar wrap verified.');
 console.log('✓ Verified word-by-word transliteration & Buckwalter sanitizer verified.');
 console.log('✓ Article freshness labels, reciter profiles & deduplicated Ayah template verified.');
+console.log('✓ Reader settings, sheets & toolbar localization verified across EN/FA/UR/PS.');

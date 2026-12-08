@@ -1,7 +1,9 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { Suspense, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import {
   Bookmark,
   BookmarkX,
@@ -28,11 +30,14 @@ const COLOR_MAP: Record<BookmarkColor, { dot: string; ring: string; label: strin
 };
 const COLORS = Object.keys(COLOR_MAP) as BookmarkColor[];
 
-function formatDate(ts: number) {
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(ts));
+function formatDate(ts: number, locale = 'en-US') {
+  return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(ts));
 }
 
 function BookmarksContent() {
+  const ui = useUi();
+  const bk = ui.bookmarks;
+  const locale = useAppLocale();
   const { bookmarks, remove, updateNote, updateColor } = useBookmarksStore();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [noteText, setNoteText] = useState('');
@@ -71,10 +76,10 @@ function BookmarksContent() {
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <Link href="/my-quran" className="flex items-center gap-1 text-sm text-[var(--accent)] transition-colors hover:text-[var(--accent)]">
             <ChevronLeft className="h-4 w-4" />
-            My Quran
+            {bk.myQuran}
           </Link>
           <h1 className="text-sm font-semibold text-ink">
-            Bookmarks {bookmarks.length > 0 && <span className="ml-1 text-ink-faint">({bookmarks.length})</span>}
+            {bk.title} {bookmarks.length > 0 && <span className="ml-1 text-ink-faint">({bookmarks.length})</span>}
           </h1>
           <div className="w-16" />
         </div>
@@ -87,12 +92,12 @@ function BookmarksContent() {
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
               <Bookmark className="h-8 w-8 text-[var(--border)]" />
             </div>
-            <h2 className="mb-2 text-lg font-semibold text-[var(--fg)]">No bookmarks yet</h2>
+            <h2 className="mb-2 text-lg font-semibold text-[var(--fg)]">{bk.emptyTitle}</h2>
             <p className="mb-6 max-w-sm text-sm text-[var(--muted)]">
-              Tap the bookmark icon on any verse while reading to save it here.
+              {bk.emptyBody}
             </p>
             <Button asChild>
-              <Link href="/surahs">Browse Surahs</Link>
+              <Link href="/surahs">{bk.browse}</Link>
             </Button>
           </div>
         )}
@@ -133,13 +138,13 @@ function BookmarksContent() {
                             key={c}
                             type="button"
                             onClick={() => updateColor(bm.ayahId, c)}
-                            title={COLOR_MAP[c].label}
+                            title={bk.colors[c]}
                             className={cn(
                               'h-4 w-4 rounded-full transition-all',
                               COLOR_MAP[c].dot,
                               bm.color === c && `ring-2 ring-offset-1 ${COLOR_MAP[c].ring}`
                             )}
-                            aria-label={`Color: ${COLOR_MAP[c].label}`}
+                            aria-label={fmt(bk.colorLabel, { color: bk.colors[c] })}
                           />
                         ))}
                       </div>
@@ -149,7 +154,7 @@ function BookmarksContent() {
                         type="button"
                         onClick={() => startEdit(bm.id, bm.note)}
                         className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--ayah-highlight)] hover:text-[var(--fg)] transition-colors"
-                        aria-label="Edit note"
+                        aria-label={bk.editNote}
                       >
                         <StickyNote className="h-3.5 w-3.5" />
                       </button>
@@ -161,7 +166,7 @@ function BookmarksContent() {
                           ayahNumber: bm.ayahNumber,
                         })}
                         className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--ayah-highlight)] hover:text-[var(--fg)] transition-colors"
-                        aria-label="Open verse"
+                        aria-label={bk.openVerse}
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                       </Link>
@@ -174,7 +179,7 @@ function BookmarksContent() {
                             onClick={() => { void deleteBookmark(bm.ayahId); }}
                             className="flex h-7 items-center gap-1 rounded-lg bg-red-500/10 px-2 text-xs font-medium text-red-400 hover:bg-red-500/20 transition-colors"
                           >
-                            <Trash2 className="h-3 w-3" /> Delete
+                            <Trash2 className="h-3 w-3" /> {bk.delete}
                           </button>
                           <button
                             type="button"
@@ -189,7 +194,7 @@ function BookmarksContent() {
                           type="button"
                           onClick={() => setConfirmDelete(bm.ayahId)}
                           className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-red-500/10 hover:text-red-400 transition-colors"
-                          aria-label="Remove bookmark"
+                          aria-label={bk.remove}
                         >
                           <BookmarkX className="h-3.5 w-3.5" />
                         </button>
@@ -213,14 +218,14 @@ function BookmarksContent() {
                       <textarea
                         value={noteText}
                         onChange={(e) => setNoteText(e.target.value)}
-                        placeholder="Add a note..."
+                        placeholder={bk.notePlaceholder}
                         rows={3}
                         className="w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                         autoFocus
                       />
                       <div className="mt-2 flex gap-2">
-                        <Button size="sm" onClick={() => saveNote(bm.ayahId)}>Save</Button>
-                        <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
+                        <Button size="sm" onClick={() => saveNote(bm.ayahId)}>{ui.common.save}</Button>
+                        <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>{ui.common.cancel}</Button>
                       </div>
                     </div>
                   ) : bm.note ? (
@@ -237,7 +242,7 @@ function BookmarksContent() {
 
                   {/* Footer */}
                   <p className="mt-3 text-[10px] text-[var(--muted)]">
-                    Saved {formatDate(bm.createdAt)}
+                    {fmt(bk.saved, { date: formatDate(bm.createdAt, locale === 'en' ? 'en-US' : locale) })}
                   </p>
                 </div>
               </div>
@@ -250,8 +255,9 @@ function BookmarksContent() {
 }
 
 export default function BookmarksPage() {
+  const loading = useUi().common.loading;
   return (
-    <Suspense fallback={<div className="p-8 text-center text-sm text-ink-muted">Loading…</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-sm text-ink-muted">{loading}</div>}>
       <RequireAuth>
         <BookmarksContent />
       </RequireAuth>

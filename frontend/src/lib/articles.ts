@@ -976,8 +976,8 @@ export function formatArticleDuration(minutes: number): string {
   return `${minutes} min read`;
 }
 
-export function formatArticleDate(iso: string): string {
-  return new Intl.DateTimeFormat('en', {
+export function formatArticleDate(iso: string, locale = 'en'): string {
+  return new Intl.DateTimeFormat(locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

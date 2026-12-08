@@ -1,6 +1,8 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
@@ -18,6 +20,8 @@ function formatAmount(amount: number | null, currency: string | null) {
 }
 
 function SuccessBody() {
+  const ui = useUi();
+  const dn = ui.donate;
   const searchParams = useSearchParams();
   const sessionId = searchParams.get('session_id');
   const paymentIntent = searchParams.get('payment_intent');
@@ -79,18 +83,18 @@ function SuccessBody() {
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand">
         {loading ? <Loader2 className="h-7 w-7 animate-spin" /> : <CheckCircle2 className="h-8 w-8" />}
       </div>
-      <h1 className="mt-5 text-2xl font-bold text-ink">JazakAllahu Khairan</h1>
+      <h1 className="mt-5 text-2xl font-bold text-ink">{dn.thankYou}</h1>
       {isDemo && (
         <p className="mt-3 inline-flex rounded-full bg-warning-surface px-3 py-1 text-xs font-semibold text-warning">
-          Demo payment completed — no real charge
+          {dn.demoCompleted}
         </p>
       )}
       <p className="mt-3 text-sm leading-relaxed text-ink-3">
-        Your donation helps keep QuranPilot free for readers around the world.
-        {amountLabel ? ` Amount: ${amountLabel}.` : ''}
-        {email ? ` A receipt will be sent to ${email}.` : ''}
+        {dn.successBody}
+        {amountLabel ? fmt(dn.amountSentence, { amount: amountLabel }) : ''}
+        {email ? fmt(dn.receiptSentence, { email }) : ''}
         {!email && paymentIntent && !sessionId && !isDemo
-          ? ' Your Stripe payment was received.'
+          ? dn.stripeReceived
           : ''}
       </p>
       <div className="mt-8 flex flex-col gap-3">
@@ -98,16 +102,16 @@ function SuccessBody() {
           href="/"
           className="rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-bold text-brand-contrast hover:bg-[var(--accent)]/90"
         >
-          Back to home
+          {dn.backHome}
         </Link>
         <Link
           href="/surahs"
           className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-ink-2 hover:border-line-strong"
         >
-          Continue reading
+          {dn.continueReading}
         </Link>
         <Link href="/donate" className="text-sm font-medium text-[var(--accent)] hover:underline">
-          Give again
+          {dn.giveAgain}
         </Link>
       </div>
     </div>

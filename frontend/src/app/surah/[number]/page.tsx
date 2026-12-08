@@ -1,4 +1,9 @@
-import Link from 'next/link';
+import { getSurahRevelationType } from '@/lib/i18n/surah-intros';
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { fmt } from '@/lib/i18n/format';
+import Link from '@/components/i18n/LocaleLink';
+import { getUi } from '@/lib/i18n/ui/server';
+import { surahUi } from '@/lib/i18n/ui/surah-ui';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { quranApi } from '@/lib/api';
 import { Header } from '@/components/Header';
@@ -35,18 +40,6 @@ import { surahJsonLd, surahSeo } from '@/lib/seo';
 import { getSurahLocalizedName } from '@/lib/i18n/surah-localized-names';
 import { isTopicLocale, topicPath, topicsForSurah } from '@/lib/topics';
 import { getRelatedSurahNumbers, getSurahIntro } from '@/lib/i18n/surah-intros';
-import {
-  endOfSurahLabel,
-  navSurahLabel,
-  surahNavAriaLabel,
-  startFromBeginningLabel,
-  surahBreadcrumbsLabels,
-  surahChapterMetaLabel,
-  surahHabitCardCopy,
-  surahPageHeading,
-  surahPageSubtitle,
-  surahReaderToolbarMeta,
-} from '@/lib/i18n/surah-ui-strings';
 import { READER_BAR_SHELL, READER_SHELL } from '@/components/layout/MainContainer';
 import { ReadingProgressBar } from '@/components/reader/ReadingProgressBar';
 import { cn } from '@/lib/utils';
@@ -112,6 +105,8 @@ export async function generateMetadata({ params, searchParams, locale }: Props) 
 
 export default async function SurahPage({ params, searchParams, locale }: Props) {
   const activeLocale = locale ?? DEFAULT_CONTENT_LOCALE;
+  const { ui } = await getUi();
+  const su = surahUi(activeLocale, ui);
   const { number } = await params;
   const { page: pageStr, trans } = await searchParams;
   const surahNumber = parsePositiveInteger(number);
@@ -169,11 +164,9 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
     initialAyahs[0]?.translations?.[0]?.translatorName?.trim() ||
     null;
 
-  const habitCopy = surahHabitCardCopy(activeLocale);
-  const crumbsCopy = surahBreadcrumbsLabels(activeLocale, surahNumber, surah.nameSimple);
-  const toolbarMeta = surahReaderToolbarMeta(
-    activeLocale,
-    initialAyahs[0]?.page || '610',
+  const habitCopy = su.habitCard();
+  const crumbsCopy = su.breadcrumbs(surahNumber, surah.nameSimple);
+  const toolbarMeta = su.toolbarMeta(initialAyahs[0]?.page || '610',
     initialAyahs[0]?.juz || '30',
     initialAyahs[0]?.hizb || '60',
   );
@@ -188,7 +181,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
           >
             <ChevronLeft className="h-5 w-5 text-ink-faint rtl:rotate-180" />
             <div>
-              <p className="text-xs text-ink-muted">{navSurahLabel(activeLocale, 'previous')}</p>
+              <p className="text-xs text-ink-muted">{su.navLabel('previous')}</p>
               <p className="font-semibold text-ink">
                 {prevSurahNumber}.{' '}
                 {activeLocale === 'en'
@@ -201,7 +194,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
 
         <div className="text-center">
           <p className="font-arabic text-2xl font-bold text-ink">{arabicName}</p>
-          <p className="mt-1 text-xs text-ink-muted">{endOfSurahLabel(activeLocale, surah.nameSimple, ayahCount, surahNumber)}</p>
+          <p className="mt-1 text-xs text-ink-muted">{su.endOfSurah(surah.nameSimple, ayahCount, surahNumber)}</p>
         </div>
 
         {nextSurah && nextSurahNumber ? (
@@ -210,7 +203,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
             className="flex items-center gap-3 rounded-[4px] border border-line bg-surface px-5 py-4 text-right shadow-xs transition hover:border-[var(--accent)] hover:shadow-md"
           >
             <div>
-              <p className="text-xs text-ink-muted">{navSurahLabel(activeLocale, 'next')}</p>
+              <p className="text-xs text-ink-muted">{su.navLabel('next')}</p>
               <p className="font-semibold text-ink">
                 {nextSurahNumber}.{' '}
                 {activeLocale === 'en'
@@ -247,7 +240,22 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
   // The root layout is English because it also serves the unprefixed site.
   // Scope the rendered reader to its actual content language for locale URLs;
   // this is present in the server HTML for crawlers and assistive technology.
-  const surahIntro = getSurahIntro(surahNumber, activeLocale);
+  const baseIntro = getSurahIntro(surahNumber, activeLocale);
+  // Labels follow the interface language; the summary text stays as written.
+  const surahIntro =
+    activeLocale === 'en'
+      ? {
+          ...baseIntro,
+          heading: fmt(ui.surahUi.introHeading, { name: getSurahMeta(surahNumber).nameSimple }),
+          revelationLabel:
+            getSurahRevelationType(surahNumber) === 'madani' ? ui.surahUi.madaniSurah : ui.surahUi.makkiSurah,
+          ayahsLabel: fmt(ui.surahUi.nVerses, { n: getSurahAyahCount(surahNumber) }),
+          meaningLabel: baseIntro.meaningLabel
+            ? fmt(ui.surahUi.meaningLabel, { meaning: surahMeaning(ui, surahNumber) })
+            : undefined,
+          juzLabelPrefix: ui.common.juz,
+        }
+      : baseIntro;
   const relatedSurahs = getRelatedSurahNumbers(surahNumber, 6);
   const relatedTopics = isTopicLocale(activeLocale) ? topicsForSurah(surahNumber) : [];
   const contentLocale = localeConfig(activeLocale);
@@ -324,11 +332,11 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
-                {surahChapterMetaLabel(activeLocale, surahNumber, ayahCount, surah.revelationPlace)}
+                {su.chapterMeta(surahNumber, ayahCount, surah.revelationPlace)}
               </p>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                 <h1 className="font-serif text-2xl font-bold text-ink sm:text-3xl">
-                  {surahPageHeading(activeLocale, {
+                  {su.heading({
                     surahNumber,
                     englishName: surah.nameSimple,
                     page,
@@ -337,7 +345,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
                 </h1>
                 {activeLocale === 'en' && SURAH_MEANINGS[surahNumber] && (
                   <span className="text-lg font-medium text-ink-muted sm:text-xl">
-                    · {SURAH_MEANINGS[surahNumber]}
+                    · {surahMeaning(ui, surahNumber)}
                   </span>
                 )}
               </div>
@@ -370,7 +378,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
                   ? 'د دې سورت نورې ژبې'
                   : activeLocale === 'ur'
                     ? 'اس سورت کی دیگر زبانیں'
-                    : 'Read this surah in other languages'
+                    : ui.surahUi.otherLanguages
             }
             className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-line-subtle pt-3 text-xs"
           >
@@ -427,7 +435,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
                 </Link>
               ))}
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-ink-2">{surahIntro.summary}</p>
+            <p lang={activeLocale === 'en' ? 'en' : undefined} className="mt-2 text-sm leading-relaxed text-ink-2">{surahIntro.summary}</p>
           </section>
         )}
 
@@ -440,12 +448,12 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
               href={surahPath}
               className="rounded-[4px] border border-line bg-surface px-4 py-2 text-sm text-ink-3 hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
-              {startFromBeginningLabel(activeLocale)}
+              {su.startFromBeginning()}
             </Link>
           </div>
         )}
 
-        <section aria-label={`Verses ${range.start}–${range.end} of Surah ${surah.nameSimple}`}>
+        <section aria-label={fmt(ui.surahUi.versesAria, { start: range.start, end: range.end, name: surah.nameSimple })}>
         <div className="lg:flex lg:items-start lg:gap-6">
           <div className="min-w-0 flex-1">
             <SurahAyahFeed
@@ -489,7 +497,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
                 ? 'اړوند سورتونه'
                 : activeLocale === 'ur'
                   ? 'متعلقہ سورتیں'
-                  : 'Related Surahs'
+                  : ui.surahUi.relatedAria
           }
           className="mt-8 rounded-2xl border border-line bg-surface p-5"
         >
@@ -500,7 +508,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
                 ? 'اړوند او مشهور سورتونه'
                 : activeLocale === 'ur'
                   ? 'متعلقہ اور معروف سورتیں'
-                  : 'Related & Frequently Read Surahs'}
+                  : ui.surahUi.relatedHeading}
           </h2>
           <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {relatedSurahs.map((relNum) => {
@@ -529,7 +537,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
         </nav>
 
         <nav
-          aria-label={surahNavAriaLabel(activeLocale)}
+          aria-label={su.navAria()}
           className="mt-8 flex items-stretch justify-between gap-3"
         >
           {prevSurahNumber ? (
@@ -539,7 +547,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
             >
               <ChevronLeft className="h-4 w-4 shrink-0 text-ink-faint rtl:rotate-180" aria-hidden />
               <span>
-                <span className="block text-xs text-ink-muted">{navSurahLabel(activeLocale, 'previous')}</span>
+                <span className="block text-xs text-ink-muted">{su.navLabel('previous')}</span>
                 <span className="font-semibold text-ink">
                   {prevSurahNumber}.{' '}
                   {activeLocale === 'en' ? getSurahMeta(prevSurahNumber).nameSimple : getSurahLocalizedName(prevSurahNumber, activeLocale)}
@@ -553,7 +561,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
               className="flex flex-1 items-center justify-end gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-end text-sm transition hover:border-[var(--accent)]"
             >
               <span>
-                <span className="block text-xs text-ink-muted">{navSurahLabel(activeLocale, 'next')}</span>
+                <span className="block text-xs text-ink-muted">{su.navLabel('next')}</span>
                 <span className="font-semibold text-ink">
                   {nextSurahNumber}.{' '}
                   {activeLocale === 'en' ? getSurahMeta(nextSurahNumber).nameSimple : getSurahLocalizedName(nextSurahNumber, activeLocale)}
@@ -566,11 +574,11 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
 
         {relatedTopics.length > 0 && isTopicLocale(activeLocale) ? (
           <nav
-            aria-label={activeLocale === 'ur' ? 'متعلقہ موضوعات' : 'Related topics'}
+            aria-label={activeLocale === 'ur' ? 'متعلقہ موضوعات' : ui.surahUi.relatedTopics}
             className="mt-6 rounded-2xl border border-line bg-surface p-5"
           >
             <h2 className="text-base font-bold text-ink">
-              {activeLocale === 'ur' ? 'متعلقہ موضوعات' : 'Related topics'}
+              {activeLocale === 'ur' ? 'متعلقہ موضوعات' : ui.surahUi.relatedTopics}
             </h2>
             <ul className="mt-3 flex flex-wrap gap-2 text-sm font-medium">
               {relatedTopics.map((t) => (
@@ -579,7 +587,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
                     href={topicPath(activeLocale, t.slug)}
                     className="rounded-lg border border-line px-3 py-1.5 text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
-                    {t.copy[activeLocale].label}
+                    {(activeLocale === 'en' && ui.topicLabels[t.slug]) || t.copy[activeLocale].label}
                   </Link>
                 </li>
               ))}

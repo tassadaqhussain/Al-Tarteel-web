@@ -1,4 +1,6 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useAudioStore } from '@/stores/audioStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -23,6 +25,7 @@ import { cn } from '@/lib/utils';
 const AUDIO_BAR_HEIGHT_VAR = '--audio-bar-height';
 
 export function AudioBar() {
+  const au = useUi().audio;
   const {
     playlist,
     currentIndex,
@@ -110,7 +113,7 @@ export function AudioBar() {
       return;
     }
     openAskAiWithPrompt(
-      `Explain ${currentSurahName} ${current.surahNumber}:${current.ayahNumber}`,
+      fmt(au.explainPrompt, { name: currentSurahName, ref: `${current.surahNumber}:${current.ayahNumber}` }),
       { autoAsk: false },
     );
   };
@@ -122,7 +125,7 @@ export function AudioBar() {
       ref={footerRef}
       className="fixed bottom-0 left-0 right-0 z-[60] border-t border-line bg-surface-raised text-ink safe-area-pb"
       role="region"
-      aria-label="Audio player"
+      aria-label={au.player}
     >
       {/* Full-width progress bar */}
       <div className="relative h-1 w-full cursor-pointer bg-line">
@@ -137,7 +140,7 @@ export function AudioBar() {
           value={progress}
           onChange={handleSeek}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-          aria-label="Seek"
+          aria-label={au.seek}
         />
       </div>
 
@@ -148,7 +151,7 @@ export function AudioBar() {
             onClick={prev}
             disabled={currentIndex <= 0}
             className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-3 disabled:opacity-30 sm:flex"
-            aria-label="Previous verse"
+            aria-label={au.previous}
           >
             <SkipBack className="h-4 w-4" />
           </button>
@@ -157,7 +160,7 @@ export function AudioBar() {
             type="button"
             onClick={() => setPlaying(!isPlaying)}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-800 text-white shadow-sm transition-opacity hover:bg-emerald-900"
-            aria-label={isPlaying ? 'Pause' : 'Play'}
+            aria-label={isPlaying ? au.pause : au.play}
           >
             {isPlaying ? (
               <Pause className="h-5 w-5" />
@@ -170,7 +173,7 @@ export function AudioBar() {
             type="button"
             onClick={next}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-3 sm:h-9 sm:w-9"
-            aria-label="Next verse"
+            aria-label={au.next}
           >
             <SkipForward className="h-4 w-4" />
           </button>
@@ -179,11 +182,11 @@ export function AudioBar() {
         <div className="min-w-0 flex-1 px-1">
           <p className="truncate text-sm font-medium text-ink">
             {current
-              ? `${currentSurahName} · ${current.surahNumber}:${current.trackKind === 'bismillah' ? 'Bismillah' : current.ayahNumber} · ${activeReciterName || 'Reciter'}`
+              ? `${currentSurahName} · ${current.surahNumber}:${current.trackKind === 'bismillah' ? au.bismillah : current.ayahNumber} · ${activeReciterName || au.reciter}`
               : '—'}
           </p>
           <p className="text-xs text-ink-muted">
-            {current?.trackKind === 'translation' ? 'Translation · ' : ''}
+            {current?.trackKind === 'translation' ? au.translationPrefix : ''}
             {formatTime(currentTime)} / {formatTime(duration)}
           </p>
           {playbackNotice && (
@@ -198,7 +201,7 @@ export function AudioBar() {
             type="button"
             onClick={openVerseAi}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm transition hover:opacity-90"
-            aria-label="Ask AI about this verse"
+            aria-label={au.askAiAria}
           >
             <MessageCircle className="h-4 w-4" />
           </button>
@@ -206,7 +209,7 @@ export function AudioBar() {
             type="button"
             onClick={() => setExpanded((v) => !v)}
             className="flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-3"
-            aria-label={expanded ? 'Collapse player' : 'Expand player'}
+            aria-label={expanded ? au.collapse : au.expand}
           >
             {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
           </button>
@@ -222,7 +225,7 @@ export function AudioBar() {
                 ? 'bg-brand/10 text-brand'
                 : 'text-ink-muted hover:bg-surface-3 hover:text-ink'
             )}
-            aria-label={continuous ? 'Disable loop' : 'Enable loop'}
+            aria-label={continuous ? au.disableLoop : au.enableLoop}
             aria-pressed={continuous}
           >
             <Repeat className="h-4 w-4" />
@@ -232,7 +235,7 @@ export function AudioBar() {
             value={playbackRate}
             onChange={(e) => setPlaybackRate(Number(e.target.value))}
             className="rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-xs font-medium text-ink hover:border-line-strong focus:outline-none"
-            aria-label="Playback speed"
+            aria-label={au.speed}
           >
             {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((r) => (
               <option key={r} value={r}>
@@ -245,10 +248,10 @@ export function AudioBar() {
             type="button"
             onClick={() => setReciterOpen(true)}
             className="flex max-w-[10rem] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-line-strong"
-            aria-label="Change reciter"
+            aria-label={au.changeReciter}
           >
             <Mic2 className="h-3 w-3 shrink-0 text-ink-muted" />
-            <span className="truncate">{activeReciterName || 'Reciter'}</span>
+            <span className="truncate">{activeReciterName || au.reciter}</span>
           </button>
 
           <button
@@ -257,14 +260,14 @@ export function AudioBar() {
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 text-xs font-semibold text-[var(--accent-contrast)] shadow-sm transition hover:opacity-90"
           >
             <MessageCircle className="h-3.5 w-3.5" />
-            <span>Ask AI</span>
+            <span>{au.askAi}</span>
           </button>
 
           <button
             type="button"
             onClick={reset}
             className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted hover:bg-surface-3 hover:text-ink"
-            aria-label="Close player"
+            aria-label={au.close}
           >
             <X className="h-4 w-4" />
           </button>
@@ -297,14 +300,14 @@ export function AudioBar() {
               aria-pressed={continuous}
             >
               <Repeat className="h-3.5 w-3.5" />
-              Loop
+              {au.loop}
             </button>
 
             <select
               value={playbackRate}
               onChange={(e) => setPlaybackRate(Number(e.target.value))}
               className="rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-xs font-medium text-ink"
-              aria-label="Playback speed"
+              aria-label={au.speed}
             >
               {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((r) => (
                 <option key={r} value={r}>{r}×</option>
@@ -315,16 +318,16 @@ export function AudioBar() {
               type="button"
               onClick={() => setReciterOpen(true)}
               className="flex-1 truncate rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-left text-xs font-medium text-ink"
-              aria-label="Reciter"
+              aria-label={au.reciter}
             >
-              {activeReciterName || 'Reciter'}
+              {activeReciterName || au.reciter}
             </button>
 
             <button
               type="button"
               onClick={reset}
               className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted hover:bg-surface-3"
-              aria-label="Close player"
+              aria-label={au.close}
             >
               <X className="h-4 w-4" />
             </button>

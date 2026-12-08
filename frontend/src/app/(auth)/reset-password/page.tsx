@@ -1,7 +1,9 @@
 'use client';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { FormEvent, Suspense, useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { SiteLogo } from '@/components/SiteLogo';
@@ -9,6 +11,10 @@ import { authApi, ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 function ResetPasswordForm() {
+  const ui = useUi();
+  const au = ui.auth;
+  const locale = useAppLocale();
+  const english = locale === 'en';
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = useMemo(() => searchParams.get('token')?.trim() ?? '', [searchParams]);
@@ -23,24 +29,24 @@ function ResetPasswordForm() {
     e.preventDefault();
     setError(null);
     if (!token) {
-      setError('This reset link is invalid or incomplete.');
+      setError(au.invalidLink);
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(au.mismatch);
       return;
     }
     setSubmitting(true);
     try {
       await authApi.resetPassword({ token, password, confirmPassword });
-      router.replace('/login?reset=1');
+      router.replace(localizeHref(locale, '/login?reset=1'));
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
-        setError('Too many attempts. Please wait and try again.');
+        setError(au.tooManyShort);
       } else if (err instanceof Error) {
-        setError(err.message);
+        setError((english && err.message) || au.resetFailed);
       } else {
-        setError('Unable to reset password.');
+        setError(au.resetFailed);
       }
     } finally {
       setSubmitting(false);
@@ -54,7 +60,7 @@ function ResetPasswordForm() {
           <SiteLogo size={36} priority alt="QuranPilot" />
           QuranPilot
         </Link>
-        <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">Set a new password</h1>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">{au.resetTitle}</h1>
       </div>
 
       <form
@@ -62,7 +68,7 @@ function ResetPasswordForm() {
         className="rounded-2xl border border-line bg-surface/90 p-6 shadow-sm backdrop-blur"
       >
         <label className="block text-sm font-medium text-ink-2" htmlFor="password">
-          New password
+          {au.newPassword}
         </label>
         <div className="relative mt-1.5">
           <input
@@ -78,14 +84,14 @@ function ResetPasswordForm() {
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             className="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={showPassword ? au.hidePassword : au.showPassword}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
 
         <label className="mt-4 block text-sm font-medium text-ink-2" htmlFor="confirmPassword">
-          Confirm password
+          {au.confirmPassword}
         </label>
         <input
           id="confirmPassword"
@@ -112,7 +118,7 @@ function ResetPasswordForm() {
           )}
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          Update password
+          {au.updatePassword}
         </button>
       </form>
     </main>
@@ -120,8 +126,9 @@ function ResetPasswordForm() {
 }
 
 export default function ResetPasswordPage() {
+  const loading = useUi().common.loading;
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-ink-muted">Loading…</div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-ink-muted">{loading}</div>}>
       <ResetPasswordForm />
     </Suspense>
   );

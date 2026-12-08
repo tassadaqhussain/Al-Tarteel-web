@@ -1,7 +1,10 @@
 'use client';
+import { planText } from '@/lib/i18n/ui/plan-text';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { BookMarked, Check, GraduationCap, MessageCircle, ScrollText, X } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { quranApi, type TafsirItem } from '@/lib/api';
@@ -20,11 +23,12 @@ interface Props {
   ayahNumber: number;
 }
 
-const TITLES: Record<VerseResource, string> = {
-  tafsirs: 'Tafsirs', lessons: 'Lessons', reflections: 'Reflections', hadith: 'Hadith', related: 'Related Content',
-};
-
 export function VerseResourcePanel({ open, onOpenChange, resource, ayahId, surahNumber, surahName, ayahNumber }: Props) {
+  const ui = useUi();
+  const rd = ui.reader;
+  const TITLES: Record<VerseResource, string> = {
+    tafsirs: rd.tafsirs, lessons: rd.lessons, reflections: rd.reflections, hadith: rd.hadith, related: rd.relatedContent,
+  };
   const storageKey = `quranpilot-reflection-${ayahId}`;
   const surahPlans = getLearningPlansForSurah(surahNumber);
   const [reflection, setReflection] = useState('');
@@ -57,8 +61,8 @@ export function VerseResourcePanel({ open, onOpenChange, resource, ayahId, surah
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex w-full max-w-none flex-col bg-surface p-0 text-ink [&>button]:hidden sm:w-[440px] sm:max-w-[440px]">
         <div className="flex items-center justify-between border-b border-line px-6 py-5">
-          <div><SheetTitle className="text-xl font-bold">Study Verse</SheetTitle><p className="mt-1 text-sm text-ink-muted">{surahName} {surahNumber}:{ayahNumber}</p></div>
-          <button type="button" onClick={() => onOpenChange(false)} className="rounded-full p-2 hover:bg-surface-3" aria-label="Close"><X className="h-5 w-5" /></button>
+          <div><SheetTitle className="text-xl font-bold">{rd.studyVerse}</SheetTitle><p className="mt-1 text-sm text-ink-muted">{surahName} {surahNumber}:{ayahNumber}</p></div>
+          <button type="button" onClick={() => onOpenChange(false)} className="rounded-full p-2 hover:bg-surface-3" aria-label={ui.common.close}><X className="h-5 w-5" /></button>
         </div>
 
         <div className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2">
@@ -66,7 +70,7 @@ export function VerseResourcePanel({ open, onOpenChange, resource, ayahId, surah
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
-          {active === 'tafsirs' && (loading ? <p className="text-sm text-ink-muted">Loading Tafsir…</p> : tafsirs.length ? <div className="space-y-5">{tafsirs.map((item) => <article key={item.id} className="rounded-2xl border border-line p-5"><h2 className="font-bold">{item.source.name}</h2>{item.source.author && <p className="mt-1 text-xs text-ink-faint">{item.source.author}</p>}<p className="mt-4 whitespace-pre-line text-sm leading-7 text-ink-2">{item.text}</p></article>)}</div> : <EmptyState icon={<BookMarked />} title="No Tafsir available" description="No selected verified Tafsir source is available for this verse." />)}
+          {active === 'tafsirs' && (loading ? <p className="text-sm text-ink-muted">{rd.loadingTafsir}</p> : tafsirs.length ? <div className="space-y-5">{tafsirs.map((item) => <article key={item.id} className="rounded-2xl border border-line p-5"><h2 className="font-bold">{item.source.name}</h2>{item.source.author && <p className="mt-1 text-xs text-ink-faint">{item.source.author}</p>}<p className="mt-4 whitespace-pre-line text-sm leading-7 text-ink-2">{item.text}</p></article>)}</div> : <EmptyState icon={<BookMarked />} title={rd.noTafsirTitle} description={rd.noTafsirText} />)}
 
           {active === 'lessons' && (
             <div className="space-y-3">
@@ -76,32 +80,32 @@ export function VerseResourcePanel({ open, onOpenChange, resource, ayahId, surah
                     key={plan.slug}
                     href={`/learning-plans/${plan.slug}`}
                     icon={<GraduationCap />}
-                    title={plan.title}
-                    description={`${plan.days}-day plan for Surah ${surahName}`}
+                    title={planText(ui, plan).title}
+                    description={fmt(rd.planForSurah, { n: plan.days, name: surahName })}
                   />
                 ))
               ) : (
                 <ResourceLink
                   href="/learning-plans"
                   icon={<GraduationCap />}
-                  title="Learning Plans"
-                  description="Study the Quran through structured daily lessons."
+                  title={rd.learningPlans}
+                  description={rd.learningPlansHint}
                 />
               )}
               <ResourceLink
                 href="/quran-in-year"
                 icon={<ScrollText />}
-                title="Quran in a Year"
-                description="Follow a guided weekly study journey."
+                title={rd.quranInYear}
+                description={rd.quranInYearHint}
               />
             </div>
           )}
 
-          {active === 'reflections' && <div><div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent)]/10 text-[var(--accent)]"><MessageCircle /></div><h2 className="text-lg font-bold">Your reflection</h2><p className="mt-1 text-sm leading-6 text-ink-muted">Write a private note about what this verse means to you.</p><textarea value={reflection} onChange={(e) => setReflection(e.target.value)} rows={9} placeholder="Write your reflection…" className="mt-5 w-full resize-none rounded-xl border border-line p-4 text-sm outline-none focus:border-[var(--accent)]" /><button type="button" onClick={saveReflection} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 font-semibold text-brand-contrast">{saved && <Check className="h-4 w-4" />}{saved ? 'Saved' : 'Save Reflection'}</button></div>}
+          {active === 'reflections' && <div><div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent)]/10 text-[var(--accent)]"><MessageCircle /></div><h2 className="text-lg font-bold">{rd.yourReflection}</h2><p className="mt-1 text-sm leading-6 text-ink-muted">{rd.reflectionHint}</p><textarea value={reflection} onChange={(e) => setReflection(e.target.value)} rows={9} placeholder={rd.reflectionPlaceholder} className="mt-5 w-full resize-none rounded-xl border border-line p-4 text-sm outline-none focus:border-[var(--accent)]" /><button type="button" onClick={saveReflection} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 font-semibold text-brand-contrast">{saved && <Check className="h-4 w-4" />}{saved ? rd.saved : rd.saveReflection}</button></div>}
 
-          {active === 'hadith' && <EmptyState icon={<ScrollText />} title="No Hadith available" description="No verified Hadith source is currently linked to this verse." />}
+          {active === 'hadith' && <EmptyState icon={<ScrollText />} title={rd.noHadithTitle} description={rd.noHadithSource} />}
 
-          {active === 'related' && <div className="space-y-3"><ResourceLink href={getSurahPath(surahNumber)} icon={<BookMarked />} title={`Read ${surahName}`} description="Continue reading the complete chapter." /><ResourceLink href={`/search?q=${encodeURIComponent(`${surahName} ${ayahNumber}`)}`} icon={<ScrollText />} title="Search related verses" description="Find related Quran text and translations." /><ResourceLink href="/bookmarks" icon={<BookMarked />} title="My Bookmarks" description="Review saved verses and notes." /></div>}
+          {active === 'related' && <div className="space-y-3"><ResourceLink href={getSurahPath(surahNumber)} icon={<BookMarked />} title={fmt(rd.readSurah, { name: surahName })} description={rd.readSurahHint} /><ResourceLink href={`/search?q=${encodeURIComponent(`${surahName} ${ayahNumber}`)}`} icon={<ScrollText />} title={rd.searchRelated} description={rd.searchRelatedHint} /><ResourceLink href="/bookmarks" icon={<BookMarked />} title={rd.myBookmarks} description={rd.myBookmarksHint} /></div>}
         </div>
       </SheetContent>
     </Sheet>

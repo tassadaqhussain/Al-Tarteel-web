@@ -1,6 +1,8 @@
 'use client';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { FormEvent, Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
@@ -15,6 +17,10 @@ const PASSWORD_HINT =
   'Use 8+ characters with uppercase, lowercase, and a number.';
 
 function RegisterForm() {
+  const ui = useUi();
+  const au = ui.auth;
+  const locale = useAppLocale();
+  const english = locale === 'en';
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnUrl = useMemo(
@@ -35,15 +41,15 @@ function RegisterForm() {
 
   useEffect(() => {
     if (status !== 'loading' && isAuthenticated) {
-      router.replace(returnUrl);
+      router.replace(localizeHref(locale, returnUrl));
     }
-  }, [status, isAuthenticated, returnUrl, router]);
+  }, [status, isAuthenticated, returnUrl, router, locale]);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(au.mismatch);
       return;
     }
     setSubmitting(true);
@@ -55,16 +61,16 @@ function RegisterForm() {
         confirmPassword,
       });
       trackSignUp('email');
-      router.replace(returnUrl);
+      router.replace(localizeHref(locale, returnUrl));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        setError('Unable to create account with that email.');
+        setError(au.emailTaken);
       } else if (err instanceof ApiError && err.status === 429) {
-        setError('Too many attempts. Please wait a moment and try again.');
+        setError(au.tooMany);
       } else if (err instanceof Error) {
-        setError(err.message || 'Unable to create account.');
+        setError((english && err.message) || au.registerFailed);
       } else {
-        setError('Unable to create account.');
+        setError(au.registerFailed);
       }
     } finally {
       setSubmitting(false);
@@ -78,8 +84,8 @@ function RegisterForm() {
           <SiteLogo size={36} priority alt="QuranPilot" />
           QuranPilot
         </Link>
-        <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">Create your account</h1>
-        <p className="mt-2 text-sm text-ink-3">Save bookmarks and progress across devices.</p>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">{au.createTitle}</h1>
+        <p className="mt-2 text-sm text-ink-3">{au.createIntro}</p>
       </div>
 
       <form
@@ -88,7 +94,7 @@ function RegisterForm() {
         noValidate
       >
         <label className="block text-sm font-medium text-ink-2" htmlFor="name">
-          Full name
+          {au.fullName}
         </label>
         <input
           id="name"
@@ -103,7 +109,7 @@ function RegisterForm() {
         />
 
         <label className="mt-4 block text-sm font-medium text-ink-2" htmlFor="email">
-          Email
+          {au.email}
         </label>
         <input
           id="email"
@@ -117,7 +123,7 @@ function RegisterForm() {
         />
 
         <label className="mt-4 block text-sm font-medium text-ink-2" htmlFor="password">
-          Password
+          {au.password}
         </label>
         <div className="relative mt-1.5">
           <input
@@ -134,15 +140,15 @@ function RegisterForm() {
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             className="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={showPassword ? au.hidePassword : au.showPassword}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
-        <p className="mt-1.5 text-xs text-ink-muted">{PASSWORD_HINT}</p>
+        <p className="mt-1.5 text-xs text-ink-muted">{english ? PASSWORD_HINT : au.passwordHint}</p>
 
         <label className="mt-4 block text-sm font-medium text-ink-2" htmlFor="confirmPassword">
-          Confirm password
+          {au.confirmPassword}
         </label>
         <input
           id="confirmPassword"
@@ -170,18 +176,18 @@ function RegisterForm() {
           )}
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          Create account
+          {au.createAccount}
         </button>
       </form>
 
       <p className="mt-6 text-center text-sm text-ink-3">
-        Already have an account?{' '}
+        {au.haveAccount}{' '}
         <button
           type="button"
-          onClick={() => router.push(loginHref(returnUrl))}
+          onClick={() => router.push(localizeHref(locale, loginHref(returnUrl)))}
           className="font-semibold text-[var(--accent)] hover:underline"
         >
-          Sign in
+          {au.signIn}
         </button>
       </p>
     </main>
@@ -189,8 +195,9 @@ function RegisterForm() {
 }
 
 export default function RegisterPage() {
+  const loading = useUi().common.loading;
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-ink-muted">Loading…</div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-ink-muted">{loading}</div>}>
       <RegisterForm />
     </Suspense>
   );

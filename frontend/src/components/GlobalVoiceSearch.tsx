@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import React, { useEffect, useState } from 'react';
 import { Mic, MicOff, X, Search, MessageCircle, RefreshCw, Volume2, Globe } from 'lucide-react';
@@ -16,19 +17,21 @@ const EXAMPLE_SUGGESTIONS = [
   'Play audio',
 ];
 
-function getReadableVoiceError(message: string) {
+function getReadableVoiceError(message: string, v: { micBlocked: string; noSpeech: string }) {
   if (message === 'not-allowed' || message === 'permission-denied') {
-    return 'Microphone access is blocked. You can continue with typed search.';
+    return v.micBlocked;
   }
 
   if (message === 'no-speech') {
-    return 'No speech was detected. Please try again.';
+    return v.noSpeech;
   }
 
   return message;
 }
 
 export function GlobalVoiceSearch() {
+  const ui = useUi();
+  const v = ui.voice;
   const {
     isListening,
     isProcessing,
@@ -91,8 +94,8 @@ export function GlobalVoiceSearch() {
               <Mic className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-lg font-bold text-ink">Voice Search</h2>
-              <p className="text-xs text-ink-muted">Search the Quran by voice or text</p>
+              <h2 className="text-lg font-bold text-ink">{v.title}</h2>
+              <p className="text-xs text-ink-muted">{v.subtitle}</p>
             </div>
           </div>
 
@@ -100,7 +103,7 @@ export function GlobalVoiceSearch() {
             type="button"
             onClick={closeOverlay}
             className="flex h-10 w-10 items-center justify-center rounded border border-line text-ink-muted transition hover:border-emerald-800 hover:text-brand"
-            aria-label="Close"
+            aria-label={ui.common.close}
           >
             <X className="h-5 w-5" />
           </button>
@@ -109,11 +112,11 @@ export function GlobalVoiceSearch() {
         {/* Language selector chips */}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Globe className="h-4 w-4 text-brand" />
-          <span className="mr-1 text-xs font-semibold text-ink-3">Language</span>
+          <span className="mr-1 text-xs font-semibold text-ink-3">{v.language}</span>
           {[
-            { code: 'en-US' as VoiceLanguage, label: 'English' },
-            { code: 'ur-PK' as VoiceLanguage, label: 'Urdu / اردو' },
-            { code: 'ar-SA' as VoiceLanguage, label: 'Arabic / العربية' },
+            { code: 'en-US' as VoiceLanguage, label: v.english },
+            { code: 'ur-PK' as VoiceLanguage, label: v.urdu },
+            { code: 'ar-SA' as VoiceLanguage, label: v.arabic },
           ].map((item) => (
             <button
               key={item.code}
@@ -162,10 +165,10 @@ export function GlobalVoiceSearch() {
           {/* Status Label */}
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
             {isListening
-              ? 'Listening'
+              ? v.listening
               : isProcessing
-              ? 'Searching'
-              : 'Ready'}
+              ? v.searching
+              : v.ready}
           </p>
 
           {/* Live Speech Transcript */}
@@ -175,7 +178,7 @@ export function GlobalVoiceSearch() {
                 “{transcript}”
               </p>
             ) : (
-              <p className="text-sm text-ink-muted">Surah, ayah, page, or topic</p>
+              <p className="text-sm text-ink-muted">{v.hint}</p>
             )}
           </div>
 
@@ -189,7 +192,7 @@ export function GlobalVoiceSearch() {
 
           {errorMessage && (
             <div className="mt-4 rounded border border-danger/30 bg-danger-surface px-4 py-2 text-sm text-danger">
-              {getReadableVoiceError(errorMessage)}
+              {getReadableVoiceError(errorMessage, v)}
             </div>
           )}
         </div>
@@ -198,10 +201,10 @@ export function GlobalVoiceSearch() {
         {lowConfidenceData && (
           <div className="my-4 rounded border border-warning/30 bg-warning-surface p-4 text-left">
             <p className="text-sm font-semibold text-amber-900">
-              I heard: <span className="font-bold text-ink">“{lowConfidenceData.transcript}”</span>
+              {v.iHeard} <span className="font-bold text-ink">“{lowConfidenceData.transcript}”</span>
             </p>
             <p className="mt-1 text-xs text-ink-3">
-              Please choose an action below or retry speaking.
+              {v.chooseAction}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
@@ -210,7 +213,7 @@ export function GlobalVoiceSearch() {
                 className="inline-flex items-center gap-1.5 rounded bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                Ask AI
+                {v.askAi}
               </button>
               <button
                 type="button"
@@ -218,7 +221,7 @@ export function GlobalVoiceSearch() {
                 className="inline-flex items-center gap-1.5 rounded border border-line-strong bg-surface px-4 py-2 text-xs font-bold text-ink-2 hover:border-emerald-700 hover:text-brand"
               >
                 <Search className="h-3.5 w-3.5" />
-                Search Quran
+                {v.searchQuran}
               </button>
               <button
                 type="button"
@@ -226,14 +229,14 @@ export function GlobalVoiceSearch() {
                 className="inline-flex items-center gap-1.5 rounded border border-line-strong bg-surface px-4 py-2 text-xs font-bold text-ink-2 hover:border-emerald-700 hover:text-brand"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                Retry Voice
+                {v.retry}
               </button>
               <button
                 type="button"
                 onClick={() => executeLowConfidenceAction('cancel')}
                 className="rounded border border-line-strong px-3 py-2 text-xs font-medium text-ink-3 hover:border-ink-faint hover:text-ink"
               >
-                Cancel
+                {v.cancel}
               </button>
             </div>
           </div>
@@ -247,7 +250,7 @@ export function GlobalVoiceSearch() {
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
-              placeholder="Search Surah, ayah, page, or topic"
+              placeholder={v.placeholder}
               className="min-w-0 flex-1 bg-transparent px-3 text-sm text-ink placeholder-ink-faint outline-none"
             />
             {inputVal && (
@@ -255,7 +258,7 @@ export function GlobalVoiceSearch() {
                 type="submit"
                 className="rounded bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-900"
               >
-                Run
+                {v.run}
               </button>
             )}
           </div>
@@ -264,9 +267,9 @@ export function GlobalVoiceSearch() {
         {/* Quick Suggestion Chips */}
         <div className="mt-5 border-t border-line pt-4">
           <p className="mb-2.5 text-left text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">
-            Suggestions
+            {v.suggestions}
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div lang="en" className="flex flex-wrap gap-2">
             {EXAMPLE_SUGGESTIONS.map((ex) => (
               <button
                 key={ex}

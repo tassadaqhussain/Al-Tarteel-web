@@ -1,7 +1,10 @@
 'use client';
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import {
   Play,
   Pause,
@@ -119,6 +122,8 @@ export function TranslationsPreview({
   const [volume, setVolume] = useState(0.8);
 
   const { t } = useT();
+  const uiDict = useUi();
+  const tp = uiDict.preview;
   const settingsReciter = useSettingsStore((s) => s.reciterSlug);
   const setReciterSlug = useSettingsStore((s) => s.setReciterSlug);
 
@@ -179,16 +184,16 @@ export function TranslationsPreview({
         if (nextRows.length > 0) ayahCache.current[cacheKey] = nextRows;
         setAyahs(nextRows);
         if (nextRows.length === 0) {
-          setError('Could not load verses for this chapter.');
+          setError(tp.loadFailed);
         }
       } catch {
         setAyahs([]);
-        setError('Could not load verses for this chapter.');
+        setError(tp.loadFailed);
       } finally {
         setLoadingText(false);
       }
     },
-    [],
+    [tp],
   );
 
   useEffect(() => {
@@ -207,10 +212,10 @@ export function TranslationsPreview({
       reciters.find((r) => r.isDefault) ??
       reciters.find((r) => r.slug === (reciterSlug ?? settingsReciter ?? '')) ??
       reciters[0];
-    if (!preferred) throw new Error('No reciters available');
+    if (!preferred) throw new Error(tp.noReciters);
     setReciterName(preferred.name || DEFAULT_RECITER_NAME);
     return preferred.slug;
-  }, [reciterSlug, settingsReciter]);
+  }, [reciterSlug, settingsReciter, tp]);
 
   const loadSurahAudio = useCallback(
     async (surahNumber: number, startPlaying = true) => {
@@ -223,7 +228,7 @@ export function TranslationsPreview({
         const audioList = await audioApi.surah(surahNumber, slug);
         const items = toPlaylist(audioList);
         if (items.length === 0) {
-          setError('Audio is not available for this surah yet.');
+          setError(tp.noAudio);
           setPlaying(false);
           return false;
         }
@@ -232,7 +237,7 @@ export function TranslationsPreview({
         if (startPlaying) setPlaying(true);
         return true;
       } catch {
-        setError('Could not start recitation. Please try again.');
+        setError(tp.startFailed);
         setPlaying(false);
         return false;
       } finally {
@@ -246,6 +251,7 @@ export function TranslationsPreview({
       setPlaying,
       setReciter,
       setReciterSlug,
+      tp,
     ]
   );
 
@@ -293,8 +299,8 @@ export function TranslationsPreview({
   const progressPct =
     displayDuration > 0 ? Math.min(100, (displayTime / displayDuration) * 100) : 0;
   const verseLabel = isThisSurah && current
-    ? `Recitation - Verse ${current.ayahNumber}`
-    : 'Recitation - Verse 1';
+    ? fmt(tp.verseN, { n: current.ayahNumber })
+    : fmt(tp.verseN, { n: 1 });
 
   return (
     <section className="w-full bg-brand/[0.06] py-14 2xl:py-18">
@@ -310,7 +316,7 @@ export function TranslationsPreview({
           <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface p-1 shadow-sm">
             <span className="inline-flex items-center gap-1 pl-2.5 pr-1 text-xs font-semibold text-ink-muted">
               <Languages className="h-3.5 w-3.5 text-brand" aria-hidden />
-              <span className="hidden sm:inline">Translation:</span>
+              <span className="hidden sm:inline">{tp.translation}</span>
             </span>
             {PREVIEW_LANGUAGES.map((lang) => (
               <button
@@ -334,7 +340,7 @@ export function TranslationsPreview({
           <div className="flex flex-col gap-2 lg:col-span-4">
             <div className="rounded-3xl border border-line-subtle bg-surface p-3 shadow-sm">
               {list.map((s) => {
-                const meaning = getSurahMeaning(s.number);
+                const meaning = surahMeaning(uiDict, s.number);
                 return (
                   <button
                     key={s.number}
@@ -431,7 +437,7 @@ export function TranslationsPreview({
                         onClick={() => void loadAyahs(activeSurah, activeLangSlug, true)}
                         className="rounded-full bg-emerald-800 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-900"
                       >
-                        Try again
+                        {tp.tryAgain}
                       </button>
                       <Link
                         href={getSurahPath(activeSurah)}
@@ -503,7 +509,7 @@ export function TranslationsPreview({
                     type="button"
                     onClick={() => void onPrev()}
                     className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-surface hover:text-brand"
-                    aria-label="Previous verse"
+                    aria-label={tp.prevVerse}
                   >
                     <SkipBack className="h-4 w-4" />
                   </button>
@@ -526,7 +532,7 @@ export function TranslationsPreview({
                     type="button"
                     onClick={() => void onNext()}
                     className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-surface hover:text-brand"
-                    aria-label="Next verse"
+                    aria-label={tp.nextVerse}
                   >
                     <SkipForward className="h-4 w-4" />
                   </button>
@@ -543,7 +549,7 @@ export function TranslationsPreview({
                   <button
                     type="button"
                     className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-line"
-                    aria-label="Seek"
+                    aria-label={tp.seek}
                     onClick={(e) => {
                       const rect = e.currentTarget.getBoundingClientRect();
                       const ratio = (e.clientX - rect.left) / rect.width;
@@ -570,7 +576,7 @@ export function TranslationsPreview({
                     value={volume}
                     onChange={(e) => setVolume(Number(e.target.value))}
                     className="h-1 w-16 cursor-pointer accent-emerald-800"
-                    aria-label="Volume"
+                    aria-label={tp.volume}
                   />
                 </div>
               </div>
@@ -589,8 +595,10 @@ export function TranslationsPreview({
 }
 
 function VersePreviewSkeleton() {
+  const uiDict = useUi();
+  const tp = uiDict.preview;
   return (
-    <div className="w-full max-w-xl space-y-6 py-4" aria-busy="true" aria-label="Loading verses">
+    <div className="w-full max-w-xl space-y-6 py-4" aria-busy="true" aria-label={tp.loadingVerses}>
       {[0, 1, 2].map((i) => (
         <div key={i} className="space-y-3">
           <div className="ml-auto h-7 w-4/5 animate-pulse rounded-full bg-surface-3" />

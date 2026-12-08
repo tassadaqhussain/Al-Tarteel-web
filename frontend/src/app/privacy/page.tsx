@@ -1,5 +1,6 @@
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ShieldCheck, Lock, EyeOff, Server, Trash2, Mail } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -18,7 +19,9 @@ export const metadata: Metadata = buildPageMetadata({
   keywords: ['QuranPilot privacy policy', 'privacy', 'no ads', 'data protection'],
 });
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { locale, ui } = await getUi();
+  const lg = ui.legal.privacy;
   const pageUrl = absoluteUrl('/privacy');
 
   const privacyJsonLd = {
@@ -44,27 +47,27 @@ export default function PrivacyPage() {
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <Breadcrumbs
           items={[
-            { name: 'Home', path: '/' },
-            { name: 'Privacy Policy', path: '/privacy' },
+            { name: ui.common.home, path: '/' },
+            { name: lg.crumb, path: '/privacy' },
           ]}
         />
 
         <header className="mt-6 border-b border-line pb-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-            Trust & Transparency
+            {lg.eyebrow}
           </p>
           <h1 className="mt-2 font-serif text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            Privacy Policy
+            {lg.title}
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-2">
-            QuranPilot is designed to be a respectful, distraction-free Quran platform. We believe
-            your Quran reading, listening, and study habits are deeply personal. We do not sell your
-            data, do not run third-party advertising networks, and prioritize a local-first
-            experience.
+            {lg.intro}
           </p>
         </header>
 
-        <div className="mt-8 space-y-8 text-ink-2">
+        {locale !== 'en' && (
+          <p className="mt-6 rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-muted">{ui.legal.englishOnly}</p>
+        )}
+        <div lang="en" className="mt-8 space-y-8 text-ink-2">
           {/* Section 1 */}
           <section className="rounded-2xl border border-line bg-surface p-6 sm:p-7">
             <h2 className="flex items-center gap-2 text-xl font-bold text-ink">

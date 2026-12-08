@@ -1,6 +1,7 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { BookOpenText, X } from 'lucide-react';
 import {
   Dialog,
@@ -19,6 +20,7 @@ type Props = {
 
 /** Legend of Quran.com tajweed colour classes used by QuranPilot. */
 export function TajweedLegend({ open, onOpenChange, onSelectRule }: Props) {
+  const ui = useUi();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] max-w-lg overflow-hidden p-0 sm:rounded-2xl">
@@ -27,14 +29,13 @@ export function TajweedLegend({ open, onOpenChange, onSelectRule }: Props) {
             type="button"
             onClick={() => onOpenChange(false)}
             className="absolute right-3 top-3 rounded-full p-2 text-ink-muted hover:bg-surface-3"
-            aria-label="Close"
+            aria-label={ui.common.close}
           >
             <X className="h-4 w-4" />
           </button>
-          <DialogTitle className="text-xl font-bold text-ink">Tajweed Guide</DialogTitle>
+          <DialogTitle className="text-xl font-bold text-ink">{ui.tajweedUi.guideTitle}</DialogTitle>
           <DialogDescription className="mt-1 text-sm text-ink-3">
-            Colours follow the verified Quran.com Uthmani tajweed annotations. Colour is never the only cue—tap a
-            rule for its name and explanation.
+            {ui.tajweedUi.guideBody}
           </DialogDescription>
         </div>
         <ul className="max-h-[55vh] space-y-1 overflow-y-auto px-3 py-3">
@@ -73,7 +74,7 @@ export function TajweedLegend({ open, onOpenChange, onSelectRule }: Props) {
             className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)] hover:underline"
           >
             <BookOpenText className="h-4 w-4" />
-            Open Tajweed lessons
+            {ui.tajweedUi.openLessons}
           </Link>
         </div>
       </DialogContent>

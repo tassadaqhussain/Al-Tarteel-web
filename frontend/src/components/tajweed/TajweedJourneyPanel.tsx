@@ -1,6 +1,8 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight, Check } from 'lucide-react';
 import {
   getMotivation,
@@ -29,6 +31,9 @@ type Props = {
 };
 
 export function TajweedJourneyPanel({ showPersonal = false }: Props) {
+  const ui = useUi();
+  const coach = ui.tajweedCoach;
+  const tp = ui.tajweedPanel;
   const store = useTajweedProgressStore();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const personal = showPersonal || isAuthenticated;
@@ -50,12 +55,12 @@ export function TajweedJourneyPanel({ showPersonal = false }: Props) {
   const firstDone = store.completed.length === 1;
   const returning = !!store.lastActiveAt && store.activity.length > 0;
 
-  let welcome = getMotivation({ state: 'daily_continue' });
-  if (inactive) welcome = getMotivation({ state: 'welcome_back_inactive' });
-  else if (firstDone) welcome = getMotivation({ state: 'first_lesson' });
-  else if (returning) welcome = getMotivation({ state: 'returning_user' });
+  let welcome = getMotivation({ state: 'daily_continue' }, coach);
+  if (inactive) welcome = getMotivation({ state: 'welcome_back_inactive' }, coach);
+  else if (firstDone) welcome = getMotivation({ state: 'first_lesson' }, coach);
+  else if (returning) welcome = getMotivation({ state: 'returning_user' }, coach);
   else if (reviewed >= 4) {
-    welcome = getMotivation({ state: 'weekly_progress', reviewedCount: reviewed });
+    welcome = getMotivation({ state: 'weekly_progress', reviewedCount: reviewed }, coach);
   }
 
   const recent = store.activity.slice(0, 5);
@@ -65,10 +70,10 @@ export function TajweedJourneyPanel({ showPersonal = false }: Props) {
       {personal && (
         <div className="rounded-xl border border-line bg-surface p-5">
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-sm font-semibold text-ink">Current lesson</h2>
+            <h2 className="text-sm font-semibold text-ink">{tp.currentLesson}</h2>
             {days > 1 && (
               <span className="text-xs text-ink-muted">
-                {days} day{days === 1 ? '' : 's'} active
+                {fmt(tp.daysActive, { n: days })}
               </span>
             )}
           </div>
@@ -82,7 +87,7 @@ export function TajweedJourneyPanel({ showPersonal = false }: Props) {
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-ink-muted">
-                {MASTERY_LABELS[masteryMap[continueSlug] ?? 'not_started']}
+                {coach.mastery[masteryMap[continueSlug] ?? 'not_started']}
               </p>
             </div>
 
@@ -90,7 +95,7 @@ export function TajweedJourneyPanel({ showPersonal = false }: Props) {
               href={`/tajweed/${continueSlug}`}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-brand-contrast transition hover:opacity-90"
             >
-              <span>Continue</span>
+              <span>{tp.continue}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </div>
@@ -104,9 +109,9 @@ export function TajweedJourneyPanel({ showPersonal = false }: Props) {
       <div className="rounded-xl border border-line bg-surface p-5">
         <div className="flex items-baseline justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-ink">Your progress</h2>
+            <h2 className="text-sm font-semibold text-ink">{tp.yourProgress}</h2>
             <p className="mt-0.5 text-xs text-ink-muted">
-              {studied} of {TAJWEED_LESSONS.length} lessons started · {reviewed} reviewed
+              {fmt(tp.progressSummary, { studied, total: TAJWEED_LESSONS.length, reviewed })}
             </p>
           </div>
           <span className="text-lg font-bold tabular-nums text-ink">
@@ -151,10 +156,10 @@ export function TajweedJourneyPanel({ showPersonal = false }: Props) {
                     {mastery === 'reviewed' ? (
                       <>
                         <Check className="h-3.5 w-3.5" aria-hidden />
-                        Reviewed
+                        {tp.reviewed}
                       </>
                     ) : (
-                      MASTERY_LABELS[mastery]
+                      coach.mastery[mastery]
                     )}
                   </span>
                 </Link>
@@ -166,22 +171,22 @@ export function TajweedJourneyPanel({ showPersonal = false }: Props) {
 
       {personal && week.enoughData && (
         <div className="rounded-xl border border-line bg-surface p-5">
-          <h3 className="text-sm font-semibold text-ink">This week</h3>
+          <h3 className="text-sm font-semibold text-ink">{tp.thisWeek}</h3>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-xs">
             <div>
-              <dt className="text-ink-muted">Completed</dt>
+              <dt className="text-ink-muted">{tp.completed}</dt>
               <dd className="mt-0.5 text-sm font-bold text-ink">{week.lessonsCompleted}</dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Reviewed</dt>
+              <dt className="text-ink-muted">{tp.reviewed}</dt>
               <dd className="mt-0.5 text-sm font-bold text-ink">{week.rulesReviewed}</dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Practiced</dt>
+              <dt className="text-ink-muted">{tp.practiced}</dt>
               <dd className="mt-0.5 text-sm font-bold text-ink">{week.examplesPracticed}</dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Days active</dt>
+              <dt className="text-ink-muted">{tp.daysActiveLabel}</dt>
               <dd className="mt-0.5 text-sm font-bold text-ink">{week.learningDays}</dd>
             </div>
           </dl>
@@ -190,7 +195,7 @@ export function TajweedJourneyPanel({ showPersonal = false }: Props) {
 
       {recent.length > 0 && (
         <div className="rounded-xl border border-line bg-surface p-5">
-          <h3 className="text-sm font-semibold text-ink">Recent activity</h3>
+          <h3 className="text-sm font-semibold text-ink">{tp.recentActivity}</h3>
           <ul className="mt-3 divide-y divide-line-subtle text-xs">
             {recent.map((item, i) => (
               <li key={`${item.at}-${i}`} className="flex items-center justify-between py-2">
@@ -199,12 +204,12 @@ export function TajweedJourneyPanel({ showPersonal = false }: Props) {
                 </span>
                 <span className="text-ink-muted">
                   {item.action === 'completed' || item.action === 'reviewed'
-                    ? 'Reviewed'
+                    ? tp.reviewed
                     : item.action === 'practiced'
-                      ? 'Practiced'
+                      ? tp.practiced
                       : item.action === 'checkpoint'
-                        ? 'In progress'
-                        : 'Opened'}
+                        ? tp.inProgress
+                        : tp.opened}
                 </span>
               </li>
             ))}

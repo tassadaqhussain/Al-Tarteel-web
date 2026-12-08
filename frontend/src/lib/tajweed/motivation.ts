@@ -1,3 +1,4 @@
+import type { UiDict } from '@/lib/i18n/ui/en';
 /**
  * Centralized, reviewable Tajweed motivation copy.
  * Neutral educational encouragement only — never presented as Quran or Hadith.
@@ -153,38 +154,47 @@ export type MotivationContext = {
   reviewedCount?: number;
 };
 
-export function getMotivation(ctx: MotivationContext): string {
-  const lesson = ctx.rule ? LESSON_MOTIVATION[ctx.rule] : undefined;
+/** Interface copy for the coach, from the current locale's dictionary (`ui.tajweedCoach`). */
+export type TajweedCoachCopy = UiDict['tajweedCoach'];
+
+export function getMotivation(ctx: MotivationContext, copy?: TajweedCoachCopy): string {
+  const lesson = ctx.rule
+    ? ((copy?.lessons as Record<string, LessonMotivation> | undefined)?.[ctx.rule] ?? LESSON_MOTIVATION[ctx.rule])
+    : undefined;
+  const g = copy?.generic;
+  const f = copy?.fallback;
 
   switch (ctx.state) {
     case 'lesson_intro':
     case 'lesson_started':
-      return lesson?.encourage ?? GENERIC_MOTIVATION.default_encourage;
+      return lesson?.encourage ?? g?.default_encourage ?? GENERIC_MOTIVATION.default_encourage;
     case 'quarter_complete':
-      return lesson?.checkpoints.quarter ?? 'Good start — keep listening carefully.';
+      return lesson?.checkpoints.quarter ?? f?.quarter ?? 'Good start — keep listening carefully.';
     case 'half_complete':
-      return lesson?.checkpoints.half ?? 'Halfway through. Continue at a steady pace.';
+      return lesson?.checkpoints.half ?? f?.half ?? 'Halfway through. Continue at a steady pace.';
     case 'almost_complete':
-      return lesson?.checkpoints.almost ?? 'Almost there. Review anything that still feels unclear.';
+      return lesson?.checkpoints.almost ?? f?.almost ?? 'Almost there. Review anything that still feels unclear.';
     case 'lesson_completed':
-      return lesson?.completion ?? 'Lesson complete. Review again whenever you need.';
+      return lesson?.completion ?? f?.completed ?? 'Lesson complete. Review again whenever you need.';
     case 'rule_reviewed':
-      return lesson?.completion ?? 'This rule is marked Reviewed. Return to examples anytime.';
+      return lesson?.completion ?? f?.reviewed ?? 'This rule is marked Reviewed. Return to examples anytime.';
     case 'returning_user':
-      return GENERIC_MOTIVATION.returning_user;
+      return g?.returning_user ?? GENERIC_MOTIVATION.returning_user;
     case 'first_lesson':
-      return GENERIC_MOTIVATION.first_lesson;
+      return g?.first_lesson ?? GENERIC_MOTIVATION.first_lesson;
     case 'welcome_back_inactive':
-      return GENERIC_MOTIVATION.welcome_back_inactive;
+      return g?.welcome_back_inactive ?? GENERIC_MOTIVATION.welcome_back_inactive;
     case 'daily_continue':
-      return GENERIC_MOTIVATION.daily_continue;
+      return g?.daily_continue ?? GENERIC_MOTIVATION.daily_continue;
     case 'weekly_progress':
       if ((ctx.reviewedCount ?? 0) >= 4) {
-        return GENERIC_MOTIVATION.several_reviewed(ctx.reviewedCount!);
+        return g
+          ? g.several_reviewed.replace('{n}', String(ctx.reviewedCount))
+          : GENERIC_MOTIVATION.several_reviewed(ctx.reviewedCount!);
       }
-      return GENERIC_MOTIVATION.weekly_progress;
+      return g?.weekly_progress ?? GENERIC_MOTIVATION.weekly_progress;
     default:
-      return GENERIC_MOTIVATION.default_encourage;
+      return g?.default_encourage ?? GENERIC_MOTIVATION.default_encourage;
   }
 }
 
@@ -194,8 +204,8 @@ export function getNextLessonSlug(slug: TajweedLessonSlug): TajweedLessonSlug | 
   return TAJWEED_LESSONS[idx + 1]?.slug ?? TAJWEED_LESSONS.find((l) => l.slug !== slug)?.slug ?? null;
 }
 
-export function getLessonMotivation(slug: TajweedLessonSlug): LessonMotivation {
-  return LESSON_MOTIVATION[slug];
+export function getLessonMotivation(slug: TajweedLessonSlug, copy?: TajweedCoachCopy): LessonMotivation {
+  return (copy?.lessons as Record<string, LessonMotivation> | undefined)?.[slug] ?? LESSON_MOTIVATION[slug];
 }
 
 export function suggestContinueSlug(
@@ -242,12 +252,12 @@ export function computeConsistencyDays(activeDays: string[], today = dayKey()): 
   return count;
 }
 
-export function lessonEstimateLabel(slug: TajweedLessonSlug): string | null {
+export function lessonEstimateLabel(slug: TajweedLessonSlug, copy?: TajweedCoachCopy): string | null {
   const lesson = getTajweedLesson(slug);
   if (!lesson) return null;
   // Rough, transparent estimate based on content size — not a precise timer.
   const blocks = 3 + lesson.exampleRefs.length + Math.ceil(lesson.summary.length / 400);
-  if (blocks <= 4) return 'About 5 minutes';
-  if (blocks <= 6) return 'About 8 minutes';
-  return 'About 10 minutes';
+  if (blocks <= 4) return copy?.estimate.five ?? 'About 5 minutes';
+  if (blocks <= 6) return copy?.estimate.eight ?? 'About 8 minutes';
+  return copy?.estimate.ten ?? 'About 10 minutes';
 }

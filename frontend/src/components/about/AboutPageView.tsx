@@ -1,5 +1,7 @@
+import { overlayCopy } from '@/lib/i18n/ui/overlay';
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { BookOpen, Headphones, Languages, ShieldCheck, AlertCircle, Lock } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -45,7 +47,7 @@ type AboutCopy = {
   contactCta: string;
 };
 
-const ABOUT_COPY: Record<ContentLocale, AboutCopy> = {
+export const ABOUT_COPY: Record<ContentLocale, AboutCopy> = {
   en: {
     metaTitle: 'About QuranPilot – Mission, Sources & Accuracy',
     metaDescription:
@@ -180,8 +182,26 @@ export function aboutPageMetadata(locale: ContentLocale = DEFAULT_CONTENT_LOCALE
   });
 }
 
-export function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: ContentLocale }) {
-  const copy = ABOUT_COPY[locale];
+function withCode(text: string, code: string) {
+  const [before, after = ''] = text.split('{code}');
+  return (
+    <>
+      {before}
+      <code>{code}</code>
+      {after}
+    </>
+  );
+}
+
+export async function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: ContentLocale }) {
+  const { ui, locale: uiLocale } = await getUi();
+  const ab = ui.aboutPage;
+  // English keeps its explicit ltr/en markers; translated lists follow the page direction.
+  const enOnly = uiLocale === 'en';
+  const listProps = enOnly ? { dir: 'ltr' as const, lang: 'en' } : {};
+  const listClass = `mt-2 list-disc space-y-1.5 ${enOnly ? 'pl-4' : 'ps-4'} text-xs leading-6 text-ink-2 sm:text-sm`;
+  const copy =
+    locale === 'en' ? overlayCopy(ABOUT_COPY.en, ui.pageCopy.about) : ABOUT_COPY[locale];
   const cfg = localeConfig(locale);
   const pageUrl = absoluteUrl(localePath(locale, '/about'));
 
@@ -210,8 +230,8 @@ export function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Co
       <JsonLd data={[aboutPageJsonLd, organizationJsonLd()]} />
 
       <main
-        lang={cfg.hreflang}
-        dir={cfg.dir}
+        lang={locale === 'en' ? undefined : cfg.hreflang}
+        dir={locale === 'en' ? undefined : cfg.dir}
         className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 lg:py-12"
       >
         <Breadcrumbs
@@ -240,8 +260,8 @@ export function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Co
             <ShieldCheck className="h-5 w-5 text-[var(--accent)]" aria-hidden />
             {copy.whoBuildsTitle}
           </h2>
-          <p className="mt-3 text-sm leading-7 text-ink-2 sm:text-[15px]" dir="ltr" lang="en">
-            {MAINTAINER_INFO.summary}
+          <p className="mt-3 text-sm leading-7 text-ink-2 sm:text-[15px]" {...listProps}>
+            {enOnly ? MAINTAINER_INFO.summary : ab.whoBuilds}
           </p>
           <p className="mt-2 text-sm leading-7 text-ink-3">{copy.whoBuildsBody2}</p>
         </section>
@@ -264,16 +284,9 @@ export function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Co
                 <BookOpen className="h-4 w-4 text-[var(--accent)]" aria-hidden />
                 {copy.arabicTitle}
               </h3>
-              <ul dir="ltr" lang="en" className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-6 text-ink-2 sm:text-sm">
-                <li>
-                  Uthmani and IndoPak Arabic Quranic scripts, verse numbering, and Juz/Hizb/Page
-                  metadata sourced via the Quran Foundation Content API (
-                  <code>apis.quran.foundation</code>).
-                </li>
-                <li>
-                  Word-by-word morphology, transliteration, and meanings loaded from verified
-                  word-level Quranic datasets.
-                </li>
+              <ul {...listProps} className={listClass}>
+                <li>{withCode(ab.arabicScripts, 'apis.quran.foundation')}</li>
+                <li>{ab.wordData}</li>
               </ul>
             </div>
 
@@ -282,19 +295,19 @@ export function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Co
                 <Languages className="h-4 w-4 text-[var(--accent)]" aria-hidden />
                 {copy.translationsTitle}
               </h3>
-              <ul dir="ltr" lang="en" className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-6 text-ink-2 sm:text-sm">
+              <ul {...listProps} className={listClass}>
                 <li>
-                  <strong>English:</strong> Saheeh International (<code>en-sahih-international</code>)
+                  <strong>{ab.langEnglish}</strong> Saheeh International (<code>en-sahih-international</code>)
                 </li>
                 <li>
-                  <strong>Urdu (اردو):</strong> Bayan-ul-Quran (<code>bayan-ul-quran</code>)
+                  <strong>{ab.langUrdu}</strong> Bayan-ul-Quran (<code>bayan-ul-quran</code>)
                 </li>
                 <li>
-                  <strong>Pashto (پښتو):</strong> Zakaria Abulsalam (
+                  <strong>{ab.langPashto}</strong> Zakaria Abulsalam (
                   <code>ps-zakaria-abulsalam-118</code>)
                 </li>
                 <li>
-                  <strong>Persian (فارسی):</strong> IslamHouse.com Persian translation (
+                  <strong>{ab.langPersian}</strong> IslamHouse.com Persian translation (
                   <code>fa-islamhouse-com-135</code>)
                 </li>
               </ul>
@@ -305,17 +318,12 @@ export function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Co
                 <Headphones className="h-4 w-4 text-[var(--accent)]" aria-hidden />
                 {copy.audioTitle}
               </h3>
-              <ul dir="ltr" lang="en" className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-6 text-ink-2 sm:text-sm">
+              <ul {...listProps} className={listClass}>
                 <li>
-                  <strong>Arabic Reciters (via EveryAyah.com):</strong> Mahmoud Khalil Al-Husary
-                  (Murattal, Mujawwad, Muallim), Abu Bakr Ash-Shaatree, Saad Al-Ghamdi, Ahmed ibn
-                  Ali al-Ajamy, Maher Al-Muaiqly, Ali Al-Hudhaify, Muhammad Ayyoub, Abdullah Basfar,
-                  Yasser Ad-Dussary, Nasser Al-Qatami, Abdullah Awwad Al-Juhaynee, and Ali Jaber.
+                  <strong>{ab.arabicRecitersLabel}</strong> {ab.arabicRecitersList}
                 </li>
                 <li>
-                  <strong>Spoken Translation Audio (via EveryAyah.com):</strong> Ibrahim Walk
-                  (English, Saheeh International), Shamshad Ali Khan &amp; Dr. Farhat Hashmi (Urdu),
-                  and Makarem Shirazi / Fooladvand (Persian).
+                  <strong>{ab.spokenLabel}</strong> {ab.spokenList}
                 </li>
               </ul>
             </div>
@@ -325,16 +333,12 @@ export function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Co
                 <BookOpen className="h-4 w-4 text-[var(--accent)]" aria-hidden />
                 {copy.tafsirTitle}
               </h3>
-              <ul dir="ltr" lang="en" className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-6 text-ink-2 sm:text-sm">
+              <ul {...listProps} className={listClass}>
                 <li>
-                  <strong>Tafsir:</strong> Official tafsir resources served via the Quran Foundation
-                  Content API (<code>/content/api/v4/tafsirs</code>), displayed with source name and
-                  author attribution.
+                  <strong>{ab.tafsirLabel}</strong> {withCode(ab.tafsirBody, '/content/api/v4/tafsirs')}
                 </li>
                 <li>
-                  <strong>Hadith:</strong> Editorial guides cite specific authentic narrations by
-                  collection and hadith number (e.g., Sahih al-Bukhari, Sahih Muslim, Sunan Abi
-                  Dawud, Jami at-Tirmidhi). Unverified claims are omitted rather than guessed.
+                  <strong>{ab.hadithLabel}</strong> {ab.hadithBody}
                 </li>
               </ul>
             </div>
@@ -371,15 +375,15 @@ export function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Co
           <p className="mt-3 text-sm leading-7 text-ink-2 sm:text-[15px]">
             {copy.privacyBody}{' '}
             <Link href="/privacy" className="font-semibold text-[var(--accent)] hover:underline">
-              Privacy Policy
+              {ab.privacyLink}
             </Link>{' '}
             ·{' '}
             <Link href="/terms" className="font-semibold text-[var(--accent)] hover:underline">
-              Terms of Service
+              {ab.termsLink}
             </Link>{' '}
             ·{' '}
             <Link href="/sources" className="font-semibold text-[var(--accent)] hover:underline">
-              Sources &amp; Editorial Policy
+              {ab.sourcesLink}
             </Link>
           </p>
         </section>

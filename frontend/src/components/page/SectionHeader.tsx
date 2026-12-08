@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { EYEBROW, GOLD_TEXT } from './tokens';

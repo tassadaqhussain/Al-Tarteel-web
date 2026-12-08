@@ -13,6 +13,8 @@ import { catalogTranslationReciters } from '@/lib/audio/translation-reciters';
 import { unavailableReciterReason } from '@/lib/audio/availability';
 import { trackSelectContent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import { useT } from '@/lib/i18n';
+import { useReaderCopy } from '@/components/i18n/useReaderCopy';
 
 interface Props {
   open: boolean;
@@ -38,6 +40,8 @@ export function ReciterSheet({
   selectedTranslationSlug,
   onSelectTranslation,
 }: Props) {
+  const { locale, isRtl } = useT();
+  const copy = useReaderCopy().reciterSheet;
   const [reciters, setReciters] = useState<Reciter[]>([]);
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState('');
@@ -116,27 +120,28 @@ export function ReciterSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="right"
+        side={isRtl ? 'left' : 'right'}
+        dir={isRtl ? 'rtl' : 'ltr'}
         className="flex w-full flex-col bg-surface p-0 text-ink [&>button]:hidden sm:max-w-[560px]"
       >
         <div className="flex h-[92px] shrink-0 items-center border-b border-line px-5 sm:px-7">
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="-ml-2 flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-surface-3"
-            aria-label="Back"
+            className="-ms-2 flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-surface-3"
+            aria-label={copy.back}
           >
-            <ArrowLeft className="h-7 w-7" />
+            <ArrowLeft className="h-7 w-7 rtl:rotate-180" />
           </button>
-          <div className="ml-2 min-w-0">
-            <SheetTitle className="text-2xl font-medium tracking-tight sm:text-3xl">Audio</SheetTitle>
-            <SheetDescription className="sr-only">Choose a reciter or spoken translation</SheetDescription>
+          <div className="ms-2 min-w-0">
+            <SheetTitle className="text-2xl font-medium tracking-tight sm:text-3xl">{copy.title}</SheetTitle>
+            <SheetDescription className="sr-only">{copy.description}</SheetDescription>
           </div>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="ml-auto flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-surface-3"
-            aria-label="Close"
+            className="ms-auto flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-surface-3"
+            aria-label={copy.close}
           >
             <X className="h-7 w-7" />
           </button>
@@ -154,7 +159,7 @@ export function ReciterSheet({
                 tab === 'reciters' ? 'bg-surface text-ink shadow' : 'text-ink-muted',
               )}
             >
-              Reciters
+              {copy.recitersTab}
             </button>
             <button
               type="button"
@@ -166,7 +171,7 @@ export function ReciterSheet({
                 tab === 'translations' ? 'bg-surface text-ink shadow' : 'text-ink-muted',
               )}
             >
-              Translations
+              {copy.translationsTab}
             </button>
           </div>
         </div>
@@ -178,8 +183,8 @@ export function ReciterSheet({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               type="search"
-              placeholder={tab === 'translations' ? 'Search voice translation' : 'Search Reciter'}
-              className="ml-4 min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-ink-muted sm:text-2xl"
+              placeholder={tab === 'translations' ? copy.searchVoiceTranslation : copy.searchReciter}
+              className="ms-4 min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-ink-muted sm:text-2xl"
             />
           </label>
         </div>
@@ -192,7 +197,7 @@ export function ReciterSheet({
           ) : tab === 'reciters' ? (
             visibleArabic.length === 0 ? (
               <div className="flex h-40 items-center justify-center px-6 text-center text-base text-ink-muted">
-                No reciters match “{query.trim()}”
+                {copy.noRecitersMatch(query.trim())}
               </div>
             ) : (
               <div className="divide-y divide-line-subtle">
@@ -212,7 +217,7 @@ export function ReciterSheet({
                         onSelect(reciter.slug);
                         onOpenChange(false);
                       }}
-                      className="flex min-h-[72px] w-full items-center gap-4 py-3 text-left transition hover:bg-surface-2"
+                      className="flex min-h-[72px] w-full items-center gap-4 py-3 text-start transition hover:bg-surface-2"
                     >
                       <span
                         className={cn(
@@ -237,7 +242,7 @@ export function ReciterSheet({
           ) : (
             <div>
               <p className="mb-4 text-sm leading-relaxed text-ink-muted">
-                After each Arabic verse, play the spoken translation you select.
+                {copy.voiceHint}
               </p>
               <div className="divide-y divide-line-subtle">
                 <button
@@ -246,7 +251,7 @@ export function ReciterSheet({
                     onSelectTranslation?.(null);
                     onOpenChange(false);
                   }}
-                  className="flex min-h-[72px] w-full items-center gap-4 py-3 text-left transition hover:bg-surface-2"
+                  className="flex min-h-[72px] w-full items-center gap-4 py-3 text-start transition hover:bg-surface-2"
                 >
                   <span
                     className={cn(
@@ -257,11 +262,11 @@ export function ReciterSheet({
                   >
                     {!selectedTranslationSlug && <span className="h-3 w-3 rounded-full bg-ink" />}
                   </span>
-                  <span className="min-w-0 flex-1 text-lg leading-snug sm:text-xl">Off — Arabic only</span>
+                  <span className="min-w-0 flex-1 text-lg leading-snug sm:text-xl">{copy.offArabicOnly}</span>
                 </button>
                 {visibleTranslations.length === 0 ? (
                   <div className="px-2 py-8 text-center text-base text-ink-muted">
-                    No voice translations match “{query.trim()}”
+                    {copy.noVoiceMatch(query.trim())}
                   </div>
                 ) : (
                   visibleTranslations.map((reciter) => {
@@ -277,7 +282,7 @@ export function ReciterSheet({
                           onSelectTranslation?.(reciter.slug);
                           onOpenChange(false);
                         }}
-                        className="flex min-h-[72px] w-full items-center gap-4 py-3 text-left transition hover:bg-surface-2"
+                        className="flex min-h-[72px] w-full items-center gap-4 py-3 text-start transition hover:bg-surface-2"
                       >
                         <span
                           className={cn(

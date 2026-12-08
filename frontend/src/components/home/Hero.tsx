@@ -1,13 +1,15 @@
 import Image from 'next/image';
 import { SITE_SHELL } from '@/components/layout/MainContainer';
 import { HeroContent } from './HeroContent';
+import { getUi } from '@/lib/i18n/ui/server';
 
-export function Hero() {
+export async function Hero() {
+  const { ui } = await getUi();
   return (
     <section className="relative isolate w-full overflow-hidden border-b border-emerald-900/10 bg-surface-2 py-10 sm:py-14 lg:py-20">
       <Image
         src="/images/quran-hero-v2.png"
-        alt="An open Quran on a wooden rehal in a bright mosque"
+        alt={ui.home.heroImageAlt}
         fill
         priority
         fetchPriority="high"

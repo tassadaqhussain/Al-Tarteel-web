@@ -1,13 +1,17 @@
 'use client';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { CheckCircle2, Mail } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 
 export function QuranInYearSubscribe() {
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const qy = useUi().quranInYear;
+  const sub = useUi().subscribe;
+  const english = useAppLocale() === 'en';
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -38,12 +42,12 @@ export function QuranInYearSubscribe() {
       };
       if (!res.ok) {
         setStatus('error');
-        setMessage(data.error || 'Could not subscribe. Please try again.');
+        setMessage((english && data.error) || qy.subError);
         return;
       }
       setStatus('success');
       setMessage(
-        data.message || 'You are subscribed! Please check your inbox to confirm.'
+        (english && data.message) || qy.subSuccess
       );
       try {
         localStorage.setItem('quranpilot_daily_ayah_subscribed_v1', '1');
@@ -52,7 +56,7 @@ export function QuranInYearSubscribe() {
       }
     } catch {
       setStatus('error');
-      setMessage('Network error. Please try again.');
+      setMessage(sub.network);
     }
   }
 
@@ -64,10 +68,10 @@ export function QuranInYearSubscribe() {
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-bold text-ink sm:text-xl">
-            Get weekly Quran in a Year reminders
+            {qy.subHeading}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-ink-3">
-            Receive this week&apos;s reading range and reflection prompts by email. Free, no spam, unsubscribe anytime.
+            {qy.subBody}
           </p>
 
           {status === 'success' ? (
@@ -83,7 +87,7 @@ export function QuranInYearSubscribe() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                aria-label="Email address for Quran in a Year reminders"
+                aria-label={qy.subEmailAria}
                 className="min-w-0 flex-1 rounded-xl border border-line bg-surface-app px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-[var(--accent)]"
               />
               <button
@@ -91,7 +95,7 @@ export function QuranInYearSubscribe() {
                 disabled={status === 'submitting'}
                 className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-60"
               >
-                {status === 'submitting' ? 'Subscribing…' : 'Subscribe'}
+                {status === 'submitting' ? sub.submitting : sub.cta}
               </button>
             </form>
           )}
@@ -102,9 +106,9 @@ export function QuranInYearSubscribe() {
 
           {isAuthenticated && (
             <p className="mt-3 text-xs text-ink-muted">
-              Want to adjust account preferences?{' '}
+              {qy.subAccount}{' '}
               <Link href="/settings" className="font-medium text-[var(--accent)] hover:underline">
-                Manage reminder settings
+                {qy.subManage}
               </Link>
               .
             </p>

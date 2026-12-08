@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getAyahPath, getSurahPath } from '@/lib/surah-meta';
 import { parseAyahNumber } from '@/lib/surah-pagination';
+import {
+  DEDICATED_ROUTE_LOCALES,
+  isUrlPrefixLocale,
+  type AppLocale,
+} from '@/lib/i18n/app-locales';
 
 const MIN_SERVER_ACTION_ID_LENGTH = 40;
 const CANONICAL_HOST = 'quranpilot.com';
@@ -22,7 +27,7 @@ const PRIVATE_ROUTE_ROOTS = new Set([
 
 function isCacheablePublicPage(pathname: string): boolean {
   const segments = pathname.split('/').filter(Boolean);
-  const root = ['ur', 'ps', 'fa'].includes(segments[0]) ? segments[1] : segments[0];
+  const root = isUrlPrefixLocale(segments[0]) ? segments[1] : segments[0];
   // Search result pages are high-cardinality and intentionally noindex; cache
   // the durable public content, not arbitrary queries.
   return !PRIVATE_ROUTE_ROOTS.has(root || '') && root !== 'search';
@@ -43,9 +48,10 @@ function resolveNumericRedirect(pathname: string): string | null {
     return '/surahs';
   }
 
-  const localeMatch = /^\/(ur|ps|fa)(\/.*)$/.exec(pathname);
-  const localePrefix = localeMatch ? `/${localeMatch[1]}` : '';
-  const rest = localeMatch ? localeMatch[2] : pathname;
+  const localeMatch = /^\/([a-z]{2})(\/.*)$/.exec(pathname);
+  const hasLocale = !!localeMatch && isUrlPrefixLocale(localeMatch[1]);
+  const localePrefix = hasLocale ? `/${localeMatch![1]}` : '';
+  const rest = hasLocale ? localeMatch![2] : pathname;
 
   // /surah/{n}, /surah/{n}-{slug}, or /surah/{n}/{ayah} (including zero-padded)
   const surahMatch = /^\/surah\/(\d+)(?:-[a-z0-9-]+)?(?:\/(\d+))?$/i.exec(rest);
@@ -77,6 +83,60 @@ function resolveNumericRedirect(pathname: string): string | null {
   }
 
   return null;
+}
+
+/**
+ * Sections that only exist as English routes. Under a locale prefix they are
+ * served by rewriting onto the English route; the locale travels in
+ * `x-qp-locale` so the page renders its interface in that language.
+ */
+const SHARED_SECTIONS = new Set([
+  'surahs',
+  'surah',
+  'juz',
+  'bookmarks',
+  'settings',
+  'profile',
+  'my-quran',
+  'donate',
+  'sources',
+  'privacy',
+  'terms',
+  'reciters',
+  'feedback',
+  'articles',
+  'hifz',
+  'tajweed',
+  'learning-plans',
+  'quran-in-year',
+  'quran-english-translation',
+  'quran-urdu-translation',
+  'quran-pashto-translation',
+  'quran-persian-translation',
+  'quran-transliteration',
+  'reading-goal',
+  'login',
+  'register',
+  'forgot-password',
+  'reset-password',
+]);
+
+/** Routes `app/ur`, `app/ps` and `app/fa` build themselves. */
+function hasDedicatedRoute(locale: AppLocale, rest: string): boolean {
+  if (!(DEDICATED_ROUTE_LOCALES as readonly string[]).includes(locale)) return false;
+  const first = rest.split('/').filter(Boolean)[0];
+  if (!first) return true; // locale home
+  if (locale === 'ur' && first === 'juz') return true;
+  return !SHARED_SECTIONS.has(first);
+}
+
+/** English route to render for a localized URL, or null when a dedicated route exists. */
+function localizedRewriteTarget(locale: AppLocale, pathname: string): string | null {
+  const rest = pathname.slice(locale.length + 1) || '/';
+  if (hasDedicatedRoute(locale, rest)) return null;
+  const first = rest.split('/').filter(Boolean)[0];
+  if (first === 'admin' || first === 'api' || (first && isUrlPrefixLocale(first))) return null;
+  return rest;
 }
 
 export function proxy(request: NextRequest) {
@@ -113,16 +173,26 @@ export function proxy(request: NextRequest) {
   }
 
   const firstSeg = pathname.split('/').filter(Boolean)[0];
-  const routeLocale =
-    firstSeg === 'ur' || firstSeg === 'ps' || firstSeg === 'fa' ? firstSeg : 'en';
+  const routeLocale: AppLocale = isUrlPrefixLocale(firstSeg) ? firstSeg : 'en';
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-qp-locale', routeLocale);
 
-  const response = NextResponse.next({
-    request: { headers: requestHeaders },
-  });
+  const rewriteTarget = routeLocale === 'en' ? null : localizedRewriteTarget(routeLocale, pathname);
+  const response = rewriteTarget
+    ? NextResponse.rewrite(new URL(`${rewriteTarget}${request.nextUrl.search}`, request.url), {
+        request: { headers: requestHeaders },
+      })
+    : NextResponse.next({
+        request: { headers: requestHeaders },
+      });
 
-  if (pathname === '/search' || /^\/(ur|ps|fa)\/search$/.test(pathname)) {
+  if (rewriteTarget) {
+    // Interface-only translations of an English page: keep them out of the
+    // index until each locale has its own metadata, hreflang and sitemap entries.
+    response.headers.set('X-Robots-Tag', 'noindex, follow');
+  }
+
+  if (pathname === '/search' || /^\/[a-z]{2}\/search$/.test(pathname)) {
     const q = searchParams.get('q')?.trim();
     if (q) {
       response.headers.set('X-Robots-Tag', 'noindex, follow');

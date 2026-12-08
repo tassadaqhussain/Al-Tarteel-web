@@ -1,9 +1,12 @@
+'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
+
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight } from 'lucide-react';
 import {
   formatArticleDate,
-  formatArticleDuration,
   type Article,
 } from '@/lib/articles';
 import { cn } from '@/lib/utils';
@@ -17,6 +20,8 @@ interface Props {
 }
 
 export function ArticleCard({ article, badge, className, priority = false }: Props) {
+  const locale = useAppLocale();
+  const a = useUi().articles;
   return (
     <article
       className={cn(
@@ -45,16 +50,16 @@ export function ArticleCard({ article, badge, className, priority = false }: Pro
         <div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-brand">
-              {formatArticleDuration(article.durationMinutes)}
+              {fmt(a.minRead, { n: article.durationMinutes })}
             </span>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+            <span lang="en" className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
               {article.category}
             </span>
           </div>
-          <h3 className="mt-2 text-lg font-bold leading-snug text-ink transition group-hover:text-brand">
+          <h3 lang="en" className="mt-2 text-lg font-bold leading-snug text-ink transition group-hover:text-brand">
             <Link href={`/articles/${article.slug}`}>{article.title}</Link>
           </h3>
-          <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink-muted">
+          <p lang="en" className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink-muted">
             {article.description}
           </p>
         </div>
@@ -64,7 +69,7 @@ export function ArticleCard({ article, badge, className, priority = false }: Pro
             href={`/articles/${article.slug}`}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:text-brand"
           >
-            Read article
+            {a.readArticle}
             <span className="sr-only">: {article.title}</span>
             <ArrowRight className="h-3 w-3" aria-hidden />
           </Link>
@@ -72,7 +77,7 @@ export function ArticleCard({ article, badge, className, priority = false }: Pro
             dateTime={article.publishedAt}
             className="text-[10px] font-medium text-ink-faint"
           >
-            {formatArticleDate(article.publishedAt)}
+            {formatArticleDate(article.publishedAt, locale)}
           </time>
         </div>
       </div>

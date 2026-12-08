@@ -1,4 +1,5 @@
 'use client';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -14,8 +15,8 @@ function SubscribeForm({
   source,
   locale = 'en',
   compact = false,
-  cta = 'Subscribe',
-  submittingLabel = 'Subscribing…',
+  cta,
+  submittingLabel,
   onSuccess,
 }: {
   source: string;
@@ -25,6 +26,8 @@ function SubscribeForm({
   submittingLabel?: string;
   onSuccess?: () => void;
 }) {
+  const sub = useUi().subscribe;
+  const english = useAppLocale() === 'en';
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -45,11 +48,11 @@ function SubscribeForm({
       const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
       if (!res.ok || !data.ok) {
         setStatus('error');
-        setMessage(data.error || 'Could not subscribe. Please check your email.');
+        setMessage((english && data.error) || sub.error);
         return;
       }
       setStatus('success');
-      setMessage(data.message || 'Subscribed! Check your inbox to confirm.');
+      setMessage((english && data.message) || sub.success);
       setEmail('');
       try {
         localStorage.setItem(SUBSCRIBED_KEY, '1');
@@ -58,7 +61,7 @@ function SubscribeForm({
       onSuccess?.();
     } catch {
       setStatus('error');
-      setMessage('Network error. Please try again.');
+      setMessage(sub.network);
     }
   };
 
@@ -92,7 +95,7 @@ function SubscribeForm({
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="you@example.com"
-        aria-label="Email address for daily ayah"
+        aria-label={sub.emailAria}
         className="min-w-0 flex-1 rounded-lg border border-line bg-surface-app px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-[var(--accent)]"
       />
       <button
@@ -150,7 +153,8 @@ export function DailyAyahSubscribeCard({
 }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const status = useAuthStore((s) => s.status);
-  const copy = SUBSCRIBE_CARD_COPY[locale] ?? SUBSCRIBE_CARD_COPY.en;
+  const dict = useUi().subscribe;
+  const copy = locale !== 'en' ? SUBSCRIBE_CARD_COPY[locale] : dict;
 
   if (status === 'loading' || isAuthenticated) return null;
 
@@ -174,6 +178,7 @@ export function DailyAyahSubscribeCard({
 }
 
 export function DailyAyahSlideIn() {
+  const sub = useUi().subscribe;
   const pathname = usePathname();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const authStatus = useAuthStore((s) => s.status);
@@ -228,28 +233,28 @@ export function DailyAyahSlideIn() {
 
   return (
     <aside
-      aria-label="Daily ayah email signup"
+      aria-label={sub.slideInAria}
       className="fixed bottom-20 left-4 right-4 z-[55] mx-auto max-w-sm rounded-2xl border border-line bg-surface p-4 shadow-xl sm:bottom-6 sm:left-6 sm:right-auto sm:mx-0"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
           <Sparkles className="h-3.5 w-3.5" />
-          Daily Quran Reflection
+          {sub.slideInEyebrow}
         </div>
         <button
           type="button"
           onClick={() => setVisible(false)}
-          aria-label="Dismiss"
+          aria-label={sub.dismiss}
           className="rounded-full p-1 text-ink-muted hover:bg-surface-2 hover:text-ink"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
       <p className="mt-1.5 text-sm font-bold text-ink">
-        Get a daily ayah + reflection by email
+        {sub.heading}
       </p>
       <p className="mt-0.5 text-xs text-ink-muted">
-        Build a calm daily Quran habit in 1 minute a day.
+        {sub.slideInBody}
       </p>
       <SubscribeForm
         source="slide_in"

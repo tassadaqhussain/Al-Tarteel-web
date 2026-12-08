@@ -1,6 +1,7 @@
 'use client';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useEffect, useMemo, useState } from 'react';
 import { quranApi } from '@/lib/api';
 import { cleanTranslationText } from '@/lib/clean-translation';
@@ -55,9 +56,14 @@ export function DailyMotivation({
   const { t } = useT();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const lastRead = useSettingsStore((s) => s.lastRead);
-  const uiLocale = useSettingsStore((s) => s.uiLocale);
+  const appLocale = useAppLocale();
+  const daily = useUi().daily;
   const locale: MotivationLocale =
-    uiLocale === 'ur' || uiLocale === 'ar' ? uiLocale : 'en';
+    appLocale === 'ur' || appLocale === 'ar' ? appLocale : 'en';
+  const goalLabel = (opt: (typeof DAILY_GOAL_OPTIONS)[number]) =>
+    locale !== 'en'
+      ? opt.label[locale]
+      : daily.goals[`${opt.type}_${opt.value}` as keyof typeof daily.goals] || opt.label.en;
 
   const timezone = useDailyMotivationStore((s) => s.timezone);
   const goal = useDailyMotivationStore((s) => s.goal);
@@ -165,7 +171,7 @@ export function DailyMotivation({
       ? t('continueJourneyMsg')
       : priority.kind === 'tajweed'
         ? t('oneFocusedRuleMsg')
-        : motivation.displayText;
+        : (locale === 'en' && daily.messages[motivation.id]) || motivation.displayText;
 
   const tjSlug = tajweedOfTheDaySlug(dateKey);
   const tjLesson = TAJWEED_LESSONS.find((l) => l.slug === (tajweedInProgress ? continueTajweed : tjSlug));
@@ -272,9 +278,12 @@ export function DailyMotivation({
                 {t('todaysGoal')}
               </p>
               <p className="mt-1 font-semibold text-ink">
-                {DAILY_GOAL_OPTIONS.find(
-                  (o) => o.type === displayGoal.goalType && o.value === displayGoal.goalValue,
-                )?.label[locale] || t('readNAyahs').replace('{n}', String(displayGoal.goalValue))}
+                {(() => {
+                  const opt = DAILY_GOAL_OPTIONS.find(
+                    (o) => o.type === displayGoal.goalType && o.value === displayGoal.goalValue,
+                  );
+                  return opt ? goalLabel(opt) : '';
+                })() || t('readNAyahs').replace('{n}', String(displayGoal.goalValue))}
               </p>
               <Link
                 href={continueHref}
@@ -291,7 +300,7 @@ export function DailyMotivation({
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="font-medium text-ink-2">
               {goalComplete && goalCurrent > goalTarget ? (
-                <bdi dir="ltr">Goal met</bdi>
+                <bdi>{daily.goalMet}</bdi>
               ) : goalComplete ? (
                 t('todaysGoalDone')
               ) : goalIsSoft ? (
@@ -352,7 +361,7 @@ export function DailyMotivation({
                         : 'border-line text-ink-3 hover:border-[var(--accent)]',
                     )}
                   >
-                    {opt.label[locale]}
+                    {goalLabel(opt)}
                   </button>
                 );
               })}

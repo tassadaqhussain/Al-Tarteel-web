@@ -1,4 +1,6 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -37,6 +39,8 @@ import { DEFAULT_TRANSLATION } from '@/lib/translation-preference';
 import { cn } from '@/lib/utils';
 
 export function CompareVerseModal() {
+  const ui = useUi();
+  const rd = ui.reader;
   const pins = useComparePinStore((s) => s.pins);
   const activeAyahId = useComparePinStore((s) => s.activeAyahId);
   const modalOpen = useComparePinStore((s) => s.modalOpen);
@@ -102,7 +106,7 @@ export function CompareVerseModal() {
     return () => { alive = false; };
   }, [modalOpen, surahNumber, ayahNumber, translationSlugs]);
 
-  const surahName = SURAH_SIMPLE_NAMES[surahNumber] || `Surah ${surahNumber}`;
+  const surahName = SURAH_SIMPLE_NAMES[surahNumber] || fmt(rd.surahN, { n: surahNumber });
   const current = getCurrentAyah();
   const isCurrent = verse != null && current?.ayahId === verse.id;
   const bookmarked = verse ? isBookmarked(verse.id) : false;
@@ -197,9 +201,9 @@ export function CompareVerseModal() {
   return (
     <Dialog open={modalOpen && pins.length > 0} onOpenChange={(open) => { if (!open) closeModal(); }}>
       <DialogContent className="flex max-h-[min(92vh,900px)] w-[calc(100%-1rem)] max-w-5xl flex-col overflow-hidden p-0 sm:w-[calc(100%-2rem)]">
-        <DialogTitle className="sr-only">Compare pinned verses</DialogTitle>
+        <DialogTitle className="sr-only">{rd.compareTitle}</DialogTitle>
         <DialogDescription className="sr-only">
-          Browse and compare pinned Quran verses.
+          {rd.compareDescription}
         </DialogDescription>
 
         {/* Header */}
@@ -211,11 +215,11 @@ export function CompareVerseModal() {
               setAyahNumber(1);
             }}
             className="max-w-[10rem] truncate rounded-lg border border-line bg-surface px-2 py-1.5 text-sm font-semibold text-ink sm:max-w-[14rem]"
-            aria-label="Surah"
+            aria-label={rd.surah}
           >
             {Array.from({ length: 114 }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
-                {n}. {SURAH_SIMPLE_NAMES[n] || `Surah ${n}`}
+                {n}. {SURAH_SIMPLE_NAMES[n] || fmt(rd.surahN, { n })}
               </option>
             ))}
           </select>
@@ -223,7 +227,7 @@ export function CompareVerseModal() {
             value={ayahNumber}
             onChange={(e) => setAyahNumber(Number(e.target.value))}
             className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm font-semibold tabular-nums text-ink"
-            aria-label="Verse"
+            aria-label={rd.verse}
           >
             {ayahOptions.map((n) => (
               <option key={n} value={n}>{n}</option>
@@ -231,10 +235,10 @@ export function CompareVerseModal() {
           </select>
 
           <div className="ml-auto flex items-center gap-1 sm:ml-0">
-            <button type="button" onClick={goPrev} className="rounded-full p-2 text-ink-muted hover:bg-surface-3" aria-label="Previous verse">
+            <button type="button" onClick={goPrev} className="rounded-full p-2 text-ink-muted hover:bg-surface-3" aria-label={rd.previousVerse}>
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <button type="button" onClick={goNext} className="rounded-full p-2 text-ink-muted hover:bg-surface-3" aria-label="Next verse">
+            <button type="button" onClick={goNext} className="rounded-full p-2 text-ink-muted hover:bg-surface-3" aria-label={rd.nextVerse}>
               <ChevronRight className="h-5 w-5" />
             </button>
             <button
@@ -244,11 +248,11 @@ export function CompareVerseModal() {
                 'rounded-full p-2 hover:bg-surface-3',
                 pinnedHere ? 'text-[var(--accent)]' : 'text-ink-muted'
               )}
-              aria-label={pinnedHere ? 'Unpin verse' : 'Pin verse'}
+              aria-label={pinnedHere ? rd.unpinVerse : rd.pinVerse}
             >
               <Pin className={cn('h-5 w-5', pinnedHere && 'fill-current')} />
             </button>
-            <button type="button" onClick={closeModal} className="rounded-full p-2 text-ink-muted hover:bg-surface-3" aria-label="Close">
+            <button type="button" onClick={closeModal} className="rounded-full p-2 text-ink-muted hover:bg-surface-3" aria-label={ui.common.close}>
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -256,7 +260,7 @@ export function CompareVerseModal() {
 
         {/* Pinned chips */}
         <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-line-subtle px-4 py-2.5 sm:px-5">
-          <span className="shrink-0 text-xs font-medium text-ink-muted">Pinned verses</span>
+          <span className="shrink-0 text-xs font-medium text-ink-muted">{rd.pinnedVerses}</span>
           {pins.map((p) => {
             const active = p.ayahId === (verse?.id ?? activeAyahId);
             return (
@@ -279,7 +283,7 @@ export function CompareVerseModal() {
 
         {/* Body */}
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
-          {loading && <p className="text-sm text-ink-faint">Loading verse…</p>}
+          {loading && <p className="text-sm text-ink-faint">{rd.loadingVerse}</p>}
           {!loading && verse && (
             <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
               <div className="order-2 space-y-4 lg:order-1">
@@ -294,7 +298,7 @@ export function CompareVerseModal() {
                       'flex h-8 w-8 items-center justify-center rounded-full',
                       isCurrent ? 'bg-[var(--accent)]/15 text-[var(--accent)]' : 'text-ink-faint hover:bg-surface-3'
                     )}
-                    aria-label={isCurrent && isPlaying ? 'Pause' : 'Play'}
+                    aria-label={isCurrent && isPlaying ? rd.pause : rd.play}
                   >
                     {isCurrent && isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                   </button>
@@ -305,7 +309,7 @@ export function CompareVerseModal() {
                       'flex h-8 w-8 items-center justify-center rounded-full',
                       bookmarked ? 'text-[var(--accent)]' : 'text-ink-faint hover:bg-surface-3'
                     )}
-                    aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark'}
+                    aria-label={bookmarked ? rd.removeBookmark : rd.bookmark}
                   >
                     {bookmarked ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
                   </button>
@@ -323,16 +327,16 @@ export function CompareVerseModal() {
                     );
                   })
                 ) : (
-                  <p className="text-sm text-ink-faint">No translation selected.</p>
+                  <p className="text-sm text-ink-faint">{rd.noTranslation}</p>
                 )}
               </div>
 
               <div className="order-1 lg:order-2">
                 <div className="mb-3 flex justify-end gap-1 text-ink-faint">
-                  <button type="button" onClick={() => void handleCopy()} className="rounded-full p-2 hover:bg-surface-3" aria-label="Copy">
+                  <button type="button" onClick={() => void handleCopy()} className="rounded-full p-2 hover:bg-surface-3" aria-label={rd.copy}>
                     <Copy className="h-4 w-4" />
                   </button>
-                  <button type="button" onClick={() => void handleShare()} className="rounded-full p-2 hover:bg-surface-3" aria-label="Share">
+                  <button type="button" onClick={() => void handleShare()} className="rounded-full p-2 hover:bg-surface-3" aria-label={rd.share}>
                     <Share2 className="h-4 w-4" />
                   </button>
                   <span className="rounded-full p-2 opacity-40" aria-hidden>
@@ -350,7 +354,7 @@ export function CompareVerseModal() {
                   {verse.textUthmani}
                   <span className="mx-1 inline-flex font-arabic text-lg text-ink-faint">﴿{ayahNumber}﴾</span>
                 </p>
-                {copied && <p className="mt-2 text-right text-xs text-brand">Copied</p>}
+                {copied && <p className="mt-2 text-right text-xs text-brand">{rd.copied}</p>}
               </div>
             </div>
           )}
@@ -358,11 +362,11 @@ export function CompareVerseModal() {
 
         {/* Footer resources */}
         <div className="flex shrink-0 items-center gap-4 overflow-x-auto border-t border-line-subtle px-4 py-3 text-sm text-ink-faint sm:gap-5 sm:px-6">
-          <span className="inline-flex shrink-0 items-center gap-1.5"><BookOpen className="h-4 w-4" /> Tafsirs</span>
-          <span className="inline-flex shrink-0 items-center gap-1.5"><GraduationCap className="h-4 w-4" /> Lessons</span>
-          <span className="inline-flex shrink-0 items-center gap-1.5"><MessageCircle className="h-4 w-4" /> Reflections</span>
-          <span className="inline-flex shrink-0 items-center gap-1.5"><BookMarked className="h-4 w-4" /> Hadith</span>
-          <span className="inline-flex shrink-0 items-center gap-1.5"><Copy className="h-4 w-4" /> Related Content</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5"><BookOpen className="h-4 w-4" /> {rd.tafsirs}</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5"><GraduationCap className="h-4 w-4" /> {rd.lessons}</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5"><MessageCircle className="h-4 w-4" /> {rd.reflections}</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5"><BookMarked className="h-4 w-4" /> {rd.hadith}</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5"><Copy className="h-4 w-4" /> {rd.relatedContent}</span>
         </div>
       </DialogContent>
     </Dialog>

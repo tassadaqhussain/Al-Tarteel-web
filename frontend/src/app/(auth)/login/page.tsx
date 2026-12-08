@@ -1,6 +1,8 @@
 'use client';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { FormEvent, Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
@@ -12,6 +14,10 @@ import { registerHref, sanitizeReturnUrl } from '@/lib/auth-redirect';
 import { cn } from '@/lib/utils';
 
 function LoginForm() {
+  const ui = useUi();
+  const au = ui.auth;
+  const locale = useAppLocale();
+  const english = locale === 'en';
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnUrl = useMemo(
@@ -32,9 +38,9 @@ function LoginForm() {
 
   useEffect(() => {
     if (status !== 'loading' && isAuthenticated) {
-      router.replace(returnUrl);
+      router.replace(localizeHref(locale, returnUrl));
     }
-  }, [status, isAuthenticated, returnUrl, router]);
+  }, [status, isAuthenticated, returnUrl, router, locale]);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -44,18 +50,18 @@ function LoginForm() {
       await login(email.trim(), password);
       void remember;
       trackLogin('email');
-      router.replace(returnUrl);
+      router.replace(localizeHref(locale, returnUrl));
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 429)) {
         setError(
           err.status === 429
-            ? 'Too many attempts. Please wait a moment and try again.'
-            : 'Invalid email or password.',
+            ? au.tooMany
+            : au.invalidCredentials,
         );
       } else if (err instanceof Error) {
-        setError(err.message || 'Unable to sign in. Please try again.');
+        setError((english && err.message) || au.signInFailed);
       } else {
-        setError('Unable to sign in. Please try again.');
+        setError(au.signInFailed);
       }
     } finally {
       setSubmitting(false);
@@ -69,13 +75,13 @@ function LoginForm() {
           <SiteLogo size={36} priority alt="QuranPilot" />
           QuranPilot
         </Link>
-        <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">Welcome back</h1>
-        <p className="mt-2 text-sm text-ink-3">Sign in to sync bookmarks and reading progress.</p>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">{au.welcomeBack}</h1>
+        <p className="mt-2 text-sm text-ink-3">{au.signInIntro}</p>
       </div>
 
       {resetOk && (
         <p role="status" className="mb-4 rounded-xl bg-brand/10 px-3 py-2 text-center text-sm text-brand">
-          Password updated. You can sign in now.
+          {au.passwordUpdated}
         </p>
       )}
 
@@ -85,7 +91,7 @@ function LoginForm() {
         noValidate
       >
         <label className="block text-sm font-medium text-ink-2" htmlFor="email">
-          Email
+          {au.email}
         </label>
         <input
           id="email"
@@ -99,7 +105,7 @@ function LoginForm() {
         />
 
         <label className="mt-4 block text-sm font-medium text-ink-2" htmlFor="password">
-          Password
+          {au.password}
         </label>
         <div className="relative mt-1.5">
           <input
@@ -116,7 +122,7 @@ function LoginForm() {
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             className="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={showPassword ? au.hidePassword : au.showPassword}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
@@ -130,10 +136,10 @@ function LoginForm() {
               onChange={(e) => setRemember(e.target.checked)}
               className="rounded border-line-strong text-[var(--accent)] focus:ring-[var(--accent)]"
             />
-            Remember me
+            {au.rememberMe}
           </label>
           <Link href="/forgot-password" rel="nofollow" className="font-medium text-[var(--accent)] hover:underline">
-            Forgot password?
+            {au.forgotLink}
           </Link>
         </div>
 
@@ -152,18 +158,18 @@ function LoginForm() {
           )}
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          Sign in
+          {au.signIn}
         </button>
       </form>
 
       <p className="mt-6 text-center text-sm text-ink-3">
-        Don&apos;t have an account?{' '}
+        {au.noAccount}{' '}
         <button
           type="button"
-          onClick={() => router.push(registerHref(returnUrl))}
+          onClick={() => router.push(localizeHref(locale, registerHref(returnUrl)))}
           className="font-semibold text-[var(--accent)] hover:underline"
         >
-          Create account
+          {au.createAccount}
         </button>
       </p>
     </main>
@@ -171,8 +177,9 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
+  const loading = useUi().common.loading;
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-ink-muted">Loading…</div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-ink-muted">{loading}</div>}>
       <LoginForm />
     </Suspense>
   );

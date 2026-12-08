@@ -1,4 +1,6 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -41,6 +43,9 @@ export function HifzPracticeSession({
   surahNumber: number;
   ayahs: AyahItem[];
 }) {
+  const ui = useUi();
+  const hz = ui.hifz;
+  const ui_loading = ui.common.loading;
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const recordLocal = useHifzStore((s) => s.record);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -77,9 +82,9 @@ export function HifzPracticeSession({
     const extra = feedback.words.filter((word) => word.status === 'extra').length;
     const issueCount = changed + missed + extra;
     const parts = [
-      changed ? `${changed} changed` : '',
-      missed ? `${missed} missed` : '',
-      extra ? `${extra} extra or repeated` : '',
+      changed ? fmt(hz.changed, { n: changed }) : '',
+      missed ? fmt(hz.missed, { n: missed }) : '',
+      extra ? fmt(hz.extra, { n: extra }) : '',
     ].filter(Boolean);
     return {
       changed,
@@ -88,10 +93,10 @@ export function HifzPracticeSession({
       issueCount,
       message:
         issueCount === 1
-          ? `I found one place to review: ${parts[0]}.`
-          : `I found ${issueCount} places to review: ${parts.join(', ')}.`,
+          ? fmt(hz.reviewOne, { parts: parts[0] ?? '' })
+          : fmt(hz.reviewMany, { n: issueCount, parts: parts.join(', ') }),
     };
-  }, [feedback]);
+  }, [feedback, hz]);
 
   const nextPendingIndex = useMemo(() => {
     const next = ayahs.findIndex((a) => !learned.has(a.number));
@@ -204,7 +209,7 @@ export function HifzPracticeSession({
     setTranscript('');
     const rec = createArabicRecognizer();
     if (!rec) {
-      setError('Speech recognition is not supported in this browser. Try typing instead.');
+      setError(hz.speechUnsupported);
       setMode('type');
       return;
     }
@@ -234,11 +239,11 @@ export function HifzPracticeSession({
     rec.onerror = (ev) => {
       setListening(false);
       if (ev.error === 'not-allowed') {
-        setError('Microphone permission denied. Allow mic access or switch to Type.');
+        setError(hz.micDenied);
       } else if (ev.error === 'no-speech') {
-        setError('No speech heard — tap the mic and recite again.');
+        setError(hz.noSpeech);
       } else if (ev.error !== 'aborted') {
-        setError('Could not capture speech. Tap the mic to try again.');
+        setError(hz.captureFailed);
       }
     };
     rec.onend = () => {
@@ -258,7 +263,7 @@ export function HifzPracticeSession({
       setListening(true);
       setMode('speech');
     } catch {
-      setError('Could not start the microphone.');
+      setError(hz.micStartFailed);
     }
   }, []);
 
@@ -303,7 +308,7 @@ export function HifzPracticeSession({
 
   const submitTyped = () => {
     if (!transcript.trim()) {
-      setError('Type the current ayah first.');
+      setError(hz.typeFirst);
       return;
     }
     void evaluate(transcript, 'type');
@@ -330,9 +335,9 @@ export function HifzPracticeSession({
         verseOnly: true,
         playing: true,
       });
-      if (!started) setError('The reference recitation could not be loaded. Please try again.');
+      if (!started) setError(hz.audioFailed);
     } catch {
-      setError('The reference recitation could not be loaded. Please try again.');
+      setError(hz.audioFailed);
     } finally {
       setAudioBusy(false);
     }
@@ -350,8 +355,8 @@ export function HifzPracticeSession({
         <div>
           <p className="text-sm text-[var(--muted)]">
             {complete
-              ? 'Surah revealed — mashaAllah'
-              : `Learning ayah ${ayah?.number ?? '—'} · ${learnedCount}/${ayahs.length} revealed`}
+              ? hz.surahRevealed
+              : fmt(hz.learningStatus, { n: ayah?.number ?? '—', learned: learnedCount, total: ayahs.length })}
           </p>
           <div className="mt-2 h-2 w-52 overflow-hidden rounded-full bg-line">
             <div
@@ -372,13 +377,13 @@ export function HifzPracticeSession({
               mode === 'type' ? 'bg-[var(--accent)] text-brand-contrast' : 'text-[var(--muted)]',
             )}
           >
-            <Type className="h-4 w-4" /> Type
+            <Type className="h-4 w-4" /> {hz.modeType}
           </button>
           <button
             type="button"
             onClick={() => {
               if (!speechOk) {
-                setError('Speech is unavailable here. Use Chrome/Edge with mic access.');
+                setError(hz.speechUnavailable);
                 return;
               }
               setMode('speech');
@@ -389,14 +394,14 @@ export function HifzPracticeSession({
               mode === 'speech' ? 'bg-[var(--accent)] text-brand-contrast' : 'text-[var(--muted)]',
             )}
           >
-            <Mic className="h-4 w-4" /> Speak
+            <Mic className="h-4 w-4" /> {hz.modeSpeak}
           </button>
         </div>
       </div>
 
       <div className="rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
         <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-          Whole surah · speak to reveal each ayah
+          {hz.wholeSurah}
         </p>
         <div dir="rtl" lang="ar" className="space-y-3">
           {ayahs.map((a, i) => {
@@ -453,18 +458,16 @@ export function HifzPracticeSession({
           <div className="rounded-[4px] border border-[var(--accent)]/30 bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
             {mode === 'speech' ? (
               <>
-                Speak <span className="font-semibold text-[var(--fg)]">ayah {ayah.number}</span> —
-                words fill in as they are heard. Pause after the ayah for your correction.
+                <Emph text={fmt(hz.speakPrompt, { n: ayah.number })} />
                 {liveFill && liveFill.total > 0 && (
                   <span className="mt-1 block text-xs">
-                    Filled {liveFill.filledCount}/{liveFill.total} words
+                    {fmt(hz.filledWords, { filled: liveFill.filledCount, total: liveFill.total })}
                   </span>
                 )}
               </>
             ) : (
               <>
-                Type <span className="font-semibold text-[var(--fg)]">ayah {ayah.number}</span> from
-                memory, then press Check.
+                <Emph text={fmt(hz.typePrompt, { n: ayah.number })} />
               </>
             )}
           </div>
@@ -480,28 +483,28 @@ export function HifzPracticeSession({
                   listening ? 'animate-pulse bg-rose-500' : 'bg-[var(--accent)] hover:opacity-90',
                   busy && 'opacity-60',
                 )}
-                aria-label={listening ? 'Stop listening' : 'Start listening'}
+                aria-label={listening ? hz.stopListening : hz.startListening}
               >
                 {listening ? <MicOff className="h-7 w-7" /> : <Mic className="h-7 w-7" />}
               </button>
               <p className="text-sm text-[var(--muted)]">
                 {busy
-                  ? 'Unlocking ayah…'
+                  ? hz.unlocking
                   : listening
-                    ? 'Listening… ayah fills as you recite'
+                    ? hz.listening
                     : feedback
-                      ? 'Review the correction below, then try the ayah again'
-                      : 'Tap the microphone and recite the complete ayah'}
+                      ? hz.reviewCorrection
+                      : hz.tapMic}
               </p>
               {liveFill?.mistakeExpected && liveFill.mistakeHeard && !feedback && (
                 <div className="flex w-full flex-wrap items-center gap-3 rounded-[4px] border border-amber-300 bg-warning-surface px-4 py-3 text-amber-950">
                   <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <span className="text-sm font-semibold">Check this word</span>
-                  <span className="text-xs text-warning">Expected</span>
+                  <span className="text-sm font-semibold">{hz.checkWord}</span>
+                  <span className="text-xs text-warning">{hz.expected}</span>
                   <span dir="rtl" lang="ar" className="font-arabic text-xl">
                     {liveFill.mistakeExpected}
                   </span>
-                  <span className="text-xs text-warning">Heard</span>
+                  <span className="text-xs text-warning">{hz.heard}</span>
                   <span dir="rtl" lang="ar" className="font-arabic text-lg">
                     {liveFill.mistakeHeard}
                   </span>
@@ -555,10 +558,10 @@ export function HifzPracticeSession({
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-[var(--fg)]">
                 {feedback.isCorrect
-                  ? `Ayah ${ayah?.number} is correct`
-                  : `Let’s correct ayah ${ayah?.number}`}
+                  ? fmt(hz.ayahCorrect, { n: ayah?.number ?? '' })
+                  : fmt(hz.letsCorrect, { n: ayah?.number ?? '' })}
                 <span className="ml-2 text-sm font-medium text-[var(--muted)]">
-                  {feedback.accuracy}% match
+                  {fmt(hz.match, { n: feedback.accuracy })}
                 </span>
               </p>
               {!feedback.isCorrect && feedbackStats && (
@@ -570,10 +573,10 @@ export function HifzPracticeSession({
             <div className="mt-5 space-y-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-                  Word-by-word correction
+                  {hz.wordByWord}
                 </p>
                 <p className="mt-1 text-xs text-[var(--muted)]">
-                  Red is changed, amber is missed, and grey is extra or repeated.
+                  {hz.legend}
                 </p>
               </div>
               <div dir="rtl" className="flex flex-wrap items-start gap-2">
@@ -607,10 +610,10 @@ export function HifzPracticeSession({
                       </span>
                       <span dir="ltr" className="mt-1 text-[11px] font-semibold uppercase tracking-wide">
                         {isChanged
-                          ? `Heard: ${word.heard}`
+                          ? fmt(hz.heardWord, { word: word.heard ?? '' })
                           : isMissed
-                            ? 'Missed word'
-                            : 'Extra / repeated'}
+                            ? hz.missedWord
+                            : hz.extraWord}
                       </span>
                     </span>
                   );
@@ -618,7 +621,7 @@ export function HifzPracticeSession({
               </div>
               <div className="rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-                  Correct ayah
+                  {hz.correctAyah}
                 </p>
                 <p dir="rtl" lang="ar" className="mt-2 font-arabic text-xl leading-[2] text-[var(--fg)] sm:text-2xl">
                   {feedback.expected}
@@ -632,7 +635,7 @@ export function HifzPracticeSession({
                   className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/5 disabled:opacity-50"
                 >
                   <Volume2 className="h-4 w-4" />
-                  {audioBusy ? 'Loading…' : 'Listen to ayah'}
+                  {audioBusy ? ui_loading : hz.listenAyah}
                 </button>
                 <button
                   type="button"
@@ -640,7 +643,7 @@ export function HifzPracticeSession({
                   className="inline-flex items-center gap-2 rounded-[4px] bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-brand-contrast hover:opacity-90"
                 >
                   <RotateCcw className="h-4 w-4" />
-                  Try again
+                  {hz.tryAgain}
                 </button>
               </div>
             </div>
@@ -658,7 +661,7 @@ export function HifzPracticeSession({
               className="inline-flex items-center gap-2 rounded-[4px] bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast hover:opacity-90 disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
-              {busy ? 'Checking…' : 'Check'}
+              {busy ? hz.checking : hz.check}
             </button>
           )}
         </div>
@@ -666,9 +669,27 @@ export function HifzPracticeSession({
 
       {complete && (
         <div className="rounded-[4px] border border-brand/25 bg-brand/10 px-5 py-4 text-sm text-brand">
-          Full surah unlocked. Tap any ayah to re-practice; daily accuracy is still recorded.
+          {hz.complete}
         </div>
       )}
     </div>
+  );
+}
+
+/** Renders "[bracketed]" segments of a translated sentence in bold. */
+function Emph({ text }: { text: string }) {
+  const parts = text.split(/\[([^\]]+)\]/);
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <span key={i} className="font-semibold text-[var(--fg)]">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
   );
 }

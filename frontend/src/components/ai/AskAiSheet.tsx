@@ -1,4 +1,6 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi, useAppLocale } from '@/components/i18n/LocaleProvider';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { AiMarkdown } from '@/components/ai/AiMarkdown';
@@ -57,13 +59,6 @@ function loadChat(): { messages: ChatTurn[]; input: string } | null {
   }
 }
 
-const SUGGESTIONS = [
-  'What is the meaning of Surah Al-Fatihah?',
-  'Explain Ayat al-Kursi (2:255) briefly.',
-  'How should I start learning to read the Quran?',
-  'What does Islam say about patience?',
-];
-
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -83,6 +78,8 @@ function useIsMobileSheet(maxWidthPx = 639) {
 
 export function AskAiSheet({ open, onOpenChange }: Props) {
   const { t } = useT();
+  const ai = useUi().askAi;
+  const appLocale = useAppLocale();
   const locale = useSettingsStore((s) => s.uiLocale);
   const isMobile = useIsMobileSheet();
   const [input, setInput] = useState('');
@@ -155,7 +152,7 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
 
   const startListening = () => {
     if (limitReached) {
-      setError(`Free Ask AI limit reached (${promptLimit} prompts).`);
+      setError(fmt(ai.limitReached, { n: promptLimit }));
       return;
     }
     const w = window as unknown as {
@@ -164,7 +161,7 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
     };
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Ctor) {
-      setError('Voice input is not supported in this browser.');
+      setError(ai.voiceUnsupported);
       return;
     }
     setError(null);
@@ -192,9 +189,9 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
     recognition.onerror = (event) => {
       setListening(false);
       if (event.error === 'not-allowed') {
-        setError('Microphone permission denied.');
+        setError(ai.micDenied);
       } else if (event.error !== 'aborted') {
-        setError('Voice recognition failed. Try again.');
+        setError(ai.voiceFailed);
       }
     };
     recognition.onend = () => setListening(false);
@@ -207,7 +204,7 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
     const q = question.trim();
     if (!q || loading) return;
     if (limitReached) {
-      setError(`Free Ask AI limit reached (${promptLimit} prompts).`);
+      setError(fmt(ai.limitReached, { n: promptLimit }));
       return;
     }
     setError(null);
@@ -225,7 +222,7 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
       if (typeof res.promptLimit === 'number') setPromptLimit(res.promptLimit);
       if (res.promptsRemaining !== undefined) setPromptsRemaining(res.promptsRemaining);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not reach AI.');
+      setError((appLocale === 'en' && err instanceof Error && err.message) || ai.unreachable);
       // Give the question back so the user can retry without retyping it.
       setInput((current) => current || q);
       setMessages((prev) => {
@@ -297,9 +294,9 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
               {t('askAi')}
             </SheetTitle>
             <p className="mt-1 text-xs text-ink-muted">
-              Questions about the Quran & Islam
+              {ai.subtitle}
               {promptLimit > 0 && promptsRemaining !== null
-                ? ` · ${promptsRemaining} of ${promptLimit} free prompts left`
+                ? fmt(ai.promptsLeft, { left: promptsRemaining, total: promptLimit })
                 : ''}
             </p>
           </div>
@@ -312,7 +309,7 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
                   setError(null);
                 }}
                 className="rounded-full p-2 text-ink-faint transition hover:bg-surface-3 hover:text-ink-2"
-                aria-label="Clear chat"
+                aria-label={ai.clearChat}
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -321,7 +318,7 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
               type="button"
               onClick={() => onOpenChange(false)}
               className="rounded-full p-2 text-ink-muted transition hover:bg-surface-3 hover:text-ink"
-              aria-label="Close"
+              aria-label={ai.close}
             >
               <X className="h-5 w-5" />
             </button>
@@ -336,12 +333,12 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
             <div className="space-y-3">
               <p className="text-sm text-ink-3">
                 {limitReached
-                  ? `Free Ask AI limit reached (${promptLimit} prompts).`
-                  : 'Ask in writing or tap the mic. Try one of these:'}
+                  ? fmt(ai.limitReached, { n: promptLimit })
+                  : ai.intro}
               </p>
               {!limitReached && (
                 <div className="flex flex-col gap-2">
-                  {SUGGESTIONS.map((s) => (
+                  {ai.suggestions.map((s) => (
                     <button
                       key={s}
                       type="button"
@@ -376,7 +373,7 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
 
           {loading && (
             <div className="mr-auto flex items-center gap-2 rounded-2xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink-muted">
-              <Loader2 className="h-4 w-4 animate-spin" /> Thinking…
+              <Loader2 className="h-4 w-4 animate-spin" /> {ai.thinking}
             </div>
           )}
         </div>
@@ -404,7 +401,7 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
                     : 'border-line text-ink-3 hover:border-[var(--accent)] hover:text-[var(--accent)]',
                   limitReached && 'opacity-50',
                 )}
-                aria-label={listening ? 'Stop listening' : 'Ask by voice'}
+                aria-label={listening ? ai.stopListening : ai.askByVoice}
               >
                 {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
               </button>
@@ -416,10 +413,10 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
               disabled={limitReached}
               placeholder={
                 limitReached
-                  ? 'Free prompt limit reached'
+                  ? ai.limitPlaceholder
                   : listening
-                    ? 'Listening…'
-                    : 'Ask anything about the Quran…'
+                    ? ai.listening
+                    : ai.placeholder
               }
               className="max-h-28 min-h-[2.75rem] flex-1 resize-none rounded-2xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15 disabled:bg-surface-2 disabled:text-ink-faint"
               onKeyDown={(e) => {
@@ -433,13 +430,13 @@ export function AskAiSheet({ open, onOpenChange }: Props) {
               type="submit"
               disabled={loading || limitReached || !input.trim()}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-50"
-              aria-label="Send"
+              aria-label={ai.send}
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </button>
           </div>
           <p className="mt-2 text-center text-[10px] text-ink-faint">
-            AI can make mistakes. Verify important matters with trusted scholars.
+            {ai.disclaimer}
           </p>
         </form>
       </SheetContent>

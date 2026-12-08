@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { BookOpen, Star } from 'lucide-react';
 import { quranApi } from '@/lib/api';
 import { getSurahArabicName, getSurahHref } from '@/lib/surah-meta';

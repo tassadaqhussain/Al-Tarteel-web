@@ -1,6 +1,8 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { FormEvent, useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, MessageSquareHeart, Star } from 'lucide-react';
 import { Header } from '@/components/Header';
@@ -18,6 +20,8 @@ const CATEGORIES: { id: FeedbackCategory; label: string; hint: string }[] = [
 ];
 
 export default function FeedbackPage() {
+  const fb = useUi().feedback;
+  const english = useAppLocale() === 'en';
   const user = useAuthStore((s) => s.user);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -39,7 +43,7 @@ export default function FeedbackPage() {
     setError(null);
     setDone(null);
     if (message.trim().length < 10) {
-      setError('Please write at least a short message (10+ characters).');
+      setError(fb.tooShort);
       return;
     }
     setSubmitting(true);
@@ -52,18 +56,18 @@ export default function FeedbackPage() {
         rating: rating ?? undefined,
         pageUrl: typeof window !== 'undefined' ? window.location.href : undefined,
       });
-      setDone(res.message);
+      setDone((english && res.message) || fb.thanks);
       trackFormSubmit('feedback', true);
       setMessage('');
       setRating(null);
     } catch (err) {
       trackFormSubmit('feedback', false);
       if (err instanceof ApiError && err.status === 429) {
-        setError('Too many submissions. Please wait a moment and try again.');
+        setError(fb.tooMany);
       } else if (err instanceof ApiError) {
-        setError(err.message || 'Could not send feedback.');
+        setError((english && err.message) || fb.sendFailed);
       } else {
-        setError('Could not send feedback. Is the API running?');
+        setError(fb.apiDown);
       }
     } finally {
       setSubmitting(false);
@@ -77,12 +81,11 @@ export default function FeedbackPage() {
         <div className="mb-11">
           <div className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)]">
             <MessageSquareHeart className="h-3.5 w-3.5" />
-            Feedback
+            {fb.badge}
           </div>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-[42px] sm:leading-[1.1]">Help us improve QuranPilot</h1>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-[42px] sm:leading-[1.1]">{fb.title}</h1>
           <p className="mt-4 max-w-[790px] text-base leading-relaxed text-[var(--muted)] sm:text-lg">
-            Share bugs, ideas, or anything about reading, hifz, audio, or translations. We read every
-            message.
+            {fb.intro}
           </p>
         </div>
 
@@ -93,7 +96,7 @@ export default function FeedbackPage() {
               <div>
                 <p className="font-semibold text-brand">{done}</p>
                 <p className="mt-2 text-sm text-brand/80">
-                  Your note is saved. You can send another anytime.
+                  {fb.saved}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button
@@ -101,13 +104,13 @@ export default function FeedbackPage() {
                     onClick={() => setDone(null)}
                     className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-brand-contrast"
                   >
-                    Send more feedback
+                    {fb.sendMore}
                   </button>
                   <Link
                     href="/"
                     className="rounded-full border border-[var(--border)] px-4 py-2 text-sm font-semibold"
                   >
-                    Back home
+                    {fb.backHome}
                   </Link>
                 </div>
               </div>
@@ -119,7 +122,7 @@ export default function FeedbackPage() {
             className="space-y-7 rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_18px_45px_-38px_rgba(0,0,0,0.8)] sm:p-9"
           >
             <div>
-              <p className="mb-3 text-sm font-semibold">Topic</p>
+              <p className="mb-3 text-sm font-semibold">{fb.topic}</p>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {CATEGORIES.map((c) => (
                   <button
@@ -133,15 +136,15 @@ export default function FeedbackPage() {
                         : 'border-[var(--border)] hover:border-[var(--accent)]/50',
                     )}
                   >
-                    <span className="block text-sm font-semibold">{c.label}</span>
-                    <span className="block text-xs text-[var(--muted)]">{c.hint}</span>
+                    <span className="block text-sm font-semibold">{fb.categories[c.id].label}</span>
+                    <span className="block text-xs text-[var(--muted)]">{fb.categories[c.id].hint}</span>
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <p className="mb-3 text-sm font-semibold">How is QuranPilot overall? (optional)</p>
+              <p className="mb-3 text-sm font-semibold">{fb.overall}</p>
               <div className="flex gap-2">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
@@ -149,7 +152,7 @@ export default function FeedbackPage() {
                     type="button"
                     onClick={() => setRating(rating === n ? null : n)}
                     className="rounded-lg p-1 transition hover:bg-surface-3"
-                    aria-label={`${n} stars`}
+                    aria-label={fmt(fb.stars, { n })}
                   >
                     <Star
                       className={cn(
@@ -167,7 +170,7 @@ export default function FeedbackPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-sm font-semibold" htmlFor="fb-name">
-                  Name <span className="font-normal text-[var(--muted)]">(optional)</span>
+                  {fb.name} <span className="font-normal text-[var(--muted)]">{fb.optional}</span>
                 </label>
                 <input
                   id="fb-name"
@@ -179,7 +182,7 @@ export default function FeedbackPage() {
               </div>
               <div>
                 <label className="block text-sm font-semibold" htmlFor="fb-email">
-                  Email <span className="font-normal text-[var(--muted)]">(optional)</span>
+                  {fb.email} <span className="font-normal text-[var(--muted)]">{fb.optional}</span>
                 </label>
                 <input
                   id="fb-email"
@@ -188,14 +191,14 @@ export default function FeedbackPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-transparent px-4 py-3.5 text-sm outline-none focus:border-[var(--accent)]"
                   autoComplete="email"
-                  placeholder="If you want a reply"
+                  placeholder={fb.emailPlaceholder}
                 />
               </div>
             </div>
 
             <div>
               <label className="block text-sm font-semibold" htmlFor="fb-message">
-                Your feedback
+                {fb.yourFeedback}
               </label>
               <textarea
                 id="fb-message"
@@ -204,7 +207,7 @@ export default function FeedbackPage() {
                 rows={7}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="What worked well? What should we fix or add?"
+                placeholder={fb.messagePlaceholder}
                 className="mt-2 w-full resize-y rounded-2xl border border-[var(--border)] bg-transparent px-4 py-3.5 text-sm leading-relaxed outline-none focus:border-[var(--accent)]"
               />
             </div>
@@ -224,7 +227,7 @@ export default function FeedbackPage() {
               )}
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Send feedback
+              {fb.send}
             </button>
           </form>
         )}

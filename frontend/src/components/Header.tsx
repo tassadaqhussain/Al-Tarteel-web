@@ -1,6 +1,7 @@
 'use client';
 
-import Link from 'next/link';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import Link from '@/components/i18n/LocaleLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
@@ -23,6 +24,7 @@ import { loginHref } from '@/lib/auth-redirect';
 import { useT } from '@/lib/i18n';
 import { CHROME_SHELL } from '@/components/layout/MainContainer';
 import { isQuranReaderPath } from '@/lib/reader-path';
+import { useUi } from '@/components/i18n/LocaleProvider';
 import { isPrefixedLocale, localePath } from '@/lib/i18n/content-locales';
 
 const AgeModeSelector = dynamic(
@@ -60,10 +62,11 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { t, locale } = useT();
-  const homeHref = isPrefixedLocale(locale) ? localePath(locale, '/') : '/';
+  const ui = useUi();
+  const homeHref = localizeHref(locale, '/');
   const searchHref = (query?: string) => {
     const path = query ? `/search?q=${encodeURIComponent(query)}` : '/search';
-    return isPrefixedLocale(locale) ? localePath(locale, path) : path;
+    return localizeHref(locale, path);
   };
   const [open, setOpen] = useState(false);
   const [navigateOpen, setNavigateOpen] = useState(false);
@@ -228,7 +231,7 @@ export function Header() {
               <span className="truncate">QuranPilot</span>
             </Link>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+            <nav aria-label={ui.chrome.primaryNav} className="hidden items-center gap-1 lg:flex">
               {[
                 { href: '/surahs', label: t('navSurahs') },
                 { href: '/juz', label: t('tabJuz') },
@@ -294,7 +297,7 @@ export function Header() {
                   setAgeOpen((v) => !v);
                 }}
                 className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-ink-2 transition hover:bg-surface-3 sm:h-10 sm:border sm:border-line sm:bg-surface sm:px-3"
-                aria-label="Display settings"
+                aria-label={ui.chrome.displaySettings}
                 aria-expanded={ageOpen}
                 aria-haspopup="dialog"
               >
@@ -305,7 +308,7 @@ export function Header() {
                 <div
                   ref={displayMenuRef}
                   role="dialog"
-                  aria-label="Display settings"
+                  aria-label={ui.chrome.displaySettings}
                   className="end-0 absolute z-50 mt-2 w-72 rounded-2xl border border-line bg-surface p-3.5 shadow-xl"
                   onClick={(e) => e.stopPropagation()}
                 >
@@ -323,7 +326,7 @@ export function Header() {
                   </div>
                   <div className="border-t border-line-subtle pt-3">
                     <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                      Arabic font size
+                      {ui.chrome.arabicFontSize}
                     </p>
                     <div className="grid grid-cols-4 gap-1.5">
                       {(['sm', 'md', 'lg', 'xl'] as const).map((sz) => (
@@ -422,7 +425,7 @@ export function Header() {
                         className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
                         onClick={() => setAccountOpen(false)}
                       >
-                        Admin
+                        {ui.chrome.admin}
                       </Link>
                     )}
                     <button

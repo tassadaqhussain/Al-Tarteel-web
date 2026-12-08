@@ -1,7 +1,8 @@
-import Link from 'next/link';
+import { surahUi } from '@/lib/i18n/ui/surah-ui';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ContentLocale } from '@/lib/i18n/content-locales';
-import { paginationStrings } from '@/lib/i18n/surah-ui-strings';
 import { surahPageHref, surahVerseRange } from '@/lib/surah-pagination';
 
 type Props = {
@@ -14,13 +15,14 @@ type Props = {
 };
 
 /** Crawlable HTML pagination for long surah verse slices. */
-export function SurahPaginationNav({ path, page, totalPages, ayahCount, surahName, locale = 'en' }: Props) {
+export async function SurahPaginationNav({ path, page, totalPages, ayahCount, surahName, locale = 'en' }: Props) {
   if (totalPages <= 1) return null;
 
   const { start, end } = surahVerseRange(page, ayahCount);
   const prev = page > 1 ? page - 1 : null;
   const next = page < totalPages ? page + 1 : null;
-  const labels = paginationStrings(locale);
+  const { ui } = await getUi();
+  const labels = surahUi(locale, ui).pagination();
 
   return (
     <nav

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ChevronRight } from 'lucide-react';
 import { quranApi } from '@/lib/api';
 import { getDayOfYear, getDayReading, getSurahPath } from '@/lib/surah-meta';

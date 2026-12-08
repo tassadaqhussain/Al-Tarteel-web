@@ -1,7 +1,10 @@
 'use client';
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { BookOpen, ChevronDown, ChevronUp, Layers3, Search, SortAsc, X } from 'lucide-react';
 import type { Surah } from '@/lib/api';
 import {
@@ -45,6 +48,7 @@ export function SurahGrid({
   sectionSubtitle?: string;
 }) {
   const { t } = useT();
+  const ui = useUi();
   const [tab, setTab] = useState<Tab>('surah');
   const [searchQuery, setSearchQuery] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -57,7 +61,7 @@ export function SurahGrid({
     const normQuery = normalizeSearchToken(rawQuery);
     if (rawQuery) {
       list = list.filter((s) => {
-        const meaning = (getSurahMeaning(s.number) || '').toLowerCase();
+        const meaning = `${getSurahMeaning(s.number) || ''} ${surahMeaning(ui, s.number)}`.toLowerCase();
         const normName = normalizeSearchToken(s.nameSimple);
         return (
           s.number.toString() === rawQuery ||
@@ -144,7 +148,7 @@ export function SurahGrid({
                       <button
                         type="button"
                         onClick={() => setSearchQuery('')}
-                        aria-label="Clear filter"
+                        aria-label={ui.surahGrid.clearFilter}
                         className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-ink-faint hover:bg-surface-3 hover:text-ink"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -209,24 +213,24 @@ export function SurahGrid({
         ) : filteredSurahs.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-surface p-10 text-center">
             <p className="text-sm font-semibold text-ink">
-              No surahs matched &ldquo;{searchQuery}&rdquo;
+              {fmt(ui.surahGrid.noMatch, { q: searchQuery })}
             </p>
             <p className="mt-1 text-xs text-ink-muted">
-              Try searching by chapter number (1–114), name (e.g. Ya-Sin, Al-Kahf), or English meaning.
+              {ui.surahGrid.noMatchHint}
             </p>
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-brand-contrast shadow-sm transition hover:opacity-90"
             >
-              Reset filter
+              {ui.surahGrid.resetFilter}
             </button>
           </div>
         ) : (
           <>
             <div data-surah-grid className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredSurahs.map((surah, idx) => {
-                const meaning = getSurahMeaning(surah.number);
+                const meaning = surahMeaning(ui, surah.number);
                 const isHiddenByCollapse = isCollapsedView && idx >= initialLimit;
 
                 return (
@@ -271,12 +275,12 @@ export function SurahGrid({
                 >
                   {expanded ? (
                     <>
-                      <span>Show fewer Surahs</span>
+                      <span>{ui.surahGrid.showFewer}</span>
                       <ChevronUp className="h-4 w-4" aria-hidden />
                     </>
                   ) : (
                     <>
-                      <span>Show all 114 Surahs ({hiddenCount} more)</span>
+                      <span>{fmt(ui.surahGrid.showAll, { n: hiddenCount })}</span>
                       <ChevronDown className="h-4 w-4" aria-hidden />
                     </>
                   )}
@@ -285,7 +289,7 @@ export function SurahGrid({
                   href="/surahs"
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-brand hover:underline"
                 >
-                  Open full Surah directory →
+                  {ui.surahGrid.openDirectory}
                 </Link>
               </div>
             )}

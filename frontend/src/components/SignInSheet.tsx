@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { FormEvent, useEffect, useState } from 'react';
 import { Bell, CheckCircle2, Lock, X } from 'lucide-react';
@@ -21,6 +22,7 @@ interface SignInSheetProps {
 export function SignInSheet({ open, onOpenChange }: SignInSheetProps) {
   const { t } = useT();
   const [email, setEmail] = useState('');
+  const ex = useUi().experience;
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -44,7 +46,7 @@ export function SignInSheet({ open, onOpenChange }: SignInSheetProps) {
     e.preventDefault();
     const value = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setError('Enter a valid email address.');
+      setError(ex.invalidEmail);
       return;
     }
     try {

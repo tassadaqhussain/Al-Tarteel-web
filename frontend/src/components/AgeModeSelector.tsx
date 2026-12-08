@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useSettingsStore, type ExperienceMode } from '@/stores/settingsStore';
 import { Monitor, Compass, Eye, Check } from 'lucide-react';
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function AgeModeSelector({ className, variant = 'grid', onSelect }: Props) {
+  const ex = useUi().experience;
   const experienceMode = useSettingsStore((state) => state.experienceMode);
   const setExperienceMode = useSettingsStore((state) => state.setExperienceMode);
 
@@ -24,24 +26,24 @@ export function AgeModeSelector({ className, variant = 'grid', onSelect }: Props
   }[] = [
     {
       value: 'default',
-      label: 'Standard',
-      description: 'Balanced typography, focused spacing, and a calm reading experience.',
+      label: ex.standard,
+      description: ex.standardHint,
       icon: Monitor,
       color: 'text-brand',
       bgColor: 'bg-brand/10',
     },
     {
       value: 'kids',
-      label: 'Kids Explorer',
-      description: 'Friendly type, lively accents, clear labels, and comfortable touch targets.',
+      label: ex.kids,
+      description: ex.kidsHint,
       icon: Compass,
       color: 'text-warning',
       bgColor: 'bg-warning-surface',
     },
     {
       value: 'elderly',
-      label: 'Easy Read',
-      description: 'Larger text, generous controls, and a warm high-contrast reading view.',
+      label: ex.easy,
+      description: ex.easyHint,
       icon: Eye,
       color: 'text-brand',
       bgColor: 'bg-brand/10',

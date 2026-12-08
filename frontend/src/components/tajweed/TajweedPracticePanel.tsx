@@ -1,7 +1,9 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import {
   AlertCircle,
   BookOpen,
@@ -73,6 +75,7 @@ function RuleHintCard({ id }: { id: TajweedRuleId }) {
 }
 
 function WordChip({ word }: { word: TajweedWordFeedback }) {
+  const tp = useUi().tajweedPractice;
   const [hintOpen, setHintOpen] = useState(false);
   const statusClass =
     word.status === 'match'
@@ -106,10 +109,10 @@ function WordChip({ word }: { word: TajweedWordFeedback }) {
         )}
       </button>
       {word.status !== 'match' && word.heard && (
-        <span className="text-[10px] text-ink-3">heard: {word.heard}</span>
+        <span className="text-[10px] text-ink-3">{fmt(tp.heard, { text: word.heard })}</span>
       )}
       {word.status === 'missing' && (
-        <span className="text-[10px] text-amber-700 dark:text-amber-400">missed</span>
+        <span className="text-[10px] text-amber-700 dark:text-amber-400">{tp.missed}</span>
       )}
       {hintOpen && word.flaggedRules.length > 0 && (
         <div className="z-10 mt-1 w-56 rounded-xl border border-line bg-surface p-3 text-left shadow-lg">
@@ -136,6 +139,8 @@ export function TajweedPracticePanel({
   relatedRuleIds,
   onPracticed,
 }: Props) {
+  const ui = useUi();
+  const tp = ui.tajweedPractice;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -194,7 +199,7 @@ export function TajweedPracticePanel({
     suppressRef.current = false;
 
     const rec = createArabicRecognizer();
-    if (!rec) { setError('Speech recognition is not available in this browser.'); return; }
+    if (!rec) { setError(tp.noSpeech); return; }
     recognitionRef.current = rec;
 
     rec.onresult = (ev) => {
@@ -206,7 +211,7 @@ export function TajweedPracticePanel({
     };
     rec.onerror = (ev) => {
       if (ev.error !== 'aborted' && ev.error !== 'no-speech') {
-        setError('Microphone error: ' + (ev.error ?? 'unknown'));
+        setError(fmt(tp.micError, { error: ev.error ?? 'unknown' }));
       }
       setListening(false);
     };
@@ -286,14 +291,14 @@ export function TajweedPracticePanel({
       <div className="rounded-2xl border border-line bg-surface p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-            Surah {example.surah}, Ayah {example.ayah}
+            {fmt(ui.tajweedLesson.surahAyah, { surah: example.surah, ayah: example.ayah })}
           </span>
           <div className="flex gap-1">
             <button
               type="button"
               onClick={() => void playAudio()}
               disabled={audioBusy}
-              title="Listen to this ayah"
+              title={tp.listenAyah}
               className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink-3 hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40"
             >
               {audioBusy ? (
@@ -305,7 +310,7 @@ export function TajweedPracticePanel({
             <Link
               href={`${getSurahPath(example.surah)}#${example.ayah}`}
               className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink-3 hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              title="Open in reader"
+              title={tp.openInReader}
             >
               <BookOpen className="h-4 w-4" />
             </Link>
@@ -372,19 +377,19 @@ export function TajweedPracticePanel({
             )}
             <div>
               <p className={cn('font-semibold', result.isCorrect ? 'text-emerald-900 dark:text-emerald-100' : 'text-red-900 dark:text-red-100')}>
-                {result.isCorrect ? 'Correct recitation!' : 'Let\'s review this ayah'}
+                {result.isCorrect ? tp.correct : tp.review}
               </p>
-              <p className="text-sm text-ink-3">{result.accuracy}% accuracy</p>
+              <p className="text-sm text-ink-3">{fmt(tp.accuracy, { n: result.accuracy })}</p>
             </div>
           </div>
 
           {/* Word-by-word grid */}
           <div className="rounded-2xl border border-line bg-surface p-4">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-3">
-              Word-by-word feedback
+              {tp.wordFeedback}
               {!result.isCorrect && (
                 <span className="ml-2 font-normal normal-case text-ink-muted">
-                  — tap a highlighted word to see the tajweed rule
+                  {tp.tapHint}
                 </span>
               )}
             </p>
@@ -404,7 +409,7 @@ export function TajweedPracticePanel({
               <div className="space-y-2">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-3">
                   <Info className="h-3.5 w-3.5" aria-hidden />
-                  Tajweed rules to review
+                  {tp.rulesToReview}
                 </p>
                 {flagged.map((id) => (
                   <RuleHintCard key={id} id={id} />
@@ -421,7 +426,7 @@ export function TajweedPracticePanel({
               className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               <RefreshCw className="h-4 w-4" />
-              Try again
+              {tp.tryAgain}
             </button>
             {currentIndex < exampleRefs.length - 1 ? (
               <button
@@ -429,7 +434,7 @@ export function TajweedPracticePanel({
                 onClick={goNext}
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
               >
-                Next example →
+                {tp.nextExample}
               </button>
             ) : allDone ? null : (
               <button
@@ -437,7 +442,7 @@ export function TajweedPracticePanel({
                 onClick={retry}
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
               >
-                Practice again
+                {tp.practiceAgain}
               </button>
             )}
           </div>
@@ -456,7 +461,7 @@ export function TajweedPracticePanel({
                     ? 'animate-pulse border-red-500 bg-red-50 text-red-700 shadow-lg dark:bg-red-950/40'
                     : 'border-[var(--accent)] bg-[var(--accent)]/5 text-[var(--accent)] hover:bg-[var(--accent)]/10',
                 )}
-                aria-label={listening ? 'Stop recording' : 'Start recording'}
+                aria-label={listening ? tp.stopRecording : tp.startRecording}
               >
                 {listening ? (
                   <MicOff className="h-8 w-8" />
@@ -466,8 +471,8 @@ export function TajweedPracticePanel({
               </button>
               <p className="text-sm text-ink-3">
                 {listening
-                  ? 'Listening… recite the ayah above'
-                  : 'Tap the mic and recite this ayah'}
+                  ? tp.listening
+                  : tp.tapMic}
               </p>
               {listening && transcript && (
                 <p
@@ -482,7 +487,7 @@ export function TajweedPracticePanel({
           ) : (
             <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-ink-3">
               <MicOff className="h-4 w-4 shrink-0" />
-              Speech recognition is not supported in this browser. Try Chrome or Edge.
+              {tp.unsupported}
             </div>
           )}
         </div>
@@ -491,9 +496,9 @@ export function TajweedPracticePanel({
       {/* All done */}
       {allDone && exampleRefs.length > 0 && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 px-5 py-4 text-sm text-emerald-900 dark:border-emerald-800/40 dark:bg-emerald-950/20 dark:text-emerald-100">
-          <p className="font-semibold">All examples practiced! ✓</p>
+          <p className="font-semibold">{tp.allDone}</p>
           <p className="mt-1 text-emerald-700 dark:text-emerald-300">
-            Keep listening for these rules in your daily recitation.
+            {tp.keepListening}
           </p>
         </div>
       )}

@@ -1,6 +1,8 @@
 'use client';
+import { localizeHref } from '@/lib/i18n/localize-href';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, Loader2, ShieldCheck } from 'lucide-react';
@@ -10,7 +12,6 @@ import {
   countryFromCurrency,
   formatDonateAmount,
   loadDonateDraft,
-  modeLabel,
   type DonateDraft,
   type DonorInfo,
 } from '@/lib/donate-draft';
@@ -30,11 +31,46 @@ const COUNTRIES = [
   'Other',
 ];
 
+const COUNTRY_CODES: Record<string, string> = {
+  Pakistan: 'PK',
+  'United States': 'US',
+  'United Kingdom': 'GB',
+  Germany: 'DE',
+  France: 'FR',
+  Canada: 'CA',
+  Australia: 'AU',
+  'United Arab Emirates': 'AE',
+  'Saudi Arabia': 'SA',
+};
+
 const fieldClass =
   'w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-faint focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15';
 
 export function DonateCheckoutForm() {
   const router = useRouter();
+  const ui = useUi();
+  const dn = ui.donate;
+  const loadingLabel = ui.common.loading;
+  const locale = useAppLocale();
+  const english = locale === 'en';
+  const countryName = (name: string) => {
+    if (name === 'Other') return dn.otherCountry;
+    const code = COUNTRY_CODES[name];
+    if (english || !code) return name;
+    try {
+      return new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? name;
+    } catch {
+      return name;
+    }
+  };
+  const modeText = (mode: DonateDraft['mode'], interval?: DonateDraft['interval']) =>
+    mode === 'once'
+      ? dn.oneTimeLabel
+      : interval === 'week'
+        ? dn.weekly
+        : interval === 'year'
+          ? dn.yearly
+          : dn.monthly;
   const [draft, setDraft] = useState<DonateDraft | null>(null);
   const [demoMode, setDemoMode] = useState(false);
   const [publishableKey, setPublishableKey] = useState<string | null>(null);
@@ -59,12 +95,12 @@ export function DonateCheckoutForm() {
   useEffect(() => {
     const loaded = loadDonateDraft();
     if (!loaded) {
-      router.replace('/donate');
+      router.replace(localizeHref(locale, '/donate'));
       return;
     }
     setDraft(loaded);
     setInfo((prev) => ({ ...prev, country: countryFromCurrency(loaded.currency) }));
-  }, [router]);
+  }, [router, locale]);
 
   useEffect(() => {
     donationsApi
@@ -86,7 +122,7 @@ export function DonateCheckoutForm() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('canceled') === '1') {
       setStep(2);
-      setError('Checkout canceled — you can try payment again.');
+      setError(dn.checkoutCanceled);
       params.delete('canceled');
       const qs = params.toString();
       window.history.replaceState({}, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
@@ -95,8 +131,9 @@ export function DonateCheckoutForm() {
 
   const summary = useMemo(() => {
     if (!draft) return '';
-    return `${formatDonateAmount(draft.amount, draft.currency)} / ${modeLabel(draft.mode, draft.interval)}`;
-  }, [draft]);
+    return `${formatDonateAmount(draft.amount, draft.currency)} / ${modeText(draft.mode, draft.interval)}`;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, dn]);
 
   const setPaymentError = useCallback((message: string) => {
     setError(message || null);
@@ -106,11 +143,11 @@ export function DonateCheckoutForm() {
     e.preventDefault();
     setError(null);
     if (!info.firstName.trim() || !info.lastName.trim() || !info.email.trim()) {
-      setError('Please enter your first name, last name, and email.');
+      setError(dn.missingInfo);
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(info.email.trim())) {
-      setError('Enter a valid email address.');
+      setError(dn.invalidEmail);
       return;
     }
     if (draft) {
@@ -143,9 +180,9 @@ export function DonateCheckoutForm() {
         state: info.state.trim() || undefined,
         zip: info.zip.trim() || undefined,
       });
-      router.push(`/donate/success?payment_intent=${intent.paymentIntentId}&demo=1`);
+      router.push(localizeHref(locale, `/donate/success?payment_intent=${intent.paymentIntentId}&demo=1`));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not complete demo payment.');
+      setError((english && err instanceof Error && err.message) || dn.demoFailed);
       setLoading(false);
     }
   };
@@ -153,7 +190,7 @@ export function DonateCheckoutForm() {
   if (!draft || !configLoaded) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center text-sm text-ink-muted">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading…
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {loadingLabel}
       </div>
     );
   }
@@ -166,7 +203,7 @@ export function DonateCheckoutForm() {
             href="/donate"
             className="inline-flex items-center gap-1 text-sm font-medium text-ink-3 hover:text-ink"
           >
-            <ChevronLeft className="h-4 w-4" /> Back
+            <ChevronLeft className="h-4 w-4" /> {dn.back}
           </Link>
           <p className="pointer-events-none absolute inset-x-0 text-center text-sm font-extrabold tracking-[0.14em] text-ink">
             QURANPILOT
@@ -178,11 +215,11 @@ export function DonateCheckoutForm() {
         <div className="overflow-hidden rounded-2xl bg-surface shadow-[0_12px_40px_rgba(15,23,42,0.08)]">
           <div className="flex items-start justify-between gap-4 border-b border-line-subtle px-5 py-4 sm:px-7">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Checkout</p>
-              <h1 className="mt-1 text-lg font-bold text-ink">Complete your donation</h1>
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{dn.checkout}</p>
+              <h1 className="mt-1 text-lg font-bold text-ink">{dn.completeTitle}</h1>
               {demoMode && (
                 <p className="mt-2 inline-flex rounded-full bg-warning-surface px-2.5 py-0.5 text-[11px] font-semibold text-warning">
-                  Demo payment — add Stripe keys for live checkout
+                  {dn.demoPayment}
                 </p>
               )}
             </div>
@@ -191,8 +228,8 @@ export function DonateCheckoutForm() {
 
           <div className="flex items-center gap-2 border-b border-line-subtle px-5 py-4 sm:px-7">
             {[
-              { n: 1, label: 'Your info' },
-              { n: 2, label: 'Payment' },
+              { n: 1, label: dn.yourInfo },
+              { n: 2, label: dn.payment },
             ].map((s, i) => {
               const active = step === s.n;
               const done = step > s.n;
@@ -222,14 +259,14 @@ export function DonateCheckoutForm() {
 
           {step === 1 ? (
             <form onSubmit={onSubmitInfo} className="px-5 py-6 sm:px-7">
-              <h2 className="text-base font-bold text-ink">Your info</h2>
+              <h2 className="text-base font-bold text-ink">{dn.yourInfo}</h2>
               <p className="mt-1 text-sm text-ink-muted">
-                Next you&apos;ll pay securely with Stripe (cards, Apple Pay, Google Pay).
+                {dn.nextStripe}
               </p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="block text-sm">
-                  <span className="mb-1.5 block font-medium text-ink-2">First Name</span>
+                  <span className="mb-1.5 block font-medium text-ink-2">{dn.firstName}</span>
                   <input
                     required
                     value={info.firstName}
@@ -239,7 +276,7 @@ export function DonateCheckoutForm() {
                   />
                 </label>
                 <label className="block text-sm">
-                  <span className="mb-1.5 block font-medium text-ink-2">Last Name</span>
+                  <span className="mb-1.5 block font-medium text-ink-2">{dn.lastName}</span>
                   <input
                     required
                     value={info.lastName}
@@ -251,7 +288,7 @@ export function DonateCheckoutForm() {
               </div>
 
               <label className="mt-3 block text-sm">
-                <span className="mb-1.5 block font-medium text-ink-2">Email</span>
+                <span className="mb-1.5 block font-medium text-ink-2">{dn.email}</span>
                 <input
                   required
                   type="email"
@@ -263,11 +300,11 @@ export function DonateCheckoutForm() {
               </label>
 
               <label className="mt-3 block text-sm">
-                <span className="mb-1.5 block font-medium text-ink-2">Address</span>
+                <span className="mb-1.5 block font-medium text-ink-2">{dn.address}</span>
                 <input
                   value={info.address}
                   onChange={(e) => setInfo((p) => ({ ...p, address: e.target.value }))}
-                  placeholder="Enter a location"
+                  placeholder={dn.addressPlaceholder}
                   className={fieldClass}
                   autoComplete="street-address"
                 />
@@ -275,7 +312,7 @@ export function DonateCheckoutForm() {
 
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <label className="block text-sm">
-                  <span className="mb-1.5 block font-medium text-ink-2">Zip code</span>
+                  <span className="mb-1.5 block font-medium text-ink-2">{dn.zip}</span>
                   <input
                     value={info.zip}
                     onChange={(e) => setInfo((p) => ({ ...p, zip: e.target.value }))}
@@ -284,7 +321,7 @@ export function DonateCheckoutForm() {
                   />
                 </label>
                 <label className="block text-sm sm:col-span-2">
-                  <span className="mb-1.5 block font-medium text-ink-2">City</span>
+                  <span className="mb-1.5 block font-medium text-ink-2">{dn.city}</span>
                   <input
                     value={info.city}
                     onChange={(e) => setInfo((p) => ({ ...p, city: e.target.value }))}
@@ -296,7 +333,7 @@ export function DonateCheckoutForm() {
 
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <label className="block text-sm">
-                  <span className="mb-1.5 block font-medium text-ink-2">State</span>
+                  <span className="mb-1.5 block font-medium text-ink-2">{dn.state}</span>
                   <input
                     value={info.state}
                     onChange={(e) => setInfo((p) => ({ ...p, state: e.target.value }))}
@@ -305,7 +342,7 @@ export function DonateCheckoutForm() {
                   />
                 </label>
                 <label className="block text-sm">
-                  <span className="mb-1.5 block font-medium text-ink-2">Country</span>
+                  <span className="mb-1.5 block font-medium text-ink-2">{dn.country}</span>
                   <select
                     value={info.country}
                     onChange={(e) => setInfo((p) => ({ ...p, country: e.target.value }))}
@@ -313,7 +350,7 @@ export function DonateCheckoutForm() {
                   >
                     {COUNTRIES.map((c) => (
                       <option key={c} value={c}>
-                        {c}
+                        {countryName(c)}
                       </option>
                     ))}
                   </select>
@@ -327,7 +364,7 @@ export function DonateCheckoutForm() {
                   onChange={(e) => setInfo((p) => ({ ...p, hideName: e.target.checked }))}
                   className="h-4 w-4 rounded border-line-strong text-[var(--accent)] focus:ring-[var(--accent)]"
                 />
-                Hide my name from the public
+                {dn.hideName}
               </label>
 
               <label className="mt-2.5 flex cursor-pointer items-center gap-2.5 text-sm text-ink-2">
@@ -337,14 +374,14 @@ export function DonateCheckoutForm() {
                   onChange={(e) => setInfo((p) => ({ ...p, asOrganization: e.target.checked }))}
                   className="h-4 w-4 rounded border-line-strong text-[var(--accent)] focus:ring-[var(--accent)]"
                 />
-                Donate as an organization
+                {dn.asOrganization}
               </label>
 
               {info.asOrganization && (
                 <input
                   value={info.organizationName}
                   onChange={(e) => setInfo((p) => ({ ...p, organizationName: e.target.value }))}
-                  placeholder="Organization name"
+                  placeholder={dn.organizationName}
                   className={cn(fieldClass, 'mt-2')}
                 />
               )}
@@ -359,32 +396,32 @@ export function DonateCheckoutForm() {
                 type="submit"
                 className="mt-6 w-full rounded-full bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90"
               >
-                Continue to payment
+                {dn.continueToPayment}
               </button>
 
               <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-brand">
-                <ShieldCheck className="h-3.5 w-3.5" /> Payments are processed securely by Stripe.
+                <ShieldCheck className="h-3.5 w-3.5" /> {dn.securedByStripe}
               </p>
             </form>
           ) : (
             <div className="px-5 py-6 sm:px-7">
-              <h2 className="text-base font-bold text-ink">Payment</h2>
+              <h2 className="text-base font-bold text-ink">{dn.payment}</h2>
               <p className="mt-2 text-sm text-ink-3">
-                Pay with card, Apple Pay, or Google Pay — powered by Stripe.
+                {dn.payWith}
               </p>
 
               <div className="mt-5 rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-2">
                 <p>
-                  <span className="font-semibold">Donor:</span> {info.firstName} {info.lastName}
+                  <span className="font-semibold">{dn.donor}</span> {info.firstName} {info.lastName}
                 </p>
                 <p className="mt-1">
-                  <span className="font-semibold">Email:</span> {info.email}
+                  <span className="font-semibold">{dn.email}:</span> {info.email}
                 </p>
                 <p className="mt-1">
-                  <span className="font-semibold">Country:</span> {info.country}
+                  <span className="font-semibold">{dn.country}:</span> {countryName(info.country)}
                 </p>
                 <p className="mt-1">
-                  <span className="font-semibold">Amount:</span> {summary}
+                  <span className="font-semibold">{dn.amount}</span> {summary}
                 </p>
               </div>
 
@@ -410,10 +447,10 @@ export function DonateCheckoutForm() {
                 >
                   {loading ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Completing…
+                      <Loader2 className="h-4 w-4 animate-spin" /> {dn.completing}
                     </>
                   ) : (
-                    'Complete demo payment'
+                    dn.completeDemo
                   )}
                 </button>
               )}
@@ -427,14 +464,14 @@ export function DonateCheckoutForm() {
                 disabled={loading}
                 className="mt-3 w-full rounded-full border border-line px-5 py-3 text-sm font-semibold text-ink-2 hover:border-line-strong"
               >
-                Back to your info
+                {dn.backToInfo}
               </button>
             </div>
           )}
         </div>
 
         <p className="mt-5 px-2 text-center text-xs leading-relaxed text-ink-muted">
-          QuranPilot uses Stripe as its payment gateway. Your card details never touch our servers.
+          {dn.gatewayNote}
         </p>
       </main>
     </div>

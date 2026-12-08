@@ -1,5 +1,7 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
+import { localizeHref } from '@/lib/i18n/localize-href';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Mic, Search, TrendingUp, X } from 'lucide-react';
@@ -31,6 +33,7 @@ interface Props {
 export function SearchDrawer({ open, onOpenChange }: Props) {
   const router = useRouter();
   const { locale } = useT();
+  const v = useUi().voice;
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const { startListening } = useVoiceSearch();
@@ -42,7 +45,7 @@ export function SearchDrawer({ open, onOpenChange }: Props) {
 
   const navigate = (href: string) => {
     onOpenChange(false);
-    router.push(href);
+    router.push(localizeHref(locale, href));
   };
 
   const submit = async (value = query) => {
@@ -81,7 +84,7 @@ export function SearchDrawer({ open, onOpenChange }: Props) {
 
     if (executed) return;
 
-    navigate(localePath(isPrefixedLocale(locale) ? locale : 'en', `/search?q=${encodeURIComponent(q)}`));
+    navigate(localizeHref(locale, `/search?q=${encodeURIComponent(q)}`));
   };
 
   const onSubmit = (event: FormEvent) => {
@@ -100,13 +103,13 @@ export function SearchDrawer({ open, onOpenChange }: Props) {
         side="right"
         className="w-full max-w-none overflow-y-auto border-l border-line bg-surface p-0 text-ink [&>button]:hidden sm:w-[460px] sm:max-w-[460px]"
       >
-        <SheetTitle className="sr-only">Search the Quran</SheetTitle>
+        <SheetTitle className="sr-only">{v.drawerTitle}</SheetTitle>
         <form onSubmit={onSubmit} className="flex h-[88px] items-center gap-4 border-b border-line px-6">
           <button
             type="submit"
             className="rounded-full p-2 text-brand transition hover:bg-brand/10"
-            aria-label="Run search"
-            title="Run search"
+            aria-label={v.runSearch}
+            title={v.runSearch}
           >
             <Search className="h-6 w-6" />
           </button>
@@ -115,26 +118,26 @@ export function SearchDrawer({ open, onOpenChange }: Props) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
-            aria-label="Search the Quran"
+            placeholder={v.searchPlaceholder}
+            aria-label={v.drawerTitle}
             className="min-w-0 flex-1 bg-transparent text-2xl text-ink outline-none placeholder:text-ink-muted"
           />
-          <button type="button" onClick={onMicClick} className="rounded-full p-2 text-ink hover:bg-surface-3" aria-label="Voice search">
+          <button type="button" onClick={onMicClick} className="rounded-full p-2 text-ink hover:bg-surface-3" aria-label={v.voiceSearch}>
             <Mic className="h-7 w-7" />
           </button>
-          <button type="button" onClick={() => onOpenChange(false)} className="rounded-full p-2 text-ink hover:bg-surface-3" aria-label="Close search">
+          <button type="button" onClick={() => onOpenChange(false)} className="rounded-full p-2 text-ink hover:bg-surface-3" aria-label={v.closeSearch}>
             <X className="h-7 w-7" />
           </button>
         </form>
 
         <div className="px-7 py-8">
-          <SuggestionSection title="Popular searches">
+          <SuggestionSection title={v.popular}>
             {POPULAR.map((item) => (
               <Suggestion key={item.label} label={item.label} icon={<TrendingUp className="h-5 w-5" />} onClick={() => navigate(item.href)} />
             ))}
           </SuggestionSection>
 
-          <SuggestionSection title="Try searching for" className="mt-7">
+          <SuggestionSection title={v.trySearching} className="mt-7">
             {EXAMPLES.map((label) => (
               <Suggestion key={label} label={label} icon={<BookOpen className="h-5 w-5" />} onClick={() => void submit(label)} />
             ))}

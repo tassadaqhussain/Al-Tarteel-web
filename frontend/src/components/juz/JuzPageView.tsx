@@ -1,4 +1,6 @@
-import Link from 'next/link';
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { quranApi, type AyahWithRelations } from '@/lib/api';
 import { Header } from '@/components/Header';
@@ -54,7 +56,26 @@ interface SurahGroup {
 export async function renderJuzPage({ params, searchParams, locale }: JuzPageProps) {
   const activeLocale = locale ?? DEFAULT_CONTENT_LOCALE;
   const isUr = activeLocale === 'ur';
-  const ui = juzUiStrings(activeLocale);
+  const { locale: requestLocale, ui: dict } = await getUi();
+  const jp = dict.juzPage;
+  // Interface-only locales (fr, tr, …) render the English page with their own labels.
+  const ui =
+    activeLocale === 'en' && requestLocale !== 'en'
+      ? {
+          home: dict.common.home,
+          juz: dict.common.juz,
+          juzWord: jp.juzWord,
+          of30: jp.of30,
+          prevJuz: jp.prevJuz,
+          nextJuz: jp.nextJuz,
+          continueTo: (n: number) => fmt(jp.continueTo, { n }),
+          surahsIn: (n: number) => fmt(jp.surahsIn, { n }),
+          previous: jp.previous,
+          next: jp.next,
+          pageLabel: (p: number) => fmt(jp.pageLabel, { n: p }),
+          otherLanguages: jp.otherLanguages,
+        }
+      : juzUiStrings(activeLocale);
   const cfg = localeConfig(activeLocale);
   const { number } = await params;
   const { page: pageStr, trans } = await searchParams;
@@ -180,7 +201,7 @@ export async function renderJuzPage({ params, searchParams, locale }: JuzPagePro
             <span className="mt-2 block text-base font-semibold text-ink">
               {urCopy
                 ? urCopy.h1
-                : `Juz ${juzNumber} (${juzMeta.name}) · Part ${juzNumber} of 30${page > 1 ? ` · Page ${page}` : ''}`}
+                : fmt(page > 1 ? jp.headingPage : jp.heading, { n: juzNumber, name: juzMeta.name, page })}
             </span>
           </h1>
           {juzMeta.startRef && juzMeta.endRef && (
@@ -189,12 +210,7 @@ export async function renderJuzPage({ params, searchParams, locale }: JuzPagePro
                 {urCopy ? (
                   urCopy.intro
                 ) : (
-                  <>
-                    Juz {juzNumber} (Para {juzNumber}, known as {juzMeta.name}) covers{' '}
-                    <strong className="font-medium text-ink-2">{juzMeta.startRef}</strong> through{' '}
-                    <strong className="font-medium text-ink-2">{juzMeta.endRef}</strong>. Read online with
-                    clear Uthmani Arabic script, English translation, and synchronized verse-by-verse audio.
-                  </>
+                  fmt(jp.intro, { n: juzNumber, name: juzMeta.name, start: juzMeta.startRef, end: juzMeta.endRef })
                 )}
               </p>
               <nav aria-label={ui.surahsIn(juzNumber)} className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
@@ -257,7 +273,7 @@ export async function renderJuzPage({ params, searchParams, locale }: JuzPagePro
         </div>
 
         {/* Pagination */}
-        <nav className="mt-8 flex items-center justify-center gap-3" aria-label="Pagination">
+        <nav className="mt-8 flex items-center justify-center gap-3" aria-label={jp.pagination}>
           {page > 1 && (
             <Link href={surahPageHref(currentPath, page - 1)} className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm text-[var(--fg)] hover:bg-[var(--ayah-highlight)] transition-colors">
               {ui.previous}

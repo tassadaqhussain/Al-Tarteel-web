@@ -14,6 +14,9 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { setTranslationCookie, DEFAULT_TRANSLATION } from '@/lib/translation-preference';
 import { trackSelectContent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import { useT } from '@/lib/i18n';
+import { useReaderCopy } from '@/components/i18n/useReaderCopy';
+import { toContentLocale } from '@/lib/i18n/reader-ui-strings';
 
 interface Props {
   open: boolean;
@@ -24,38 +27,11 @@ const FALLBACK_TRANSLATORS: Translator[] = [
   { id: -1, name: 'Sahih International', languageCode: 'en', slug: DEFAULT_TRANSLATION },
 ];
 
-// Language display names
-const LANG_NAMES: Record<string, string> = {
-  en: 'English',
-  ar: 'Arabic',
-  ur: 'Urdu',
-  tr: 'Turkish',
-  fr: 'French',
-  de: 'German',
-  id: 'Indonesian',
-  ms: 'Malay',
-  ru: 'Russian',
-  bn: 'Bengali',
-  ps: 'Pashto (پښتو)',
-  fa: 'Persian',
-  es: 'Spanish',
-  nl: 'Dutch',
-  th: 'Thai',
-  vi: 'Vietnamese',
-  sw: 'Swahili',
-  sq: 'Albanian',
-  hi: 'Hindi',
-  pt: 'Portuguese',
-  zh: 'Chinese',
-  it: 'Italian',
-};
-
-function getLangName(code: string) {
-  return LANG_NAMES[code] ?? code.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
 export function TranslationSheet({ open, onOpenChange }: Props) {
   const pathname = usePathname();
+  const { locale, isRtl } = useT();
+  const copy = useReaderCopy().translationSheet;
+  const activeLang = toContentLocale(locale);
   const { translationSlugs, setTranslationSlugs, setShowTranslation } = useSettingsStore();
 
   const [translators, setTranslators] = useState<Translator[]>(FALLBACK_TRANSLATORS);
@@ -116,7 +92,7 @@ export function TranslationSheet({ open, onOpenChange }: Props) {
   const visibleTranslators = normalizedQuery
     ? translators.filter((translator) =>
         translator.name.toLocaleLowerCase().includes(normalizedQuery)
-        || getLangName(translator.languageCode).toLocaleLowerCase().includes(normalizedQuery)
+        || copy.langName(translator.languageCode).toLocaleLowerCase().includes(normalizedQuery)
       )
     : translators;
   const byLang = visibleTranslators.reduce<Record<string, Translator[]>>((acc, t) => {
@@ -127,28 +103,30 @@ export function TranslationSheet({ open, onOpenChange }: Props) {
   }, {});
 
   const langOrder = Object.keys(byLang).sort((a, b) => {
-    // English first, then alphabetical
+    if (a === activeLang) return -1;
+    if (b === activeLang) return 1;
     if (a === 'en') return -1;
     if (b === 'en') return 1;
-    return getLangName(a).localeCompare(getLangName(b));
+    return copy.langName(a).localeCompare(copy.langName(b));
   });
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="right"
+        side={isRtl ? 'left' : 'right'}
+        dir={isRtl ? 'rtl' : 'ltr'}
         className="flex w-full flex-col bg-surface p-0 text-ink [&>button]:hidden sm:max-w-[560px]"
       >
         <div className="flex h-[92px] shrink-0 items-center border-b border-line px-5 sm:px-7">
-          <button type="button" onClick={() => onOpenChange(false)} className="-ml-2 flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-surface-3" aria-label="Back"><ArrowLeft className="h-7 w-7" /></button>
-          <div className="ml-2 min-w-0"><SheetTitle className="text-2xl font-medium tracking-tight sm:text-3xl">Translations</SheetTitle><SheetDescription className="sr-only">Choose one or more Quran translations</SheetDescription></div>
-          <button type="button" onClick={() => onOpenChange(false)} className="ml-auto flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-surface-3" aria-label="Close"><X className="h-7 w-7" /></button>
+          <button type="button" onClick={() => onOpenChange(false)} className="-ms-2 flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-surface-3" aria-label={copy.back}><ArrowLeft className="h-7 w-7 rtl:rotate-180" /></button>
+          <div className="ms-2 min-w-0"><SheetTitle className="text-2xl font-medium tracking-tight sm:text-3xl">{copy.title}</SheetTitle><SheetDescription className="sr-only">{copy.description}</SheetDescription></div>
+          <button type="button" onClick={() => onOpenChange(false)} className="ms-auto flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-surface-3" aria-label={copy.close}><X className="h-7 w-7" /></button>
         </div>
 
         <div className="shrink-0 px-5 pb-3 pt-7 sm:px-7">
           <label className="flex h-[68px] items-center rounded-[28px] border border-line bg-surface px-5 shadow-sm transition focus-within:border-line-strong">
             <Search className="h-8 w-8 shrink-0 text-ink-3" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Search Translations" className="ml-4 min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-ink-muted sm:text-2xl" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder={copy.searchPlaceholder} className="ms-4 min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-ink-muted sm:text-2xl" />
           </label>
         </div>
 
@@ -160,14 +138,14 @@ export function TranslationSheet({ open, onOpenChange }: Props) {
             </div>
           ) : visibleTranslators.length === 0 ? (
             <div className="flex h-40 items-center justify-center px-6 text-center text-base text-ink-muted">
-              No translations match “{query.trim()}”
+              {copy.noMatches(query.trim())}
             </div>
           ) : (
             <div className="px-5 py-2 sm:px-7">
               {langOrder.map((lang) => (
                 <section key={lang} className="pt-5">
                   <h2 className="mb-3 text-2xl font-bold tracking-tight sm:text-[28px]">
-                    {getLangName(lang)}
+                    {copy.langName(lang)}
                   </h2>
                   <div>
                     {byLang[lang].map((t) => {
@@ -177,11 +155,11 @@ export function TranslationSheet({ open, onOpenChange }: Props) {
                           key={t.slug}
                           type="button"
                           onClick={() => toggle(t.slug)}
-                          className="group flex min-h-[68px] w-full items-center py-2 text-left"
+                          className="group flex min-h-[68px] w-full items-center py-2 text-start"
                         >
                           <span
                             className={cn(
-                              'mr-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors',
+                              'me-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors',
                               isSelected
                                 ? 'border-[var(--accent)] bg-[var(--accent)] text-brand-contrast'
                                 : 'border-line bg-surface-3 group-hover:border-line-strong'
@@ -190,7 +168,7 @@ export function TranslationSheet({ open, onOpenChange }: Props) {
                             {isSelected && <Check className="h-6 w-6" strokeWidth={3} />}
                           </span>
                           <span className="min-w-0 text-xl leading-snug sm:text-2xl">{t.name}</span>
-                          {(t.slug.includes('sahih') || t.slug.includes('hilali') || t.languageCode !== 'en') && <Info className="ml-3 h-6 w-6 shrink-0 text-ink-faint" />}
+                          {(t.slug.includes('sahih') || t.slug.includes('hilali') || t.languageCode !== 'en') && <Info className="ms-3 h-6 w-6 shrink-0 text-ink-faint" />}
                         </button>
                       );
                     })}
@@ -204,8 +182,8 @@ export function TranslationSheet({ open, onOpenChange }: Props) {
         {/* Actions */}
         <div className="shrink-0 border-t border-line bg-surface px-5 py-4 sm:px-7">
           <div className="flex gap-4">
-            <button type="button" className="h-14 flex-1 rounded-2xl border-2 border-line-strong text-lg font-semibold transition hover:bg-surface-2 disabled:opacity-40" onClick={clearAll} disabled={selected.size === 0}>Clear All</button>
-            <button type="button" className="h-14 flex-1 rounded-2xl bg-[var(--accent)] text-lg font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90" onClick={apply}>Apply{selected.size > 0 ? ` (${selected.size})` : ''}</button>
+            <button type="button" className="h-14 flex-1 rounded-2xl border-2 border-line-strong text-lg font-semibold transition hover:bg-surface-2 disabled:opacity-40" onClick={clearAll} disabled={selected.size === 0}>{copy.clearAll}</button>
+            <button type="button" className="h-14 flex-1 rounded-2xl bg-[var(--accent)] text-lg font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90" onClick={apply}>{copy.apply(selected.size)}</button>
           </div>
         </div>
       </SheetContent>

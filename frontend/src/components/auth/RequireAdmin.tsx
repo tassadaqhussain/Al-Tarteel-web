@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useAuthStore } from '@/stores/authStore';
 import { loginHref, sanitizeReturnUrl } from '@/lib/auth-redirect';
 import { adminApi, ApiError } from '@/lib/api';

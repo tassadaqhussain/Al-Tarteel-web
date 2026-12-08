@@ -1,7 +1,10 @@
 'use client';
+import { useAppLocale } from '@/components/i18n/LocaleProvider';
+import { isUrlPrefixLocale } from '@/lib/i18n/app-locales';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { usePathname } from 'next/navigation';
 import { Globe, X } from 'lucide-react';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -46,6 +49,8 @@ function detectBrowserPrefixedLocale(): PrefixedLocale | null {
  * the canonical URL's content.
  */
 export function LocaleSuggestionBanner() {
+  const miscUi = useUi().misc;
+  const appLocale = useAppLocale();
   const pathname = usePathname() || '/';
   const storedUiLocale = useSettingsStore((s) => s.uiLocale);
   const [suggested, setSuggested] = useState<PrefixedLocale | null>(null);
@@ -53,7 +58,8 @@ export function LocaleSuggestionBanner() {
 
   useEffect(() => {
     const firstSeg = pathname.split('/').filter(Boolean)[0];
-    if (firstSeg && isPrefixedLocale(firstSeg)) {
+    // Any language prefix (/fr, /ur, …) is an explicit choice: never suggest another.
+    if (appLocale !== 'en' || (firstSeg && (isPrefixedLocale(firstSeg) || isUrlPrefixLocale(firstSeg)))) {
       setDismissed(true);
       return;
     }
@@ -84,7 +90,7 @@ export function LocaleSuggestionBanner() {
 
     setSuggested(candidate);
     setDismissed(false);
-  }, [pathname, storedUiLocale]);
+  }, [appLocale, pathname, storedUiLocale]);
 
   if (dismissed || !suggested) return null;
 
@@ -123,7 +129,7 @@ export function LocaleSuggestionBanner() {
               // ignore
             }
           }}
-          aria-label="Dismiss language suggestion"
+          aria-label={miscUi.dismissLocaleSuggestion}
           className="rounded-full p-1 text-ink-muted transition hover:bg-surface-3 hover:text-ink"
         >
           <X className="h-4 w-4" />

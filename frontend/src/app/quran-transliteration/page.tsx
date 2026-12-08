@@ -1,4 +1,6 @@
-import Link from 'next/link';
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
@@ -23,7 +25,9 @@ export const metadata = buildPageMetadata({
   ],
 });
 
-export default function QuranTransliterationPage() {
+export default async function QuranTransliterationPage() {
+  const { ui } = await getUi();
+  const tl = ui.transliteration;
   const path = '/quran-transliteration';
 
   return (
@@ -42,27 +46,24 @@ export default function QuranTransliterationPage() {
       />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
-        <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'Quran Transliteration', path }]} />
+        <Breadcrumbs items={[{ name: ui.common.home, path: '/' }, { name: tl.breadcrumb, path }]} />
 
         <article className="mt-5 max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Quran reading support</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">{tl.eyebrow}</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            Quran Transliteration: Read Arabic Pronunciation in English
+            {tl.title}
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-2">
-            Transliteration writes the sound of Arabic Quran words with Latin letters. It can help a reader begin
-            following pronunciation while learning Arabic script. Use it alongside the Arabic text, translation,
-            and audio—not as a replacement for learning to read the Quran in Arabic.
+            {tl.intro}
           </p>
           <p className="mt-4 leading-relaxed text-ink-2">
-            On QuranPilot, open a surah to read the Arabic text with English translation, listen verse by verse,
-            and enable word-by-word support. The popular surahs below are a practical place to begin.
+            {tl.body}
           </p>
         </article>
 
         <section aria-labelledby="popular-transliteration-surahs" className="mt-10">
           <h2 id="popular-transliteration-surahs" className="text-xl font-bold text-ink sm:text-2xl">
-            Popular surahs with transliteration support
+            {tl.popularTitle}
           </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {POPULAR_SURAHS.map((number) => (
@@ -76,13 +77,13 @@ export default function QuranTransliterationPage() {
                       <span className="text-sm font-bold text-ink">
                         {number}. {SURAH_SIMPLE_NAMES[number]}
                       </span>
-                      <span className="mt-1 block text-xs text-ink-muted">{getSurahMeaning(number)}</span>
+                      <span className="mt-1 block text-xs text-ink-muted">{surahMeaning(ui, number)}</span>
                     </span>
                     <span lang="ar" dir="rtl" className="font-arabic text-lg text-ink-2">
                       {getSurahArabicName(number)}
                     </span>
                   </span>
-                  <span className="mt-3 block text-xs font-semibold text-brand">Open Arabic, translation &amp; audio →</span>
+                  <span className="mt-3 block text-xs font-semibold text-brand">{tl.openSurah}</span>
                 </Link>
               </li>
             ))}
@@ -90,16 +91,15 @@ export default function QuranTransliterationPage() {
         </section>
 
         <section aria-labelledby="next-steps" className="mt-10 rounded-xl border border-line bg-surface p-5 sm:p-6">
-          <h2 id="next-steps" className="text-lg font-bold text-ink">Keep learning</h2>
+          <h2 id="next-steps" className="text-lg font-bold text-ink">{tl.keepLearning}</h2>
           <p className="mt-2 text-sm leading-6 text-ink-2">
-            Explore the complete Quran by chapter, practise pronunciation with Tajweed lessons, or follow a guided
-            learning plan at your own pace.
+            {tl.keepLearningBody}
           </p>
-          <nav aria-label="Quran learning resources" className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
-            <Link href="/surahs" className="text-brand hover:underline">All 114 surahs</Link>
-            <Link href="/tajweed" className="text-brand hover:underline">Learn Tajweed</Link>
-            <Link href="/learning-plans" className="text-brand hover:underline">Quran learning plans</Link>
-            <Link href="/quran-english-translation" className="text-brand hover:underline">English translation</Link>
+          <nav aria-label={tl.resourcesAria} className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
+            <Link href="/surahs" className="text-brand hover:underline">{tl.allSurahs}</Link>
+            <Link href="/tajweed" className="text-brand hover:underline">{tl.learnTajweed}</Link>
+            <Link href="/learning-plans" className="text-brand hover:underline">{tl.learningPlans}</Link>
+            <Link href="/quran-english-translation" className="text-brand hover:underline">{tl.englishTranslation}</Link>
           </nav>
         </section>
       </main>

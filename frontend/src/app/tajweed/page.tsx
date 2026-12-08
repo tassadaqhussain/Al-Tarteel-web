@@ -1,5 +1,7 @@
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -22,29 +24,31 @@ export const metadata: Metadata = buildPageMetadata({
   keywords: ['Tajweed', 'learn Tajweed', 'Quran Tajweed', 'Tajweed rules'],
 });
 
-export default function TajweedIndexPage() {
+export default async function TajweedIndexPage() {
+  const { ui } = await getUi();
+  const tj = ui.tajweed;
   return (
     <div className="flex min-h-screen flex-col bg-surface-app text-ink">
       <Header />
 
-      <main lang="en" dir="ltr" className={`${SITE_SHELL} flex-1 py-8 sm:py-10`}>
-        <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'Tajweed', path: '/tajweed' }]} />
+      <main className={`${SITE_SHELL} flex-1 py-8 sm:py-10`}>
+        <Breadcrumbs items={[{ name: ui.common.home, path: '/' }, { name: tj.breadcrumb, path: '/tajweed' }]} />
 
         {/* Clean Editorial Page Header */}
         <header className="mt-4 flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
           <div>
             <h1 className="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Tajweed Rules &amp; Recitation Guide
+              {tj.title}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-3 sm:text-base">
-              Study the six foundational Tajweed rule families with pronunciation notes and verified Mushaf examples.
+              {tj.intro}
             </p>
           </div>
           <Link
             href={getSurahPath(1)}
             className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
-            <span>Open Mushaf Reader</span>
+            <span>{tj.openReader}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </header>
@@ -56,9 +60,9 @@ export default function TajweedIndexPage() {
             <section aria-labelledby="lessons-heading">
               <div className="mb-4 flex items-baseline justify-between">
                 <h2 id="lessons-heading" className="text-lg font-bold text-ink">
-                  Lessons
+                  {tj.lessons}
                 </h2>
-                <span className="text-xs text-ink-muted">6 chapters</span>
+                <span className="text-xs text-ink-muted">{fmt(tj.chapters, { n: TAJWEED_LESSONS.length })}</span>
               </div>
 
               <ol className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -82,7 +86,7 @@ export default function TajweedIndexPage() {
                                 aria-hidden
                               />
                               <span className="text-xs font-medium text-ink-muted">
-                                Lesson {i + 1}
+                                {fmt(tj.lessonN, { n: i + 1 })}
                               </span>
                             </div>
                             <span
@@ -106,11 +110,11 @@ export default function TajweedIndexPage() {
                         <div className="mt-5 flex items-center justify-between border-t border-line-subtle pt-3 text-xs">
                           <span className="text-ink-muted">
                             {firstExample
-                              ? `Example: Surah ${firstExample.surah}:${firstExample.ayah}`
-                              : 'Recitation examples'}
+                              ? fmt(tj.example, { ref: `${firstExample.surah}:${firstExample.ayah}` })
+                              : tj.recitationExamples}
                           </span>
                           <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent)]">
-                            <span>Read lesson</span>
+                            <span>{tj.readLesson}</span>
                             <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden />
                           </span>
                         </div>
@@ -125,10 +129,10 @@ export default function TajweedIndexPage() {
             <section aria-labelledby="color-key-heading" className="rounded-xl border border-line bg-surface p-6">
               <div className="border-b border-line-subtle pb-4">
                 <h2 id="color-key-heading" className="text-base font-bold text-ink">
-                  Mushaf Tajweed Color Key
+                  {tj.colorKeyTitle}
                 </h2>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Reference table for the 16 color annotations used in the QuranPilot reader when Tajweed mode is enabled.
+                  {tj.colorKeyBody}
                 </p>
               </div>
 
@@ -172,9 +176,9 @@ export default function TajweedIndexPage() {
             <TajweedJourneyPanel showPersonal />
 
             <div className="rounded-xl border border-line bg-surface p-5">
-              <h3 className="text-sm font-semibold text-ink">Practice in the Reader</h3>
+              <h3 className="text-sm font-semibold text-ink">{tj.practiceTitle}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                Open a chapter and enable Tajweed highlighting in the top toolbar to practice along with audio.
+                {tj.practiceBody}
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {[

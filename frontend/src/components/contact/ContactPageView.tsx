@@ -1,6 +1,8 @@
+import { overlayCopy } from '@/lib/i18n/ui/overlay';
+import { getUi } from '@/lib/i18n/ui/server';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { Mail } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -29,7 +31,7 @@ type ContactPageCopy = {
   aboutLink: string;
 };
 
-const CONTACT_PAGE_COPY: Record<ContentLocale, ContactPageCopy> = {
+export const CONTACT_PAGE_COPY: Record<ContentLocale, ContactPageCopy> = {
   en: {
     metaTitle: 'Contact QuranPilot – Report a Mistake or Send Feedback',
     metaDescription:
@@ -100,8 +102,12 @@ export function contactPageMetadata(locale: ContentLocale = DEFAULT_CONTENT_LOCA
   });
 }
 
-export function ContactPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: ContentLocale }) {
-  const copy = CONTACT_PAGE_COPY[locale];
+export async function ContactPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: ContentLocale }) {
+  const { ui } = await getUi();
+  const copy =
+    locale === 'en'
+      ? overlayCopy(CONTACT_PAGE_COPY.en, ui.pageCopy.contactPage)
+      : CONTACT_PAGE_COPY[locale];
   const cfg = localeConfig(locale);
   const pageUrl = absoluteUrl(localePath(locale, '/contact'));
 
@@ -131,8 +137,8 @@ export function ContactPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: 
       <JsonLd data={contactPageJsonLd} />
 
       <main
-        lang={cfg.hreflang}
-        dir={cfg.dir}
+        lang={locale === 'en' ? undefined : cfg.hreflang}
+        dir={locale === 'en' ? undefined : cfg.dir}
         className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 lg:py-12"
       >
         <Breadcrumbs

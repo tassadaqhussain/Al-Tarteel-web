@@ -1,6 +1,7 @@
 'use client';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { FormEvent, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { SiteLogo } from '@/components/SiteLogo';
@@ -8,6 +9,8 @@ import { authApi, ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 export default function ForgotPasswordPage() {
+  const au = useUi().auth;
+  const english = useAppLocale() === 'en';
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -20,12 +23,12 @@ export default function ForgotPasswordPage() {
     setSubmitting(true);
     try {
       const res = await authApi.forgotPassword(email.trim());
-      setMessage(res.message);
+      setMessage((english && res.message) || au.forgotSent);
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
-        setError('Too many attempts. Please wait and try again.');
+        setError(au.tooManyShort);
       } else {
-        setError('Unable to process request. Please try again.');
+        setError(au.forgotFailed);
       }
     } finally {
       setSubmitting(false);
@@ -39,9 +42,9 @@ export default function ForgotPasswordPage() {
           <SiteLogo size={36} priority alt="QuranPilot" />
           QuranPilot
         </Link>
-        <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">Forgot password</h1>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">{au.forgotTitle}</h1>
         <p className="mt-2 text-sm text-ink-3">
-          Enter your email and we&apos;ll send a reset link if an account exists.
+          {au.forgotIntro}
         </p>
       </div>
 
@@ -50,7 +53,7 @@ export default function ForgotPasswordPage() {
         className="rounded-2xl border border-line bg-surface/90 p-6 shadow-sm backdrop-blur"
       >
         <label className="block text-sm font-medium text-ink-2" htmlFor="email">
-          Email
+          {au.email}
         </label>
         <input
           id="email"
@@ -82,13 +85,13 @@ export default function ForgotPasswordPage() {
           )}
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          Send reset link
+          {au.sendReset}
         </button>
       </form>
 
       <p className="mt-6 text-center text-sm">
         <Link href="/login" rel="nofollow" className="font-semibold text-[var(--accent)] hover:underline">
-          Back to sign in
+          {au.backToSignIn}
         </Link>
       </p>
     </main>

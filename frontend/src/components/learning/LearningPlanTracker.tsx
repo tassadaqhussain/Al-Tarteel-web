@@ -1,7 +1,9 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useMemo } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Circle } from 'lucide-react';
 import type { LearningPlan } from '@/lib/learning-plans';
@@ -18,6 +20,8 @@ export function LearningPlanTracker({
   plan: LearningPlan;
   readerHref: string;
 }) {
+  const ui = useUi();
+  const lp = ui.learningPlans;
   const router = useRouter();
   const progressMap = useSettingsStore((s) => s.learningProgress);
   const toggleDay = useSettingsStore((s) => s.toggleLearningDay);
@@ -46,10 +50,10 @@ export function LearningPlanTracker({
       {/* Header Progress Indicators */}
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white">
-          {plan.days} days
+          {fmt(ui.common.days, { n: plan.days })}
         </span>
         <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white">
-          {doneCount}/{plan.days} complete
+          {fmt(lp.complete, { done: doneCount, total: plan.days })}
         </span>
       </div>
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/20">
@@ -59,7 +63,7 @@ export function LearningPlanTracker({
       {/* Daily Lessons List */}
       <div className="mt-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-ink">Your daily lessons</h2>
+          <h2 className="text-lg font-bold text-ink">{lp.dailyLessons}</h2>
           {authStatus !== 'loading' && !isAuthenticated && (
             <button
               type="button"
@@ -69,7 +73,7 @@ export function LearningPlanTracker({
               }}
               className="rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
             >
-              Create free account to save progress
+              {lp.createAccount}
             </button>
           )}
         </div>
@@ -92,11 +96,11 @@ export function LearningPlanTracker({
                   <Circle className="h-5 w-5 shrink-0 text-ink-faint" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-ink">Day {day}</p>
+                  <p className="font-semibold text-ink">{fmt(lp.dayN, { n: day })}</p>
                   <p className="text-sm text-ink-muted">
                     {plan.surahNumber
-                      ? `Reflect on Surah ${plan.surahNumber} — lesson ${day} of ${plan.days}`
-                      : `Study and reflect — lesson ${day} of ${plan.days}`}
+                      ? fmt(lp.reflectLesson, { surah: plan.surahNumber, day, total: plan.days })
+                      : fmt(lp.studyLesson, { day, total: plan.days })}
                   </p>
                 </div>
                 <Link
@@ -104,7 +108,7 @@ export function LearningPlanTracker({
                   onClick={(e) => e.stopPropagation()}
                   className="shrink-0 text-sm font-medium text-[var(--accent)] hover:underline"
                 >
-                  Read
+                  {lp.read}
                 </Link>
               </button>
             );

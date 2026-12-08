@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { Search, X } from 'lucide-react';
 import { MainContainer } from '@/components/layout/MainContainer';
@@ -29,6 +30,7 @@ export function FilterBar<TTab extends string = string, TChip extends string = s
   stickyTop = '0px',
   className,
 }: FilterBarProps<TTab, TChip>) {
+  const miscUi = useUi().misc;
   return (
     <div
       className={cn('sticky z-20 border-b border-line-subtle bg-surface-app/95 backdrop-blur', className)}
@@ -103,7 +105,7 @@ export function FilterBar<TTab extends string = string, TChip extends string = s
               <button
                 type="button"
                 onClick={() => search.onChange('')}
-                aria-label="Clear search"
+                aria-label={miscUi.clearSearch}
                 className="absolute end-0 top-0 flex h-11 w-11 items-center justify-center text-ink-muted hover:text-ink"
               >
                 <X className="h-4 w-4" />

@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useState } from 'react';
 import { Loader2, Pause, Play } from 'lucide-react';
@@ -18,8 +19,9 @@ export function ReciterSampleButton({
   audioSlug,
   reciterName,
   surahNumber = 1,
-  label = 'Play Sample Recitation',
+  label,
 }: Props) {
+  const ui = useUi();
   const currentReciterSlug = useAudioStore((s) => s.reciterSlug);
   const isPlaying = useAudioStore((s) => s.isPlaying);
   const setPlaying = useAudioStore((s) => s.setPlaying);
@@ -59,7 +61,7 @@ export function ReciterSampleButton({
       ) : (
         <Play className="h-4 w-4 fill-current" aria-hidden />
       )}
-      <span>{isActive ? 'Pause Recitation' : label}</span>
+      <span>{isActive ? ui.reciters.pauseRecitation : (label ?? ui.reciters.playSample)}</span>
     </button>
   );
 }

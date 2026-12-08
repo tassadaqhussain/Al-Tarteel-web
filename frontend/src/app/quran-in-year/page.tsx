@@ -1,4 +1,6 @@
-import Link from 'next/link';
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import { BookOpen, Mail } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Header } from '@/components/Header';
@@ -30,7 +32,11 @@ export const metadata: Metadata = buildPageMetadata({
   keywords: ['Quran in a year', 'Quran schedule', 'read Quran yearly', 'Ramadan Quran plan'],
 });
 
-export default function QuranInYearPage() {
+export default async function QuranInYearPage() {
+  const { ui } = await getUi();
+  const qy = ui.quranInYear;
+  const verseLabel = (ref: Parameters<typeof formatVerseLabel>[0]) =>
+    fmt(qy.verseLabel, { name: ref.nameSimple, ayah: ref.ayah, ref: `${ref.surah}:${ref.ayah}` });
   const currentWeek = getCurrentProgramWeek();
   const week = getCalendarWeek(currentWeek) ?? getCalendarWeek(1)!;
   const prompts = getReflectionPrompts(week.week);
@@ -56,12 +62,12 @@ export default function QuranInYearPage() {
       <Header />
       <JsonLd data={structuredData} />
 
-      <main lang="en" dir="ltr">
+      <main>
         <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
           <Breadcrumbs
             items={[
-              { name: 'Home', path: '/' },
-              { name: 'Quran in a Year', path: '/quran-in-year' },
+              { name: ui.common.home, path: '/' },
+              { name: qy.crumb, path: '/quran-in-year' },
             ]}
           />
         </div>
@@ -88,11 +94,10 @@ export default function QuranInYearPage() {
         <div className="relative mx-auto flex max-w-6xl flex-col gap-10 px-4 py-12 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:py-16">
           <div className="max-w-xl">
             <h1 className="font-serif text-4xl font-bold tracking-tight text-ink sm:text-5xl">
-              Quran in a Year
+              {qy.title}
             </h1>
             <p className="mt-5 text-base leading-relaxed text-ink-3 sm:text-lg">
-              A thoughtfully designed schedule that makes it easy for you to read and understand the
-              entire Quran from one Ramadan to the next, at a steady and manageable pace.
+              {qy.intro}
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -101,7 +106,7 @@ export default function QuranInYearPage() {
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast shadow-sm transition hover:bg-[var(--accent)]/90"
               >
                 <Mail className="h-4 w-4" />
-                Subscribe
+                {qy.subscribe}
               </a>
               {whatsappUrl && (
                 <a
@@ -110,7 +115,7 @@ export default function QuranInYearPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/50 bg-surface px-5 py-2.5 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/10"
                 >
-                  Join our Whatsapp
+                  {qy.whatsapp}
                 </a>
               )}
               {telegramUrl && (
@@ -120,7 +125,7 @@ export default function QuranInYearPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/50 bg-surface px-5 py-2.5 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/10"
                 >
-                  Join our Telegram
+                  {qy.telegram}
                 </a>
               )}
             </div>
@@ -129,12 +134,12 @@ export default function QuranInYearPage() {
           <div className="mx-auto w-44 shrink-0 overflow-hidden rounded-2xl bg-surface shadow-md sm:mx-0 sm:w-48">
             <div className="h-2 bg-[var(--accent)]" />
             <div className="px-4 py-8 text-center">
-              <p className="text-lg font-medium text-ink-muted">Week</p>
+              <p className="text-lg font-medium text-ink-muted">{qy.week}</p>
               <p className="mt-1 text-6xl font-bold tabular-nums tracking-tight text-ink">
                 {week.week}
               </p>
               <p className="mt-1 text-xs font-medium text-ink-muted">
-                of {TOTAL_PROGRAM_WEEKS}
+                {fmt(qy.ofN, { n: TOTAL_PROGRAM_WEEKS })}
               </p>
             </div>
           </div>
@@ -143,9 +148,9 @@ export default function QuranInYearPage() {
 
       {/* This week's verses */}
       <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        <h2 className="text-2xl font-bold text-ink sm:text-3xl">Read this Week&apos;s Verses</h2>
+        <h2 className="text-2xl font-bold text-ink sm:text-3xl">{qy.thisWeek}</h2>
         <p className="mt-2 text-sm text-ink-3 sm:text-base">
-          Select the language you&apos;d prefer to read for this week&apos;s verses.
+          {qy.thisWeekHint}
         </p>
 
         <div className="mt-6 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7">
@@ -156,7 +161,7 @@ export default function QuranInYearPage() {
             >
               <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
               <span>
-                {week.start.surah}. {formatVerseLabel(week.start)}
+                {week.start.surah}. {verseLabel(week.start)}
               </span>
             </Link>
             <span className="hidden text-ink-faint sm:inline">—</span>
@@ -166,16 +171,16 @@ export default function QuranInYearPage() {
             >
               <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
               <span>
-                {week.end.surah}. {formatVerseLabel(week.end)}
+                {week.end.surah}. {verseLabel(week.end)}
               </span>
             </Link>
           </div>
 
           <div className="mt-8 border-t border-line-subtle pt-6">
             <p className="text-sm font-bold text-ink">
-              REFLECTION prompts from this week&apos;s reading:
+              {qy.reflectionHeading}
             </p>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-2">
+            <ul lang="en" className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-2">
               {prompts.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -185,7 +190,7 @@ export default function QuranInYearPage() {
                 href={weekReadingHref(week)}
                 className="inline-flex rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90"
               >
-                Start reading
+                {qy.startReading}
               </Link>
             </div>
           </div>

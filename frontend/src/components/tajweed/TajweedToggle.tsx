@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { cn } from '@/lib/utils';
 
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function TajweedToggle({ enabled, onChange, className, disabled }: Props) {
+  const ui = useUi();
   return (
     <div
       className={cn(
@@ -17,9 +19,9 @@ export function TajweedToggle({ enabled, onChange, className, disabled }: Props)
         className,
       )}
       role="group"
-      aria-label="Tajweed highlighting"
+      aria-label={ui.tajweedUi.highlighting}
     >
-      <span className="hidden px-2 text-xs font-semibold text-ink-muted sm:inline">Tajweed</span>
+      <span className="hidden px-2 text-xs font-semibold text-ink-muted sm:inline">{ui.tajweedUi.tajweed}</span>
       <button
         type="button"
         disabled={disabled}
@@ -31,7 +33,7 @@ export function TajweedToggle({ enabled, onChange, className, disabled }: Props)
           disabled && 'opacity-50',
         )}
       >
-        Off
+        {ui.tajweedUi.off}
       </button>
       <button
         type="button"
@@ -44,7 +46,7 @@ export function TajweedToggle({ enabled, onChange, className, disabled }: Props)
           disabled && 'opacity-50',
         )}
       >
-        On
+        {ui.tajweedUi.on}
       </button>
     </div>
   );

@@ -1,4 +1,8 @@
-import Link from 'next/link';
+import { overlayCopy } from '@/lib/i18n/ui/overlay';
+import { getReaderUiStrings } from '@/lib/i18n/reader-ui-strings';
+import { fmt } from '@/lib/i18n/format';
+import { getUi } from '@/lib/i18n/ui/server';
+import Link from '@/components/i18n/LocaleLink';
 import { BookOpen, ChevronLeft, ChevronRight, HelpCircle, Sparkles } from 'lucide-react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqJsonLd } from '@/lib/seo';
@@ -46,12 +50,20 @@ const SECTION_LABELS: Record<
   },
 };
 
-export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
+export async function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
+  const { ui } = await getUi();
+  const d = ui.surahUi;
+  const own = locale !== 'en';
   const info = getSurahInfo(surahNumber, locale);
   if (!info) return null;
 
-  const labels = SECTION_LABELS[locale];
+  const labels = own
+    ? SECTION_LABELS[locale]
+    : { aboutBadge: d.aboutBadge, aboutPrefix: d.aboutPrefix, themes: d.themes, virtues: d.virtues, faq: d.faq };
   const cfg = localeConfig(locale);
+  const badges = (own ? getReaderUiStrings(locale) : overlayCopy(getReaderUiStrings('en'), ui.readerUi)).surahAbout;
+  // Long-form surah info stays English under interface-only locales (fr, tr, …).
+  const bodyLang = own ? undefined : 'en';
   const prevNumber = surahNumber > 1 ? surahNumber - 1 : null;
   const nextNumber = surahNumber < 114 ? surahNumber + 1 : null;
   const prevMeta = prevNumber ? getSurahMeta(prevNumber) : null;
@@ -59,8 +71,8 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
 
   return (
     <section
-      lang={cfg.hreflang}
-      dir={cfg.dir}
+      lang={own ? cfg.hreflang : undefined}
+      dir={own ? cfg.dir : undefined}
       aria-labelledby="about-surah-heading"
       className="mt-10 space-y-6 rounded-2xl border border-line bg-surface p-5 sm:p-7"
     >
@@ -76,13 +88,13 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
         </h2>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-3">
           <span className="rounded-full border border-line bg-surface-2 px-3 py-1 font-medium">
-            {info.revelationPeriod} Surah
+            {badges.surahBadge(info.revelationPeriod === 'Madani' ? badges.madani : badges.makki)}
           </span>
           <span className="rounded-full border border-line bg-surface-2 px-3 py-1 font-medium">
-            {info.verseCount} Verses
+            {badges.versesBadge(info.verseCount)}
           </span>
           <span className="rounded-full border border-line bg-surface-2 px-3 py-1 font-medium">
-            Chapter {info.surahNumber} of 114
+            {badges.chapterOf114(info.surahNumber)}
           </span>
           {info.juzNumbers.map((juz) => (
             <Link
@@ -90,13 +102,13 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
               href={`/juz/${juz}`}
               className="rounded-full border border-line bg-surface-2 px-3 py-1 font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
             >
-              Juz {juz}
+              {badges.juzBadge(juz)}
             </Link>
           ))}
         </div>
       </header>
 
-      <div className="space-y-3 text-sm leading-7 text-ink-2 sm:text-[15px]">
+      <div lang={bodyLang} className="space-y-3 text-sm leading-7 text-ink-2 sm:text-[15px]">
         {info.overview.map((paragraph, idx) => (
           <p key={idx}>{paragraph}</p>
         ))}
@@ -105,7 +117,7 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
       {info.mainThemes.length > 0 && (
         <div>
           <h3 className="text-base font-bold text-ink">{labels.themes}</h3>
-          <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-sm leading-6 text-ink-2">
+          <ul lang={bodyLang} className="mt-2.5 list-disc space-y-1.5 pl-5 text-sm leading-6 text-ink-2">
             {info.mainThemes.map((theme, idx) => (
               <li key={idx}>{theme}</li>
             ))}
@@ -119,7 +131,7 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
             <Sparkles className="h-4 w-4 text-[var(--accent)]" aria-hidden />
             {labels.virtues}
           </h3>
-          <ul className="mt-3 space-y-2.5 text-sm leading-6 text-ink-2">
+          <ul lang={bodyLang} className="mt-3 space-y-2.5 text-sm leading-6 text-ink-2">
             {info.virtues.map((virtue, idx) => (
               <li key={idx}>
                 {virtue.text}{' '}
@@ -136,7 +148,7 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
             <HelpCircle className="h-4 w-4 text-[var(--accent)]" aria-hidden />
             {labels.faq}
           </h3>
-          <dl className="mt-3 space-y-3">
+          <dl lang={bodyLang} className="mt-3 space-y-3">
             {info.faqs.map((faq, idx) => (
               <div key={idx} className="rounded-xl border border-line-subtle bg-surface-2/40 p-4">
                 <dt className="text-sm font-semibold text-ink">{faq.question}</dt>
@@ -156,7 +168,7 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
               className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:text-sm"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />
-              Previous: Surah {prevMeta.nameSimple} ({prevNumber})
+              {fmt(d.previousNamed, { name: prevMeta.nameSimple, n: prevNumber })}
             </Link>
           ) : (
             <span />
@@ -166,7 +178,7 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
               href={localePath(locale, getSurahPath(nextNumber))}
               className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:ml-auto sm:text-sm"
             >
-              Next: Surah {nextMeta.nameSimple} ({nextNumber})
+              {fmt(d.nextNamed, { name: nextMeta.nameSimple, n: nextNumber })}
               <ChevronRight className="h-4 w-4" aria-hidden />
             </Link>
           )}
@@ -174,7 +186,7 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
 
         {info.relatedSurahs.length > 0 && (
           <div>
-            <h3 className="text-sm font-bold text-ink">Related Surahs</h3>
+            <h3 className="text-sm font-bold text-ink">{d.relatedSurahs}</h3>
             <div className="mt-2 grid gap-2 sm:grid-cols-3">
               {info.relatedSurahs.map((rel) => {
                 const relMeta = getSurahMeta(rel.surahNumber);
@@ -185,9 +197,9 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
                     className="rounded-xl border border-line bg-surface-2/40 p-3 transition hover:border-[var(--accent)]"
                   >
                     <p className="text-sm font-semibold text-ink">
-                      {rel.surahNumber}. Surah {relMeta.nameSimple}
+                      {fmt(d.relatedItem, { n: rel.surahNumber, name: relMeta.nameSimple })}
                     </p>
-                    <p className="mt-1 text-xs leading-5 text-ink-muted">{rel.reason}</p>
+                    <p lang={bodyLang} className="mt-1 text-xs leading-5 text-ink-muted">{rel.reason}</p>
                   </Link>
                 );
               })}
@@ -197,12 +209,13 @@ export function SurahAboutSection({ surahNumber, surahName, locale }: Props) {
 
         {info.relatedResources.length > 0 && (
           <div>
-            <h3 className="text-sm font-bold text-ink">Continue Learning</h3>
+            <h3 className="text-sm font-bold text-ink">{d.continueLearning}</h3>
             <div className="mt-2 flex flex-wrap gap-2">
               {info.relatedResources.map((res) => (
                 <Link
                   key={res.href}
                   href={res.href}
+                  lang={bodyLang}
                   className="rounded-full border border-line bg-surface-2/60 px-3.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
                 >
                   {res.label}

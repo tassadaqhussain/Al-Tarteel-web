@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -13,6 +14,7 @@ interface Props {
  * Thin accent bar tracking scroll progress through the reader page.
  */
 export function ReadingProgressBar({ variant = 'full', className }: Props) {
+  const misc = useUi().misc;
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export function ReadingProgressBar({ variant = 'full', className }: Props) {
         className,
       )}
       role="progressbar"
-      aria-label="Reading progress"
+      aria-label={misc.readingProgress}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(progress)}

@@ -1,4 +1,6 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { X } from 'lucide-react';
 import { useComparePinStore } from '@/stores/comparePinStore';
@@ -6,6 +8,7 @@ import { cn } from '@/lib/utils';
 
 /** Sticky chip strip for pinned verses (opens compare modal). */
 export function PinnedVersesBar() {
+  const rd = useUi().reader;
   const pins = useComparePinStore((s) => s.pins);
   const activeAyahId = useComparePinStore((s) => s.activeAyahId);
   const unpin = useComparePinStore((s) => s.unpin);
@@ -18,7 +21,7 @@ export function PinnedVersesBar() {
   return (
     <div className="border-b border-line bg-surface px-3 py-2.5 sm:px-6">
       <div className="mx-auto flex max-w-6xl items-center gap-3">
-        <p className="shrink-0 text-xs font-medium text-ink-muted">Pinned verses</p>
+        <p className="shrink-0 text-xs font-medium text-ink-muted">{rd.pinnedVerses}</p>
         <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {pins.map((pin) => {
             const active = pin.ayahId === activeAyahId;
@@ -45,7 +48,7 @@ export function PinnedVersesBar() {
                       ? 'border-[var(--accent)] bg-[var(--accent)] text-brand-contrast hover:bg-[var(--accent)]/90'
                       : 'border-[var(--accent)]/40 text-[var(--accent)] hover:bg-[var(--accent)]/10'
                   )}
-                  aria-label={`Unpin ${pin.surahNumber}:${pin.ayahNumber}`}
+                  aria-label={fmt(rd.unpinRef, { ref: `${pin.surahNumber}:${pin.ayahNumber}` })}
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -58,7 +61,7 @@ export function PinnedVersesBar() {
           onClick={() => openModal()}
           className="hidden shrink-0 text-xs font-medium text-[var(--accent)] hover:underline sm:inline"
         >
-          Compare
+          {rd.compare}
         </button>
         {pins.length > 1 && (
           <button
@@ -66,7 +69,7 @@ export function PinnedVersesBar() {
             onClick={() => clear()}
             className="shrink-0 text-xs text-ink-faint hover:text-ink-3"
           >
-            Clear
+            {rd.clear}
           </button>
         )}
       </div>

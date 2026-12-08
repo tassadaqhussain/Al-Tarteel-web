@@ -1,4 +1,6 @@
 'use client';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { BookOpen, Loader2, Send, X } from 'lucide-react';
@@ -80,6 +82,13 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
   const studyTab = useStudyStore((s) => s.studyTab);
   const setStudyTab = useStudyStore((s) => s.setStudyTab);
   const closeStudy = useStudyStore((s) => s.closeStudy);
+  const rd = useUi().reader;
+  const tabLabel: Record<StudyTab, string> = {
+    tafsir: rd.tabTafsir,
+    lessons: rd.lessons,
+    hadith: rd.hadith,
+    related: rd.tabRelated,
+  };
 
   const { locale } = useT();
   const tafsirSlug = useSettingsStore((s) => s.tafsirSlug);
@@ -156,7 +165,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
         .catch(() => {
           if (!cancelled) {
             setTafsir(null);
-            setError('Could not load tafsir for this verse. Please try again.');
+            setError(rd.tafsirLoadFailed);
           }
         })
         .finally(() => {
@@ -175,7 +184,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
         .catch(() => {
           if (!cancelled) {
             setLessons([]);
-            setError('Could not load lessons for this verse.');
+            setError(rd.lessonsLoadFailed);
           }
         })
         .finally(() => {
@@ -194,7 +203,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
         .catch(() => {
           if (!cancelled) {
             setHadiths([]);
-            setError('No hadith linked to this verse.');
+            setError(rd.noHadithLinkedShort);
           }
         })
         .finally(() => {
@@ -213,7 +222,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
         .catch(() => {
           if (!cancelled) {
             setQuestions([]);
-            setError('Could not load related content for this verse.');
+            setError(rd.relatedLoadFailed);
           }
         })
         .finally(() => {
@@ -233,9 +242,10 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
   const handleAsk = (e: FormEvent) => {
     e.preventDefault();
     const q = question.trim();
-    const prefix = `Regarding ${activeVerse.surahName} ${activeVerse.surahNumber}:${activeVerse.ayahNumber}: `;
+    const verseRef = `${activeVerse.surahName} ${activeVerse.surahNumber}:${activeVerse.ayahNumber}`;
+    const prefix = fmt(rd.askPrefix, { ref: verseRef });
     openWithPrompt(
-      q ? `${prefix}${q}` : `Explain ${activeVerse.surahName} ${activeVerse.surahNumber}:${activeVerse.ayahNumber}`,
+      q ? `${prefix}${q}` : fmt(rd.explainRef, { ref: verseRef }),
       { autoAsk: Boolean(q) },
     );
     setQuestion('');
@@ -260,7 +270,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
             type="button"
             onClick={closeStudy}
             className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-ink"
-            aria-label="Close study panel"
+            aria-label={rd.closeStudy}
           >
             <X className="h-4 w-4" />
           </button>
@@ -280,7 +290,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
                 : 'text-ink-muted hover:text-ink',
             )}
           >
-            {t.label}
+            {tabLabel[t.id]}
           </button>
         ))}
       </div>
@@ -289,7 +299,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
         {studyTab === 'tafsir' && sortedResources.length > 0 && (
           <div className="mb-3">
             <label htmlFor="study-tafsir-source" className="sr-only">
-              Tafsir source
+              {rd.tafsirSource}
             </label>
             <select
               id="study-tafsir-source"
@@ -335,7 +345,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
             />
           ) : (
             <p className="py-8 text-center text-xs text-ink-muted">
-              No tafsir available for this verse and source.
+              {rd.noTafsirForSource}
             </p>
           )
         ) : studyTab === 'lessons' ? (
@@ -349,7 +359,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
                   <p className="mb-1.5 text-xs font-semibold text-ink">
                     {[l.author?.firstName, l.author?.lastName].filter(Boolean).join(' ') ||
                       l.author?.username ||
-                      'Contributor'}
+                      rd.contributor}
                   </p>
                   <p className="whitespace-pre-wrap">{l.body}</p>
                 </article>
@@ -357,7 +367,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
             </div>
           ) : (
             <p className="py-8 text-center text-xs text-ink-muted">
-              No lessons linked to this verse.
+              {rd.noLessonsLinked}
             </p>
           )
         ) : studyTab === 'hadith' ? (
@@ -381,7 +391,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
             </div>
           ) : (
             <p className="py-8 text-center text-xs text-ink-muted">
-              No hadith linked to this verse.
+              {rd.noHadithLinkedShort}
             </p>
           )
         ) : questions.length > 0 ? (
@@ -398,14 +408,14 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
           </div>
         ) : (
           <p className="py-8 text-center text-xs text-ink-muted">
-            No related questions for this verse.
+            {rd.noRelatedQuestions}
           </p>
         )}
       </div>
 
       <form onSubmit={handleAsk} className="mt-4 border-t border-line pt-3">
         <label htmlFor="study-ask-ai" className="sr-only">
-          Ask about this verse
+          {rd.askAboutVerse}
         </label>
         <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-1.5 focus-within:border-[var(--accent)]">
           <input
@@ -413,13 +423,13 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask about this verse…"
+            placeholder={rd.askPlaceholder}
             className="min-w-0 flex-1 bg-transparent text-xs text-ink placeholder:text-ink-muted focus:outline-none"
           />
           <button
             type="submit"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] transition hover:opacity-90"
-            aria-label="Ask AI about this verse"
+            aria-label={rd.askAiAria}
           >
             <Send className="h-3.5 w-3.5" />
           </button>
@@ -430,6 +440,7 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
 }
 
 export function StudyPanel() {
+  const studyPanelLabel = useUi().reader.studyPanel;
   const studyOpen = useStudyStore((s) => s.studyOpen);
   const activeVerse = useStudyStore((s) => s.activeVerse);
   const closeStudy = useStudyStore((s) => s.closeStudy);
@@ -448,7 +459,7 @@ export function StudyPanel() {
   if (isDesktop) {
     return (
       <aside
-        aria-label="Verse study panel"
+        aria-label={studyPanelLabel}
         className="sticky top-24 flex max-h-[calc(100vh-7.5rem)] w-[360px] shrink-0 flex-col self-start overflow-hidden rounded-2xl border border-line bg-surface p-5"
       >
         <StudyBody showCloseButton={true} />

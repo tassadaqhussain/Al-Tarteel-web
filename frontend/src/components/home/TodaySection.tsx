@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight, Calendar, Flame, Play, Share2 } from 'lucide-react';
 import { PageSection } from '@/components/layout/MainContainer';
 import { quranApi } from '@/lib/api';
@@ -22,9 +22,12 @@ import {
   getProgramYearPercent,
   weekReadingHref,
 } from '@/lib/quranic-calendar';
+import { fmt } from '@/lib/i18n/format';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 export function TodaySection() {
   const { t } = useT();
+  const ui = useUi();
   const goal = useDailyMotivationStore((s) => s.goal);
   const progress = useDailyMotivationStore((s) => s.progress);
   const [shared, setShared] = useState(false);
@@ -130,7 +133,7 @@ export function TodaySection() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
-                Ayah of the Day
+                {t('ayahOfTheDay')}
               </p>
               <span className="text-xs font-semibold text-ink-muted">
                 {ayah.surahName} · {ayah.surah}:{ayah.ayah}
@@ -156,7 +159,7 @@ export function TodaySection() {
               href={getAyahPath(ayah.surah, ayah.ayah)}
               className="inline-flex min-h-11 items-center rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-contrast)] transition hover:opacity-90"
             >
-              Read in context
+              {ui.today.readInContext}
             </Link>
             <button
               type="button"
@@ -170,7 +173,7 @@ export function TodaySection() {
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               <Play className="h-3.5 w-3.5" aria-hidden />
-              <span>Listen</span>
+              <span>{ui.today.listen}</span>
             </button>
             <button
               type="button"
@@ -178,7 +181,7 @@ export function TodaySection() {
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden />
-              <span>{shared ? 'Copied' : 'Share'}</span>
+              <span>{shared ? ui.today.copied : ui.today.share}</span>
             </button>
           </div>
         </article>
@@ -187,15 +190,15 @@ export function TodaySection() {
         <article className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
-              Daily goal
+              {ui.today.dailyGoal}
             </p>
             <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-ink-2">
               <Flame className="h-3.5 w-3.5 text-[#8A5E14] dark:text-amber-300" aria-hidden />
               {progress.goalCompleted
-                ? 'Goal met'
+                ? ui.today.goalMet
                 : current > 0
-                  ? 'Active today'
-                  : 'Start your streak today'}
+                  ? ui.today.activeToday
+                  : ui.today.startStreak}
             </span>
           </div>
 
@@ -240,8 +243,8 @@ export function TodaySection() {
               )}
               <p className="mt-1 text-xs text-ink-muted">
                 {current >= target
-                  ? 'Today’s goal complete'
-                  : `Read ${target} ${effectiveGoal.goalType === 'read_minutes' ? 'minutes' : 'ayahs'} today to build your habit`}
+                  ? ui.today.goalComplete
+                  : fmt(effectiveGoal.goalType === 'read_minutes' ? ui.today.readMinutesHabit : ui.today.readAyahsHabit, { n: target })}
               </p>
             </div>
           </div>
@@ -250,7 +253,7 @@ export function TodaySection() {
             href="/reading-goal"
             className="inline-flex min-h-11 items-center justify-between rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-xs font-semibold text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
-            <span>Adjust goal</span>
+            <span>{ui.today.adjustGoal}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </article>
@@ -260,15 +263,15 @@ export function TodaySection() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8A5E14] dark:text-amber-300">
-                Quran in a Year
+                {t('quranInYear')}
               </p>
               <Calendar className="h-4 w-4 text-ink-muted" aria-hidden />
             </div>
             <p className="mt-3 font-serif text-2xl font-bold text-ink">
-              Week {week.week} of {TOTAL_PROGRAM_WEEKS}
+              {fmt(ui.today.weekOf, { week: week.week, total: TOTAL_PROGRAM_WEEKS })}
             </p>
             <p className="mt-1 text-xs font-medium text-ink-muted">
-              {yearPct}% through the year
+              {fmt(ui.today.yearPercent, { n: yearPct })}
             </p>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
               <div
@@ -285,7 +288,7 @@ export function TodaySection() {
             href={weekReadingHref(week)}
             className="mt-4 inline-flex min-h-11 items-center justify-between rounded-xl bg-[var(--accent)]/10 px-3.5 py-2 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
           >
-            <span>Start this week&apos;s reading</span>
+            <span>{ui.today.startWeekReading}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </article>

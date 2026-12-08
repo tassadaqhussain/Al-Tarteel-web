@@ -1,4 +1,5 @@
 'use client';
+import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useCallback, useState } from 'react';
 import { Check, Code2, ImageIcon, Link2, Video, X } from 'lucide-react';
@@ -50,6 +51,7 @@ export function ShareVerseModal({
   textUthmani,
   translation,
 }: Props) {
+  const rd = useUi().reader;
   const [copied, setCopied] = useState<'link' | 'embed' | 'image' | null>(null);
 
   const path = getSurahHref(surahNumber, { ayahNumber });
@@ -179,7 +181,7 @@ export function ShareVerseModal({
     },
     {
       id: 'link',
-      label: copied === 'link' ? 'Copied' : 'Copy Link',
+      label: copied === 'link' ? rd.copied : rd.copyLink,
       icon: copied === 'link' ? <Check className="h-5 w-5" /> : <Link2 className="h-5 w-5" />,
       onClick: () => {
         trackShare('ayah', `${surahNumber}:${ayahNumber}`, 'link');
@@ -188,7 +190,7 @@ export function ShareVerseModal({
     },
     {
       id: 'embed',
-      label: copied === 'embed' ? 'Copied' : 'Copy Embed',
+      label: copied === 'embed' ? rd.copied : rd.copyEmbed,
       icon: copied === 'embed' ? <Check className="h-5 w-5" /> : <Code2 className="h-5 w-5" />,
       onClick: () => {
         trackShare('ayah', `${surahNumber}:${ayahNumber}`, 'embed');
@@ -197,7 +199,7 @@ export function ShareVerseModal({
     },
     {
       id: 'video',
-      label: 'Generate Video/Image',
+      label: rd.generateMedia,
       icon: <Video className="h-5 w-5" />,
       onClick: () => {
         trackShare('ayah', `${surahNumber}:${ayahNumber}`, 'image');
@@ -214,15 +216,15 @@ export function ShareVerseModal({
             type="button"
             onClick={() => onOpenChange(false)}
             className="absolute right-4 top-4 rounded-full p-2 text-ink-faint transition-colors hover:bg-surface-3 hover:text-ink-2"
-            aria-label="Close share dialog"
+            aria-label={rd.closeShare}
           >
             <X className="h-5 w-5" />
           </button>
 
           <DialogTitle className="pr-10 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Share the Quran!
+            {rd.shareTitle}
           </DialogTitle>
-          <DialogDescription className="mt-4 max-w-md text-base leading-relaxed text-ink-3">
+          <DialogDescription lang="en" className="mt-4 max-w-md text-base leading-relaxed text-ink-3">
             The Prophet ﷺ said: &ldquo;Convey from me, even if it is one verse.&rdquo; (Bukhari 3461)
           </DialogDescription>
 
@@ -250,12 +252,12 @@ export function ShareVerseModal({
                 'flex h-16 w-16 items-center justify-center rounded-full text-white shadow-lg transition-transform hover:scale-105',
                 'bg-[var(--accent)]'
               )}
-              aria-label="Copy or download verse image"
+              aria-label={rd.imageAria}
             >
               {copied === 'image' ? <Check className="h-7 w-7" /> : <ImageIcon className="h-7 w-7" />}
             </button>
             <p className="mt-3 text-sm font-semibold text-ink">
-              {copied === 'image' ? 'Image ready' : 'Copy/Download Image'}
+              {copied === 'image' ? rd.imageReady : rd.copyImage}
             </p>
           </div>
         </div>
