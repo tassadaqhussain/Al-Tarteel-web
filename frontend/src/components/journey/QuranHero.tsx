@@ -24,7 +24,7 @@ export async function QuranHero() {
       className="relative isolate overflow-hidden border-b border-line max-lg:border-0"
     >
       <IslamicPattern className="-z-10 text-[rgb(var(--c-gold))] opacity-[0.12] [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
-      <div className="mx-auto grid w-full max-w-[1440px] items-center gap-8 px-4 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12 lg:py-16">
+      <div className="mx-auto grid w-full max-w-none items-center gap-8 px-4 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12 lg:py-16 2xl:px-20">
         <div className="lg:col-span-7">
           <p className="qp-eyebrow max-lg:hidden">{j.eyebrow}</p>
           <h1

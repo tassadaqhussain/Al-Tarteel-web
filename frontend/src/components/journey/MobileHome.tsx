@@ -43,7 +43,7 @@ export function MobileRecentBookmarks() {
   const p = useJourneyProgress();
   if (!p.mounted || p.recentBookmarks.length === 0) return null;
   return (
-    <section aria-labelledby="recent-bookmarks-title" className="mx-auto w-full max-w-[1440px] px-4 pt-10 lg:hidden">
+    <section aria-labelledby="recent-bookmarks-title" className="mx-auto w-full max-w-none px-4 pt-10 lg:hidden">
       <QuranSectionHeading id="recent-bookmarks-title" title={j.recentBookmarks} href="/my-quran" hrefLabel={j.seeAll} />
       <ul className="qp-card divide-y divide-line">
         {p.recentBookmarks.map((b) => (

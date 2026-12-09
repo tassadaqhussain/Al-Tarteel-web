@@ -227,7 +227,7 @@ export function Header() {
             CHROME_SHELL,
             'flex h-16 items-center justify-between gap-3',
             // Homepage design system: 1440px max width, 32–48px desktop padding.
-            isHome && 'max-w-[1440px] sm:px-8 lg:px-12 xl:px-12 2xl:px-12',
+            isHome && 'sm:px-8 lg:px-12',
           )}
         >
           <div className="flex min-w-0 items-center gap-5 xl:gap-7">

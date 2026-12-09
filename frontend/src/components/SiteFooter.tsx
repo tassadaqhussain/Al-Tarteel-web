@@ -77,7 +77,7 @@ export function SiteFooter() {
         className="-z-10 text-[#D8C49A] opacity-[0.08] [mask-image:linear-gradient(to_left,black,transparent_60%)] rtl:[mask-image:linear-gradient(to_right,black,transparent_60%)]"
         size={56}
       />
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto w-full max-w-none px-4 sm:px-8 lg:px-12 2xl:px-20">
         <div className="grid gap-10 py-10 lg:grid-cols-12 lg:py-14">
           <div className="lg:col-span-4">
             <Link href={localePath(contentLocale, '/')} className="inline-flex items-center gap-3 font-serif text-xl font-bold">

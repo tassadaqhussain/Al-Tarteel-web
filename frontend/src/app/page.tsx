@@ -25,7 +25,7 @@ import { fmt } from '@/lib/i18n/format';
 export const revalidate = 3600;
 
 /** Shared section rhythm: max 1440px, 32-48px desktop padding, 40-56px between sections. */
-const SECTION = 'mx-auto w-full max-w-[1440px] px-4 pt-10 sm:px-8 lg:px-12 lg:pt-14';
+const SECTION = 'mx-auto w-full max-w-none px-4 pt-10 sm:px-8 lg:px-12 lg:pt-14 2xl:px-20';
 
 export const metadata = buildPageMetadata({
   title: 'QuranPilot – Read Quran Online with Translation & Audio',
@@ -120,7 +120,7 @@ export default async function HomePage() {
           aria-labelledby="about-quranpilot-heading"
           className="mt-14 border-t border-line bg-surface-2/50 py-12"
         >
-          <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 sm:px-8 lg:px-12">
+          <div className="mx-auto w-full max-w-none space-y-6 px-4 sm:px-8 lg:px-12 2xl:px-20">
             <div className="max-w-3xl space-y-3">
               <h2
                 id="about-quranpilot-heading"
