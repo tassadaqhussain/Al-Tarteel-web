@@ -134,6 +134,9 @@ const enSource = {
   /** Quran collection pages (4 Quls, Manzil, Friday, …): hero, sidebar, reading, queue. */
   collection: {
     eyebrow: 'Quran Collections',
+    heroSubtitle: 'Read, Listen & Memorize',
+    startMemorizing: 'Start memorizing',
+    heroImageAlt: 'An open Quran on a wooden rehal in a bright mosque',
     home: 'Home',
     surahsStat: 'Surahs',
     ayahsStat: 'Ayahs',

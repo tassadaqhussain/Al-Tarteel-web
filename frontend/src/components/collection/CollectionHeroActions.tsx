@@ -1,6 +1,6 @@
 'use client';
 
-import { Bookmark, BookmarkCheck, BookOpen, Pause, Play } from 'lucide-react';
+import { Bookmark, BookmarkCheck, BookOpen, Brain, Pause, Play } from 'lucide-react';
 import { useMounted } from '@/components/journey/useJourney';
 import { useAudioStore } from '@/stores/audioStore';
 import { useCollectionStore } from '@/stores/collectionStore';
@@ -27,6 +27,7 @@ export function CollectionHeroActions({
     const cur = s.playlist[s.currentIndex];
     return !!cur && sections.some((x) => x.surah === cur.surahNumber);
   });
+  const setMode = useCollectionStore((s) => s.setMode);
   const saved = useCollectionStore((s) => s.saved.includes(slug));
   const toggleSaved = useCollectionStore((s) => s.toggleSaved);
   const isSaved = mounted && saved;
@@ -56,6 +57,17 @@ export function CollectionHeroActions({
         <BookOpen className="h-4 w-4" aria-hidden />
         {labels.startReading}
       </a>
+      <button
+        type="button"
+        onClick={() => {
+          setMode('memorize');
+          scrollToSection(firstSectionId);
+        }}
+        className={cn(btn, 'border border-white/35 text-white hover:bg-white/10')}
+      >
+        <Brain className="h-4 w-4" aria-hidden />
+        {labels.startMemorizing}
+      </button>
       <button
         type="button"
         aria-pressed={isSaved}

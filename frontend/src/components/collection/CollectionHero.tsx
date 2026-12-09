@@ -1,7 +1,8 @@
+import Image from 'next/image';
 import Link from '@/components/i18n/LocaleLink';
 import { ChevronRight } from 'lucide-react';
 import type { UiDict } from '@/lib/i18n/ui/en';
-import { IslamicPattern, ARCH_PATH } from '@/components/journey/IslamicPattern';
+import { IslamicPattern } from '@/components/journey/IslamicPattern';
 import { CollectionHeroActions } from './CollectionHeroActions';
 
 type Crumb = { name: string; href: string };
@@ -69,6 +70,9 @@ export function CollectionHero({
           >
             {title}
           </h1>
+          <p className="mt-1.5 font-serif text-lg font-semibold text-[rgb(var(--qp-gold-muted))] sm:text-xl">
+            {c.heroSubtitle}
+          </p>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#D9E3DC] sm:text-[15px]">{description}</p>
           <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2">
             <div>
@@ -85,26 +89,20 @@ export function CollectionHero({
           <CollectionHeroActions slug={slug} firstSectionId={firstSectionId} labels={c} />
         </div>
 
-        {/* Quiet arch with verified calligraphy: decorative only. */}
-        <div aria-hidden className="relative hidden h-40 w-32 shrink-0 md:block lg:h-44 lg:w-36">
-          <svg viewBox="0 0 100 120" className="absolute inset-0 h-full w-full" focusable="false">
-            <path d={ARCH_PATH} fill="rgb(255 255 255 / 0.05)" stroke="rgb(var(--qp-gold-muted))" strokeWidth="1.2" />
-            <path
-              d="M12 120 V58 C12 38 34 24 50 14 C66 24 88 38 88 58 V120"
-              fill="none"
-              stroke="rgb(var(--qp-gold-muted))"
-              strokeOpacity="0.45"
-              strokeWidth="0.8"
-            />
-          </svg>
-          <span
-            lang="ar"
-            dir="rtl"
-            translate="no"
-            className="font-arabic absolute inset-x-0 bottom-9 text-center text-[26px] leading-none text-[rgb(var(--qp-gold-muted))] lg:text-[30px]"
-          >
-            {calligraphy}
-          </span>
+        {/* Arched Quran photograph, same treatment as the homepage hero. */}
+        <div aria-hidden={false} className="hidden md:block">
+          <div className="qp-arch relative h-[210px] w-[170px] overflow-hidden border border-[rgb(var(--qp-gold-muted))]/70 p-1.5 lg:h-[240px] lg:w-[190px]">
+            <div className="qp-arch relative h-full w-full overflow-hidden">
+              <Image
+                src="/images/quran-hero-v2.png"
+                alt={c.heroImageAlt}
+                fill
+                quality={75}
+                sizes="190px"
+                className="object-cover object-[78%_62%]"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </section>
