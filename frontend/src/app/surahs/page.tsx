@@ -2,17 +2,23 @@ import type { Metadata } from 'next';
 import { quranApi, type Surah } from '@/lib/api';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SITE_SHELL } from '@/components/layout/MainContainer';
-import { SurahGrid } from '@/components/home/SurahGrid';
 import { SURAH_ARABIC, SURAH_SIMPLE_NAMES } from '@/lib/surah-meta';
 import { getSurahAyahCount } from '@/lib/surah-pagination';
 import { buildPageMetadata } from '@/lib/seo';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
-import { SurahDirectorySections } from '@/components/seo/SurahDirectorySections';
-import Link from '@/components/i18n/LocaleLink';
 import { getUi } from '@/lib/i18n/ui/server';
-import { BookOpen, Headphones, Languages } from 'lucide-react';
 import { RichText } from '@/components/i18n/RichText';
+import { journeyFontVars } from '@/components/journey/fonts';
+import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigation';
+import { OrnamentalDivider } from '@/components/journey/IslamicPattern';
+import { SurahsHero } from '@/components/surahs/SurahsHero';
+import { SurahsContinueReading } from '@/components/surahs/SurahsContinueReading';
+import { SurahsExplorer } from '@/components/surahs/SurahsExplorer';
+import { SurahCollections } from '@/components/surahs/SurahCollections';
+import { FeaturedVerses } from '@/components/surahs/FeaturedVerses';
+import { TranslationHubs } from '@/components/surahs/TranslationHubs';
+import type { CollectionLite } from '@/components/surahs/types';
+import { SURAH_COLLECTIONS } from '@/lib/seo/surah-collections';
 
 export const revalidate = 3600;
 
@@ -43,62 +49,46 @@ function fallbackSurahs(): Surah[] {
 export default async function SurahsPage() {
   const { ui } = await getUi();
   const s = ui.surahs;
-  const surahs = await quranApi.surahs().catch(() => [] as Surah[]);
+  const [surahs, translators] = await Promise.all([
+    quranApi.surahs().catch(() => [] as Surah[]),
+    quranApi.translators().catch(() => []),
+  ]);
   const list = (Array.isArray(surahs) && surahs.length > 0 ? surahs : fallbackSurahs()).map((surah) => ({
-    ...surah,
+    number: surah.number,
+    nameSimple: surah.nameSimple,
+    nameArabic: surah.nameArabic,
+    revelationPlace: surah.revelationPlace,
+    revelationOrder: surah.revelationOrder,
     numberOfAyahs: surah.numberOfAyahs || getSurahAyahCount(surah.number),
+  }));
+  const translationCount = Array.isArray(translators) && translators.length > 0 ? translators.length : null;
+  const localized = ui.surahDirectory.collections as Record<string, { title: string; description: string }>;
+  const collections: CollectionLite[] = SURAH_COLLECTIONS.map((c) => ({
+    id: c.id as CollectionLite['id'],
+    title: localized[c.id]?.title ?? c.title,
+    description: localized[c.id]?.description ?? c.description,
+    numbers: c.numbers,
   }));
 
   return (
-    <div className="min-h-screen bg-surface-2">
+    <div className={`qp-journey qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-surface-app`}>
       <Header />
-      <main className={`${SITE_SHELL} py-7`}>
+      <main className="mx-auto w-full max-w-none flex-1 px-4 pb-16 pt-5 sm:px-8 lg:px-12 lg:pt-6 2xl:px-20">
         <Breadcrumbs items={[{ name: ui.common.home, path: '/' }, { name: s.breadcrumb, path: '/surahs' }]} />
-        <header className="relative mt-5 overflow-hidden rounded border border-emerald-900/10 bg-surface-2 shadow-sm">
-          <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-emerald-950 via-emerald-700 to-amber-500" />
-          <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:p-10">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
-                {s.eyebrow}
-              </p>
-              <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl lg:text-6xl">
-                {s.title}
-              </h1>
-              <p className="mt-4 max-w-2xl text-base leading-8 text-ink-3">
-                <RichText text={s.intro} linkClassName="font-bold text-brand hover:underline" />
-              </p>
-            </div>
+        <SurahsHero ui={ui} translationCount={translationCount} />
+        <SurahsContinueReading />
+        <SurahsExplorer surahs={list} collections={collections} />
+        <SurahCollections ui={ui} collections={collections} />
+        <FeaturedVerses ui={ui} />
+        <TranslationHubs ui={ui} />
 
-            <div className="grid grid-cols-3 gap-3 lg:self-end">
-              <div className="rounded bg-emerald-950 p-4 text-white shadow-lg shadow-emerald-950/10">
-                <BookOpen className="h-5 w-5" aria-hidden />
-                <p className="mt-4 text-2xl font-extrabold">114</p>
-                <p className="text-xs font-semibold text-emerald-50/80">{s.statSurahs}</p>
-              </div>
-              <div className="rounded border border-warning/[0.18] bg-brand-gold/15 p-4 text-ink">
-                <Languages className="h-5 w-5 text-warning" aria-hidden />
-                <p className="mt-4 text-sm font-extrabold">{s.statMeaning}</p>
-                <p className="text-xs font-semibold text-ink-muted">{s.statTranslations}</p>
-              </div>
-              <div className="rounded border border-line bg-surface p-4 text-ink">
-                <Headphones className="h-5 w-5 text-brand" aria-hidden />
-                <p className="mt-4 text-sm font-extrabold">{s.statAudio}</p>
-                <p className="text-xs font-semibold text-ink-muted">{s.statVerseByVerse}</p>
-              </div>
-            </div>
-          </div>
-        </header>
-        <SurahDirectorySections surahs={list} />
-        <SurahGrid surahs={list} embedded sectionTitle={s.completeList} />
-
-        <section
-          aria-labelledby="surahs-guide-heading"
-          className="mt-10 rounded-2xl border border-line bg-surface p-6 sm:p-8"
-        >
-          <h2 id="surahs-guide-heading" className="font-serif text-xl font-bold text-ink sm:text-2xl">
+        <section aria-labelledby="surahs-guide-heading" className="mx-auto mt-14 max-w-3xl">
+          <OrnamentalDivider className="mx-auto mb-6 h-4 w-48" />
+          <p className="qp-eyebrow text-center">{ui.surahsPage.guideEyebrow}</p>
+          <h2 id="surahs-guide-heading" className="mt-1 text-center font-serif text-2xl font-bold text-ink sm:text-[1.75rem]">
             {s.guideTitle}
           </h2>
-          <div className="mt-3 space-y-3 text-sm leading-7 text-ink-2 sm:text-[15px]">
+          <div className="mt-5 space-y-4 text-[15px] leading-8 text-ink-2 sm:text-base">
             <p>
               <RichText text={s.guideP1} linkClassName="font-medium text-[var(--accent)] hover:underline" />
             </p>
@@ -106,9 +96,11 @@ export default async function SurahsPage() {
               <RichText text={s.guideP2} linkClassName="font-medium text-[var(--accent)] hover:underline" />
             </p>
           </div>
+          <OrnamentalDivider className="mx-auto mt-8 h-4 w-48" />
         </section>
       </main>
       <SiteFooter />
+      <MobileBottomNavigation />
     </div>
   );
 }
