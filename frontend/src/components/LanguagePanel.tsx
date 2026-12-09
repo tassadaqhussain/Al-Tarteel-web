@@ -1,10 +1,11 @@
 'use client';
 
-import { Loader2, X } from 'lucide-react';
+import { Check, Loader2, X } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { useSettingsStore, type UiLocale } from '@/stores/settingsStore';
+import type { UiLocale } from '@/stores/settingsStore';
 import { cn } from '@/lib/utils';
 import { useT } from '@/lib/i18n';
+import { isRtlLocale } from '@/lib/i18n/messages';
 import { LANGUAGES } from '@/lib/i18n/languages';
 import { useApplyUiLocale } from '@/hooks/useApplyUiLocale';
 
@@ -14,11 +15,15 @@ interface Props {
 }
 
 export function LanguagePanel({ open, onOpenChange }: Props) {
-  const { t } = useT();
-  const uiLocale = useSettingsStore((s) => s.uiLocale);
+  // The page's language comes from the URL prefix (/zh, /ar, …), not from saved settings.
+  const { t, locale: currentLocale } = useT();
   const { applyUiLocale, applying } = useApplyUiLocale();
 
   const selectLanguage = async (locale: UiLocale) => {
+    if (locale === currentLocale) {
+      onOpenChange(false);
+      return;
+    }
     await applyUiLocale(locale);
     onOpenChange(false);
   };
@@ -43,21 +48,26 @@ export function LanguagePanel({ open, onOpenChange }: Props) {
 
         <div className="min-h-0 flex-1 overflow-y-auto py-2">
           {LANGUAGES.map((lang) => {
-            const active = uiLocale === lang.code;
+            const active = currentLocale === lang.code;
             return (
               <button
                 key={lang.code}
                 type="button"
                 onClick={() => void selectLanguage(lang.code)}
                 disabled={applying !== null}
+                aria-current={active ? 'true' : undefined}
                 className={cn(
-                  'flex w-full items-center px-5 py-3 text-left text-[15px] transition hover:bg-surface-2',
-                  active ? 'font-semibold text-[var(--accent)]' : 'text-ink'
+                  'flex w-full items-center gap-3 px-5 py-3 text-start text-[15px] transition hover:bg-surface-2 disabled:opacity-60',
+                  active ? 'bg-[var(--accent)]/5 font-semibold text-[var(--accent)]' : 'text-ink'
                 )}
               >
-                <span>{lang.label}</span>
-                {applying === lang.code && (
-                  <Loader2 className="ml-auto h-4 w-4 animate-spin" aria-label={t('applyingLanguage')} />
+                <span lang={lang.code} dir={isRtlLocale(lang.code) ? 'rtl' : 'ltr'}>
+                  {lang.label}
+                </span>
+                {applying === lang.code ? (
+                  <Loader2 className="ms-auto h-4 w-4 animate-spin" aria-label={t('applyingLanguage')} />
+                ) : (
+                  active && <Check className="ms-auto h-4 w-4" aria-hidden />
                 )}
               </button>
             );

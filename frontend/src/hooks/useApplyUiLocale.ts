@@ -28,7 +28,11 @@ export function useApplyUiLocale() {
       }
 
       try {
-        const translators = await fetchTranslatorsForLocale(locale);
+        // Never let a slow translations API hold up the language switch.
+        const translators = await Promise.race([
+          fetchTranslatorsForLocale(locale),
+          new Promise<never[]>((resolve) => window.setTimeout(() => resolve([]), 2500)),
+        ]);
         const selected = pickTranslatorForLocale(translators, locale);
         if (selected) {
           setTranslationSlugs([selected.slug]);
