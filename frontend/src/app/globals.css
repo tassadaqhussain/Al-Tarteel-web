@@ -1108,3 +1108,117 @@ html[lang='ur'] .qp-eyebrow {
 @media (max-width: 1023.98px) {
   .qp-journey-page { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ── Legal & Trust Center tokens (works across all experience modes) ───── */
+.qp-legal {
+  color-scheme: light;
+  --c-bg: 248 245 238;
+  --c-surface: 255 255 255;
+  --c-surface-2: 240 233 219;
+  --c-surface-3: 229 237 229;
+  --c-surface-raised: 255 255 255;
+  --c-ink: 23 38 32;
+  --c-ink-2: 49 64 57;
+  --c-ink-3: 72 88 80;
+  --c-ink-muted: 101 115 107;
+  --c-ink-faint: 112 126 118;
+  --c-line: 229 223 211;
+  --c-line-subtle: 238 233 222;
+  --c-line-strong: 214 206 190;
+  --c-accent: 7 92 70;
+  --c-accent-contrast: 255 255 255;
+  --c-gold: 178 148 84;
+  --c-gold-contrast: 23 38 32;
+  --qp-forest: 6 69 54;
+  --qp-forest-deep: 4 60 48;
+  --qp-gold-muted: 216 196 154;
+  --qp-gold-text: 128 100 40;
+  --bg: rgb(var(--c-bg));
+  --fg: rgb(var(--c-ink));
+  --muted: rgb(var(--c-ink-muted));
+  --border: rgb(var(--c-line));
+  --surface: rgb(var(--c-surface));
+  --accent: rgb(var(--c-accent));
+  --accent-contrast: rgb(var(--c-accent-contrast));
+  --accent-gold: rgb(var(--c-gold));
+  --header-bg: rgb(var(--c-bg) / 0.94);
+  --page-glow: rgb(var(--c-bg));
+  color: rgb(var(--c-ink));
+  font-family: var(--font-inter), var(--font-ui), system-ui, sans-serif;
+}
+
+.dark .qp-legal {
+  color-scheme: dark;
+  --c-bg: 16 28 24;
+  --c-surface: 24 41 35;
+  --c-surface-2: 32 53 44;
+  --c-surface-3: 32 53 44;
+  --c-surface-raised: 32 53 44;
+  --c-ink: 244 240 231;
+  --c-ink-2: 218 224 215;
+  --c-ink-3: 192 204 196;
+  --c-ink-muted: 168 184 175;
+  --c-ink-faint: 150 168 158;
+  --c-line: 44 68 58;
+  --c-line-subtle: 34 54 46;
+  --c-line-strong: 62 90 78;
+  --c-accent: 121 182 157;
+  --c-accent-contrast: 16 28 24;
+  --c-gold: 199 171 114;
+  --c-gold-contrast: 16 28 24;
+  --qp-forest: 10 62 49;
+  --qp-forest-deep: 8 50 40;
+  --qp-gold-muted: 199 171 114;
+  --qp-gold-text: 199 171 114;
+  --header-bg: rgb(var(--c-bg) / 0.94);
+  --page-glow: rgb(var(--c-bg));
+}
+
+.qp-legal .font-serif {
+  font-family: var(--font-baskerville), 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+}
+html[lang='ar'] .qp-legal,
+html[lang='fa'] .qp-legal,
+html[lang='ps'] .qp-legal {
+  font-family: var(--font-noto-naskh), var(--font-inter), system-ui, sans-serif;
+}
+html[lang='ur'] .qp-legal {
+  font-family: var(--font-noto-nastaliq), var(--font-noto-naskh), system-ui, sans-serif;
+  line-height: 1.9;
+}
+html[lang='ar'] .qp-legal .font-serif,
+html[lang='fa'] .qp-legal .font-serif,
+html[lang='ps'] .qp-legal .font-serif {
+  font-family: var(--font-noto-naskh), serif;
+  letter-spacing: 0;
+}
+html[lang='ur'] .qp-legal .font-serif {
+  font-family: var(--font-noto-nastaliq), var(--font-noto-naskh), serif;
+  letter-spacing: 0;
+  line-height: 1.8;
+}
+
+@media print {
+  .qp-legal {
+    background: #ffffff !important;
+    color: #172620 !important;
+  }
+  header,
+  [data-site-footer],
+  [data-legal-no-print],
+  [data-legal-decorative] {
+    display: none !important;
+  }
+  [data-legal-print-only] {
+    display: block !important;
+  }
+  [data-legal-document] {
+    border: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    max-width: 100% !important;
+  }
+  [data-legal-section] {
+    break-inside: avoid-page;
+  }
+}
