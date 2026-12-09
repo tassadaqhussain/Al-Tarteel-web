@@ -1222,3 +1222,8 @@ html[lang='ur'] .qp-legal .font-serif {
     break-inside: avoid-page;
   }
 }
+
+/* Distraction-free reader: hide the phone bottom navigation (it republishes --qp-bottom-nav as 0). */
+html[data-reader-focus] .qp-bottom-nav {
+  display: none;
+}

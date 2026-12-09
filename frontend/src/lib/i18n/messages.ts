@@ -165,6 +165,9 @@ export type MessageKey =
   | 'actShare'
   | 'actDisplay'
   | 'actMore'
+  | 'actCopyArabic'
+  | 'actCopyTranslation'
+  | 'actVerseActions'
 
 export type Messages = Record<MessageKey, string>;
 
@@ -179,6 +182,9 @@ const en: Messages = {
   actShare: 'Share',
   actDisplay: 'Display',
   actMore: 'More',
+  actCopyArabic: 'Copy Arabic',
+  actCopyTranslation: 'Copy translation',
+  actVerseActions: 'Verse actions',
   signIn: 'Sign in',
   createAccount: 'Create account',
   logOut: 'Log out',
@@ -348,6 +354,9 @@ const fa: Messages = {
   actShare: 'اشتراک‌گذاری',
   actDisplay: 'نمایش',
   actMore: 'بیشتر',
+  actCopyArabic: 'کپی متن عربی',
+  actCopyTranslation: 'کپی ترجمه',
+  actVerseActions: 'گزینه‌های آیه',
   signIn: 'ورود',
   createAccount: 'ایجاد حساب',
   logOut: 'خروج',
@@ -520,6 +529,9 @@ const ps: Messages = {
   actShare: 'ونډه کول',
   actDisplay: 'ښودنه',
   actMore: 'نور',
+  actCopyArabic: 'عربي متن کاپي کړئ',
+  actCopyTranslation: 'ژباړه کاپي کړئ',
+  actVerseActions: 'د آیت اختیارات',
   signIn: 'ننوتل',
   createAccount: 'حساب جوړول',
   logOut: 'وتل',
@@ -692,6 +704,9 @@ const ur: Messages = {
   actShare: 'شیئر',
   actDisplay: 'ڈسپلے',
   actMore: 'مزید',
+  actCopyArabic: 'عربی متن کاپی کریں',
+  actCopyTranslation: 'ترجمہ کاپی کریں',
+  actVerseActions: 'آیت کے اختیارات',
   signIn: 'سائن اِن',
   createAccount: 'اکاؤنٹ بنائیں',
   logOut: 'لاگ آؤٹ',

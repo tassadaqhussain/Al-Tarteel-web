@@ -55,7 +55,7 @@ export function MobileBottomNavigation() {
     <nav
       ref={ref}
       aria-label={j.mobileNavAria}
-      className="qp-journey fixed inset-x-0 bottom-0 z-[70] border-t border-[rgb(var(--qp-gold-muted))]/25 bg-[rgb(var(--qp-forest))] pb-[env(safe-area-inset-bottom,0px)] text-[#F8F5EE] lg:hidden"
+      className="qp-bottom-nav qp-journey fixed inset-x-0 bottom-0 z-[70] border-t border-[rgb(var(--qp-gold-muted))]/25 bg-[rgb(var(--qp-forest))] pb-[env(safe-area-inset-bottom,0px)] text-[#F8F5EE] lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {items.map((it) => (

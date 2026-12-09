@@ -6,6 +6,9 @@ import {
   BookOpen,
   Check,
   ClipboardCopy,
+  Copy,
+  NotebookPen,
+  Share2,
   Code2,
   GraduationCap,
   Languages,
@@ -18,9 +21,15 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useT } from '@/lib/i18n';
+import type { MessageKey } from '@/lib/i18n/messages';
 import { useReaderCopy } from '@/components/i18n/useReaderCopy';
 
 export type VerseMoreAction =
+  | 'study'
+  | 'copy-arabic'
+  | 'copy-translation'
+  | 'share'
+  | 'note'
   | 'tafsir'
   | 'lessons'
   | 'reflections'
@@ -43,8 +52,17 @@ interface Props {
   pinned?: boolean;
 }
 
+/** Everyday verse actions, shown first and labelled from the shared interface messages. */
+const PRIMARY: { id: VerseMoreAction; icon: ReactNode; key: MessageKey }[] = [
+  { id: 'study', icon: <BookOpen className="h-4 w-4" />, key: 'actStudy' },
+  { id: 'copy-arabic', icon: <Copy className="h-4 w-4" />, key: 'actCopyArabic' },
+  { id: 'copy-translation', icon: <Copy className="h-4 w-4" />, key: 'actCopyTranslation' },
+  { id: 'share', icon: <Share2 className="h-4 w-4" />, key: 'actShare' },
+  { id: 'note', icon: <NotebookPen className="h-4 w-4" />, key: 'actNote' },
+];
+
 const ITEMS: {
-  id: VerseMoreAction;
+  id: Exclude<VerseMoreAction, 'study' | 'copy-arabic' | 'copy-translation' | 'share' | 'note'>;
   icon: ReactNode;
 }[] = [
   { id: 'tafsir', icon: <BookOpen className="h-4 w-4" /> },
@@ -69,7 +87,7 @@ export function VerseMoreMenu({
   wordByWordEnabled = false,
   pinned = false,
 }: Props) {
-  const { locale } = useT();
+  const { t } = useT();
   const copy = useReaderCopy().verseMenu;
   const ref = useRef<HTMLDivElement>(null);
   const [copiedEmbed, setCopiedEmbed] = useState(false);
@@ -93,12 +111,32 @@ export function VerseMoreMenu({
   if (!open) return null;
 
   return (
-    <div
-      ref={ref}
-      role="menu"
-      aria-label={copy.menuAriaLabel}
-      className="absolute end-0 top-full z-40 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-surface py-1.5 shadow-xl"
-    >
+    <>
+      {/* Phone: bottom sheet with a tap-to-close backdrop. sm+: popover beside the verse number. */}
+      <div className="fixed inset-0 z-[79] bg-black/30 sm:hidden" aria-hidden onClick={() => onOpenChange(false)} />
+      <div
+        ref={ref}
+        role="menu"
+        aria-label={copy.menuAriaLabel}
+        className="fixed inset-x-0 bottom-0 z-[80] max-h-[75vh] overflow-y-auto rounded-t-2xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pt-2 sm:absolute sm:inset-x-auto sm:bottom-auto sm:start-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-60 sm:overflow-hidden sm:rounded-xl sm:border sm:py-1.5 sm:pb-1.5"
+      >
+        <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-line-strong sm:hidden" aria-hidden />
+      {PRIMARY.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            onAction(item.id);
+            onOpenChange(false);
+          }}
+          className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2.5 text-start text-sm text-ink-2 transition-colors hover:bg-surface-2 sm:min-h-0"
+        >
+          <span className="flex h-5 w-5 items-center justify-center text-ink-muted">{item.icon}</span>
+          <span className="flex-1">{t(item.key)}</span>
+        </button>
+      ))}
+      <div className="my-1 border-t border-line-subtle" role="separator" />
       {ITEMS.map((item) => {
         const active =
           (item.id === 'word-by-word' && wordByWordEnabled) ||
@@ -119,7 +157,7 @@ export function VerseMoreMenu({
               if (item.id !== 'embed') onOpenChange(false);
             }}
             className={cn(
-              'flex w-full items-center gap-3 px-3.5 py-2.5 text-start text-sm text-ink-2 transition-colors hover:bg-surface-2',
+              'flex min-h-11 w-full items-center gap-3 px-3.5 py-2.5 text-start text-sm text-ink-2 transition-colors hover:bg-surface-2 sm:min-h-0',
               active && 'text-[var(--accent)]'
             )}
           >
@@ -133,6 +171,7 @@ export function VerseMoreMenu({
           </button>
         );
       })}
-    </div>
+      </div>
+    </>
   );
 }

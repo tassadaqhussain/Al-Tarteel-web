@@ -11,6 +11,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { ReadingTracker } from '@/components/reader/ReadingTracker';
 import { DailyMotivationReader } from '@/components/daily/DailyMotivationReader';
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, RotateCcw, BookMarked, Target } from 'lucide-react';
+import { SurahEditorialHeader } from '@/components/reader/SurahEditorialHeader';
 import { ChapterControls } from '@/components/reader/ChapterControls';
 import { ReaderBismillah } from '@/components/reader/ReaderBismillah';
 import { SurahAyahFeed } from '@/components/reader/SurahAyahFeed';
@@ -218,18 +219,18 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
 
       <section
         aria-label={habitCopy.heading}
-        className="mt-10 flex flex-col items-center justify-between gap-4 rounded-xl bg-gradient-to-r from-emerald-900 to-emerald-800 p-6 text-white sm:flex-row"
+        className="qp-journey qp-emerald mt-10 flex flex-col items-center justify-between gap-4 rounded-xl p-6 sm:flex-row"
       >
         <div className="flex items-start gap-4">
-          <Target className="mt-0.5 h-6 w-6 shrink-0 text-amber-300" />
+          <Target className="mt-0.5 h-6 w-6 shrink-0 text-[rgb(var(--qp-gold-muted))]" />
           <div>
             <h2 className="text-lg font-bold">{habitCopy.heading}</h2>
-            <p className="mt-1 max-w-xl text-sm leading-6 text-emerald-50/75">{habitCopy.body}</p>
+            <p className="mt-1 max-w-xl text-sm leading-6 opacity-80">{habitCopy.body}</p>
           </div>
         </div>
         <Link
           href="/reading-goal"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[4px] bg-amber-400 px-4 py-2.5 text-sm font-bold text-emerald-950 hover:bg-amber-300"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[rgb(var(--c-gold))] px-4 py-2.5 text-sm font-bold text-[rgb(var(--c-gold-contrast))] hover:opacity-90"
         >
           {habitCopy.cta} <ArrowRight className="h-4 w-4 rtl:rotate-180" />
         </Link>
@@ -328,39 +329,26 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
 
         {/* Chapter identity and primary reading controls */}
         <article>
-        <header className="mt-5 mb-5 rounded-2xl border border-line bg-surface px-5 py-5 sm:px-7 sm:py-6">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
-                {su.chapterMeta(surahNumber, ayahCount, surah.revelationPlace)}
-              </p>
-              <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <h1 className="font-serif text-2xl font-bold text-ink sm:text-3xl">
-                  {su.heading({
-                    surahNumber,
-                    englishName: surah.nameSimple,
-                    page,
-                    range,
-                  })}
-                </h1>
-                {activeLocale === 'en' && SURAH_MEANINGS[surahNumber] && (
-                  <span className="text-lg font-medium text-ink-muted sm:text-xl">
-                    · {surahMeaning(ui, surahNumber)}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <span
-              className="font-arabic chapter-arabic-name shrink-0 text-4xl font-bold text-ink sm:text-5xl"
-              dir="rtl"
-              lang="ar"
-            >
-              {arabicName}
-            </span>
-          </div>
-
-          <div className="mt-4 border-t border-line-subtle pt-4">
+        <SurahEditorialHeader
+          eyebrow={su.chapterMeta(surahNumber, ayahCount, surah.revelationPlace)}
+          heading={su.heading({ surahNumber, englishName: surah.nameSimple, page, range })}
+          meaning={activeLocale === 'en' && SURAH_MEANINGS[surahNumber] ? surahMeaning(ui, surahNumber) : null}
+          arabicName={arabicName}
+          juz={surahIntro.juzNumbers.map((n) => ({ number: n, label: `${surahIntro.juzLabelPrefix} ${n}` }))}
+          prev={prevSurahNumber ? {
+            href: localePath(activeLocale, getSurahPath(prevSurahNumber)),
+            caption: su.navLabel('previous'),
+            label: `${prevSurahNumber}. ${activeLocale === 'en' ? getSurahMeta(prevSurahNumber).nameSimple : getSurahLocalizedName(prevSurahNumber, activeLocale)}`,
+          } : null}
+          next={nextSurahNumber ? {
+            href: localePath(activeLocale, getSurahPath(nextSurahNumber)),
+            caption: su.navLabel('next'),
+            label: `${nextSurahNumber}. ${activeLocale === 'en' ? getSurahMeta(nextSurahNumber).nameSimple : getSurahLocalizedName(nextSurahNumber, activeLocale)}`,
+          } : null}
+          infoLabel={ui.surahUi.infoButton}
+          infoHref="#about-surah-heading"
+        >
+          <div className="flex justify-center">
             <ChapterControls
               translationCount={translationCount}
               surahNumber={surahNumber}
@@ -369,7 +357,6 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
               primaryTranslatorName={primaryTranslatorName}
             />
           </div>
-
           <nav
             aria-label={
               activeLocale === 'fa'
@@ -380,7 +367,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
                     ? 'اس سورت کی دیگر زبانیں'
                     : ui.surahUi.otherLanguages
             }
-            className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-line-subtle pt-3 text-xs"
+            className="mt-3 flex flex-wrap items-center justify-center gap-1.5 border-t border-line-subtle pt-3 text-xs"
           >
             {CONTENT_LOCALES.map((code) => {
               const cfg = localeConfig(code);
@@ -404,7 +391,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
               );
             })}
           </nav>
-        </header>
+        </SurahEditorialHeader>
 
         {/* Server-rendered localized intro block above the ayahs */}
         {page === 1 && (

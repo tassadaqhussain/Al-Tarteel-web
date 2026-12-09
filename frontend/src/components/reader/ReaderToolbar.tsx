@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { BookOpen, List, Settings } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { BookOpen, List, Maximize2, Minimize2, Settings } from 'lucide-react';
+import { useUi } from '@/components/i18n/LocaleProvider';
 import { useSettingsStore, type ReaderViewMode } from '@/stores/settingsStore';
 import { ReaderSettingsSheet } from './ReaderSettingsSheet';
 import { TajweedLegend } from '@/components/tajweed/TajweedLegend';
@@ -26,7 +27,36 @@ export function ReaderToolbar(_props: Props) {
   ];
   const readerViewMode = useSettingsStore((state) => state.readerViewMode);
   const setReaderViewMode = useSettingsStore((state) => state.setReaderViewMode);
+  const ui = useUi();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [focus, setFocus] = useState(false);
+
+  // Distraction-free reading: hides the phone bottom navigation (see globals.css) and, where the
+  // browser allows, goes full screen. State lives on <html> so it never outlives this page.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (focus) root.setAttribute('data-reader-focus', '1');
+    else root.removeAttribute('data-reader-focus');
+    return () => root.removeAttribute('data-reader-focus');
+  }, [focus]);
+  useEffect(() => {
+    if (!focus) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFocus(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [focus]);
+  const toggleFocus = () => {
+    const next = !focus;
+    setFocus(next);
+    try {
+      if (next) void document.documentElement.requestFullscreen?.().catch(() => {});
+      else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    } catch {
+      /* fullscreen is optional */
+    }
+  };
   const [legendOpen, setLegendOpen] = useState(false);
   const [ruleDetail, setRuleDetail] = useState<TajweedRule | null>(null);
 
@@ -61,6 +91,16 @@ export function ReaderToolbar(_props: Props) {
             );
           })}
         </div>
+        <button
+          type="button"
+          onClick={toggleFocus}
+          aria-pressed={focus}
+          aria-label={focus ? ui.surahUi.focusOff : ui.surahUi.focusOn}
+          title={focus ? ui.surahUi.focusOff : ui.surahUi.focusOn}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-brand/10 hover:text-brand"
+        >
+          {focus ? <Minimize2 className="h-4.5 w-4.5" aria-hidden /> : <Maximize2 className="h-4.5 w-4.5" aria-hidden />}
+        </button>
         <button
           type="button"
           onClick={() => setSettingsOpen(true)}

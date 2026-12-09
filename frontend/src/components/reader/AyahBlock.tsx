@@ -331,6 +331,27 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
         }
         break;
       }
+      case 'study':
+        openStudy(versePayload, 'tafsir');
+        break;
+      case 'copy-arabic':
+        await navigator.clipboard.writeText(ayah.textUthmani).catch(() => null);
+        showToast(t('actCopied'));
+        break;
+      case 'copy-translation': {
+        const text = (ayah.translations ?? []).map((tr) => cleanTranslationText(tr.text)).join('\n\n');
+        if (text) {
+          await navigator.clipboard.writeText(text).catch(() => null);
+          showToast(t('actCopied'));
+        }
+        break;
+      }
+      case 'share':
+        handleShare();
+        break;
+      case 'note':
+        handleOpenNote();
+        break;
       case 'advanced-copy':
         setAdvancedCopyOpen(true);
         break;
@@ -912,7 +933,12 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
         className={cn(
           'group relative transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] scroll-mt-28 sm:scroll-mt-32',
           readerViewMode === 'verse' &&
-            'rounded-2xl border border-line bg-surface p-4 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-6 sm:py-6',
+            'border-b border-line-subtle px-1 py-5 sm:px-6 sm:py-7',
+          // Bookmarked verses carry a quiet antique-gold edge instead of a box.
+          readerViewMode === 'verse' &&
+            bookmarked &&
+            !isActiveVerse &&
+            'border-s-[3px] border-s-[rgb(var(--c-gold))] ps-3 sm:ps-5',
           readerViewMode === 'arabic' && 'inline',
           readerViewMode === 'translation' && 'rounded-md px-2 py-2 sm:px-3',
           readerViewMode === 'verse' &&
@@ -983,6 +1009,44 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
                   <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                 )}
               </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleBookmark();
+                }}
+                aria-label={bookmarked ? t('actBookmarked') : t('actBookmark')}
+                aria-pressed={bookmarked}
+                title={bookmarked ? t('actBookmarked') : t('actBookmark')}
+                className={cn(
+                  'flex h-10 w-10 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9',
+                  bookmarked
+                    ? 'border-[rgb(var(--c-gold))] text-[rgb(var(--qp-gold-text))]'
+                    : 'border-line bg-surface text-ink-2 hover:border-[var(--accent)] hover:text-[var(--accent)]',
+                )}
+              >
+                {bookmarked ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+              </button>
+              <div className="relative" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((v) => !v)}
+                  aria-haspopup="menu"
+                  aria-expanded={moreOpen}
+                  aria-label={t('actVerseActions')}
+                  title={t('actMore')}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:h-9 sm:w-9"
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </button>
+                <VerseMoreMenu
+                  open={moreOpen}
+                  onOpenChange={setMoreOpen}
+                  onAction={(action) => void handleMoreAction(action)}
+                  wordByWordEnabled={showWordByWord}
+                  pinned={versePinned}
+                />
+              </div>
             </div>
 
             <div className="min-w-0 flex-1">
@@ -1012,112 +1076,6 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
                 </div>
               )}
 
-              {isActiveVerse && (
-                <div
-                  className="mt-4 border-t border-line-subtle pt-3"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {/* Desktop active action bar */}
-                  <div className="hidden flex-wrap items-center gap-2 sm:flex">
-                    <button
-                      type="button"
-                      onClick={() => openStudy(versePayload, 'tafsir')}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-contrast)] transition hover:opacity-90"
-                    >
-                      <BookOpen className="h-3.5 w-3.5" />
-                      <span>{t('actStudy')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleBookmark}
-                      aria-pressed={bookmarked}
-                      className={cn(
-                        'inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition',
-                        bookmarked
-                          ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
-                          : 'border-line bg-surface text-ink-2 hover:border-[var(--accent)]',
-                      )}
-                    >
-                      {bookmarked ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
-                      <span>{bookmarked ? t('actBookmarked') : t('actBookmark')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setNoteOpen(true)}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-2 transition hover:border-[var(--accent)]"
-                    >
-                      <SquarePen className="h-3.5 w-3.5" />
-                      <span>{t('actNote')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCopy}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-2 transition hover:border-[var(--accent)]"
-                    >
-                      {copied ? <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Copy className="h-3.5 w-3.5" />}
-                      <span>{copied ? t('actCopied') : t('actCopy')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleShare}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-2 transition hover:border-[var(--accent)]"
-                    >
-                      <Share2 className="h-3.5 w-3.5" />
-                      <span>{t('actShare')}</span>
-                    </button>
-                  </div>
-
-                  {/* Mobile active 4-button grid: Study, Save, Note, More */}
-                  <div className="relative grid grid-cols-4 gap-2 sm:hidden">
-                    <button
-                      type="button"
-                      onClick={() => openStudy(versePayload, 'tafsir')}
-                      className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-[var(--accent)] px-2 text-xs font-semibold text-[var(--accent-contrast)]"
-                    >
-                      <BookOpen className="h-3.5 w-3.5" />
-                      <span>{t('actStudy')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleBookmark}
-                      aria-pressed={bookmarked}
-                      className={cn(
-                        'flex min-h-11 items-center justify-center gap-1 rounded-xl border px-2 text-xs font-semibold',
-                        bookmarked
-                          ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
-                          : 'border-line bg-surface text-ink-2',
-                      )}
-                    >
-                      {bookmarked ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
-                      <span>{t('actSave')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setNoteOpen(true)}
-                      className="flex min-h-11 items-center justify-center gap-1 rounded-xl border border-line bg-surface px-2 text-xs font-semibold text-ink-2"
-                    >
-                      <SquarePen className="h-3.5 w-3.5" />
-                      <span>{t('actNote')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMoreOpen((v) => !v)}
-                      aria-expanded={moreOpen}
-                      className="flex min-h-11 items-center justify-center gap-1 rounded-xl border border-line bg-surface px-2 text-xs font-semibold text-ink-2"
-                    >
-                      <MoreHorizontal className="h-3.5 w-3.5" />
-                      <span>{t('actMore')}</span>
-                    </button>
-                    <VerseMoreMenu
-                      open={moreOpen}
-                      onOpenChange={setMoreOpen}
-                      onAction={(action) => void handleMoreAction(action)}
-                      wordByWordEnabled={showWordByWord}
-                      pinned={versePinned}
-                    />
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         ) : readerViewMode === 'arabic' ? (
