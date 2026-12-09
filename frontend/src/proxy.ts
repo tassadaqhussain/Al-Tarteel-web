@@ -105,6 +105,8 @@ const SHARED_SECTIONS = new Set([
   'reciters',
   'feedback',
   'articles',
+  // Tools are English-only content; /ur/tools etc. render the English page (canonical stays English).
+  'tools',
   'hifz',
   'tajweed',
   'learning-plans',

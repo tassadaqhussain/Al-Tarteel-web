@@ -8,6 +8,7 @@ import { JUZ_LOCALES } from '@/lib/i18n/juz-copy';
 import { TOPICS, TOPIC_LOCALES, topicPath } from '@/lib/topics';
 import { loadQuranDates, resolveDateKey } from '@/lib/content-lastmod';
 import { isFeaturedAyah } from '@/lib/seo/ayah-policy';
+import { TOOL_PAGE_LIST, TOOLS_MODIFIED } from '@/lib/seo/tools';
 import {
   CONTENT_LOCALES,
   DEFAULT_CONTENT_LOCALE,
@@ -145,6 +146,13 @@ function coreEntries(): SitemapEntry[] {
       changeFrequency: 'monthly',
       priority: 0.6,
     },
+    // Islamic Tools: English only, so no hreflang. Result/history URLs never belong here.
+    ...TOOL_PAGE_LIST.map((page) => ({
+      url: `${SITE_URL}${page.path}`,
+      lastModified: normalizeLastmod(TOOLS_MODIFIED),
+      changeFrequency: 'monthly' as const,
+      priority: page.kind === 'calculator' ? 0.8 : page.kind === 'hub' ? 0.75 : 0.6,
+    })),
     {
       url: `${SITE_URL}/privacy`,
       changeFrequency: 'monthly',

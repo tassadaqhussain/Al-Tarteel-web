@@ -36,6 +36,7 @@ export function SiteFooter() {
         { href: '/tajweed', label: t('tajweed') },
         { href: '/hifz', label: t('hifz') },
         { href: '/reading-goal', label: j.menuReadingGoal },
+        { href: '/tools', label: ui.tools.menuLabel },
       ],
     },
     {

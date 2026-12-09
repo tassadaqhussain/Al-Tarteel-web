@@ -4,6 +4,7 @@ import type { CONTACT_PAGE_COPY } from '@/components/contact/ContactPageView';
 import type { TOPIC_UI } from '@/components/topics/TopicPageView';
 import type { MessageKey } from '@/lib/i18n/messages';
 import type { Widen } from './types';
+import { toolsEn } from './tools-en';
 import type { CopyOverride } from './overlay';
 import type { getReaderUiStrings } from '@/lib/i18n/reader-ui-strings';
 
@@ -1985,3 +1986,6 @@ const enSource = {
 export type UiDict = Widen<typeof enSource>;
 
 export const en: UiDict = enSource;
+
+  /** Islamic tools: /tools, Zakat Calculator, Inheritance Calculator. */
+  tools: toolsEn,

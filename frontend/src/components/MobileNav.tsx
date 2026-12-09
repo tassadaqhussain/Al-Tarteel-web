@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   BookOpen,
   Bookmark,
+  Calculator,
   ChevronRight,
   Globe,
   GraduationCap,
@@ -118,6 +119,7 @@ export function MobileNav({
               { label: t('hifz'), href: '/hifz', icon: BookOpen, id: 'hifz' },
               { label: t('bookmarks'), href: '/bookmarks', icon: BookOpen, id: 'bookmarks' },
               { label: t('tajweed'), href: '/tajweed', icon: GraduationCap, id: 'tajweed' },
+              { label: ui.tools.menuLabel, href: '/tools', icon: Calculator, id: 'tools' },
               { label: t('quranInYear'), href: '/quran-in-year', icon: LayoutGrid, id: 'quran-year' },
               { label: t('settings'), href: '/settings', icon: Settings, id: 'settings' },
               { label: t('feedback'), href: '/feedback', icon: MessageSquareHeart, id: 'feedback' },

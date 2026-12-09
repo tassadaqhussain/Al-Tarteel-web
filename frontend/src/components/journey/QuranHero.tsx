@@ -52,6 +52,12 @@ export async function QuranHero() {
               {j.listenToQuran}
             </Link>
           </div>
+          <p className="mt-4 text-sm max-lg:hidden">
+            <Link href="/tools" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--accent)] hover:underline">
+              {ui.tools.shortcut}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+            </Link>
+          </p>
 
           <dl
             aria-label={j.featureStripAria}

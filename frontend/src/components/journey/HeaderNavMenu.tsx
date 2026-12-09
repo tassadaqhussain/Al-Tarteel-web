@@ -56,11 +56,12 @@ export function HeaderNavMenu() {
     {
       id: 'learn',
       label: j.menuLearn,
-      match: ['/learning-plans', '/tajweed', '/reading-goal'],
+      match: ['/learning-plans', '/tajweed', '/reading-goal', '/tools'],
       items: [
         { href: '/learning-plans', label: j.menuLearningPlans },
         { href: '/tajweed', label: j.menuTajweed },
         { href: '/reading-goal', label: j.menuReadingGoal },
+        { href: '/tools', label: ui.tools.menuLabel },
       ],
     },
     {

@@ -59,6 +59,7 @@ const KNOWN_APP_SEGMENTS = new Set([
   'quran-persian-translation',
   'quran-transliteration',
   'reading-goal',
+  'tools',
   'login',
   'register',
   'forgot-password',

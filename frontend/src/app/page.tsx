@@ -9,6 +9,8 @@ import { LearningPlanEditorialCard } from '@/components/journey/LearningPlanEdit
 import { ReciterAudioCard } from '@/components/journey/ReciterAudioCard';
 import { FeaturedArticleLayout } from '@/components/journey/FeaturedArticleLayout';
 import { QuranSectionHeading } from '@/components/journey/QuranSectionHeading';
+import { ToolCard } from '@/components/tools/ToolCard';
+import { TOOLS } from '@/lib/tools/registry';
 import { MobileWelcome, MobileRecentBookmarks } from '@/components/journey/MobileHome';
 import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigation';
 import { journeyFontVars } from '@/components/journey/fonts';
@@ -101,6 +103,21 @@ export default async function HomePage() {
         </section>
 
         <MobileRecentBookmarks />
+
+        <section aria-labelledby="tools-title" className={SECTION}>
+          <QuranSectionHeading
+            id="tools-title"
+            eyebrow={ui.tools.homeEyebrow}
+            title={ui.tools.homeTitle}
+            href="/tools"
+            hrefLabel={ui.tools.viewAll}
+          />
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {TOOLS.map((tool) => (
+              <ToolCard key={tool.id} tool={tool} t={ui.tools} />
+            ))}
+          </div>
+        </section>
 
         <section aria-labelledby="articles-title" className={SECTION}>
           <QuranSectionHeading

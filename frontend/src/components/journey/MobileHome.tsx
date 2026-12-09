@@ -1,7 +1,7 @@
 'use client';
 
 import Link from '@/components/i18n/LocaleLink';
-import { BookOpen, Brain, GraduationCap, Headphones } from 'lucide-react';
+import { ArrowRight, BookOpen, Brain, GraduationCap, Headphones } from 'lucide-react';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { getAyahPath } from '@/lib/surah-meta';
 import { IslamicArchTile } from './IslamicArchTile';
@@ -11,7 +11,8 @@ import { useJourneyProgress } from './useJourney';
 
 /** Phone-only greeting + journey compass. */
 export function MobileWelcome() {
-  const j = useUi().journey;
+  const ui = useUi();
+  const j = ui.journey;
   return (
     <section aria-label={j.greeting} className="px-4 pt-5 lg:hidden">
       <p className="font-serif text-2xl font-bold text-ink">{j.greeting}</p>
@@ -19,6 +20,10 @@ export function MobileWelcome() {
       <div className="mt-4">
         <QuranJourneyCompass />
       </div>
+      <Link href="/tools" className="qp-card mt-3 flex min-h-12 items-center justify-between gap-3 px-4 text-sm font-semibold text-ink">
+        <span>{ui.tools.shortcut}</span>
+        <ArrowRight className="h-4 w-4 text-[var(--accent)] rtl:rotate-180" aria-hidden />
+      </Link>
     </section>
   );
 }

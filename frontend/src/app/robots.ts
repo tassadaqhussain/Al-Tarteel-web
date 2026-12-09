@@ -10,6 +10,9 @@ export default function robots(): MetadataRoute.Robots {
     '/*?returnUrl=',
   ];
 
+  // Tool pages stay crawlable. Private/personal result states use <meta robots noindex> on crawlable
+  // URLs (disallow would hide the noindex), and the tools never put inputs in query strings.
+  // ChatGPT-User and Perplexity-User are user-initiated fetchers that may not honour robots.txt.
   const allowAiTraining = process.env.ALLOW_AI_TRAINING === 'true';
 
   const rules: MetadataRoute.Robots['rules'] = [

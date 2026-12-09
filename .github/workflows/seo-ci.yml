@@ -47,6 +47,10 @@ jobs:
         working-directory: frontend
         run: npm run test:seo-unit
 
+      - name: Islamic Tools SEO, JSON-LD, sitemap & analytics-privacy tests
+        working-directory: frontend
+        run: npm run test:seo-tools
+
       - name: Tajweed, ayah preview & reciter component guards
         working-directory: frontend
         run: |

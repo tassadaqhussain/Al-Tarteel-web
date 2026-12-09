@@ -21,6 +21,17 @@
 - [Short Surahs for Prayer](https://quranpilot.com/short-surahs-for-prayer): 11 short surahs commonly recited in Salah.
 - [Articles](https://quranpilot.com/articles): Curated guides on Quran, prayer, Islamic history, and character.
 
+## Islamic Tools
+
+- [Islamic Tools](https://quranpilot.com/tools): Hub for the calculators below. Estimates run in the browser; no amounts are sent to QuranPilot.
+- [Zakat Calculator](https://quranpilot.com/tools/zakat-calculator): Estimate zakat using nisab and the 2.5% rate.
+- [Inheritance Calculator](https://quranpilot.com/tools/inheritance-calculator): Estimate fixed inheritance shares from the heirs entered.
+- [Zakat Calculator Guide](https://quranpilot.com/tools/zakat-calculator/guide): What to enter and how answers are read.
+- [Zakat Calculator Methodology](https://quranpilot.com/tools/zakat-calculator/methodology): The exact rules applied.
+- [Inheritance Calculator Guide](https://quranpilot.com/tools/inheritance-calculator/guide): Which heirs and estate details to enter and how to read the result.
+- [Inheritance Calculator Methodology](https://quranpilot.com/tools/inheritance-calculator/methodology): The rules applied and the cases it refuses.
+- Note: the tool rules have not been reviewed by a qualified scholar. Results are estimates, not fatwas or legal advice.
+
 ## Learning & Practice
 
 - [Tajweed Rules](https://quranpilot.com/tajweed): Interactive lessons for Ghunnah, Ikhfa, Idgham, Iqlab, Qalqalah, and Madd.
