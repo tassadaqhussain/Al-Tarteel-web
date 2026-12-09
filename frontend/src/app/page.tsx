@@ -1,21 +1,31 @@
 import { TOPICS, topicPath } from '@/lib/topics';
 import Link from '@/components/i18n/LocaleLink';
 import { Header } from '@/components/Header';
-import { Hero } from '@/components/home/Hero';
-import { PopularSurahsRow } from '@/components/home/PopularSurahsRow';
-import { TodaySection } from '@/components/home/TodaySection';
-import { FeaturedLearningPlans } from '@/components/home/FeaturedLearningPlans';
-import { RecitersSection } from '@/components/home/RecitersSection';
-import { StartLearning } from '@/components/home/StartLearning';
+import { QuranHero } from '@/components/journey/QuranHero';
+import { JourneyDashboard } from '@/components/journey/JourneyDashboard';
+import { AyahReflectionPanel } from '@/components/journey/AyahReflectionPanel';
+import { QuranExploreTabs } from '@/components/journey/QuranExploreTabs';
+import { LearningPlanEditorialCard } from '@/components/journey/LearningPlanEditorialCard';
+import { ReciterAudioCard } from '@/components/journey/ReciterAudioCard';
+import { FeaturedArticleLayout } from '@/components/journey/FeaturedArticleLayout';
+import { QuranSectionHeading } from '@/components/journey/QuranSectionHeading';
+import { MobileWelcome, MobileRecentBookmarks } from '@/components/journey/MobileHome';
+import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigation';
+import { journeyFontVars } from '@/components/journey/fonts';
+import { getFeaturedLearningPlans } from '@/lib/learning-plans';
+import { getReciterBySlug } from '@/lib/reciters-data';
+import { getDailyFeaturedArticles } from '@/lib/articles';
 import { buildPageMetadata, DEFAULT_DESCRIPTION } from '@/lib/seo';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SITE_SHELL } from '@/components/layout/MainContainer';
 import { getSurahPath, SURAH_SIMPLE_NAMES } from '@/lib/surah-meta';
 import { getUi } from '@/lib/i18n/ui/server';
 import { RichText } from '@/components/i18n/RichText';
 import { fmt } from '@/lib/i18n/format';
 
 export const revalidate = 3600;
+
+/** Shared section rhythm: max 1440px, 32-48px desktop padding, 40-56px between sections. */
+const SECTION = 'mx-auto w-full max-w-[1440px] px-4 pt-10 sm:px-8 lg:px-12 lg:pt-14';
 
 export const metadata = buildPageMetadata({
   title: 'QuranPilot – Read Quran Online with Translation & Audio',
@@ -34,24 +44,83 @@ export const metadata = buildPageMetadata({
 export default async function HomePage() {
   const { ui } = await getUi();
   const h = ui.home;
+  const j = ui.journey;
+  const plans = getFeaturedLearningPlans(6);
+  const reciters = ['mishary-rashid-alafasy', 'abdul-rahman-al-sudais', 'abdul-basit-abdul-samad', 'yasser-al-dosari']
+    .map((slug) => getReciterBySlug(slug))
+    .filter((r): r is NonNullable<typeof r> => Boolean(r));
+  const articles = getDailyFeaturedArticles(3);
   const linkCls = 'font-medium text-[var(--accent)] hover:underline';
   return (
-    <div className="flex min-h-screen flex-col bg-surface-app text-ink">
+    <div className={`qp-journey qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-surface-app text-ink`}>
       <Header />
 
       <main className="w-full flex-1">
-        <Hero />
-        <PopularSurahsRow />
-        <TodaySection />
-        <FeaturedLearningPlans />
-        <RecitersSection />
-        <StartLearning />
+        <MobileWelcome />
+        <QuranHero />
+
+        <section aria-label={j.timelineTitle} className={`${SECTION} pt-4 lg:pt-12`}>
+          <JourneyDashboard />
+        </section>
+
+        <section className={SECTION}>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
+            <AyahReflectionPanel className="lg:col-span-5" />
+            <QuranExploreTabs className="lg:col-span-7" />
+          </div>
+        </section>
+
+        <section aria-labelledby="plans-title" className={SECTION}>
+          <QuranSectionHeading
+            id="plans-title"
+            eyebrow={j.plansEyebrow}
+            title={j.plansTitle}
+            href="/learning-plans"
+            hrefLabel={j.viewAllPlans}
+          />
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {plans.map((plan, i) => (
+              <LearningPlanEditorialCard key={plan.slug} plan={plan} index={i} />
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="reciters-title" className={SECTION}>
+          <QuranSectionHeading
+            id="reciters-title"
+            eyebrow={j.recitersEyebrow}
+            title={j.recitersTitle}
+            href="/reciters"
+            hrefLabel={j.exploreAllReciters}
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {reciters.map((r) => (
+              <ReciterAudioCard key={r.slug} reciter={r} />
+            ))}
+          </div>
+        </section>
+
+        <MobileRecentBookmarks />
+
+        <section aria-labelledby="articles-title" className={SECTION}>
+          <QuranSectionHeading
+            id="articles-title"
+            eyebrow={j.articlesEyebrow}
+            title={j.articlesTitle}
+            href="/articles"
+            hrefLabel={j.viewAllArticles}
+          />
+          <FeaturedArticleLayout
+            articles={articles}
+            labels={{ featured: j.featured, minRead: j.minRead, readArticle: j.readArticle }}
+          />
+        </section>
 
         <section
           aria-labelledby="about-quranpilot-heading"
-          className="border-t border-line-subtle bg-surface/60 py-12"
+          className="mt-14 border-t border-line bg-surface-2/50 py-12"
         >
-          <div className={`${SITE_SHELL} space-y-6`}>
+          <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 sm:px-8 lg:px-12">
             <div className="max-w-3xl space-y-3">
               <h2
                 id="about-quranpilot-heading"
@@ -162,6 +231,7 @@ export default async function HomePage() {
       </main>
 
       <SiteFooter />
+      <MobileBottomNavigation />
     </div>
   );
 }

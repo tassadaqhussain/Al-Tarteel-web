@@ -23,6 +23,7 @@ import { VoiceSearchButton } from '@/components/VoiceSearchButton';
 import { loginHref } from '@/lib/auth-redirect';
 import { useT } from '@/lib/i18n';
 import { CHROME_SHELL } from '@/components/layout/MainContainer';
+import { HeaderNavMenu } from '@/components/journey/HeaderNavMenu';
 import { isQuranReaderPath } from '@/lib/reader-path';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { isPrefixedLocale, localePath } from '@/lib/i18n/content-locales';
@@ -175,6 +176,8 @@ export function Header() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const isHome = (pathname || '/').replace(/^\/[a-z]{2}(?=\/|$)/, '') === '' || pathname === '/';
+
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
@@ -219,7 +222,14 @@ export function Header() {
         // in normal flow with z-50 so its dropdowns layer above the sub-bar.
         pathname && isQuranReaderPath(pathname) ? 'relative z-50' : 'sticky top-0 z-50'
       )}>
-        <div className={cn(CHROME_SHELL, 'flex h-16 items-center justify-between gap-3')}>
+        <div
+          className={cn(
+            CHROME_SHELL,
+            'flex h-16 items-center justify-between gap-3',
+            // Homepage design system: 1440px max width, 32–48px desktop padding.
+            isHome && 'max-w-[1440px] sm:px-8 lg:px-12 xl:px-12 2xl:px-12',
+          )}
+        >
           <div className="flex min-w-0 items-center gap-5 xl:gap-7">
             <Link
               href={homeHref}
@@ -231,31 +241,7 @@ export function Header() {
               <span className="truncate">QuranPilot</span>
             </Link>
 
-            <nav aria-label={ui.chrome.primaryNav} className="hidden items-center gap-1 lg:flex">
-              {[
-                { href: '/surahs', label: t('navSurahs') },
-                { href: '/juz', label: t('tabJuz') },
-                { href: '/hifz', label: t('hifz') },
-                { href: '/learning-plans', label: t('learn') },
-                { href: '/articles', label: t('navArticles') },
-              ].map((item) => {
-                const active = isActive(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      'rounded-full px-3 py-1.5 text-sm font-semibold transition',
-                      active
-                        ? 'bg-[var(--accent)]/12 text-[var(--accent)]'
-                        : 'text-ink-2 hover:bg-surface-3 hover:text-ink'
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
+            <HeaderNavMenu />
           </div>
 
           <form

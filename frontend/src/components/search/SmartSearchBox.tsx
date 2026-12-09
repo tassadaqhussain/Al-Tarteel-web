@@ -4,7 +4,7 @@ import { useUi } from '@/components/i18n/LocaleProvider';
 import { localizeHref } from '@/lib/i18n/localize-href';
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookMarked, Hash, Search, X } from 'lucide-react';
+import { BookMarked, Clock, Hash, Search, X } from 'lucide-react';
 import {
   getSearchSuggestions,
   type SearchSuggestion,
@@ -17,6 +17,18 @@ import { useT } from '@/lib/i18n';
 import { isPrefixedLocale, localePath } from '@/lib/i18n/content-locales';
 
 const SUGGEST_MIN_CHARS = 3;
+const RECENT_KEY = 'qp-recent-searches';
+const RECENT_MAX = 5;
+const KIND_ORDER: Record<SearchSuggestion['kind'], number> = { surah: 0, topic: 1, query: 2 };
+
+function readRecents(): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string').slice(0, RECENT_MAX) : [];
+  } catch {
+    return [];
+  }
+}
 
 interface Props {
   placeholder?: string;
@@ -39,7 +51,9 @@ export function SmartSearchBox({
   initialQuery = '',
   onSearchNavigate,
 }: Props) {
-  const miscUi = useUi().misc;
+  const ui = useUi();
+  const miscUi = ui.misc;
+  const j = ui.journey;
   const router = useRouter();
   const { locale } = useT();
   const localizedHref = (href: string) => localizeHref(locale, href);
@@ -49,10 +63,23 @@ export function SmartSearchBox({
   const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const [recents, setRecents] = useState<string[]>([]);
+  useEffect(() => setRecents(readRecents()), []);
+
+  // Grouped by category (surahs, topics, free-text) so the list reads as sections.
   const suggestions = useMemo(
-    () => (query.trim().length >= SUGGEST_MIN_CHARS ? getSearchSuggestions(query, 8) : []),
+    () =>
+      query.trim().length >= SUGGEST_MIN_CHARS
+        ? getSearchSuggestions(query, 8)
+            .map((s, i) => ({ s, i }))
+            .sort((a, b) => KIND_ORDER[a.s.kind] - KIND_ORDER[b.s.kind] || a.i - b.i)
+            .map(({ s }) => s)
+        : [],
     [query],
   );
+  const showRecents = suggestOpen && query.trim() === '' && recents.length > 0;
+  const catLabel = (k: SearchSuggestion['kind']) =>
+    k === 'surah' ? j.catSurahs : k === 'topic' ? j.catTopics : j.catSearch;
 
   useEffect(() => {
     setActiveSuggest(-1);
@@ -76,6 +103,13 @@ export function SmartSearchBox({
     if (!typed) return;
     setSuggestOpen(false);
     trackSearch(typed, undefined, 'smart_box');
+    try {
+      const next = [typed, ...readRecents().filter((r) => r.toLowerCase() !== typed.toLowerCase())].slice(0, RECENT_MAX);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      setRecents(next);
+    } catch {
+      /* private mode: recents are optional */
+    }
 
     const directHref = resolveDirectSearchHref(typed);
     if (directHref) {
@@ -135,21 +169,18 @@ export function SmartSearchBox({
         onSubmit={onSubmit}
         className={cn(variant === 'hero' && 'group relative')}
       >
-        {variant === 'hero' && (
-          <div className="absolute inset-0 rounded-full bg-emerald-500/10 blur-lg transition-opacity group-hover:opacity-20" />
-        )}
         <div
           className={cn(
             'relative flex items-center',
             variant === 'hero'
-              ? 'overflow-visible rounded-[1.75rem] border border-line bg-surface/90 p-1.5 shadow-md backdrop-blur-sm focus-within:border-emerald-800/40 focus-within:ring-4 focus-within:ring-emerald-800/5 sm:rounded-full'
+              ? 'overflow-visible rounded-xl border border-line-strong bg-surface p-1.5 shadow-sm focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20'
               : 'rounded-full border border-line bg-surface px-4 py-3 shadow-sm focus-within:border-[var(--accent)]',
           )}
         >
           <Search
             className={cn(
               'shrink-0 text-brand',
-              variant === 'hero' ? 'ml-4 h-5 w-5' : 'h-5 w-5',
+              variant === 'hero' ? 'ms-4 h-5 w-5' : 'h-5 w-5',
             )}
           />
           <input
@@ -169,7 +200,10 @@ export function SmartSearchBox({
             aria-expanded={suggestOpen}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => {
-              if (query.trim().length >= SUGGEST_MIN_CHARS && suggestions.length) {
+              if (
+                (query.trim().length >= SUGGEST_MIN_CHARS && suggestions.length) ||
+                (query.trim() === '' && recents.length)
+              ) {
                 setSuggestOpen(true);
               }
             }}
@@ -183,13 +217,13 @@ export function SmartSearchBox({
                 setSuggestOpen(false);
                 inputRef.current?.focus();
               }}
-              className="mr-1 rounded-full p-1.5 text-ink-faint hover:bg-surface-3 hover:text-ink-2"
+              className="me-1 flex h-9 w-9 items-center justify-center rounded-full text-ink-faint hover:bg-surface-3 hover:text-ink-2"
               aria-label={miscUi.clearInput}
             >
               <X className="h-4 w-4" />
             </button>
           )}
-          <VoiceSearchButton className="mr-1" />
+          <VoiceSearchButton className="me-1" />
           {variant === 'hero' && (
             <button
               type="submit"
@@ -202,30 +236,69 @@ export function SmartSearchBox({
         </div>
       </form>
 
+      {showRecents && (
+        <div className="absolute z-40 mt-2 w-full overflow-hidden rounded-xl border border-line bg-surface py-2 shadow-lg">
+          <div className="flex items-center justify-between px-4 pb-1.5 pt-1">
+            <p className="qp-eyebrow">{j.recentSearches}</p>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  localStorage.removeItem(RECENT_KEY);
+                } catch {
+                  /* ignore */
+                }
+                setRecents([]);
+              }}
+              className="min-h-8 px-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+            >
+              {j.clearRecent}
+            </button>
+          </div>
+          <ul>
+            {recents.map((r) => (
+              <li key={r}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery(r);
+                    goSearch(r);
+                  }}
+                  className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-start text-sm text-ink transition hover:bg-surface-2"
+                >
+                  <Clock className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
+                  <span className="truncate">{r}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {suggestOpen && suggestions.length > 0 && (
         <ul
           role="listbox"
-          className="absolute z-40 mt-2 max-h-80 w-full overflow-auto rounded-2xl border border-line bg-surface py-2 shadow-xl"
+          className="absolute z-40 mt-2 max-h-96 w-full overflow-auto rounded-xl border border-line bg-surface py-2 shadow-lg"
         >
-          <li className="px-4 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-ink-faint">
-            Suggestions
-          </li>
           {suggestions.map((s, i) => (
             <li key={s.id} role="option" aria-selected={i === activeSuggest}>
+              {(i === 0 || suggestions[i - 1].kind !== s.kind) && (
+                <p className="qp-eyebrow px-4 pb-1 pt-2">{catLabel(s.kind)}</p>
+              )}
               <button
                 type="button"
                 onMouseEnter={() => setActiveSuggest(i)}
                 onClick={() => applySuggestion(s)}
                 className={cn(
-                  'flex w-full items-center gap-3 px-4 py-2.5 text-left transition',
-                  i === activeSuggest ? 'bg-emerald-800/8' : 'hover:bg-surface-2',
+                  'flex min-h-11 w-full items-center gap-3 px-4 py-2 text-start transition',
+                  i === activeSuggest ? 'bg-surface-3' : 'hover:bg-surface-2',
                 )}
               >
                 <span
                   className={cn(
-                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
+                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
                     s.kind === 'surah'
-                      ? 'bg-emerald-800/10 text-brand'
+                      ? 'bg-[var(--accent)]/10 text-brand'
                       : s.kind === 'topic'
                         ? 'bg-warning-surface text-warning'
                         : 'bg-surface-3 text-ink-muted',
@@ -240,17 +313,13 @@ export function SmartSearchBox({
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-ink">
-                    {s.label}
-                  </span>
+                  <span className="block truncate text-sm font-semibold text-ink">{s.label}</span>
                   {s.subtitle && (
-                    <span className="block truncate text-xs text-ink-faint">{s.subtitle}</span>
+                    <span className="block truncate text-xs text-ink-muted">{s.subtitle}</span>
                   )}
                 </span>
                 {s.href && (
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-brand">
-                    Open
-                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-brand">{j.open}</span>
                 )}
               </button>
             </li>

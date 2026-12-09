@@ -3,144 +3,134 @@
 import Link from '@/components/i18n/LocaleLink';
 import { SiteLogo } from '@/components/SiteLogo';
 import { useT } from '@/lib/i18n';
-import { SITE_SHELL } from '@/components/layout/MainContainer';
 import { CONTENT_LOCALES, isPrefixedLocale, localeConfig, localePath, type ContentLocale } from '@/lib/i18n/content-locales';
 import { DONATE_ENABLED } from '@/lib/features';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { useAudioStore } from '@/stores/audioStore';
+import { IslamicPattern } from '@/components/journey/IslamicPattern';
+
+type Col = { title: string; links: Array<{ href: string; label: string; hrefLang?: string }> };
 
 export function SiteFooter() {
   const { t, locale } = useT();
   const hasAudioBar = useAudioStore((s) => s.playlist.length > 0);
   const contentLocale: ContentLocale = isPrefixedLocale(locale) ? locale : 'en';
   const ui = useUi();
-  const { about: aboutLabel, contact: contactLabel, reciters: recitersLabel, sourcesPolicy: sourcesLabel, privacy: privacyLabel, terms: termsLabel } = ui.chrome;
+  const j = ui.journey;
+  const c = ui.chrome;
+
+  const columns: Col[] = [
+    {
+      title: j.footerResources,
+      links: [
+        { href: '/surahs', label: t('navSurahs') },
+        { href: '/juz', label: t('tabJuz') },
+        { href: '/quran-in-year', label: t('quranInYear') },
+        { href: localePath(contentLocale, '/search'), label: t('search') },
+      ],
+    },
+    {
+      title: j.footerLearning,
+      links: [
+        { href: '/learning-plans', label: t('learn') },
+        { href: '/tajweed', label: t('tajweed') },
+        { href: '/hifz', label: t('hifz') },
+        { href: '/reading-goal', label: j.menuReadingGoal },
+      ],
+    },
+    {
+      title: j.footerExplore,
+      links: [
+        { href: '/reciters', label: c.reciters },
+        { href: '/articles', label: t('navArticles') },
+        { href: '/manzil', label: j.menuManzil },
+        { href: '/4-quls', label: '4 Quls' },
+      ],
+    },
+    {
+      title: j.footerAbout,
+      links: [
+        { href: localePath(contentLocale, '/about'), label: c.about },
+        { href: localePath(contentLocale, '/contact'), label: c.contact },
+        { href: '/sources', label: c.sourcesPolicy },
+      ],
+    },
+    {
+      title: j.footerSupport,
+      links: [
+        { href: '/privacy', label: c.privacy },
+        { href: '/terms', label: c.terms },
+        { href: '/feedback', label: t('feedback') },
+        ...(DONATE_ENABLED ? [{ href: '/donate', label: t('donate') }] : []),
+      ],
+    },
+  ];
+
   return (
     <footer
       data-site-footer
-      className={`w-full border-t border-white/10 bg-[#064E3B] text-white ${
-        hasAudioBar ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-20' : 'pb-[env(safe-area-inset-bottom,0px)]'
+      className={`relative isolate w-full overflow-hidden border-t border-[#D8C49A]/25 bg-[#064536] text-[#F8F5EE] dark:bg-[#0C2C24] ${
+        hasAudioBar ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24' : 'pb-[env(safe-area-inset-bottom,0px)]'
       }`}
     >
-      <div className={SITE_SHELL}>
-        <div className="flex flex-col gap-5 py-6 sm:py-7">
-          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <Link href={localePath(contentLocale, '/')} className="flex items-center gap-3 font-serif text-xl font-bold">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white shadow-sm">
-                <SiteLogo size={30} className="h-7 w-7" alt={ui.chrome.logoAlt} />
+      <IslamicPattern
+        className="-z-10 text-[#D8C49A] opacity-[0.08] [mask-image:linear-gradient(to_left,black,transparent_60%)] rtl:[mask-image:linear-gradient(to_right,black,transparent_60%)]"
+        size={56}
+      />
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
+        <div className="grid gap-10 py-10 lg:grid-cols-12 lg:py-14">
+          <div className="lg:col-span-4">
+            <Link href={localePath(contentLocale, '/')} className="inline-flex items-center gap-3 font-serif text-xl font-bold">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#D8C49A]/40 bg-white">
+                <SiteLogo size={30} className="h-7 w-7" alt={c.logoAlt} />
               </span>
               <span>QuranPilot</span>
             </Link>
-
-            <nav aria-label={ui.chrome.footerNav}>
-              <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-emerald-50/85">
-                <li>
-                  <Link href="/surahs" className="transition hover:text-white">
-                    {t('navSurahs')}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/juz" className="transition hover:text-white">
-                    {t('tabJuz')}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/hifz" className="transition hover:text-white">
-                    {t('hifz')}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/learning-plans" className="transition hover:text-white">
-                    {t('learn')}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/tajweed" className="transition hover:text-white">
-                    {t('tajweed')}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/reciters" className="transition hover:text-white">
-                    {recitersLabel}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/articles" className="transition hover:text-white">
-                    {t('navArticles')}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/quran-in-year" className="transition hover:text-white">
-                    {t('quranInYear')}
-                  </Link>
-                </li>
-                <li>
-                  <Link href={localePath(contentLocale, '/search')} className="transition hover:text-white">
-                    {t('search')}
-                  </Link>
-                </li>
-                <li>
-                  <Link href={localePath(contentLocale, '/about')} className="transition hover:text-white">
-                    {aboutLabel}
-                  </Link>
-                </li>
-                <li>
-                  <Link href={localePath(contentLocale, '/contact')} className="transition hover:text-white">
-                    {contactLabel}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/sources" className="transition hover:text-white">
-                    {sourcesLabel}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/privacy" className="transition hover:text-white">
-                    {privacyLabel}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="transition hover:text-white">
-                    {termsLabel}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/feedback" className="transition hover:text-white">
-                    {t('feedback')}
-                  </Link>
-                </li>
-                {DONATE_ENABLED && (
-                  <li>
-                    <Link href="/donate" className="transition hover:text-white">
-                      {t('donate')}
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            </nav>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#F8F5EE]/80">{j.footerTagline}</p>
           </div>
 
-          <div className="flex flex-col gap-4 border-t border-white/10 pt-4 md:flex-row md:items-center md:justify-between md:pe-14">
-            <nav aria-label={ui.chrome.translationLanguages}>
-              <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs sm:text-sm">
-                {CONTENT_LOCALES.map((locale) => (
-                  <li key={locale}>
-                    <Link
-                      href={localePath(locale, '/')}
-                      hrefLang={locale}
-                      lang={locale}
-                      className="text-emerald-50/75 transition hover:text-white"
-                    >
-                      {localeConfig(locale).nativeName}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <p className="text-xs text-emerald-50/65">
-              © {new Date().getFullYear()} QuranPilot. {t('footerRights')}
-            </p>
-          </div>
+          <nav aria-label={c.footerNav} className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-8 lg:grid-cols-5">
+            {columns.map((col) => (
+              <div key={col.title}>
+                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#D8C49A]">{col.title}</h2>
+                <ul className="mt-3 space-y-1">
+                  {col.links.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        className="inline-flex min-h-9 items-center text-sm text-[#F8F5EE]/85 transition hover:text-white hover:underline"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex flex-col gap-4 border-t border-[#D8C49A]/20 py-5 md:flex-row md:items-center md:justify-between md:pe-14">
+          <nav aria-label={c.translationLanguages}>
+            <h2 className="sr-only">{j.footerLanguages}</h2>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm">
+              {CONTENT_LOCALES.map((loc) => (
+                <li key={loc}>
+                  <Link
+                    href={localePath(loc, '/')}
+                    hrefLang={loc}
+                    lang={loc}
+                    className="inline-flex min-h-8 items-center text-[#F8F5EE]/75 transition hover:text-white"
+                  >
+                    {localeConfig(loc).nativeName}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p className="text-xs text-[#F8F5EE]/70">
+            © {new Date().getFullYear()} QuranPilot. {t('footerRights')}
+          </p>
         </div>
       </div>
     </footer>
