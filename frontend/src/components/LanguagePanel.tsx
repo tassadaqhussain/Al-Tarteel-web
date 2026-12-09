@@ -28,11 +28,14 @@ export function LanguagePanel({ open, onOpenChange }: Props) {
     onOpenChange(false);
   };
 
+  // Right-to-left pages open the drawer from the left edge (mirrors the header layout).
+  const rtl = isRtlLocale(currentLocale);
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="right"
-        className="flex w-full max-w-[320px] flex-col gap-0 border-l border-line bg-surface p-0 text-ink [&>button]:hidden sm:max-w-[340px]"
+        side={rtl ? 'left' : 'right'}
+        className="flex w-full max-w-[320px] flex-col gap-0 border-line bg-surface p-0 text-ink [&>button]:hidden sm:max-w-[340px]"
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <SheetTitle className="text-base font-bold text-ink">{t('selectLanguage')}</SheetTitle>
