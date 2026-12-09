@@ -207,11 +207,123 @@ model Reciter {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
+  // Quran Foundation sync fields. All optional metadata stays NULL unless an
+  // official source provides it (never fabricated, portraits never scraped).
+  /** `id` from /resources/chapter_reciters (full-surah recordings). */
+  qfChapterReciterId Int?     @unique @map("qf_chapter_reciter_id")
+  /** `reciter_id` from /resources/chapter_reciters (person-level id). */
+  qfReciterId        Int?     @map("qf_reciter_id")
+  /** Groups the styles/recordings of one person (official QF reciter_id or reviewed mapping). */
+  personKey          String?  @map("person_key") @db.VarChar(100)
+  qirat              String?  @db.VarChar(100)
+  country            String?  @db.VarChar(100)
+  biography          String?
+  portraitUrl        String?  @map("portrait_url") @db.VarChar(1000)
+  isActive           Boolean  @default(true) @map("is_active")
+  source             String   @default("legacy") @db.VarChar(30) // legacy | quran_foundation
+  metadata           Json?
+  lastSyncedAt       DateTime? @map("last_synced_at")
+
   audioFiles  AudioFile[]
+  resources   RecitationResource[]
+  chapterAudio RecitationChapterAudio[]
 
   @@index([slug])
   @@index([isDefault])
+  @@index([isActive, sortOrder])
+  @@index([personKey])
   @@map("reciters")
+}
+
+/// One Quran Foundation recitation resource. Chapter resources (full surah files,
+/// /resources/chapter_reciters ids) and ayah resources (/resources/recitations ids)
+/// live in separate id spaces and are never interchangeable.
+model RecitationResource {
+  id           Int      @id @default(autoincrement())
+  type         String   @db.VarChar(10) // chapter | ayah
+  qfId         Int      @map("qf_id")
+  reciterId    Int?     @map("reciter_id")
+  reciterName  String   @map("reciter_name") @db.VarChar(255)
+  style        String?  @db.VarChar(100)
+  qirat        String?  @db.VarChar(100)
+  translatedName String? @map("translated_name") @db.VarChar(255)
+  info         String?
+  isBeta       Boolean  @default(false) @map("is_beta")
+  isActive     Boolean  @default(true) @map("is_active")
+  audioCount   Int      @default(0) @map("audio_count")
+  metadata     Json?
+  lastSyncedAt DateTime? @map("last_synced_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  reciter      Reciter? @relation(fields: [reciterId], references: [id], onDelete: SetNull)
+  chapterAudio RecitationChapterAudio[]
+  ayahAudio    RecitationAyahAudio[]
+
+  @@unique([type, qfId])
+  @@index([reciterId])
+  @@index([type, isActive])
+  @@map("recitation_resources")
+}
+
+model RecitationChapterAudio {
+  id            Int      @id @default(autoincrement())
+  resourceId    Int      @map("resource_id")
+  reciterId     Int?     @map("reciter_id")
+  chapterNumber Int      @map("chapter_number")
+  audioUrl      String   @map("audio_url") @db.VarChar(1000)
+  fileSize      Float?   @map("file_size")
+  format        String?  @db.VarChar(20)
+  durationMs    Int?     @map("duration_ms")
+  isActive      Boolean  @default(true) @map("is_active")
+  metadata      Json?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  resource      RecitationResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  reciter       Reciter? @relation(fields: [reciterId], references: [id], onDelete: SetNull)
+
+  @@unique([resourceId, chapterNumber])
+  @@index([reciterId, chapterNumber])
+  @@index([chapterNumber])
+  @@map("recitation_chapter_audio")
+}
+
+model RecitationAyahAudio {
+  id           Int      @id @default(autoincrement())
+  resourceId   Int      @map("resource_id")
+  verseKey     String   @map("verse_key") @db.VarChar(12)
+  surahNumber  Int      @map("surah_number")
+  ayahNumber   Int      @map("ayah_number")
+  audioUrl     String   @map("audio_url") @db.VarChar(1000)
+  segments     Json?
+  metadata     Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  resource     RecitationResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@unique([resourceId, verseKey])
+  @@index([surahNumber, ayahNumber])
+  @@map("recitation_ayah_audio")
+}
+
+model ReciterSyncLog {
+  id          Int      @id @default(autoincrement())
+  mode        String   @db.VarChar(30) // full | incremental | reciter | chapter_audio | ayah_audio | retry_failed
+  status      String   @db.VarChar(20) // running | success | partial | failed | skipped
+  dryRun      Boolean  @default(false) @map("dry_run")
+  triggeredBy String   @default("scheduler") @map("triggered_by") @db.VarChar(100)
+  targetId    Int?     @map("target_id")
+  counters    Json?
+  errors      Json?
+  message     String?
+  startedAt   DateTime @default(now()) @map("started_at")
+  finishedAt  DateTime? @map("finished_at")
+
+  @@index([startedAt])
+  @@index([status])
+  @@map("reciter_sync_logs")
 }
 
 model AudioFile {
@@ -319,6 +431,22 @@ model RefreshToken {
   @@index([userId])
   @@index([expiresAt])
   @@map("refresh_tokens")
+}
+
+/// One-time sign-in codes sent by email. Only an HMAC of the code is stored.
+model EmailLoginCode {
+  id         Int       @id @default(autoincrement())
+  email      String    @db.VarChar(255)
+  codeHash   String    @map("code_hash") @db.VarChar(128)
+  expiresAt  DateTime  @map("expires_at")
+  attempts   Int       @default(0)
+  consumedAt DateTime? @map("consumed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  ip         String?   @db.VarChar(64)
+
+  @@index([email, createdAt])
+  @@index([expiresAt])
+  @@map("email_login_codes")
 }
 
 model PasswordResetToken {
@@ -433,22 +561,6 @@ model MotivationalMessage {
   status    String   @default("approved") @db.VarChar(20)
   isActive  Boolean  @default(true) @map("is_active")
   createdAt DateTime @default(now()) @map("created_at")
-/// One-time sign-in codes sent by email. Only an HMAC of the code is stored.
-model EmailLoginCode {
-  id         Int       @id @default(autoincrement())
-  email      String    @db.VarChar(255)
-  codeHash   String    @map("code_hash") @db.VarChar(128)
-  expiresAt  DateTime  @map("expires_at")
-  attempts   Int       @default(0)
-  consumedAt DateTime? @map("consumed_at")
-  createdAt  DateTime  @default(now()) @map("created_at")
-  ip         String?   @db.VarChar(64)
-
-  @@index([email, createdAt])
-  @@index([expiresAt])
-  @@map("email_login_codes")
-}
-
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([isActive, status, language, category])

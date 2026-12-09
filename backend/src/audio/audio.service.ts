@@ -142,6 +142,9 @@ export class AudioService {
     const cached = await this.cache.get(key);
     if (cached) return JSON.parse(cached);
     const reciters = await this.prisma.reciter.findMany({
+      // Only curated reciters with verified verse-by-verse CDNs; Quran Foundation
+      // imports are served through /reciters so the legacy player never sees them.
+      where: { source: 'legacy', isActive: true },
       orderBy: [{ isDefault: 'desc' }, { sortOrder: 'asc' }, { name: 'asc' }],
       select: {
         id: true,

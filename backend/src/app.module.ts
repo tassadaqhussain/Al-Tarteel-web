@@ -18,6 +18,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { AiKnowledgeModule } from './ai-knowledge/ai-knowledge.module';
 import { CampaignsModule } from './campaigns/campaigns.module';
 import { MailModule } from './mail/mail.module';
+import { RecitersModule } from './reciters/reciters.module';
 import { SiteSettingsModule } from './site-settings/site-settings.module';
 
 @Module({
@@ -35,6 +36,7 @@ import { SiteSettingsModule } from './site-settings/site-settings.module';
     CacheModule,
     QuranModule,
     AudioModule,
+    RecitersModule,
     SearchModule,
     UsersModule,
     AuthModule,
