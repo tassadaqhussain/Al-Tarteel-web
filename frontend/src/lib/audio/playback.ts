@@ -194,3 +194,75 @@ export async function rebuildActivePlayback(opts?: {
   void loadWordTimings(current.surahNumber, arabicSlug);
   return true;
 }
+
+export type CollectionPart = { surah: number; from: number; to: number };
+
+/**
+ * Queue several surah ranges as one playlist (collections, memorization).
+ * Uses the same reciter resolution and surah playlists as the reader, so the
+ * single global <audio> element and the persistent player are reused.
+ */
+export async function startCollectionPlayback(opts: {
+  parts: CollectionPart[];
+  startSurah?: number;
+  startAyah?: number;
+  /** Loop the whole queue (repeat ayah / surah / collection). */
+  loop?: boolean;
+  /** Play each ayah this many times before moving on (memorization). */
+  repeatEach?: number;
+}): Promise<boolean> {
+  const request = ++playbackRequest;
+  const audio = useAudioStore.getState();
+  const reciters = await audioApi.reciters();
+  const settings = useSettingsStore.getState();
+  const requested = audio.reciterSlug ?? settings.reciterSlug;
+  const arabicSlug =
+    reciters.find((item) => item.slug === requested && item.kind !== 'translation')?.slug ??
+    (requested && !reciters.some((item) => item.slug === requested) ? requested : null) ??
+    reciters.find((item) => item.isDefault)?.slug ??
+    reciters.find((item) => item.kind !== 'translation')?.slug;
+  if (!arabicSlug) return false;
+  const translationSlug = settings.translationReciterSlug;
+
+  const lists = await Promise.all(
+    opts.parts.map(async (part) => {
+      const full = await buildSurahPlaylist(part.surah, arabicSlug, translationSlug);
+      return full.filter((item) =>
+        item.trackKind === 'bismillah' ? part.from === 1 : item.ayahNumber >= part.from && item.ayahNumber <= part.to,
+      );
+    }),
+  );
+  if (request !== playbackRequest) return false;
+
+  let tracks: AudioAyahRef[] = [];
+  const times = Math.max(1, opts.repeatEach ?? 1);
+  for (const list of lists) {
+    if (times === 1) {
+      tracks = tracks.concat(list);
+      continue;
+    }
+    // Group by ayah so every verse (and its translation) repeats as a unit.
+    const groups = new Map<number, AudioAyahRef[]>();
+    for (const item of list) groups.set(item.ayahNumber, [...(groups.get(item.ayahNumber) ?? []), item]);
+    for (const group of groups.values()) for (let i = 0; i < times; i += 1) tracks = tracks.concat(group);
+  }
+  if (tracks.length === 0) return false;
+
+  let idx = 0;
+  if (opts.startSurah) {
+    const found = tracks.findIndex(
+      (item) =>
+        item.surahNumber === opts.startSurah &&
+        (opts.startAyah ? item.ayahNumber === opts.startAyah && item.trackKind !== 'bismillah' : true),
+    );
+    if (found >= 0) idx = found;
+  }
+
+  audio.setReciter(arabicSlug);
+  settings.setReciterSlug(arabicSlug);
+  audio.setContinuous(Boolean(opts.loop));
+  audio.setPlaylist(tracks, idx);
+  audio.setPlaying(true);
+  void loadWordTimings(tracks[idx].surahNumber, arabicSlug);
+  return true;
+}
