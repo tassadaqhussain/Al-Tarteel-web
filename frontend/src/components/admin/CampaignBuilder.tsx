@@ -41,6 +41,7 @@ import {
   AdminLoadingState,
   AdminPageHeader,
 } from './AdminShell';
+import { useConfirm } from './overlays';
 import { cn } from '@/lib/utils';
 
 type FormState = typeof EMPTY_CAMPAIGN_FORM;
@@ -130,12 +131,12 @@ function buildLiveChannelDrafts(
 }
 
 const FIELD =
-  'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none ring-emerald-600 focus:ring-2 dark:border-slate-700 dark:bg-slate-900';
+  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none ring-emerald-600 focus:ring-2 ';
 
 const STATUS_PILL: Record<AdminCampaign['status'], string> = {
-  live: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300',
-  paused: 'bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300',
-  draft: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  live: 'bg-emerald-100 text-emerald-800 ',
+  paused: 'bg-amber-100 text-amber-900 ',
+  draft: 'bg-surface-3 text-ink-2 ',
 };
 
 function payloadFromForm(form: FormState): CampaignPayload {
@@ -183,8 +184,8 @@ function ChannelGrid({
             className={cn(
               'flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition-colors',
               on
-                ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30'
-                : 'border-line hover:border-line-strong dark:border-slate-700',
+                ? 'border-emerald-300 bg-[rgb(var(--ad-green-soft))] '
+                : 'border-line hover:border-line-strong ',
             )}
           >
             <input
@@ -194,7 +195,7 @@ function ChannelGrid({
               onChange={() => onToggle(ch.id)}
             />
             <span>
-              <span className="block font-medium text-ink dark:text-slate-100">{ch.label}</span>
+              <span className="block font-medium text-ink ">{ch.label}</span>
               <span className="text-xs text-ink-3">{ch.hint}</span>
             </span>
           </label>
@@ -205,6 +206,7 @@ function ChannelGrid({
 }
 
 export function CampaignBuilder() {
+  const { ask, dialog: confirmDialog } = useConfirm();
   const destinations = useMemo(() => campaignDestinations(), []);
   const destinationGroups = useMemo(
     () => [...new Set(destinations.map((d) => d.group))],
@@ -392,7 +394,7 @@ export function CampaignBuilder() {
   };
 
   const onDelete = async (id: number) => {
-    if (!window.confirm('Delete this campaign permanently?')) return;
+    if (!(await ask({ title: 'Delete campaign?', description: 'This permanently removes the campaign and its channel copy.' }))) return;
     setDeletingId(id);
     setError(null);
     try {
@@ -544,6 +546,7 @@ export function CampaignBuilder() {
 
   return (
     <>
+      {confirmDialog}
       <AdminPageHeader
         title="Campaigns"
         description="Create one ad and publish it across the app and social channels. Publishing pauses any other live campaign."
@@ -572,9 +575,9 @@ export function CampaignBuilder() {
 
       {connectionsOpen && (
         <AdminCard className="mb-6">
-          <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-3 dark:border-slate-800">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3 ">
             <div>
-              <h2 className="text-base font-semibold text-ink dark:text-slate-100">
+              <h2 className="text-base font-semibold text-ink ">
                 Channel Connections
               </h2>
               <p className="text-xs text-ink-3">
@@ -582,15 +585,15 @@ export function CampaignBuilder() {
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
-              <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <span className="rounded-md bg-[rgb(var(--ad-green-soft))] px-2 py-0.5 text-emerald-800 ">
                 6 In-App Live
               </span>
               <span
                 className={cn(
                   'rounded-md px-2 py-0.5',
                   smtpConfigured
-                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+                    ? 'bg-[rgb(var(--ad-green-soft))] text-emerald-800 '
+                    : 'bg-surface-3 text-ink-3 ',
                 )}
               >
                 Email: {smtpConfigured ? 'SMTP Ready' : 'Not configured'}
@@ -599,8 +602,8 @@ export function CampaignBuilder() {
                 className={cn(
                   'rounded-md px-2 py-0.5',
                   hasMeta
-                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+                    ? 'bg-[rgb(var(--ad-green-soft))] text-emerald-800 '
+                    : 'bg-surface-3 text-ink-3 ',
                 )}
               >
                 Meta (FB/IG): {hasMeta ? 'Connected' : 'Share link'}
@@ -609,8 +612,8 @@ export function CampaignBuilder() {
                 className={cn(
                   'rounded-md px-2 py-0.5',
                   hasTelegram
-                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+                    ? 'bg-[rgb(var(--ad-green-soft))] text-emerald-800 '
+                    : 'bg-surface-3 text-ink-3 ',
                 )}
               >
                 Telegram: {hasTelegram ? 'Bot Ready' : 'Share link'}
@@ -619,8 +622,8 @@ export function CampaignBuilder() {
                 className={cn(
                   'rounded-md px-2 py-0.5',
                   hasWebhook
-                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+                    ? 'bg-[rgb(var(--ad-green-soft))] text-emerald-800 '
+                    : 'bg-surface-3 text-ink-3 ',
                 )}
               >
                 Webhook (X / WhatsApp): {hasWebhook ? 'Connected' : 'Optional'}
@@ -629,8 +632,8 @@ export function CampaignBuilder() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="space-y-2.5 rounded-lg border border-slate-200/80 p-3.5 dark:border-slate-800">
-              <p className="text-xs font-semibold text-ink dark:text-slate-100">
+            <div className="space-y-2.5 rounded-lg border border-line p-3.5 ">
+              <p className="text-xs font-semibold text-ink ">
                 Meta (Facebook Page &amp; Instagram)
               </p>
               <input
@@ -656,8 +659,8 @@ export function CampaignBuilder() {
               />
             </div>
 
-            <div className="space-y-2.5 rounded-lg border border-slate-200/80 p-3.5 dark:border-slate-800">
-              <p className="text-xs font-semibold text-ink dark:text-slate-100">
+            <div className="space-y-2.5 rounded-lg border border-line p-3.5 ">
+              <p className="text-xs font-semibold text-ink ">
                 Telegram Bot API
               </p>
               <input
@@ -679,8 +682,8 @@ export function CampaignBuilder() {
               </p>
             </div>
 
-            <div className="space-y-2.5 rounded-lg border border-slate-200/80 p-3.5 dark:border-slate-800">
-              <p className="text-xs font-semibold text-ink dark:text-slate-100">
+            <div className="space-y-2.5 rounded-lg border border-line p-3.5 ">
+              <p className="text-xs font-semibold text-ink ">
                 Automation Webhook &amp; Email
               </p>
               <input
@@ -696,7 +699,7 @@ export function CampaignBuilder() {
               <div className="pt-1">
                 <Link
                   href="/admin/email"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline dark:text-emerald-400"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline "
                 >
                   {smtpConfigured ? 'Manage SMTP & Email Broadcast →' : 'Configure SMTP in Email Settings →'}
                 </Link>
@@ -715,7 +718,7 @@ export function CampaignBuilder() {
             id="campaign-status"
             value={status}
             onChange={(e) => setStatus(e.target.value as StatusFilter)}
-            className="rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none ring-emerald-600 focus:ring-2 dark:border-slate-700 dark:bg-slate-900"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none ring-emerald-600 focus:ring-2 "
           >
             <option value="">All statuses</option>
             <option value="live">Live</option>
@@ -741,17 +744,17 @@ export function CampaignBuilder() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="campaign-modal-title"
-            className="flex max-h-[min(92vh,920px)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-950"
+            className="flex max-h-[min(92vh,920px)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl "
           >
           <form
             onSubmit={(e) => void onSaveDraft(e)}
             className="flex min-h-0 flex-1 flex-col"
           >
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-5">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
               <div className="min-w-0">
                 <h2
                   id="campaign-modal-title"
-                  className="truncate text-base font-semibold text-ink dark:text-slate-100"
+                  className="truncate text-base font-semibold text-ink "
                 >
                   {editingId ? `Edit campaign #${editingId}` : 'Create campaign'}
                 </h2>
@@ -890,10 +893,10 @@ export function CampaignBuilder() {
                 </div>
 
 
-                <div className="rounded-xl border border-emerald-700/20 bg-emerald-950/[0.03] p-3.5 dark:border-emerald-800/40 dark:bg-emerald-950/20">
+                <div className="rounded-xl border border-emerald-700/20 bg-emerald-950/[0.03] p-3.5 ">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-ink dark:text-slate-100">
+                      <p className="text-sm font-semibold text-ink ">
                         Placement ({form.channels.length} of {allChannelIds.length} areas)
                       </p>
                       <p className="text-xs text-ink-3">
@@ -906,8 +909,8 @@ export function CampaignBuilder() {
                         onClick={() => setForm((f) => ({ ...f, channels: allSelected ? ['in_app_global'] : [...allChannelIds] }))}
                         className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                           allSelected
-                            ? 'border border-emerald-700/40 bg-emerald-800 text-white'
-                            : 'border border-line bg-white text-ink hover:border-emerald-700 dark:border-slate-700 dark:bg-slate-900'
+                            ? 'border border-emerald-700/40 bg-[rgb(var(--ad-green))] text-white'
+                            : 'border border-line bg-surface text-ink hover:border-emerald-700 '
                         }`}
                       >
                         {allSelected ? 'All areas selected' : 'Select all areas'}
@@ -916,7 +919,7 @@ export function CampaignBuilder() {
                         <button
                           type="button"
                           onClick={copyAllExternal}
-                          className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-emerald-700 dark:border-slate-700 dark:bg-slate-900"
+                          className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-emerald-700 "
                         >
                           {copiedAll ? 'Copied all' : 'Copy channel texts'}
                         </button>
@@ -924,7 +927,7 @@ export function CampaignBuilder() {
                     </div>
                   </div>
                   {liveDrafts.length > 0 && (
-                    <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-2.5 dark:border-slate-800">
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-2.5 ">
                       <span className="mr-1 text-[11px] font-medium text-ink-4">Quick share:</span>
                       {liveDrafts.map((draft) =>
                         draft.shareUrl ? (
@@ -933,7 +936,7 @@ export function CampaignBuilder() {
                             href={draft.shareUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="rounded-md border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-2 transition hover:border-emerald-700 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:hover:text-emerald-300"
+                            className="rounded-md border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink-2 transition hover:border-emerald-700 hover:text-emerald-800 "
                           >
                             {draft.label} ↗
                           </a>
@@ -942,7 +945,7 @@ export function CampaignBuilder() {
                             key={draft.channel}
                             type="button"
                             onClick={() => navigator.clipboard?.writeText(draft.text)}
-                            className="rounded-md border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-2 transition hover:border-emerald-700 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:hover:text-emerald-300"
+                            className="rounded-md border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink-2 transition hover:border-emerald-700 hover:text-emerald-800 "
                           >
                             Copy {draft.label}
                           </button>
@@ -987,10 +990,10 @@ export function CampaignBuilder() {
                       {copies.map((copy) => (
                         <div
                           key={copy.channel}
-                          className="rounded-lg border border-line px-3 py-2.5 dark:border-slate-700"
+                          className="rounded-lg border border-line px-3 py-2.5 "
                         >
                           <div className="mb-1 flex items-center justify-between gap-2">
-                            <p className="text-sm font-medium text-ink dark:text-slate-100">
+                            <p className="text-sm font-medium text-ink ">
                               {channelLabel(copy.channel)}
                             </p>
                             <div className="flex items-center gap-1">
@@ -1008,7 +1011,7 @@ export function CampaignBuilder() {
                                   href={copy.shareUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-sm text-ink-3 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                  className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-sm text-ink-3 hover:bg-surface-3 "
                                 >
                                   <ExternalLink className="h-3.5 w-3.5" />
                                   Open
@@ -1024,8 +1027,8 @@ export function CampaignBuilder() {
                 )}
 
                 {dispatchResults.length > 0 && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
-                    <p className="mb-2 text-xs font-semibold text-ink dark:text-slate-100">
+                  <div className="rounded-lg border border-line bg-surface-2 p-3 ">
+                    <p className="mb-2 text-xs font-semibold text-ink ">
                       Publish / dispatch status
                     </p>
                     <div className="space-y-1.5">
@@ -1035,7 +1038,7 @@ export function CampaignBuilder() {
                           <span
                             className={cn(
                               'font-medium',
-                              res.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
+                              res.ok ? 'text-emerald-700 ' : 'text-red-600 ',
                             )}
                           >
                             {res.detail}
@@ -1047,7 +1050,7 @@ export function CampaignBuilder() {
                 )}
               </div>
 
-              <aside className="flex min-h-0 flex-col border-t border-slate-200 dark:border-slate-800 lg:border-l lg:border-t-0">
+              <aside className="flex min-h-0 flex-col border-t border-line lg:border-l lg:border-t-0">
                 <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:px-4">
                   <div>
                     <div className="mb-2 flex items-center justify-between gap-2">
@@ -1056,7 +1059,7 @@ export function CampaignBuilder() {
                         {form.channels.length}/{allChannelIds.length} areas
                       </span>
                     </div>
-                    <div className="mb-2.5 flex flex-wrap gap-1 rounded-lg border border-line bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/70">
+                    <div className="mb-2.5 flex flex-wrap gap-1 rounded-lg border border-line bg-surface-3/80 p-1 ">
                       {(
                         [
                           ['facebook', 'FB'],
@@ -1072,7 +1075,7 @@ export function CampaignBuilder() {
                           onClick={() => setPreviewChannel(id)}
                           className={`flex-1 rounded-md px-1.5 py-1 text-[11px] font-semibold transition ${
                             previewChannel === id
-                              ? 'bg-white text-emerald-800 shadow-xs dark:bg-slate-800 dark:text-emerald-300'
+                              ? 'bg-surface text-emerald-800 shadow-xs '
                               : 'text-ink-3 hover:text-ink'
                           }`}
                         >
@@ -1082,24 +1085,24 @@ export function CampaignBuilder() {
                     </div>
 
                     {previewChannel === 'facebook' && (
-                      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-xs dark:border-slate-700 dark:bg-slate-950">
+                      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs ">
                         <div className="flex items-center gap-2.5 px-3.5 py-2.5">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-white">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgb(var(--ad-green))] text-xs font-semibold text-white">
                             QP
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-semibold text-ink dark:text-slate-100">QuranPilot</p>
+                            <p className="truncate text-xs font-semibold text-ink ">QuranPilot</p>
                             <p className="text-[10px] text-ink-4">Sponsored · Omni-channel</p>
                           </div>
                         </div>
-                        <p className="line-clamp-4 px-3.5 pb-2.5 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
+                        <p className="line-clamp-4 px-3.5 pb-2.5 text-xs leading-relaxed text-ink-2 ">
                           {form.body || 'Build a steady daily Quran habit with guided reading, tajweed, and audio.'}
                         </p>
                         {form.imageUrl ? (
                           <img
                             src={form.imageUrl}
                             alt={form.headline || 'Campaign creative'}
-                            className="h-36 w-full object-cover bg-slate-100 dark:bg-slate-900"
+                            className="h-36 w-full object-cover bg-surface-3 "
                           />
                         ) : (
                           <div className="flex h-28 flex-col justify-between bg-gradient-to-br from-emerald-900 via-emerald-800 to-slate-900 p-4 text-white">
@@ -1111,16 +1114,16 @@ export function CampaignBuilder() {
                             </p>
                           </div>
                         )}
-                        <div className="flex items-center justify-between gap-2 border-t border-line bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="flex items-center justify-between gap-2 border-t border-line bg-surface-2 px-3.5 py-2.5 ">
                           <div className="min-w-0">
                             <p className="truncate text-[10px] uppercase tracking-wide text-ink-4">
                               quranpilot.com{form.destination || '/'}
                             </p>
-                            <p className="truncate text-xs font-semibold text-ink dark:text-slate-100">
+                            <p className="truncate text-xs font-semibold text-ink ">
                               {form.headline || 'Headline'}
                             </p>
                           </div>
-                          <span className="shrink-0 rounded-md bg-emerald-800 px-2.5 py-1.5 text-[11px] font-semibold text-white">
+                          <span className="shrink-0 rounded-md bg-[rgb(var(--ad-green))] px-2.5 py-1.5 text-[11px] font-semibold text-white">
                             {form.ctaLabel || 'Start reading'}
                           </span>
                         </div>
@@ -1128,18 +1131,18 @@ export function CampaignBuilder() {
                     )}
 
                     {previewChannel === 'instagram' && (
-                      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-xs dark:border-slate-700 dark:bg-slate-950">
+                      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs ">
                         <div className="flex items-center gap-2 px-3.5 py-2.5">
-                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-800 text-[10px] font-bold text-white">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[rgb(var(--ad-green))] text-[10px] font-semibold text-white">
                             QP
                           </span>
-                          <p className="text-xs font-semibold text-ink dark:text-slate-100">quranpilot.app</p>
+                          <p className="text-xs font-semibold text-ink ">quranpilot.app</p>
                         </div>
                         {form.imageUrl ? (
                           <img
                             src={form.imageUrl}
                             alt={form.headline || 'Instagram creative'}
-                            className="h-40 w-full object-cover bg-slate-100 dark:bg-slate-900"
+                            className="h-40 w-full object-cover bg-surface-3 "
                           />
                         ) : (
                           <div className="flex h-36 flex-col justify-center bg-gradient-to-br from-slate-900 via-emerald-950 to-emerald-900 p-5 text-center text-white">
@@ -1151,39 +1154,39 @@ export function CampaignBuilder() {
                             </p>
                           </div>
                         )}
-                        <div className="flex items-center justify-between bg-emerald-800 px-3.5 py-2 text-xs font-semibold text-white">
+                        <div className="flex items-center justify-between bg-[rgb(var(--ad-green))] px-3.5 py-2 text-xs font-semibold text-white">
                           <span>{form.ctaLabel || 'Start reading'}</span>
                           <span>→</span>
                         </div>
-                        <p className="line-clamp-3 px-3.5 py-2.5 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
-                          <span className="font-semibold text-ink dark:text-slate-100">quranpilot.app</span>{' '}
+                        <p className="line-clamp-3 px-3.5 py-2.5 text-xs leading-relaxed text-ink-2 ">
+                          <span className="font-semibold text-ink ">quranpilot.app</span>{' '}
                           {form.body || 'Body copy appears here.'}
                         </p>
                       </div>
                     )}
 
                     {previewChannel === 'x' && (
-                      <div className="rounded-xl border border-line bg-white p-3.5 shadow-xs dark:border-slate-700 dark:bg-slate-950">
+                      <div className="rounded-xl border border-line bg-surface p-3.5 shadow-xs ">
                         <div className="flex items-start gap-2.5">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-white">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--ad-green))] text-xs font-semibold text-white">
                             QP
                           </span>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-xs font-semibold text-ink dark:text-slate-100">QuranPilot</span>
+                              <span className="text-xs font-semibold text-ink ">QuranPilot</span>
                               <span className="text-[11px] text-ink-4">@quranpilot</span>
                             </div>
-                            <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
-                              <span className="font-semibold text-ink dark:text-slate-100">
+                            <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-ink-2 ">
+                              <span className="font-semibold text-ink ">
                                 {form.headline || 'Headline'}
                               </span>{' '}
                               — {form.body || 'Body copy appears here.'}
                             </p>
-                            <div className="mt-2.5 rounded-lg border border-line bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
-                              <p className="truncate font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
+                            <div className="mt-2.5 rounded-lg border border-line bg-surface-2 px-3 py-2 ">
+                              <p className="truncate font-mono text-[10px] text-emerald-700 ">
                                 quranpilot.com{form.destination || '/'}
                               </p>
-                              <p className="truncate text-xs font-medium text-ink dark:text-slate-100">
+                              <p className="truncate text-xs font-medium text-ink ">
                                 {form.ctaLabel || 'Start reading'}
                               </p>
                             </div>
@@ -1193,18 +1196,18 @@ export function CampaignBuilder() {
                     )}
 
                     {previewChannel === 'in_app' && (
-                      <div className="rounded-xl border border-emerald-700/30 bg-emerald-950/[0.04] p-4 dark:border-emerald-700/40 dark:bg-emerald-950/30">
-                        <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                      <div className="rounded-xl border border-emerald-700/30 bg-emerald-950/[0.04] p-4 ">
+                        <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-800 ">
                           In-App Surface
                         </span>
-                        <p className="mt-2 text-sm font-semibold text-ink dark:text-slate-100">
+                        <p className="mt-2 text-sm font-semibold text-ink ">
                           {form.headline || 'Headline'}
                         </p>
                         <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-ink-3">
                           {form.body || 'Body copy appears here.'}
                         </p>
                         <div className="mt-3 flex items-center justify-between gap-2">
-                          <span className="inline-flex rounded-full bg-emerald-800 px-3 py-1 text-[11px] font-semibold text-white">
+                          <span className="inline-flex rounded-full bg-[rgb(var(--ad-green))] px-3 py-1 text-[11px] font-semibold text-white">
                             {form.ctaLabel || 'Start reading'}
                           </span>
                           <span className="truncate font-mono text-[11px] text-ink-4">{form.destination || '/'}</span>
@@ -1213,15 +1216,15 @@ export function CampaignBuilder() {
                     )}
 
                     {previewChannel === 'whatsapp' && (
-                      <div className="rounded-xl border border-line bg-slate-100 p-3.5 dark:border-slate-700 dark:bg-slate-900">
-                        <div className="rounded-lg bg-white p-3 shadow-xs dark:bg-slate-950">
-                          <p className="text-xs font-bold text-ink dark:text-slate-100">
+                      <div className="rounded-xl border border-line bg-surface-3 p-3.5 ">
+                        <div className="rounded-lg bg-surface p-3 shadow-xs ">
+                          <p className="text-xs font-semibold text-ink ">
                             *{form.headline || 'Headline'}*
                           </p>
-                          <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-ink-2 dark:text-slate-300">
+                          <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-ink-2 ">
                             {form.body || 'Body copy appears here.'}
                           </p>
-                          <p className="mt-2 truncate text-xs font-medium text-emerald-700 underline dark:text-emerald-400">
+                          <p className="mt-2 truncate text-xs font-medium text-emerald-700 underline ">
                             https://quranpilot.com{form.destination || '/'}
                           </p>
                         </div>
@@ -1229,9 +1232,9 @@ export function CampaignBuilder() {
                     )}
                   </div>
 
-                  <div className="rounded-xl border border-line bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+                  <div className="rounded-xl border border-line bg-surface-2 p-3 ">
                     <p className="text-xs font-semibold uppercase tracking-wide text-ink-4">Publishing status</p>
-                    <p className="mt-1.5 text-sm font-semibold capitalize text-ink dark:text-slate-100">
+                    <p className="mt-1.5 text-sm font-semibold capitalize text-ink ">
                       {editingCampaign?.status ?? 'draft'}
                       {!editingId ? ' · new' : ''}
                     </p>
@@ -1253,33 +1256,33 @@ export function CampaignBuilder() {
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-line bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+                  <div className="rounded-xl border border-line bg-surface-2 p-3 ">
                     <p className="text-xs font-semibold uppercase tracking-wide text-ink-4">Page insights</p>
-                    <p className="mt-1 truncate font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
+                    <p className="mt-1 truncate font-mono text-[11px] text-emerald-700 ">
                       {form.destination || '/'}
                     </p>
                     {pageInsights ? (
                       <div className="mt-2 grid grid-cols-2 gap-2 text-center">
-                        <div className="rounded-lg bg-white px-2 py-2 dark:bg-slate-950">
-                          <p className="text-base font-bold tabular-nums text-ink dark:text-slate-100">
+                        <div className="rounded-lg bg-surface px-2 py-2 ">
+                          <p className="text-base font-semibold tabular-nums text-ink ">
                             {pageInsights.visitorsLast7Days}
                           </p>
                           <p className="text-[10px] text-ink-4">Visitors · 7d</p>
                         </div>
-                        <div className="rounded-lg bg-white px-2 py-2 dark:bg-slate-950">
-                          <p className="text-base font-bold tabular-nums text-ink dark:text-slate-100">
+                        <div className="rounded-lg bg-surface px-2 py-2 ">
+                          <p className="text-base font-semibold tabular-nums text-ink ">
                             {pageInsights.pageViewsLast7Days}
                           </p>
                           <p className="text-[10px] text-ink-4">Views · 7d</p>
                         </div>
-                        <div className="rounded-lg bg-white px-2 py-2 dark:bg-slate-950">
-                          <p className="text-base font-bold tabular-nums text-ink dark:text-slate-100">
+                        <div className="rounded-lg bg-surface px-2 py-2 ">
+                          <p className="text-base font-semibold tabular-nums text-ink ">
                             {pageInsights.visitorsLast30Days}
                           </p>
                           <p className="text-[10px] text-ink-4">Visitors · 30d</p>
                         </div>
-                        <div className="rounded-lg bg-white px-2 py-2 dark:bg-slate-950">
-                          <p className="text-base font-bold tabular-nums text-ink dark:text-slate-100">
+                        <div className="rounded-lg bg-surface px-2 py-2 ">
+                          <p className="text-base font-semibold tabular-nums text-ink ">
                             {pageInsights.pageViewsLast30Days}
                           </p>
                           <p className="text-[10px] text-ink-4">Views · 30d</p>
@@ -1291,7 +1294,7 @@ export function CampaignBuilder() {
                       </p>
                     )}
                     {pageInsights?.topChannels?.length ? (
-                      <div className="mt-2 space-y-1 border-t border-line pt-2 dark:border-slate-800">
+                      <div className="mt-2 space-y-1 border-t border-line pt-2 ">
                         <p className="text-[10px] font-medium text-ink-4">Top channels · 30d</p>
                         {pageInsights.topChannels.map((ch) => (
                           <div key={ch.channel} className="flex justify-between gap-2 text-[11px]">
@@ -1306,7 +1309,7 @@ export function CampaignBuilder() {
               </aside>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/90 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/80 sm:px-5">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-4 py-3 sm:px-5">
               <p className="text-[11px] text-ink-4">
                 Escape to close · preview stays visible while you edit
               </p>
@@ -1377,7 +1380,7 @@ export function CampaignBuilder() {
                       </span>
                       <span className="text-xs text-ink-3">{formatAdminDate(item.updatedAt)}</span>
                     </div>
-                    <p className="mt-2 text-sm font-semibold text-ink dark:text-slate-100">{item.name}</p>
+                    <p className="mt-2 text-sm font-semibold text-ink ">{item.name}</p>
                     <p className="mt-1 text-sm leading-relaxed text-ink-2">{item.headline}</p>
                     <p className="mt-3 text-xs text-ink-3">
                       Areas:{' '}
@@ -1395,8 +1398,8 @@ export function CampaignBuilder() {
                             className={cn(
                               'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium',
                               c.publishedAt
-                                ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
-                                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+                                ? 'bg-[rgb(var(--ad-green-soft))] text-emerald-800 '
+                                : 'bg-surface-3 text-ink-3 ',
                             )}
                             title={
                               c.publishedAt
@@ -1441,7 +1444,7 @@ export function CampaignBuilder() {
                       size="sm"
                       onClick={() => void onDelete(item.id)}
                       disabled={deletingId === item.id}
-                      className="text-ink-3 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
+                      className="text-ink-3 hover:bg-red-50 hover:text-red-600 "
                     >
                       {deletingId === item.id ? (
                         <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />

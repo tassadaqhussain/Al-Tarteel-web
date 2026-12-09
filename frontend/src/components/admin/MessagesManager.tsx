@@ -17,9 +17,11 @@ import {
   AdminLoadingState,
   AdminPageHeader,
 } from './AdminShell';
+import { useConfirm } from './overlays';
 import { cn } from '@/lib/utils';
 
 export function MessagesManager() {
+  const { ask, dialog: confirmDialog } = useConfirm();
   const [items, setItems] = useState<AdminMotivationMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +83,7 @@ export function MessagesManager() {
   };
 
   const onDelete = async (id: number) => {
-    if (!window.confirm('Delete this motivational message permanently?')) return;
+    if (!(await ask({ title: 'Delete message?', description: 'This permanently removes the motivational message.' }))) return;
     setDeletingId(id);
     try {
       await adminApi.deleteMotivationalMessage(id);
@@ -110,6 +112,7 @@ export function MessagesManager() {
 
   return (
     <>
+      {confirmDialog}
       <AdminPageHeader
         title="Motivation messages"
         description="Manage daily motivation messages shown to signed-in users alongside the built-in pool."
@@ -134,7 +137,7 @@ export function MessagesManager() {
         <AdminCard className="mb-8">
           <form onSubmit={onSubmit} className="space-y-5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold text-ink dark:text-slate-100">
+              <h2 className="text-base font-semibold text-ink ">
                 Edit message #{editingId}
               </h2>
               <Button type="button" variant="ghost" size="sm" onClick={resetForm}>
@@ -154,7 +157,7 @@ export function MessagesManager() {
                 placeholder="Neutral educational encouragement — not Quran or Hadith text"
                 value={form.message}
                 onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none ring-emerald-600 focus:ring-2 dark:border-slate-700 dark:bg-slate-950"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm outline-none ring-emerald-600 focus:ring-2 "
               />
             </div>
 
@@ -167,7 +170,7 @@ export function MessagesManager() {
                   id="motivation-category"
                   value={form.category}
                   onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                  className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm "
                 >
                   {MOTIVATION_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -184,7 +187,7 @@ export function MessagesManager() {
                   id="motivation-language"
                   value={form.language}
                   onChange={(e) => setForm((f) => ({ ...f, language: e.target.value }))}
-                  className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm "
                 >
                   <option value="en">English</option>
                   <option value="ur">Urdu</option>
@@ -201,14 +204,14 @@ export function MessagesManager() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, status: e.target.value as 'draft' | 'approved' }))
                   }
-                  className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm "
                 >
                   <option value="approved">Approved</option>
                   <option value="draft">Draft</option>
                 </select>
               </div>
               <div className="flex items-end">
-                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm dark:border-slate-700">
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm ">
                   <input
                     type="checkbox"
                     checked={form.isActive}
@@ -242,24 +245,24 @@ export function MessagesManager() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
-                <tr className="border-b border-line bg-slate-50/80 text-xs uppercase tracking-wide text-ink-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <tr className="border-b border-line bg-surface-2 text-xs uppercase tracking-wide text-ink-3 ">
                   <th className="px-5 py-3 font-semibold">Message</th>
                   <th className="px-5 py-3 font-semibold">Meta</th>
                   <th className="px-5 py-3 font-semibold">Status</th>
                   <th className="px-5 py-3 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line dark:divide-slate-800">
+              <tbody className="divide-y divide-line ">
                 {items.map((item) => (
                   <tr
                     key={item.id}
                     className={cn(
-                      'hover:bg-slate-50/50 dark:hover:bg-slate-800/30',
+                      'hover:bg-surface-2 ',
                       !item.isActive && 'opacity-60',
                     )}
                   >
                     <td className="max-w-md px-5 py-4">
-                      <p className="line-clamp-3 leading-relaxed text-ink dark:text-slate-100">
+                      <p className="line-clamp-3 leading-relaxed text-ink ">
                         {item.message}
                       </p>
                       <p className="mt-1 text-xs text-ink-3">Updated {formatAdminDate(item.updatedAt)}</p>

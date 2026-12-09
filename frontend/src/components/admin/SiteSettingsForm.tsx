@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { AdminCard } from './AdminShell';
 
 const FIELD =
-  'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none ring-emerald-600 focus:ring-2 dark:border-slate-700 dark:bg-slate-900';
+  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none ring-emerald-600 focus:ring-2 ';
 
 type Provider = PublicSiteSettings['analyticsProvider'];
 
@@ -72,7 +72,7 @@ export function SiteSettingsForm({
       <form onSubmit={onSubmit} className="space-y-5">
         <div className="flex items-center gap-2">
           <Globe className="h-4 w-4 text-emerald-700" aria-hidden />
-          <h2 className="text-base font-semibold text-ink dark:text-slate-100">SEO & analytics</h2>
+          <h2 className="text-base font-semibold text-ink ">SEO & analytics</h2>
         </div>
         <p className="text-sm text-ink-3">
           Store measurement and verification IDs in the database. Leave a field blank to clear it.
@@ -87,12 +87,12 @@ export function SiteSettingsForm({
         </p>
 
         {error ? (
-          <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+          <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 ">
             {error}
           </p>
         ) : null}
         {notice ? (
-          <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+          <p className="rounded-lg border border-emerald-200 bg-[rgb(var(--ad-green-soft))] px-3 py-2 text-sm text-emerald-900 ">
             {notice}
           </p>
         ) : null}

@@ -5,11 +5,13 @@ import { CampaignsModule } from '../campaigns/campaigns.module';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 import { AdminBootstrapService } from './admin.bootstrap.service';
+import { DashboardController } from './dashboard.controller';
+import { DashboardService } from './dashboard.service';
 import { AdminGuard } from './guards/admin.guard';
 
 @Module({
   imports: [AuthModule, AnalyticsModule, CampaignsModule],
-  controllers: [AdminController],
-  providers: [AdminService, AdminBootstrapService, AdminGuard],
+  controllers: [AdminController, DashboardController],
+  providers: [AdminService, DashboardService, AdminBootstrapService, AdminGuard],
 })
 export class AdminModule {}

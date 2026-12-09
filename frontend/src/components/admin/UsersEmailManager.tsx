@@ -16,12 +16,14 @@ import {
   AdminLoadingState,
   AdminPageHeader,
 } from './AdminShell';
+import { useConfirm } from './overlays';
 import { cn } from '@/lib/utils';
 
 const FIELD =
-  'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none ring-emerald-600 focus:ring-2 dark:border-slate-700 dark:bg-slate-900';
+  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none ring-emerald-600 focus:ring-2 ';
 
 export function UsersEmailManager() {
+  const { ask, dialog: confirmDialog } = useConfirm();
   const [users, setUsers] = useState<AdminRegisteredUser[]>([]);
   const [templates, setTemplates] = useState<AdminMailTemplate[]>([]);
   const [mailSettings, setMailSettings] = useState<AdminMailSettings | null>(null);
@@ -127,7 +129,7 @@ export function UsersEmailManager() {
   };
 
   const deleteTemplate = async (id: number) => {
-    if (!window.confirm('Delete this email template?')) return;
+    if (!(await ask({ title: 'Delete template?', description: 'This permanently removes the email template.' }))) return;
     setDeletingId(id);
     setError(null);
     try {
@@ -157,7 +159,7 @@ export function UsersEmailManager() {
     const label = preview
       ? 'Send a preview to your admin email?'
       : `Send this email to ${recipientCount} registered user${recipientCount === 1 ? '' : 's'}?`;
-    if (!window.confirm(label)) return;
+    if (!(await ask({ title: preview ? 'Send preview?' : 'Send email?', description: label, confirmLabel: 'Send', destructive: false }))) return;
 
     setSending(true);
     setError(null);
@@ -197,6 +199,7 @@ export function UsersEmailManager() {
 
   return (
     <>
+      {confirmDialog}
       <AdminPageHeader
         title="Email users"
         description="Pick a layout, reuse a saved template, or write a new one. Each recipient is greeted by name."
@@ -227,13 +230,13 @@ export function UsersEmailManager() {
       {error ? <AdminErrorBanner message={error} /> : null}
       <MailSettingsForm settings={mailSettings} onSaved={setMailSettings} />
       {notice ? (
-        <div className="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+        <div className="mb-6 rounded-lg border border-emerald-200 bg-[rgb(var(--ad-green-soft))] px-4 py-3 text-sm text-emerald-900 ">
           {notice}
         </div>
       ) : null}
 
       <div className="mb-4">
-        <h2 className="mb-3 text-base font-semibold text-ink dark:text-slate-100">Templates</h2>
+        <h2 className="mb-3 text-base font-semibold text-ink ">Templates</h2>
         <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {EMAIL_LAYOUTS.map((item) => (
             <button
@@ -243,8 +246,8 @@ export function UsersEmailManager() {
               className={cn(
                 'rounded-lg border px-3 py-2 text-left text-sm transition',
                 layout === item.id
-                  ? 'border-emerald-700 bg-emerald-50 text-emerald-900 dark:border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-100'
-                  : 'border-line bg-white text-ink-3 hover:border-emerald-600 dark:border-slate-700 dark:bg-slate-900',
+                  ? 'border-emerald-700 bg-[rgb(var(--ad-green-soft))] text-emerald-900 '
+                  : 'border-line bg-surface text-ink-3 hover:border-emerald-600 ',
               )}
             >
               <span className="block font-medium">{item.label}</span>
@@ -259,7 +262,7 @@ export function UsersEmailManager() {
               <AdminCard key={item.id} padding={false}>
                 <div className="flex flex-wrap items-center gap-3 px-5 py-4">
                   <button type="button" className="min-w-0 flex-1 text-left" onClick={() => applyTemplate(item)}>
-                    <p className="text-sm font-semibold text-ink dark:text-slate-100">{item.name}</p>
+                    <p className="text-sm font-semibold text-ink ">{item.name}</p>
                     <p className="mt-0.5 truncate text-xs text-ink-3">
                       {EMAIL_LAYOUTS.find((l) => l.id === item.layout)?.label} · {item.subject}
                     </p>
@@ -306,7 +309,7 @@ export function UsersEmailManager() {
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="flex items-center gap-2">
             <Mail className="h-4 w-4 text-emerald-700" aria-hidden />
-            <h2 className="text-base font-semibold text-ink dark:text-slate-100">Compose</h2>
+            <h2 className="text-base font-semibold text-ink ">Compose</h2>
           </div>
           <div>
             <label htmlFor="template-name" className="mb-1.5 block text-sm font-medium text-ink-3">
@@ -396,7 +399,7 @@ export function UsersEmailManager() {
       </AdminCard>
 
       <div className="mb-8">
-        <h2 className="mb-3 text-base font-semibold text-ink dark:text-slate-100">Template preview</h2>
+        <h2 className="mb-3 text-base font-semibold text-ink ">Template preview</h2>
         <EmailTemplatePreview
           name={users.find((u) => selected.has(u.id))?.name || users[0]?.name || 'there'}
           subject={subject}
@@ -417,7 +420,7 @@ export function UsersEmailManager() {
       ) : (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-ink dark:text-slate-100">Recipients</h2>
+            <h2 className="text-lg font-semibold text-ink ">Recipients</h2>
             <Button type="button" variant="ghost" size="sm" onClick={toggleAll}>
               {allSelected ? 'Clear all' : 'Select all'}
             </Button>
@@ -434,7 +437,7 @@ export function UsersEmailManager() {
                     onChange={() => toggle(user.id)}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-ink dark:text-slate-100">
+                    <p className="text-sm font-semibold text-ink ">
                       {user.name || 'Unnamed'}
                       <span className="font-normal text-ink-3"> · {user.email}</span>
                     </p>
@@ -444,8 +447,8 @@ export function UsersEmailManager() {
                     className={cn(
                       'rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide',
                       on
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+                        ? 'bg-emerald-100 text-emerald-800 '
+                        : 'bg-surface-3 text-ink-3 ',
                     )}
                   >
                     {on ? 'Included' : 'Skipped'}

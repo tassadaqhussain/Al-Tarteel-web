@@ -1,697 +1,421 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Activity,
-  ArrowRight,
-  BarChart3,
   BookOpen,
-  Bookmark,
-  BrainCircuit,
+  Brain,
   CheckCircle2,
-  Database,
   Download,
+  Headphones,
+  HeartHandshake,
   Mail,
   Megaphone,
   MessageSquare,
   RefreshCw,
-  Search,
   Sparkles,
-  TrendingUp,
   Users,
+  Mic2,
+  BarChart3,
+  Globe,
 } from 'lucide-react';
-import {
-  analyticsEnabled,
-  GA_MEASUREMENT_ID,
-  PLAUSIBLE_DOMAIN,
-} from '@/lib/analytics';
-import { adminApi, ApiError } from '@/lib/api';
+import { adminApi, type AdminDashboardOverview } from '@/lib/api';
 import { formatAdminDate, formatAdminNumber } from '@/lib/admin-utils';
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
-  AdminCard,
-  AdminErrorBanner,
-  AdminLoadingState,
-  AdminStatCard,
-} from './AdminShell';
+  AnalyticsCard,
+  Donut,
+  EmptyState,
+  ErrorState,
+  LineChart,
+  MetricCard,
+  NotConfigured,
+  SectionBoundary,
+  SkeletonBlock,
+  SkeletonCard,
+  SkeletonRows,
+  StatusIndicator,
+  useSection,
+  type HealthState,
+} from './ui';
 
-function userInitials(name: string | null | undefined, email: string | null | undefined): string {
-  const source = (name || email || 'U').trim();
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
+const RANGES = [
+  { days: 7, label: 'Last 7 days' },
+  { days: 30, label: 'Last 30 days' },
+  { days: 90, label: 'Last 90 days' },
+];
+const FEATURE_COLORS = ['#08664F', '#B39A62', '#3B7EA1', '#7C6BA8', '#C8743C'];
+
+function Pattern() {
+  // Subtle eight-pointed star lattice (khatam). Purely decorative.
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[420px] text-[rgb(var(--ad-green))] opacity-[0.07] md:block" viewBox="0 0 420 120" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <pattern id="khatam" width="60" height="60" patternUnits="userSpaceOnUse">
+          <path d="M30 4l7 14 14-7-7 14 14 7-14 7 7 14-14-7-7 14-7-14-14 7 7-14-14-7 14-7-7-14 14 7z" fill="none" stroke="currentColor" strokeWidth="1.2" />
+        </pattern>
+        <linearGradient id="fade" x1="1" x2="0">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id="m"><rect width="420" height="120" fill="url(#fade)" /></mask>
+      </defs>
+      <rect width="420" height="120" fill="url(#khatam)" mask="url(#m)" />
+    </svg>
+  );
 }
 
-function EngagementDonut({
-  reading,
-  hifz,
-  bookmarks,
-}: {
-  reading: number;
-  hifz: number;
-  bookmarks: number;
-}) {
-  const total = reading + hifz + bookmarks;
-  const r = 46;
-  const c = 2 * Math.PI * r;
+function csvEscape(v: string | number) {
+  return `"${String(v).replace(/"/g, '""')}"`;
+}
 
-  const segments = [
-    { label: 'Reading events', value: reading, color: '#065f46', dotClass: 'bg-emerald-800' },
-    { label: 'Hifz attempts', value: hifz, color: '#475569', dotClass: 'bg-slate-600' },
-    { label: 'Bookmarks', value: bookmarks, color: '#c08829', dotClass: 'bg-amber-600' },
+function exportReport(d: AdminDashboardOverview) {
+  const k = d.kpi;
+  if (!k) return;
+  const rows: (string | number)[][] = [
+    ['Metric', `Current (${d.days}d)`, 'Previous period'],
+    ['New registrations', k.users.current, k.users.previous],
+    ['Active users', k.active.current, k.active.previous],
+    ['Reading events', k.reading.current, k.reading.previous],
+    ['Hifz learners', k.hifzLearners.current, k.hifzLearners.previous],
+    ['Hifz attempts', k.hifzSessions.current, k.hifzSessions.previous],
+    ['Hifz correct attempts', k.hifzCorrect.current, k.hifzCorrect.previous],
+    ['Feedback received', k.feedback.current, k.feedback.previous],
   ];
-
-  let cumulativeOffset = 0;
-
-  return (
-    <div className="flex flex-col items-center gap-6 sm:flex-row">
-      <div className="relative flex h-36 w-36 shrink-0 items-center justify-center">
-        <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-          <circle
-            cx="60"
-            cy="60"
-            r={r}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="14"
-            className="text-slate-100 dark:text-slate-800"
-          />
-          {total > 0 &&
-            segments.map((seg) => {
-              if (seg.value <= 0) return null;
-              const segLen = (seg.value / total) * c;
-              const dashArray = `${segLen} ${c - segLen}`;
-              const dashOffset = -cumulativeOffset;
-              cumulativeOffset += segLen;
-              return (
-                <circle
-                  key={seg.label}
-                  cx="60"
-                  cy="60"
-                  r={r}
-                  fill="none"
-                  stroke={seg.color}
-                  strokeWidth="14"
-                  strokeDasharray={dashArray}
-                  strokeDashoffset={dashOffset}
-                  strokeLinecap="butt"
-                />
-              );
-            })}
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-xl font-extrabold tabular-nums text-ink dark:text-slate-50">
-            {formatAdminNumber(total)}
-          </span>
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">
-            Events
-          </span>
-        </div>
-      </div>
-
-      <div className="w-full flex-1 space-y-3">
-        {segments.map((seg) => {
-          const share = total > 0 ? Math.round((seg.value / total) * 100) : 0;
-          return (
-            <div key={seg.label} className="flex items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className={`h-2.5 w-2.5 rounded-full ${seg.dotClass}`} aria-hidden />
-                <span className="font-medium text-ink-2">{seg.label}</span>
-              </div>
-              <div className="flex items-center gap-2 tabular-nums">
-                <span className="font-bold text-ink dark:text-slate-100">
-                  {formatAdminNumber(seg.value)}
-                </span>
-                <span className="w-9 text-right text-ink-3">{share}%</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
+  const blob = new Blob([rows.map((r) => r.map(csvEscape).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `quranpilot-report-${d.days}d-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
-
-function ShareProgressBar({
-  part,
-  total,
-  barClass = 'bg-emerald-700',
-}: {
-  part: number;
-  total: number;
-  barClass?: string;
-}) {
-  const pct = total > 0 ? Math.min(100, Math.round((part / total) * 100)) : 0;
-  return (
-    <div className="flex items-center gap-2">
-      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-        <div
-          className={`h-full rounded-full ${barClass}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <span className="w-8 text-right text-[11px] font-medium tabular-nums text-ink-3">
-        {pct}%
-      </span>
-    </div>
-  );
-}
-
-const CHANNEL_LABELS: Record<string, string> = {
-  facebook: 'Facebook',
-  instagram: 'Instagram',
-  x: 'X (Twitter)',
-  whatsapp: 'WhatsApp',
-  telegram: 'Telegram',
-  email: 'Email Newsletter',
-  in_app: 'In-App Banner',
-  search: 'Organic Search',
-  referral: 'External Referral',
-  direct: 'Direct / Typed URL',
-};
 
 export function OverviewDashboard() {
-  const [stats, setStats] = useState<Awaited<ReturnType<typeof adminApi.stats>> | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [userQuery, setUserQuery] = useState('');
+  const [days, setDays] = useState(30);
+  const overview = useSection((s) => adminApi.dashboardOverview(days, s), [days]);
+  const health = useSection((s) => adminApi.dashboardHealth(s));
+  const sync = useSection((s) => adminApi.dashboardContentSync(s));
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setStats(await adminApi.stats());
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load dashboard stats.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const filteredRecentUsers = useMemo(() => {
-    if (!stats?.users.recent) return [];
-    const q = userQuery.trim().toLowerCase();
-    if (!q) return stats.users.recent;
-    return stats.users.recent.filter(
-      (u) =>
-        (u.name || '').toLowerCase().includes(q) ||
-        (u.email || '').toLowerCase().includes(q),
-    );
-  }, [stats, userQuery]);
-
-  const exportRecentCsv = () => {
-    if (!filteredRecentUsers.length) return;
-    const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
-    const rows = [
-      ['Name', 'Email', 'Joined'].join(','),
-      ...filteredRecentUsers.map((u) =>
-        [escape(u.name || ''), escape(u.email || ''), escape(u.createdAt || '')].join(','),
-      ),
-    ];
-    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `quranpilot-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const refreshAll = () => {
+    overview.reload();
+    health.reload();
+    sync.reload();
   };
+  const refreshing = overview.loading || health.loading || sync.loading;
+  const d = overview.data;
+  const overall: HealthState = health.data?.overall ?? 'unknown';
 
   return (
     <div className="space-y-6">
-      {/* Canvas Page Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 dark:border-slate-800 lg:flex-row lg:items-end">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 ring-1 ring-inset ring-emerald-700/15 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden />
-              System Online
-            </span>
-            {analyticsEnabled ? (
-              <Link
-                href="/admin/site-settings"
-                className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-              >
-                <BarChart3 className="h-3 w-3 text-emerald-700 dark:text-emerald-400" aria-hidden />
-                {GA_MEASUREMENT_ID ? `GA4 · ${GA_MEASUREMENT_ID}` : `Plausible · ${PLAUSIBLE_DOMAIN}`}
-              </Link>
-            ) : (
-              <Link
-                href="/admin/site-settings"
-                className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400"
-              >
-                Configure analytics
-              </Link>
-            )}
-            {stats ? (
+      {/* Header */}
+      <header className="relative overflow-hidden rounded-xl border border-line bg-surface px-5 py-4">
+        <Pattern />
+        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-xs text-ink-3">Admin / Dashboard</p>
+            <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight text-ink">Platform Overview</h1>
+            <p className="mt-1 max-w-xl text-sm text-ink-3">
+              Monitor QuranPilot&apos;s community, engagement, content and platform performance.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+              {health.data ? (
+                <StatusIndicator
+                  state={overall}
+                  label={overall === 'healthy' ? 'All systems operational' : overall === 'degraded' ? 'Some services degraded' : overall === 'offline' ? 'Service outage detected' : 'Status unknown'}
+                />
+              ) : health.error ? (
+                <StatusIndicator state="unknown" label="Health check unavailable" />
+              ) : (
+                <SkeletonBlock className="h-4 w-36" />
+              )}
               <span className="text-xs text-ink-3">
-                Updated {formatAdminDate(stats.generatedAt)}
+                {overview.updatedAt ? `Updated ${overview.updatedAt.toLocaleTimeString()}` : 'Not yet loaded'}
+                {overview.error && overview.updatedAt ? ' · showing last successful data' : ''}
               </span>
-            ) : null}
+            </div>
           </div>
-          <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-ink dark:text-slate-50">
-            Platform Overview
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-ink-3">
-            Monitor registered accounts, Quran reading activity, Hifz memorization, and community feedback.
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="range">Date range</label>
+            <select
+              id="range"
+              value={days}
+              onChange={(e) => setDays(Number(e.target.value))}
+              className="h-9 rounded-lg border border-line bg-surface px-3 text-sm text-ink"
+            >
+              {RANGES.map((r) => (
+                <option key={r.days} value={r.days}>{r.label}</option>
+              ))}
+            </select>
+            <button type="button" onClick={refreshAll} disabled={refreshing} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-2 hover:bg-surface-3 disabled:opacity-60">
+              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} aria-hidden /> Refresh
+            </button>
+            <button type="button" onClick={() => d && exportReport(d)} disabled={!d?.kpi} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-2 hover:bg-surface-3 disabled:opacity-50">
+              <Download className="h-4 w-4" aria-hidden /> Export
+            </button>
+            <Link href="/admin/campaigns" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[rgb(var(--ad-green))] px-4 text-sm font-medium text-white hover:bg-[rgb(var(--ad-green-hover))]">
+              <Megaphone className="h-4 w-4" aria-hidden /> New Campaign
+            </Link>
+          </div>
         </div>
+      </header>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void load()}
-            disabled={loading}
-          >
-            <RefreshCw className={loading ? 'animate-spin' : ''} />
-            Refresh
-          </Button>
-          <Link
-            href="/admin/campaigns"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-800 px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-900"
-          >
-            <Megaphone className="h-3.5 w-3.5" aria-hidden />
-            New Campaign
-          </Link>
-        </div>
+      {/* KPIs */}
+      <SectionBoundary label="kpis">
+        {overview.loading && !d ? (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
+          </div>
+        ) : overview.error && !d ? (
+          <div className="rounded-xl border border-line bg-surface"><ErrorState error={overview.error} onRetry={overview.reload} /></div>
+        ) : d?.kpi ? (
+          <KpiGrid d={d} />
+        ) : (
+          <div className="rounded-xl border border-line bg-surface"><ErrorState error={new Error('Metrics could not be computed.')} onRetry={overview.reload} /></div>
+        )}
+      </SectionBoundary>
+
+      {/* Engagement + feature usage */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <AnalyticsCard className="lg:col-span-8" title="Community engagement" description={`Daily activity, last ${days} days`} refreshing={overview.loading && !!d} updatedAt={overview.updatedAt}>
+          {overview.loading && !d ? <SkeletonBlock className="h-60 w-full" /> : overview.error && !d ? <ErrorState error={overview.error} onRetry={overview.reload} /> : d?.series ? (
+            <LineChart
+              series={[
+                { key: 'reading', label: 'Reading events', color: '#08664F', points: d.series.reading },
+                { key: 'hifz', label: 'Hifz attempts', color: '#B39A62', points: d.series.hifz },
+                { key: 'active', label: 'Daily active users', color: '#3B7EA1', points: d.series.activeUsers },
+              ]}
+            />
+          ) : <ErrorState error={new Error('Series unavailable.')} onRetry={overview.reload} />}
+          <p className="mt-3 text-xs text-ink-faint">Audio listening is not tracked server-side, so it is not charted.</p>
+        </AnalyticsCard>
+
+        <AnalyticsCard className="lg:col-span-4" title="Feature usage" description="Share of tracked events">
+          {overview.loading && !d ? <SkeletonRows rows={4} /> : d?.features && d.features.length > 0 ? (
+            <Donut items={d.features.map((f, i) => ({ label: f.label, value: f.value, color: FEATURE_COLORS[i % FEATURE_COLORS.length] }))} />
+          ) : d?.features ? (
+            <EmptyState title="No feature activity in this period" />
+          ) : <ErrorState error={overview.error ?? new Error('Unavailable')} onRetry={overview.reload} />}
+          <p className="mt-3 text-xs text-ink-faint">Tajweed, Tafsir, Prayer and Zakat tools have no usage tracking yet.</p>
+        </AnalyticsCard>
       </div>
 
-      {error ? <AdminErrorBanner message={error} /> : null}
-
-      {loading && !stats ? (
-        <AdminLoadingState label="Loading dashboard…" />
-      ) : stats ? (
-        <div className="space-y-7">
-          {/* Primary KPI Row */}
-          <section>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <AdminStatCard
-                label="Registered accounts"
-                value={formatAdminNumber(stats.users.registered)}
-                icon={Users}
-                accent="emerald"
-                hint="Verified email & password accounts"
-              />
-              <AdminStatCard
-                label="New this week"
-                value={formatAdminNumber(stats.users.newLast7Days)}
-                icon={TrendingUp}
-                accent="slate"
-                trend={`${formatAdminNumber(stats.users.newLast30Days)} in last 30 days`}
-              />
-              <AdminStatCard
-                label="Feedback total"
-                value={formatAdminNumber(stats.feedback.total)}
-                icon={MessageSquare}
-                accent="slate"
-                hint={`${formatAdminNumber(stats.feedback.last7Days)} received this week`}
-              />
-              <AdminStatCard
-                label="Active readers (7d)"
-                value={formatAdminNumber(stats.engagement.activeReadersLast7Days)}
-                icon={Activity}
-                accent="emerald"
-                hint="Distinct signed-in users"
-              />
-            </div>
-          </section>
-
-          {/* Engagement Cards + Distribution Chart */}
-          <section className="grid gap-6 lg:grid-cols-12">
-            {/* Left 7 cols: Paired Engagement Cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-              <AdminCard className="flex flex-col justify-between transition-colors hover:border-slate-300 dark:hover:border-slate-700">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-ink-3">Reading Events</p>
-                    <p className="mt-2 text-2xl font-bold tabular-nums text-ink dark:text-slate-50 sm:text-3xl">
-                      {formatAdminNumber(stats.engagement.readingEventsTotal)}
-                    </p>
-                  </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-200/70 bg-emerald-50 text-emerald-800 dark:border-emerald-800/40 dark:bg-emerald-950/50 dark:text-emerald-300">
-                    <BookOpen className="h-4 w-4" aria-hidden />
-                  </span>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
-                  <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300">
-                    {formatAdminNumber(stats.engagement.readingEventsLast7Days)} in last 7d
-                  </span>
-                  <ShareProgressBar
-                    part={stats.engagement.readingEventsLast7Days}
-                    total={stats.engagement.readingEventsTotal}
-                    barClass="bg-emerald-700"
-                  />
-                </div>
-              </AdminCard>
-
-              <AdminCard className="flex flex-col justify-between transition-colors hover:border-slate-300 dark:hover:border-slate-700">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-ink-3">Hifz Attempts</p>
-                    <p className="mt-2 text-2xl font-bold tabular-nums text-ink dark:text-slate-50 sm:text-3xl">
-                      {formatAdminNumber(stats.engagement.hifzAttemptsTotal)}
-                    </p>
-                  </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                    <BrainCircuit className="h-4 w-4" aria-hidden />
-                  </span>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
-                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                    {formatAdminNumber(stats.engagement.hifzAttemptsLast7Days)} in last 7d
-                  </span>
-                  <ShareProgressBar
-                    part={stats.engagement.hifzAttemptsLast7Days}
-                    total={stats.engagement.hifzAttemptsTotal}
-                    barClass="bg-slate-600"
-                  />
-                </div>
-              </AdminCard>
-
-              <AdminCard className="flex flex-col justify-between transition-colors hover:border-slate-300 dark:hover:border-slate-700">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-ink-3">Saved Bookmarks</p>
-                    <p className="mt-2 text-2xl font-bold tabular-nums text-ink dark:text-slate-50 sm:text-3xl">
-                      {formatAdminNumber(stats.engagement.bookmarksTotal)}
-                    </p>
-                  </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                    <Bookmark className="h-4 w-4" aria-hidden />
-                  </span>
-                </div>
-                <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-ink-3 dark:border-slate-800">
-                  Verses bookmarked by signed-in readers
-                </p>
-              </AdminCard>
-
-              <AdminCard className="flex flex-col justify-between transition-colors hover:border-slate-300 dark:hover:border-slate-700">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-ink-3">Total User Rows</p>
-                    <p className="mt-2 text-2xl font-bold tabular-nums text-ink dark:text-slate-50 sm:text-3xl">
-                      {formatAdminNumber(stats.users.total)}
-                    </p>
-                  </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                    <Database className="h-4 w-4" aria-hidden />
-                  </span>
-                </div>
-                <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-ink-3 dark:border-slate-800">
-                  Includes legacy passwordless rows
-                </p>
-              </AdminCard>
-            </div>
-
-            {/* Right 5 cols: Donut Chart + Quick Actions */}
-            <div className="flex flex-col gap-4 lg:col-span-5">
-              <AdminCard className="flex-1">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-ink dark:text-slate-100">
-                    Engagement Distribution
-                  </h2>
-                  <span className="text-xs font-medium text-ink-3">All time</span>
-                </div>
-                <EngagementDonut
-                  reading={stats.engagement.readingEventsTotal}
-                  hifz={stats.engagement.hifzAttemptsTotal}
-                  bookmarks={stats.engagement.bookmarksTotal}
-                />
-              </AdminCard>
-
-              <AdminCard>
-                <p className="mb-3 text-sm font-bold text-ink dark:text-slate-100">
-                  Admin Shortcuts
-                </p>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-2">
-                  <Link
-                    href="/admin/campaigns"
-                    className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-xs font-semibold text-ink-2 transition hover:border-emerald-700/30 hover:bg-emerald-50/40 hover:text-emerald-900 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:text-emerald-300"
-                  >
-                    <Megaphone className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden />
-                    Campaigns
-                  </Link>
-                  <Link
-                    href="/admin/email"
-                    className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-xs font-semibold text-ink-2 transition hover:border-emerald-700/30 hover:bg-emerald-50/40 hover:text-emerald-900 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:text-emerald-300"
-                  >
-                    <Mail className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden />
-                    Email Users
-                  </Link>
-                  <Link
-                    href="/admin/feedback"
-                    className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-xs font-semibold text-ink-2 transition hover:border-emerald-700/30 hover:bg-emerald-50/40 hover:text-emerald-900 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:text-emerald-300"
-                  >
-                    <MessageSquare className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden />
-                    Feedback
-                  </Link>
-                  <Link
-                    href="/admin/messages"
-                    className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-xs font-semibold text-ink-2 transition hover:border-emerald-700/30 hover:bg-emerald-50/40 hover:text-emerald-900 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:text-emerald-300"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden />
-                    Motivation
-                  </Link>
-                </div>
-              </AdminCard>
-            </div>
-          </section>
-
-          {/* Visitors by Channel (30d) */}
-          <section>
-            <AdminCard>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
-                <div>
-                  <h2 className="text-sm font-bold text-ink dark:text-slate-100">
-                    Visitors by Channel
-                  </h2>
-                  <p className="text-xs text-ink-3">
-                    Unique daily visitors &amp; page views over the last 30 days (tracked via UTM &amp; referrers)
-                  </p>
-                </div>
-                {stats.traffic && (
-                  <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums">
-                    <div>
-                      <span className="text-ink-3">Today: </span>
-                      <span className="font-semibold text-ink dark:text-slate-100">
-                        {formatAdminNumber(stats.traffic.visitorsToday)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-ink-3">7d: </span>
-                      <span className="font-semibold text-ink dark:text-slate-100">
-                        {formatAdminNumber(stats.traffic.visitorsLast7Days)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-ink-3">30d: </span>
-                      <span className="font-semibold text-emerald-800 dark:text-emerald-300">
-                        {formatAdminNumber(stats.traffic.visitorsLast30Days)}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {!stats.traffic || stats.traffic.channelsLast30Days.length === 0 ? (
-                <p className="py-4 text-xs text-ink-3">
-                  No channel visits recorded yet. Share a campaign link (with <code className="rounded bg-slate-100 px-1 py-0.5 dark:bg-slate-800">?utm_source=...</code>) or visit the public site to see channel attribution here.
-                </p>
-              ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {stats.traffic.channelsLast30Days.map((row) => {
-                    const maxVisitors = Math.max(
-                      1,
-                      ...stats.traffic!.channelsLast30Days.map((c) => c.visitors),
-                    );
-                    const pct = Math.round((row.visitors / maxVisitors) * 100);
+      {/* Surahs + reciters + growth */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <AnalyticsCard className="lg:col-span-5" title="Popular surahs" description="By signed-in reading events">
+          {overview.loading && !d ? <SkeletonRows /> : d?.surahs && d.surahs.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="text-xs text-ink-3">
+                  <tr><th className="pb-2 font-medium">#</th><th className="pb-2 font-medium">Surah</th><th className="pb-2 text-right font-medium">Reads</th><th className="pb-2 text-right font-medium">Trend</th></tr>
+                </thead>
+                <tbody>
+                  {d.surahs.map((s) => {
+                    const pct = s.previous > 0 ? ((s.readings - s.previous) / s.previous) * 100 : null;
                     return (
-                      <div
-                        key={row.channel}
-                        className="rounded-lg border border-slate-200/80 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-900/50"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-semibold text-ink dark:text-slate-100">
-                            {CHANNEL_LABELS[row.channel] || row.channel}
-                          </span>
-                          <span className="font-mono text-[11px] tabular-nums text-ink-3">
-                            {formatAdminNumber(row.visitors)} visitors · {formatAdminNumber(row.pageViews)} views
-                          </span>
-                        </div>
-                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
-                          <div
-                            className="h-full rounded-full bg-emerald-700"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
+                      <tr key={s.number} className="border-t border-line-subtle">
+                        <td className="py-2 tabular-nums text-ink-3">{s.number}</td>
+                        <td className="py-2"><span className="text-ink">{s.name}</span> <span lang="ar" dir="rtl" className="ml-1 font-arabic text-ink-3">{s.arabic}</span></td>
+                        <td className="py-2 text-right tabular-nums">{formatAdminNumber(s.readings)}</td>
+                        <td className={cn('py-2 text-right text-xs tabular-nums', pct === null ? 'text-ink-faint' : pct >= 0 ? 'text-success' : 'text-danger')}>{pct === null ? 'new' : `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(0)}%`}</td>
+                      </tr>
                     );
                   })}
-                </div>
-              )}
-            </AdminCard>
+                </tbody>
+              </table>
+            </div>
+          ) : d?.surahs ? <EmptyState title="No reading activity yet" description="Signed-in reading events will rank surahs here." /> : <ErrorState error={overview.error ?? new Error('Unavailable')} onRetry={overview.reload} />}
+          <p className="mt-3 text-xs text-ink-faint">Listening sessions per surah are not tracked.</p>
+        </AnalyticsCard>
 
-            <AdminCard className="mt-4 p-5">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-sm font-semibold text-ink dark:text-slate-100">
-                    Top Searches (Last 30 Days)
-                  </h2>
-                  <p className="mt-0.5 text-xs text-ink-3">
-                    Most searched topics, verses, and surahs on QuranPilot.
-                  </p>
-                </div>
-                <span className="text-xs text-ink-3">
-                  {stats.traffic?.topSearchesLast30Days?.length ?? 0} tracked terms
-                </span>
-              </div>
+        <AnalyticsCard className="lg:col-span-3" title="Popular reciters">
+          <NotConfigured title="Playback not tracked" description="Plays, listening time and downloads need audio analytics events, which the backend does not record yet. Reciter availability is under Reciters & Audio." />
+          <Link href="/admin/reciters" className="mt-2 block text-center text-xs font-medium text-brand hover:underline">Manage reciters →</Link>
+        </AnalyticsCard>
 
-              {!stats.traffic?.topSearchesLast30Days ||
-              stats.traffic.topSearchesLast30Days.length === 0 ? (
-                <p className="py-4 text-xs text-ink-3">
-                  No searches recorded yet. Site searches from the hero bar and /search page will appear here ranked by popularity.
-                </p>
-              ) : (
-                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-                  {stats.traffic.topSearchesLast30Days.map((row, idx) => (
-                    <a
-                      key={row.query}
-                      href={`/search?q=${encodeURIComponent(row.query)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50/50 px-3 py-2.5 text-xs transition hover:border-emerald-700/40 dark:border-slate-800 dark:bg-slate-900/50"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold text-ink dark:text-slate-100">
-                          <span className="mr-1.5 font-mono text-[11px] text-ink-3">
-                            #{idx + 1}
-                          </span>
-                          {row.query}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-ink-3">
-                          {row.resultsCount !== null ? `${row.resultsCount} results` : 'Direct / search'}
-                        </p>
-                      </div>
-                      <span className="shrink-0 rounded-full bg-emerald-800/10 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300">
-                        {formatAdminNumber(row.count)}
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              )}
-            </AdminCard>
-          </section>
+        <AnalyticsCard className="lg:col-span-4" title="User growth" description={`Last ${days} days`}>
+          {overview.loading && !d ? <SkeletonRows rows={4} /> : d?.kpi && d.growth ? (
+            <>
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                <Stat label="New registrations" value={d.kpi.users.current} />
+                <Stat label="Returning users" value={d.growth.returningUsers} hint="Active, joined before period" />
+                <Stat label="Active users" value={d.kpi.active.current} />
+                <Stat label="Unique visitors" value={d.growth.uniqueVisitors} hint="Anonymous hashes" />
+              </dl>
+              {d.series ? <div className="mt-4"><p className="mb-1 text-xs text-ink-3">New registrations per day</p><LineChart height={110} series={[{ key: 'n', label: 'New users', color: '#08664F', points: d.series.newUsers }]} /></div> : null}
+            </>
+          ) : <ErrorState error={overview.error ?? new Error('Unavailable')} onRetry={overview.reload} />}
+          <p className="mt-3 text-xs text-ink-faint">Retention, web vs mobile and country are not collected.</p>
+        </AnalyticsCard>
+      </div>
 
-          {/* Recent Registrations Table */}
-          {stats.users.recent.length > 0 && (
-            <section>
-              <AdminCard padding={false} className="overflow-hidden">
-                <div className="flex flex-col justify-between gap-3 border-b border-slate-200/80 px-5 py-4 dark:border-slate-800 sm:flex-row sm:items-center">
-                  <div>
-                    <h2 className="text-base font-bold text-ink dark:text-slate-100">
-                      Recent Registrations
-                    </h2>
-                    <p className="text-xs text-ink-3">
-                      Latest {stats.users.recent.length} accounts created on QuranPilot
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="relative">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-3" />
-                      <input
-                        type="search"
-                        value={userQuery}
-                        onChange={(e) => setUserQuery(e.target.value)}
-                        placeholder="Filter users…"
-                        aria-label="Filter recent registrations"
-                        className="h-8 w-48 rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs text-ink outline-none transition focus:border-emerald-700 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 sm:w-56"
-                      />
+      {/* Feedback + quick actions */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <AnalyticsCard className="lg:col-span-7" title="Recent feedback" action={<Link href="/admin/feedback" className="text-xs font-medium text-brand hover:underline">View all</Link>}>
+          {overview.loading && !d ? <SkeletonRows rows={4} /> : d?.feedback && d.feedback.length > 0 ? (
+            <ul className="divide-y divide-line-subtle">
+              {d.feedback.map((f) => (
+                <li key={f.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--ad-green-soft))] text-xs font-semibold text-brand" aria-hidden>{f.author.slice(0, 1).toUpperCase()}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 text-xs text-ink-3">
+                      <span className="font-medium text-ink">{f.author}</span>
+                      <span className="rounded bg-surface-3 px-1.5 py-0.5 capitalize">{f.category}</span>
+                      {f.rating ? <span aria-label={`${f.rating} of 5`}>{'★'.repeat(f.rating)}</span> : null}
+                      <span className="ml-auto">{formatAdminDate(f.createdAt)}</span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={exportRecentCsv}
-                      disabled={filteredRecentUsers.length === 0}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-ink-2 transition hover:border-emerald-700/40 hover:text-emerald-800 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                    >
-                      <Download className="h-3.5 w-3.5" aria-hidden />
-                      Export CSV
-                    </button>
-                    <Link
-                      href="/admin/email"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline dark:text-emerald-400"
-                    >
-                      <span>Manage all</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                    </Link>
+                    <p className="mt-1 line-clamp-2 text-sm text-ink-2">{f.preview}</p>
                   </div>
-                </div>
+                </li>
+              ))}
+            </ul>
+          ) : d?.feedback ? <EmptyState title="No feedback yet" /> : <ErrorState error={overview.error ?? new Error('Unavailable')} onRetry={overview.reload} />}
+        </AnalyticsCard>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[600px] text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-ink-3 dark:border-slate-800 dark:bg-slate-800/50">
-                        <th className="px-5 py-3">User</th>
-                        <th className="px-5 py-3">Email</th>
-                        <th className="px-5 py-3">Status</th>
-                        <th className="px-5 py-3 text-right">Joined</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {filteredRecentUsers.length === 0 ? (
-                        <tr>
-                          <td colSpan={4} className="px-5 py-8 text-center text-xs text-ink-3">
-                            No recent registrations match &ldquo;{userQuery}&rdquo;.
-                          </td>
-                        </tr>
-                      ) : (
-                        filteredRecentUsers.map((user) => (
-                          <tr
-                            key={user.id}
-                            className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/30"
-                          >
-                            <td className="px-5 py-3.5">
-                              <div className="flex items-center gap-3">
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                                  {userInitials(user.name, user.email)}
-                                </span>
-                                <span className="font-semibold text-ink dark:text-slate-100">
-                                  {user.name || 'Unnamed user'}
-                                </span>
-                              </div>
-                            </td>
-                            <td className="px-5 py-3.5 font-mono text-xs text-ink-3">
-                              {user.email || '—'}
-                            </td>
-                            <td className="px-5 py-3.5">
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                <CheckCircle2 className="h-3 w-3" aria-hidden />
-                                Active
-                              </span>
-                            </td>
-                            <td className="px-5 py-3.5 text-right text-xs text-ink-3">
-                              {formatAdminDate(user.createdAt)}
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </AdminCard>
-            </section>
-          )}
-        </div>
-      ) : null}
+        <AnalyticsCard className="lg:col-span-5" title="Quick actions">
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { href: '/admin/campaigns', label: 'Create campaign', icon: Megaphone },
+              { href: '/admin/email', label: 'Send email', icon: Mail },
+              { href: '/admin/reciters', label: 'Sync reciters', icon: Mic2 },
+              { href: '/admin/messages', label: 'Publish motivation', icon: Sparkles },
+              { href: '/admin/site-settings', label: 'Manage website', icon: Globe },
+              { href: '/admin/feedback', label: 'Review feedback', icon: MessageSquare },
+            ].map((a) => (
+              <Link key={a.label} href={a.href} className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm font-medium text-ink-2 transition-colors hover:border-line-strong hover:bg-[rgb(var(--ad-green-soft))]">
+                <a.icon className="h-4 w-4 text-brand" aria-hidden /> {a.label}
+              </Link>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-ink-faint">Push notifications have no backend yet, so no action is offered.</p>
+        </AnalyticsCard>
+      </div>
+
+      {/* Content sync + health */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <AnalyticsCard className="lg:col-span-7" title="Quran content synchronization" description="Reciters and audio from Quran Foundation" refreshing={sync.loading && !!sync.data} action={<Link href="/admin/reciters" className="text-xs font-medium text-brand hover:underline">Manage</Link>}>
+          {sync.loading && !sync.data ? <SkeletonRows rows={4} /> : sync.error && !sync.data ? <ErrorState error={sync.error} onRetry={sync.reload} /> : sync.data ? (
+            <>
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <Stat label="Reciters" value={sync.data.reciters.total} hint={`${sync.data.reciters.active} active`} />
+                <Stat label="Synchronized" value={sync.data.reciters.synced} hint={`of ${sync.data.reciters.total}`} />
+                <Stat label="Chapter audio files" value={sync.data.audio.chapterFiles} />
+                <Stat label="Ayah audio files" value={sync.data.audio.ayahFiles} />
+                <Stat label="Translations" value={sync.data.translations} />
+                <Stat label="Failed jobs" value={sync.data.failedJobs} />
+              </dl>
+              <p className="mt-3 text-xs text-ink-3">
+                Last sync: {sync.data.lastSync ? <>{formatAdminDate(sync.data.lastSync.at)} · <span className="capitalize">{sync.data.lastSync.status}</span></> : 'never run'}
+              </p>
+              {sync.data.recent.length > 0 && (
+                <ul className="mt-2 divide-y divide-line-subtle text-xs">
+                  {sync.data.recent.map((r) => (
+                    <li key={r.id} className="flex items-center justify-between gap-2 py-1.5">
+                      <span className="text-ink-2">{r.mode.replace('_', ' ')} · {r.triggeredBy}</span>
+                      <span className="flex items-center gap-2 text-ink-3">{formatAdminDate(r.startedAt)}<StatusIndicator state={r.status === 'success' ? 'healthy' : r.status === 'failed' ? 'offline' : r.status === 'running' ? 'unknown' : 'degraded'} label={r.status} /></span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-3 text-xs text-ink-faint">{sync.data.storageNote} Quran text is never modified by this sync; only reciter and audio metadata.</p>
+            </>
+          ) : null}
+        </AnalyticsCard>
+
+        <AnalyticsCard className="lg:col-span-5" title="System health" refreshing={health.loading && !!health.data} updatedAt={health.updatedAt}>
+          {health.loading && !health.data ? <SkeletonRows rows={6} /> : health.error && !health.data ? <ErrorState error={health.error} onRetry={health.reload} /> : health.data ? (
+            <ul className="divide-y divide-line-subtle">
+              {health.data.checks.map((c) => (
+                <li key={c.key} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="text-sm text-ink">{c.label}</p>
+                    {c.detail ? <p className="truncate text-xs text-ink-3" title={c.detail}>{c.detail}</p> : null}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <StatusIndicator state={c.state} />
+                    {c.latencyMs !== undefined ? <p className="text-[11px] tabular-nums text-ink-faint">{c.latencyMs} ms</p> : null}
+                  </div>
+                </li>
+              ))}
+              <li className="pt-2 text-[11px] text-ink-faint">Checked {new Date(health.data.checkedAt).toLocaleTimeString()} · public website, background workers, storage and push are not probed.</li>
+            </ul>
+          ) : null}
+        </AnalyticsCard>
+      </div>
+
+      <SearchVisibility />
     </div>
   );
 }
+
+function Stat({ label, value, hint }: { label: string; value: number; hint?: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-ink-3">{label}</dt>
+      <dd className="mt-0.5 text-xl font-semibold tabular-nums text-ink">{formatAdminNumber(value)}</dd>
+      {hint ? <p className="text-[11px] text-ink-faint">{hint}</p> : null}
+    </div>
+  );
+}
+
+function KpiGrid({ d }: { d: AdminDashboardOverview }) {
+  const k = d.kpi!;
+  const s = d.series;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <MetricCard title="Registered users" icon={Users} tooltip="Total accounts. Change = new sign-ups vs the previous equivalent period." value={formatAdminNumber(k.users.total)} current={k.users.current} previous={k.users.previous} spark={s?.newUsers.map((p) => p.value)} href="/admin/email" />
+      <MetricCard title="Active users" icon={Activity} tooltip="Signed-in users who read or practiced Hifz in the period." value={formatAdminNumber(k.active.current)} current={k.active.current} previous={k.active.previous} spark={s?.activeUsers.map((p) => p.value)} />
+      <MetricCard title="Reading sessions" icon={BookOpen} tooltip="Ayah-read events from signed-in users." value={formatAdminNumber(k.reading.current)} current={k.reading.current} previous={k.reading.previous} spark={s?.reading.map((p) => p.value)} />
+      <MetricCard title="Listening hours" icon={Headphones} tooltip="Audio playback is not instrumented in the backend." unavailable="Audio playback events are not recorded yet." />
+      <MetricCard title="Hifz learners" icon={Brain} tooltip="Distinct users with at least one Hifz attempt." value={formatAdminNumber(k.hifzLearners.current)} current={k.hifzLearners.current} previous={k.hifzLearners.previous} />
+      <MetricCard title="Correct Hifz attempts" icon={CheckCircle2} tooltip="Hifz attempts marked correct. Full 'completed sessions' are not a stored concept." value={formatAdminNumber(k.hifzCorrect.current)} current={k.hifzCorrect.current} previous={k.hifzCorrect.previous} spark={s?.hifz.map((p) => p.value)} />
+      <MetricCard title="Feedback" icon={MessageSquare} tooltip="Feedback submissions in the period." value={formatAdminNumber(k.feedback.current)} current={k.feedback.current} previous={k.feedback.previous} href="/admin/feedback" />
+      <MetricCard title="Donations" icon={HeartHandshake} tooltip="No donations ledger exists in the database." unavailable="Donation totals are not stored locally." />
+    </div>
+  );
+}
+
+/** Real, client-side probes of public SEO files. Search metrics need Search Console credentials. */
+function SearchVisibility() {
+  const probe = useSection(async (signal) => {
+    const check = async (path: string) => {
+      const t = performance.now();
+      try {
+        const r = await fetch(path, { signal, cache: 'no-store' });
+        const text = r.ok ? await r.text() : '';
+        return { ok: r.ok, status: r.status, ms: Math.round(performance.now() - t), text };
+      } catch {
+        return { ok: false, status: 0, ms: 0, text: '' };
+      }
+    };
+    const [sitemap, robots, llms] = await Promise.all([check('/sitemap.xml'), check('/robots.txt'), check('/llms.txt')]);
+    const urls = (sitemap.text.match(/<loc>/g) ?? []).length;
+    const aiBots = ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'OAI-SearchBot'].filter((b) => robots.text.includes(b));
+    return { sitemap, robots, llms, urls, aiBots, hasSitemapRef: /sitemap:/i.test(robots.text) };
+  });
+  const p = probe.data;
+  const row = (label: string, state: HealthState, detail: string) => (
+    <li key={label} className="flex items-center justify-between gap-3 py-2 text-sm">
+      <span className="text-ink">{label}</span>
+      <span className="flex items-center gap-3 text-xs text-ink-3">{detail}<StatusIndicator state={state} /></span>
+    </li>
+  );
+  return (
+    <AnalyticsCard title="Search visibility (SEO · AEO · AGO)" description="Live checks of public files. Rankings and AI citations cannot be measured directly." action={<BarChart3 className="h-4 w-4 text-ink-faint" aria-hidden />}>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div>
+          {probe.loading && !p ? <SkeletonRows rows={4} /> : p ? (
+            <ul className="divide-y divide-line-subtle">
+              {row('sitemap.xml', p.sitemap.ok ? 'healthy' : 'offline', p.sitemap.ok ? `${p.urls} URLs` : `HTTP ${p.sitemap.status || 'error'}`)}
+              {row('robots.txt', p.robots.ok ? (p.hasSitemapRef ? 'healthy' : 'degraded') : 'offline', p.robots.ok ? (p.hasSitemapRef ? 'references sitemap' : 'no Sitemap: line') : `HTTP ${p.robots.status || 'error'}`)}
+              {row('AI crawler rules', p.aiBots.length ? 'healthy' : 'unknown', p.aiBots.length ? p.aiBots.join(', ') : 'none declared explicitly')}
+              {row('llms.txt', p.llms.ok ? 'healthy' : 'unknown', p.llms.ok ? 'present' : 'not published')}
+            </ul>
+          ) : <ErrorState error={probe.error} onRetry={probe.reload} />}
+        </div>
+        <NotConfigured title="Search Console not connected" description="Indexed pages, impressions, clicks, Core Web Vitals and canonical or structured-data issues require a Google Search Console integration with valid credentials. See docs/SEO_INSTRUCTIONS.md." />
+      </div>
+    </AnalyticsCard>
+  );
+}
+

@@ -1227,3 +1227,48 @@ html[lang='ur'] .qp-legal .font-serif {
 html[data-reader-focus] .qp-bottom-nav {
   display: none;
 }
+
+/* ── Admin console design tokens ───────────────────────────────────────
+   Scoped to .admin-root so the public site is untouched. Overriding the
+   shared semantic tokens makes every existing admin page pick up the palette. */
+.admin-root {
+  --ad-sidebar: 12 29 44;        /* #0C1D2C */
+  --ad-sidebar-active: 18 63 67; /* #123F43 */
+  --ad-green: 8 102 79;          /* #08664F */
+  --ad-green-hover: 6 84 64;     /* #065440 */
+  --ad-green-soft: 232 244 238;  /* #E8F4EE */
+  --ad-gold: 179 154 98;         /* #B39A62 */
+  --c-bg: 245 247 248;
+  --c-surface: 255 255 255;
+  --c-surface-2: 248 250 249;
+  --c-surface-3: 238 243 241;
+  --c-ink: 23 35 47;
+  --c-ink-2: 51 65 85;
+  --c-ink-3: 100 116 139;
+  --c-line: 226 232 229;
+  --c-line-strong: 203 213 209;
+  --c-accent: 8 102 79;
+  --c-success: 22 131 75;
+  --c-warning: 183 121 31;
+  --c-danger: 200 60 60;
+  --accent: rgb(8 102 79);
+  font-size: 14px;
+}
+.dark .admin-root {
+  --ad-sidebar: 8 18 27;
+  --ad-sidebar-active: 18 63 67;
+  --ad-green-soft: 18 45 40;
+  --c-bg: 11 18 22;
+  --c-surface: 17 27 33;
+  --c-surface-2: 14 22 27;
+  --c-surface-3: 24 37 44;
+  --c-line: 33 48 55;
+  --c-accent: 52 168 134;
+  --accent: rgb(52 168 134);
+}
+.admin-root :focus-visible { outline: 2px solid rgb(var(--c-accent)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .admin-root *, .admin-root *::before, .admin-root *::after {
+    animation-duration: 0.01ms !important; transition-duration: 0.01ms !important;
+  }
+}

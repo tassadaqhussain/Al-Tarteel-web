@@ -1,218 +1,339 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
+  Bell,
+  ChevronDown,
+  ChevronsLeft,
+  ChevronsRight,
   ExternalLink,
-  Globe,
-  LayoutDashboard,
-  Mail,
-  Megaphone,
   Menu,
-  MessageSquare,
-  Sparkles,
+  Moon,
+  Search,
+  Sun,
   X,
 } from 'lucide-react';
-import { adminApi } from '@/lib/api';
+import { adminApi, type AdminHealth } from '@/lib/api';
+import { ADMIN_NAV, ADMIN_NAV_FLAT, isNavActive } from '@/lib/admin-nav';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { useTheme } from '@/components/ThemeProvider';
+import { StatusIndicator } from './ui';
 
-const NAV: {
-  href: string;
-  label: string;
-  icon: typeof LayoutDashboard;
-  exact?: boolean;
-}[] = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-  { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone },
-  { href: '/admin/site-settings', label: 'Site', icon: Globe },
-  { href: '/admin/email', label: 'Email', icon: Mail },
-  { href: '/admin/feedback', label: 'Feedback', icon: MessageSquare },
-  { href: '/admin/messages', label: 'Motivation', icon: Sparkles },
-];
+const COLLAPSE_KEY = 'qp-admin-sidebar-collapsed';
+const GROUPS_KEY = 'qp-admin-sidebar-groups';
 
-function NavLinks({
+function Brand({ collapsed }: { collapsed?: boolean }) {
+  return (
+    <Link href="/admin" className="flex h-14 items-center gap-3 border-b border-white/10 px-4" aria-label="QuranPilot admin home">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[rgb(var(--ad-green))] text-xs font-bold text-white">QP</span>
+      {!collapsed && (
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold leading-tight text-white">QuranPilot</span>
+          <span className="block text-[11px] leading-tight text-slate-400">Admin Console</span>
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function Sidebar({
   pathname,
+  collapsed,
+  closedGroups,
+  toggleGroup,
   onNavigate,
+  admin,
 }: {
   pathname: string;
+  collapsed: boolean;
+  closedGroups: Set<string>;
+  toggleGroup: (id: string) => void;
   onNavigate?: () => void;
+  admin: { name: string | null; email: string | null };
 }) {
+  const initials = (admin.name || admin.email || 'A').split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
   return (
-    <div className="px-3">
-      <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-        Workspace
-      </p>
-      <nav className="space-y-1" aria-label="Admin navigation">
-        {NAV.map(({ href, label, icon: Icon, exact }) => {
-          const active = exact ? pathname === href : pathname.startsWith(href);
+    <div className="flex h-full flex-col bg-[rgb(var(--ad-sidebar))] text-slate-300">
+      <Brand collapsed={collapsed} />
+      <nav className="flex-1 overflow-y-auto px-2 py-3" aria-label="Admin navigation">
+        {ADMIN_NAV.map((group) => {
+          const open = collapsed || !closedGroups.has(group.id);
           return (
-            <Link
-              key={href}
-              href={href}
-              onClick={onNavigate}
-              className={cn(
-                'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                active
-                  ? 'bg-white/10 text-white'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-slate-200',
+            <div key={group.id} className="mb-2">
+              {!collapsed && (
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.id)}
+                  aria-expanded={open}
+                  className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-300"
+                >
+                  {group.label}
+                  <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', !open && '-rotate-90')} aria-hidden />
+                </button>
               )}
-            >
-              {active && (
-                <span
-                  className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-emerald-500"
-                  aria-hidden
-                />
+              {collapsed && <div className="mx-3 my-2 border-t border-white/10" />}
+              {open && (
+                <ul className="mt-0.5 space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = isNavActive(item, pathname);
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.href + item.label}>
+                        <Link
+                          href={item.href}
+                          onClick={onNavigate}
+                          title={collapsed ? item.label : undefined}
+                          aria-label={collapsed ? item.label : undefined}
+                          aria-current={active ? 'page' : undefined}
+                          className={cn(
+                            'group relative flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors',
+                            collapsed && 'justify-center px-0',
+                            active ? 'bg-[rgb(var(--ad-sidebar-active))] text-white' : 'hover:bg-white/5 hover:text-white',
+                          )}
+                        >
+                          {active && <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-[rgb(var(--ad-gold))]" aria-hidden />}
+                          <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-emerald-300' : 'text-slate-500 group-hover:text-slate-300')} aria-hidden />
+                          {!collapsed && <span className="truncate">{item.label}</span>}
+                          {collapsed && (
+                            <span className="pointer-events-none absolute left-full ml-2 hidden whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white shadow-lg group-hover:block group-focus-visible:block">
+                              {item.label}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
-              <Icon
-                className={cn(
-                  'h-4 w-4 shrink-0 transition-colors',
-                  active ? 'text-emerald-400' : 'text-slate-500 group-hover:text-slate-300',
-                )}
-                aria-hidden
-              />
-              <span>{label}</span>
-            </Link>
+            </div>
           );
         })}
       </nav>
+      <div className="border-t border-white/10 p-3">
+        <div className={cn('flex items-center gap-3 rounded-lg bg-white/5 p-2', collapsed && 'justify-center')} title={collapsed ? admin.email ?? 'Administrator' : undefined}>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--ad-green))] text-xs font-semibold text-white">{initials}</span>
+          {!collapsed && (
+            <span className="min-w-0">
+              <span className="block truncate text-xs font-semibold text-white">{admin.name || 'Administrator'}</span>
+              <span className="block truncate text-[11px] text-slate-400">{admin.email || 'Signed in'}</span>
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GlobalSearch() {
+  const router = useRouter();
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const results = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    if (!t) return [];
+    return ADMIN_NAV_FLAT.filter((i) => `${i.label} ${i.keywords ?? ''}`.toLowerCase().includes(t)).slice(0, 6);
+  }, [q]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <div className="relative hidden w-full max-w-xs md:block">
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
+      <input
+        ref={inputRef}
+        value={q}
+        onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && results[0]) { router.push(results[0].href); setQ(''); }
+          if (e.key === 'Escape') { setQ(''); inputRef.current?.blur(); }
+        }}
+        placeholder="Search admin pages…  ⌘K"
+        aria-label="Search admin pages"
+        className="h-9 w-full rounded-lg border border-line bg-surface-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-faint"
+      />
+      {open && q.trim() && (
+        <ul className="absolute left-0 right-0 top-11 z-50 overflow-hidden rounded-lg border border-line bg-surface shadow-lg" role="listbox">
+          {results.length === 0 ? (
+            <li className="px-3 py-2 text-xs text-ink-3">No matching admin page</li>
+          ) : (
+            results.map((r) => (
+              <li key={r.href + r.label} role="option" aria-selected={false}>
+                <Link href={r.href} onClick={() => setQ('')} className="flex items-center gap-2 px-3 py-2 text-sm text-ink-2 hover:bg-surface-3">
+                  <r.icon className="h-4 w-4 text-ink-3" aria-hidden /> {r.label}
+                </Link>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Notifications are derived from real health checks — no fabricated alerts. */
+function NotificationCenter() {
+  const [open, setOpen] = useState(false);
+  const [health, setHealth] = useState<AdminHealth | null>(null);
+  const [failed, setFailed] = useState(false);
+  const load = () => adminApi.dashboardHealth().then((h) => { setHealth(h); setFailed(false); }).catch(() => setFailed(true));
+  useEffect(() => { void load(); }, []);
+  const issues = health?.checks.filter((c) => c.state === 'degraded' || c.state === 'offline') ?? [];
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => { setOpen((o) => !o); void load(); }}
+        aria-label={`Notifications${issues.length ? `, ${issues.length} alerts` : ''}`}
+        aria-expanded={open}
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-3"
+      >
+        <Bell className="h-[18px] w-[18px]" aria-hidden />
+        {issues.length > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-danger" aria-hidden />}
+      </button>
+      {open && (
+        <div className="absolute right-0 top-11 z-50 w-80 rounded-xl border border-line bg-surface p-3 shadow-lg">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-3">System alerts</p>
+          {failed ? (
+            <p className="text-sm text-ink-3">Could not reach the health service.</p>
+          ) : issues.length === 0 ? (
+            <p className="text-sm text-ink-2">No active alerts. All monitored services look healthy.</p>
+          ) : (
+            <ul className="space-y-2">
+              {issues.map((c) => (
+                <li key={c.key} className="text-sm">
+                  <StatusIndicator state={c.state} label={c.label} />
+                  {c.detail ? <p className="mt-0.5 text-xs text-ink-3">{c.detail}</p> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProfileMenu({ admin }: { admin: { name: string | null; email: string | null } }) {
+  const [open, setOpen] = useState(false);
+  const initials = (admin.name || admin.email || 'A').split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  return (
+    <div className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Account menu" className="flex h-9 items-center gap-2 rounded-lg px-1.5 hover:bg-surface-3">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[rgb(var(--ad-green))] text-[11px] font-semibold text-white">{initials}</span>
+        <ChevronDown className="hidden h-3.5 w-3.5 text-ink-3 sm:block" aria-hidden />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-11 z-50 w-60 rounded-xl border border-line bg-surface p-1.5 shadow-lg" onClick={() => setOpen(false)}>
+          <div className="border-b border-line-subtle px-3 py-2">
+            <p className="truncate text-sm font-medium text-ink">{admin.name || 'Administrator'}</p>
+            <p className="truncate text-xs text-ink-3">{admin.email}</p>
+          </div>
+          <Link href="/" className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-2 hover:bg-surface-3">
+            <ExternalLink className="h-4 w-4" aria-hidden /> View public site
+          </Link>
+          <Link href="/admin/site-settings" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-2 hover:bg-surface-3">
+            Site settings
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { resolved, setTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [adminEmail, setAdminEmail] = useState<string | null>(null);
-  const [adminName, setAdminName] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<Set<string>>(new Set());
+  const [admin, setAdmin] = useState<{ name: string | null; email: string | null }>({ name: null, email: null });
 
   useEffect(() => {
-    adminApi
-      .me()
-      .then((res) => {
-        setAdminEmail(res.email);
-        setAdminName(res.name);
-      })
-      .catch(() => {});
+    try {
+      setCollapsed(localStorage.getItem(COLLAPSE_KEY) === '1');
+      const g = localStorage.getItem(GROUPS_KEY);
+      if (g) setClosedGroups(new Set(JSON.parse(g) as string[]));
+    } catch { /* storage unavailable */ }
+    adminApi.me().then((r) => setAdmin({ name: r.name, email: r.email })).catch(() => {});
   }, []);
 
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
   useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
 
-  const initials = (adminName || adminEmail || 'A')
-    .split(/\s+/)
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const toggleCollapsed = () => {
+    setCollapsed((c) => { try { localStorage.setItem(COLLAPSE_KEY, c ? '0' : '1'); } catch {} return !c; });
+  };
+  const toggleGroup = (id: string) => {
+    setClosedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      try { localStorage.setItem(GROUPS_KEY, JSON.stringify([...next])); } catch {}
+      return next;
+    });
+  };
 
-  const sidebar = (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-slate-800/80 px-5 py-4">
-        <Link href="/admin" className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-xs font-bold tracking-tight text-white">
-            QP
-          </span>
-          <div>
-            <p className="text-sm font-semibold tracking-tight text-white">QuranPilot</p>
-            <p className="text-[11px] text-slate-400">Admin Console</p>
-          </div>
-        </Link>
-      </div>
-
-      <div className="flex-1 py-4">
-        <NavLinks pathname={pathname} onNavigate={() => setMobileOpen(false)} />
-      </div>
-
-      <div className="border-t border-slate-800/80 p-4">
-        <div className="flex items-center gap-3 rounded-lg bg-slate-900/80 px-3 py-2">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-800 text-xs font-semibold text-white">
-            {initials}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-white">{adminName || 'Admin'}</p>
-            <p className="truncate text-[11px] text-slate-400">{adminEmail || 'Signed in'}</p>
-          </div>
-        </div>
-        <Link
-          href="/"
-          className="mt-2.5 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-400 transition hover:bg-white/5 hover:text-white"
-        >
-          <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-          View public site
-        </Link>
-      </div>
-    </div>
-  );
+  const current = ADMIN_NAV_FLAT.find((i) => isNavActive(i, pathname));
 
   return (
-    <div className="min-h-screen bg-slate-50 text-ink dark:bg-slate-950">
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-800 bg-slate-950 lg:block">
-        {sidebar}
+    <div className="admin-root min-h-screen bg-surface-app text-ink">
+      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm">
+        Skip to content
+      </a>
+      <aside className={cn('fixed inset-y-0 left-0 z-40 hidden border-r border-white/5 transition-[width] duration-200 lg:block', collapsed ? 'w-[72px]' : 'w-[248px]')}>
+        <Sidebar pathname={pathname} collapsed={collapsed} closedGroups={closedGroups} toggleGroup={toggleGroup} admin={admin} />
       </aside>
 
-      {/* Mobile sidebar overlay */}
-      {mobileOpen && (
-        <button
-          type="button"
-          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
-          aria-label="Close menu"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-      <aside
-        className={cn(
-          'fixed inset-y-0 left-0 z-50 w-72 border-r border-slate-800 bg-slate-950 transition-transform duration-200 lg:hidden',
-          mobileOpen ? 'translate-x-0' : '-translate-x-full',
-        )}
-      >
-        <div className="flex items-center justify-end p-3">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"
-            aria-label="Close menu"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        {sidebar}
+      {mobileOpen && <button type="button" className="fixed inset-0 z-40 bg-black/50 lg:hidden" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
+      <aside className={cn('fixed inset-y-0 left-0 z-50 w-[280px] transition-transform duration-200 lg:hidden', mobileOpen ? 'translate-x-0' : '-translate-x-full')} aria-hidden={!mobileOpen}>
+        <button type="button" onClick={() => setMobileOpen(false)} className="absolute right-2 top-3 z-10 rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Close menu">
+          <X className="h-5 w-5" />
+        </button>
+        <Sidebar pathname={pathname} collapsed={false} closedGroups={closedGroups} toggleGroup={toggleGroup} onNavigate={() => setMobileOpen(false)} admin={admin} />
       </aside>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 sm:px-8">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open menu"
-          >
+      <div className={cn('transition-[padding] duration-200', collapsed ? 'lg:pl-[72px]' : 'lg:pl-[248px]')}>
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-surface px-3 sm:px-6">
+          <button type="button" onClick={() => setMobileOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-3 lg:hidden" aria-label="Open menu">
             <Menu className="h-5 w-5" />
-          </Button>
-          <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-            <span className="hidden text-ink-3 sm:inline">Admin</span>
-            <span className="hidden text-ink-faint sm:inline">/</span>
-            <p className="truncate font-semibold text-ink dark:text-slate-100">
-              {NAV.find((item) =>
-                item.exact ? pathname === item.href : pathname.startsWith(item.href),
-              )?.label ?? 'Admin'}
-            </p>
-          </div>
-          <Link
-            href="/"
-            className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-xs font-medium text-ink-2 transition hover:border-emerald-500/40 hover:text-emerald-700 dark:border-slate-800 dark:bg-slate-800/60 dark:hover:text-emerald-400 sm:inline-flex"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            View Site
+          </button>
+          <button type="button" onClick={toggleCollapsed} className="hidden h-9 w-9 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-3 lg:flex" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            {collapsed ? <ChevronsRight className="h-[18px] w-[18px]" /> : <ChevronsLeft className="h-[18px] w-[18px]" />}
+          </button>
+          <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-sm sm:flex">
+            <Link href="/admin" className="text-ink-3 hover:text-ink">Admin</Link>
+            {current && !current.exact && (<><span className="text-ink-faint">/</span><span className="truncate font-medium text-ink" aria-current="page">{current.label}</span></>)}
+            {current?.exact && (<><span className="text-ink-faint">/</span><span className="font-medium text-ink" aria-current="page">Dashboard</span></>)}
+          </nav>
+          <div className="flex flex-1 justify-center px-2"><GlobalSearch /></div>
+          <Link href="/" className="hidden h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-ink-2 hover:bg-surface-3 sm:inline-flex">
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden /> Public site
           </Link>
+          <button type="button" onClick={() => setTheme(resolved === 'dark' ? 'light' : 'dark')} className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-3" aria-label={resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+            {resolved === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+          </button>
+          <NotificationCenter />
+          <ProfileMenu admin={admin} />
         </header>
-
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+        <main id="admin-main" className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );
@@ -228,9 +349,9 @@ export function AdminPageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink dark:text-slate-50">{title}</h1>
+        <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-ink">{title}</h1>
         {description ? (
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-3">{description}</p>
         ) : null}
@@ -252,7 +373,7 @@ export function AdminCard({
   return (
     <div
       className={cn(
-        'rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900',
+        'rounded-xl border border-line bg-surface',
         padding && 'p-5',
         className,
       )}

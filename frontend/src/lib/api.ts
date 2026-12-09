@@ -413,6 +413,11 @@ export const adminApi = {
       trafficNote: string;
       generatedAt: string;
     }>('/admin/stats'),
+  dashboardOverview: (days: number, signal?: AbortSignal) =>
+    api<AdminDashboardOverview>('/admin/dashboard/overview', { params: { days }, signal }),
+  dashboardHealth: (signal?: AbortSignal) => api<AdminHealth>('/admin/dashboard/health', { signal }),
+  dashboardContentSync: (signal?: AbortSignal) =>
+    api<AdminContentSync>('/admin/dashboard/content-sync', { signal }),
   listFeedback: (params?: { page?: number; limit?: number; category?: string }) =>
     api<{
       items: AdminFeedback[];
@@ -1043,3 +1048,55 @@ export interface SearchAyahResult {
 async function getSurahs(): Promise<Surah[]> {
   return api<Surah[]>('/quran/surahs');
 }
+
+type Cmp = { current: number; previous: number };
+type DailyPoint = { day: string; value: number };
+
+export type AdminDashboardOverview = {
+  generatedAt: string;
+  days: number;
+  kpi: {
+    users: Cmp & { total: number };
+    active: Cmp;
+    reading: Cmp;
+    hifzLearners: Cmp;
+    hifzSessions: Cmp;
+    hifzCorrect: Cmp;
+    feedback: Cmp & { total: number };
+  } | null;
+  series: {
+    reading: DailyPoint[];
+    hifz: DailyPoint[];
+    newUsers: DailyPoint[];
+    activeUsers: DailyPoint[];
+    visitors: DailyPoint[];
+  } | null;
+  surahs: { number: number; name: string; arabic: string; readings: number; previous: number }[] | null;
+  features: { key: string; label: string; value: number }[] | null;
+  growth: { returningUsers: number; uniqueVisitors: number } | null;
+  feedback: { id: number; author: string; category: string; rating: number | null; preview: string; createdAt: string }[] | null;
+  unavailable: Record<string, string>;
+};
+
+export type AdminHealth = {
+  checkedAt: string;
+  overall: 'healthy' | 'degraded' | 'offline' | 'unknown';
+  checks: {
+    key: string;
+    label: string;
+    state: 'healthy' | 'degraded' | 'offline' | 'unknown';
+    latencyMs?: number;
+    detail?: string;
+    checkedAt: string;
+  }[];
+};
+
+export type AdminContentSync = {
+  reciters: { total: number; active: number; synced: number };
+  audio: { chapterFiles: number; ayahFiles: number };
+  translations: number;
+  lastSync: { status: string; at: string } | null;
+  failedJobs: number;
+  recent: { id: number; mode: string; status: string; startedAt: string; finishedAt: string | null; message: string | null; triggeredBy: string }[];
+  storageNote: string;
+};

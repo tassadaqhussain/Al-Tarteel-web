@@ -8,7 +8,7 @@ export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-ink-3">
+        <div className="admin-root flex min-h-screen items-center justify-center bg-surface-app text-sm text-ink-3">
           Loading admin…
         </div>
       }

@@ -4,24 +4,22 @@ import { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, RefreshCw, Star, Trash2 } from 'lucide-react';
 import { adminApi, AdminFeedback, ApiError } from '@/lib/api';
 import { FEEDBACK_CATEGORIES, formatAdminDate } from '@/lib/admin-utils';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import {
-  AdminCard,
-  AdminEmptyState,
-  AdminErrorBanner,
-  AdminLoadingState,
-  AdminPageHeader,
-} from './AdminShell';
+import { AdminPageHeader } from './AdminShell';
+import { DataTable, type Column } from './DataTable';
+import { ConfirmDialog, Drawer } from './overlays';
 import { cn } from '@/lib/utils';
 
 const CATEGORY_COLORS: Record<string, string> = {
-  bug: 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300',
-  idea: 'bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300',
-  hifz: 'bg-purple-100 text-purple-800 dark:bg-purple-950/40 dark:text-purple-300',
-  translation: 'bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300',
-  other: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  bug: 'bg-danger-surface text-danger',
+  idea: 'bg-info-surface text-info',
+  hifz: 'bg-[rgb(var(--ad-green-soft))] text-brand',
+  translation: 'bg-warning-surface text-warning',
+  other: 'bg-surface-3 text-ink-2',
 };
+
+function Chip({ category }: { category: string }) {
+  return <span className={cn('rounded-md px-2 py-0.5 text-xs font-medium capitalize', CATEGORY_COLORS[category] ?? CATEGORY_COLORS.other)}>{category}</span>;
+}
 
 export function FeedbackManager() {
   const [items, setItems] = useState<AdminFeedback[]>([]);
@@ -30,23 +28,21 @@ export function FeedbackManager() {
   const [total, setTotal] = useState(0);
   const [category, setCategory] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [detail, setDetail] = useState<AdminFeedback | null>(null);
+  const [confirm, setConfirm] = useState<AdminFeedback[] | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
-      const res = await adminApi.listFeedback({
-        page,
-        limit: 15,
-        category: category || undefined,
-      });
+      const res = await adminApi.listFeedback({ page, limit: 15, category: category || undefined });
       setItems(res.items);
       setPages(res.pages);
       setTotal(res.total);
+      setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load feedback.');
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -56,18 +52,27 @@ export function FeedbackManager() {
     void load();
   }, [load]);
 
-  const onDelete = async (id: number) => {
-    if (!window.confirm('Delete this feedback submission permanently?')) return;
-    setDeletingId(id);
+  const remove = async (rows: AdminFeedback[]) => {
     try {
-      await adminApi.deleteFeedback(id);
+      for (const r of rows) await adminApi.deleteFeedback(r.id);
+      setNotice(`Deleted ${rows.length} submission${rows.length === 1 ? '' : 's'}.`);
+      setDetail(null);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to delete feedback.');
-    } finally {
-      setDeletingId(null);
+      setNotice(err instanceof ApiError ? err.message : 'Delete failed.');
+      throw err;
     }
   };
+
+  const columns: Column<AdminFeedback>[] = [
+    { key: 'author', header: 'From', primary: true, value: (r) => r.name || 'Anonymous', cell: (r) => <span className="font-medium text-ink">{r.name || 'Anonymous'}</span> },
+    { key: 'category', header: 'Category', value: (r) => r.category, cell: (r) => <Chip category={r.category} /> },
+    { key: 'rating', header: 'Rating', value: (r) => r.rating ?? '', cell: (r) => (r.rating != null ? <span className="inline-flex items-center gap-1 text-warning"><Star className="h-3.5 w-3.5 fill-current" aria-hidden />{r.rating}/5</span> : <span className="text-ink-faint">—</span>) },
+    { key: 'message', header: 'Message', value: (r) => r.message, cell: (r) => <span className="line-clamp-2 max-w-md text-ink-2">{r.message}</span> },
+    { key: 'email', header: 'Email', defaultHidden: true, value: (r) => r.email ?? '', cell: (r) => r.email ?? '—' },
+    { key: 'page', header: 'Page', defaultHidden: true, value: (r) => r.pageUrl ?? '', cell: (r) => <span className="truncate">{r.pageUrl ?? '—'}</span> },
+    { key: 'date', header: 'Received', value: (r) => r.createdAt, cell: (r) => <span className="whitespace-nowrap text-ink-3">{formatAdminDate(r.createdAt)}</span> },
+  ];
 
   return (
     <>
@@ -75,143 +80,91 @@ export function FeedbackManager() {
         title="Feedback"
         description="Review and manage public feedback submissions from the site."
         action={
-          <Button type="button" variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-            <RefreshCw className={loading ? 'animate-spin' : ''} />
-            Refresh
-          </Button>
+          <button type="button" onClick={() => void load()} disabled={loading} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-2 hover:bg-surface-3">
+            <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} aria-hidden /> Refresh
+          </button>
         }
       />
+      {notice ? <p role="status" className="mb-4 rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-ink-2">{notice}</p> : null}
 
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2">
-          <label htmlFor="feedback-category" className="text-sm font-medium text-ink-3">
-            Category
-          </label>
-          <select
-            id="feedback-category"
-            value={category}
-            onChange={(e) => {
-              setCategory(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none ring-emerald-600 focus:ring-2 dark:border-slate-700 dark:bg-slate-900"
-          >
-            <option value="">All categories</option>
-            {FEEDBACK_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-        <Badge variant="secondary">{total} submissions</Badge>
-      </div>
-
-      {error ? <AdminErrorBanner message={error} /> : null}
-
-      {loading && items.length === 0 ? (
-        <AdminLoadingState label="Loading feedback…" />
-      ) : items.length === 0 ? (
-        <AdminEmptyState
-          title="No feedback yet"
-          description="Submissions from the public feedback form will appear here."
-        />
-      ) : (
-        <div className="space-y-4">
-          {items.map((item) => (
-            <AdminCard key={item.id} className="group">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={cn(
-                        'rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide',
-                        CATEGORY_COLORS[item.category] ?? CATEGORY_COLORS.other,
-                      )}
-                    >
-                      {item.category}
-                    </span>
-                    <span className="text-xs text-ink-3">{formatAdminDate(item.createdAt)}</span>
-                    {item.rating != null && (
-                      <span className="inline-flex items-center gap-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
-                        <Star className="h-3.5 w-3.5 fill-current" />
-                        {item.rating}/5
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-2 text-sm font-semibold text-ink dark:text-slate-100">
-                    {item.name || 'Anonymous'}
-                    {item.email ? (
-                      <span className="font-normal text-ink-3"> · {item.email}</span>
-                    ) : null}
-                  </p>
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink-2">
-                    {item.message}
-                  </p>
-                  {item.pageUrl && (
-                    <p className="mt-3 truncate text-xs text-ink-3">
-                      Source:{' '}
-                      <a
-                        href={item.pageUrl}
-                        className="font-medium text-[var(--accent)] hover:underline"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {item.pageUrl}
-                      </a>
-                    </p>
-                  )}
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void onDelete(item.id)}
-                  disabled={deletingId === item.id}
-                  className="shrink-0 text-ink-3 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
-                >
-                  {deletingId === item.id ? (
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />
-                  ) : (
-                    <Trash2 className="h-4 w-4" />
-                  )}
-                  Delete
-                </Button>
-              </div>
-            </AdminCard>
-          ))}
-        </div>
-      )}
+      <DataTable
+        rows={items}
+        columns={columns}
+        rowKey={(r) => r.id}
+        loading={loading}
+        error={error}
+        onRetry={load}
+        searchable
+        selectable
+        csvName="feedback"
+        empty={{ title: 'No feedback yet', description: 'Submissions from the public feedback form will appear here.' }}
+        onRowClick={setDetail}
+        toolbar={
+          <>
+            <label htmlFor="fb-cat" className="sr-only">Category</label>
+            <select id="fb-cat" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="h-9 rounded-lg border border-line bg-surface px-3 text-sm">
+              <option value="">All categories</option>
+              {FEEDBACK_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <span className="text-xs text-ink-3">{total} total</span>
+          </>
+        }
+        bulkActions={(sel) => (
+          <button type="button" onClick={() => setConfirm(sel)} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-medium text-danger hover:bg-danger-surface">
+            <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
+          </button>
+        )}
+        rowActions={(r) => (
+          <button type="button" onClick={() => setConfirm([r])} aria-label={`Delete feedback from ${r.name || 'Anonymous'}`} className="rounded-lg p-1.5 text-ink-3 hover:bg-danger-surface hover:text-danger">
+            <Trash2 className="h-4 w-4" />
+          </button>
+        )}
+      />
 
       {pages > 1 && (
-        <div className="mt-8 flex items-center justify-between gap-4">
-          <p className="text-sm text-ink-3">
-            Page {page} of {pages}
-          </p>
+        <div className="mt-4 flex items-center justify-between text-sm text-ink-3">
+          <span>Page {page} of {pages}</span>
           <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={page <= 1 || loading}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Previous
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={page >= pages || loading}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+            <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)} className="inline-flex h-9 items-center gap-1 rounded-lg border border-line px-3 disabled:opacity-40"><ChevronLeft className="h-4 w-4" />Previous</button>
+            <button type="button" disabled={page >= pages || loading} onClick={() => setPage((p) => p + 1)} className="inline-flex h-9 items-center gap-1 rounded-lg border border-line px-3 disabled:opacity-40">Next<ChevronRight className="h-4 w-4" /></button>
           </div>
         </div>
       )}
+
+      <Drawer
+        open={!!detail}
+        onOpenChange={(o) => !o && setDetail(null)}
+        title="Feedback details"
+        description={detail ? formatAdminDate(detail.createdAt) : undefined}
+        footer={detail ? (
+          <button type="button" onClick={() => setConfirm([detail])} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium text-danger hover:bg-danger-surface"><Trash2 className="h-4 w-4" aria-hidden />Delete</button>
+        ) : null}
+      >
+        {detail && (
+          <div className="space-y-4 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <Chip category={detail.category} />
+              {detail.rating != null && <span className="inline-flex items-center gap-1 text-warning"><Star className="h-3.5 w-3.5 fill-current" aria-hidden />{detail.rating}/5</span>}
+            </div>
+            <div>
+              <p className="font-medium text-ink">{detail.name || 'Anonymous'}</p>
+              {detail.email && <a href={`mailto:${detail.email}`} className="text-xs text-brand hover:underline">{detail.email}</a>}
+            </div>
+            <p className="whitespace-pre-wrap leading-relaxed text-ink-2">{detail.message}</p>
+            {detail.pageUrl && <p className="break-all text-xs text-ink-3">Source: {detail.pageUrl}</p>}
+          </div>
+        )}
+      </Drawer>
+
+      <ConfirmDialog
+        open={!!confirm}
+        onOpenChange={(o) => !o && setConfirm(null)}
+        title={`Delete ${confirm?.length ?? 0} submission${confirm?.length === 1 ? '' : 's'}?`}
+        description="This permanently removes the feedback and cannot be undone."
+        confirmLabel="Delete"
+        destructive
+        onConfirm={() => remove(confirm ?? [])}
+      />
     </>
   );
 }
