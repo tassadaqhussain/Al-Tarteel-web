@@ -44,6 +44,31 @@ export class LoginDto {
   password!: string;
 }
 
+export class RequestEmailCodeDto {
+  @ApiProperty({ example: 'amina@example.com' })
+  @IsEmail()
+  @MaxLength(255)
+  email!: string;
+
+  @ApiProperty({ required: false, description: 'Bot-check token from the human verification widget' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(4096)
+  humanToken?: string;
+}
+
+export class VerifyEmailCodeDto {
+  @ApiProperty()
+  @IsEmail()
+  @MaxLength(255)
+  email!: string;
+
+  @ApiProperty({ example: '123456' })
+  @IsString()
+  @Matches(/^\d{6}$/, { message: 'Enter the 6-digit code' })
+  code!: string;
+}
+
 export class ForgotPasswordDto {
   @ApiProperty()
   @IsEmail()

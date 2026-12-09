@@ -12,6 +12,7 @@ import { ApiError } from '@/lib/api';
 import { trackLogin } from '@/lib/analytics';
 import { registerHref, sanitizeReturnUrl } from '@/lib/auth-redirect';
 import { cn } from '@/lib/utils';
+import { EmailCodeSignIn } from '@/components/auth/EmailCodeSignIn';
 
 function LoginForm() {
   const ui = useUi();
@@ -35,6 +36,7 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const resetOk = searchParams.get('reset') === '1';
+  const [mode, setMode] = useState<'code' | 'password'>('code');
 
   useEffect(() => {
     if (status !== 'loading' && isAuthenticated) {
@@ -85,6 +87,13 @@ function LoginForm() {
         </p>
       )}
 
+      {mode === 'code' ? (
+        <EmailCodeSignIn
+          onSignedIn={() => router.replace(localizeHref(locale, returnUrl))}
+          onUsePassword={() => setMode('password')}
+        />
+      ) : (
+      <>
       <form
         onSubmit={onSubmit}
         className="rounded-2xl border border-line bg-surface/90 p-6 shadow-sm backdrop-blur"
@@ -161,6 +170,15 @@ function LoginForm() {
           {au.signIn}
         </button>
       </form>
+      <button
+        type="button"
+        onClick={() => setMode('code')}
+        className="mt-3 min-h-11 w-full text-center text-sm font-medium text-[var(--accent)] hover:underline"
+      >
+        {au.useCode}
+      </button>
+      </>
+      )}
 
       <p className="mt-6 text-center text-sm text-ink-3">
         {au.noAccount}{' '}

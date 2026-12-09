@@ -16,6 +16,7 @@ import {
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
+import { EmailCodeService } from './email-code.service';
 import {
   REFRESH_COOKIE,
   clearAuthCookies,
@@ -25,6 +26,8 @@ import {
   ChangePasswordDto,
   ForgotPasswordDto,
   LoginDto,
+  RequestEmailCodeDto,
+  VerifyEmailCodeDto,
   MobileRefreshDto,
   RegisterDto,
   ResetPasswordDto,
@@ -37,7 +40,10 @@ type AuthedRequest = Request & { user?: { userId: number; email?: string | null 
 @Controller('auth')
 @UseGuards(ThrottlerGuard)
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly emailCode: EmailCodeService,
+  ) {}
 
   private clientMeta(req: Request) {
     return {
@@ -96,6 +102,25 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const session = await this.auth.login(body, this.clientMeta(req));
+    return this.writeSession(req, res, session);
+  }
+
+  @Post('email-code')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Check an email address and send a one-time sign-in code' })
+  requestEmailCode(@Body() body: RequestEmailCodeDto, @Req() req: Request) {
+    return this.emailCode.request(body.email, body.humanToken, this.clientMeta(req));
+  }
+
+  @Post('email-code/verify')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Sign in with the emailed code (sets HttpOnly auth cookies)' })
+  async verifyEmailCode(
+    @Body() body: VerifyEmailCodeDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const session = await this.emailCode.verify(body.email, body.code, this.clientMeta(req));
     return this.writeSession(req, res, session);
   }
 

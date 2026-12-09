@@ -89,6 +89,16 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  requestEmailCode: (body: { email: string; humanToken?: string }) =>
+    api<{ ok: boolean; expiresInSeconds: number }>('/auth/email-code', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  verifyEmailCode: (body: { email: string; code: string }) =>
+    api<AuthSessionResponse>('/auth/email-code/verify', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   logout: () => api<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
   me: () => api<AuthUser>('/auth/me'),
   refresh: () => api<AuthSessionResponse>('/auth/refresh', { method: 'POST' }),
