@@ -45,10 +45,28 @@ export const WORD_BY_WORD_LOCALES = [
   { code: 'hi' as const, label: 'Hindi' },
 ];
 
+export type PlanUnit = 'minutes' | 'ayahs' | 'pages';
+export type PlanTime = 'fajr' | 'day' | 'maghrib' | 'sleep' | 'custom' | 'anytime';
+
+/** Optional details of a reading plan; older stored goals simply lack this. */
+export interface ReadingPlanDetails {
+  unit?: PlanUnit;
+  amount?: number;
+  /** Reading days, 0 = Sunday … 6 = Saturday. */
+  days: number[];
+  time: PlanTime;
+  /** HH:MM, only when time === 'custom'. */
+  customTime?: string;
+  /** Optional completion date (YYYY-MM-DD) for custom goals. */
+  targetDate?: string;
+  paused?: boolean;
+}
+
 export interface ReadingGoal {
   id: ReadingGoalId;
   title: string;
   startedAt: number;
+  plan?: ReadingPlanDetails;
 }
 
 export interface LastRead {
