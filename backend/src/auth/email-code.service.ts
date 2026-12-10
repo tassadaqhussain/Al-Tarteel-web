@@ -2,13 +2,14 @@ import {
   BadRequestException,
   HttpException,
   HttpStatus,
+  Inject,
   Injectable,
   Logger,
   UnauthorizedException,
 } from '@nestjs/common';
-import * as crypto from 'crypto';
 import { promises as dns } from 'dns';
 import { PrismaService } from '../prisma/prisma.service';
+import { CRYPTO_PROVIDER, type CryptoProvider } from '../crypto/crypto-provider';
 import { MailService } from '../mail/mail.service';
 import { AuthService } from './auth.service';
 
@@ -33,12 +34,8 @@ export class EmailCodeService {
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
     private readonly auth: AuthService,
+    @Inject(CRYPTO_PROVIDER) private readonly crypto: CryptoProvider,
   ) {}
-
-  private hash(email: string, code: string): string {
-    const secret = process.env.JWT_SECRET || 'default-secret-change-me';
-    return crypto.createHmac('sha256', secret).update(`${email}:${code}`).digest('hex');
-  }
 
   /** The address must look right AND its domain must be able to receive mail. */
   async assertDeliverable(email: string): Promise<void> {
@@ -119,7 +116,7 @@ export class EmailCodeService {
       throw new HttpException('A code was just sent. Give it a few seconds to arrive before asking for another.', HttpStatus.TOO_MANY_REQUESTS);
     }
 
-    const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+    const code = this.crypto.randomDigits(6);
     await this.prisma.emailLoginCode.updateMany({
       where: { email, consumedAt: null },
       data: { consumedAt: new Date() },
@@ -127,7 +124,7 @@ export class EmailCodeService {
     await this.prisma.emailLoginCode.create({
       data: {
         email,
-        codeHash: this.hash(email, code),
+        codeHash: this.crypto.mac(`${email}:${code}`),
         expiresAt: new Date(now + CODE_TTL_MS),
         ip: meta.ip?.slice(0, 64),
       },
@@ -164,10 +161,7 @@ export class EmailCodeService {
     const bad = new UnauthorizedException('That code is not right, or it has expired. Please check it or ask for a new one.');
     if (!row || row.attempts >= MAX_ATTEMPTS) throw bad;
 
-    const expected = Buffer.from(row.codeHash, 'hex');
-    const given = Buffer.from(this.hash(email, code), 'hex');
-    const ok = expected.length === given.length && crypto.timingSafeEqual(expected, given);
-    if (!ok) {
+    if (!this.crypto.verifyMac(`${email}:${code}`, row.codeHash)) {
       await this.prisma.emailLoginCode.update({ where: { id: row.id }, data: { attempts: { increment: 1 } } });
       throw bad;
     }

@@ -287,6 +287,8 @@ if [[ -f "${NGINX_FILTER}" ]] && command -v nginx >/dev/null 2>&1; then
   nginx -t >/dev/null 2>&1 && systemctl reload nginx >/dev/null 2>&1 || true
 fi
 
+[[ -f "${APP_DIR}/scripts/install-nginx-pqc.sh" ]] && bash "${APP_DIR}/scripts/install-nginx-pqc.sh" || true
+
 if [[ -d "/var/www/quranpilot-static" ]]; then
   log "Syncing robots.txt and llms.txt to /var/www/quranpilot-static"
   if curl -fsS --max-time 5 "http://127.0.0.1:${WEB_PORT}/robots.txt" > /tmp/qp-robots-new.txt 2>/dev/null; then

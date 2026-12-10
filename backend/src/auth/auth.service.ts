@@ -1,14 +1,13 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   Logger,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcrypt';
-import * as crypto from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { CRYPTO_PROVIDER, type CryptoProvider } from '../crypto/crypto-provider';
 import { parseDurationMs } from './auth-cookies';
 import { isAdminEmail, isAdminUser } from '../admin/admin.util';
 import type {
@@ -18,8 +17,6 @@ import type {
   RegisterDto,
   ResetPasswordDto,
 } from './dto/auth.dto';
-
-const BCRYPT_ROUNDS = 12;
 
 export type AuthUserView = {
   id: number;
@@ -34,7 +31,7 @@ export class AuthService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly jwt: JwtService,
+    @Inject(CRYPTO_PROVIDER) private readonly crypto: CryptoProvider,
   ) {}
 
   get accessExpiresIn(): string {
@@ -53,31 +50,6 @@ export class AuthService {
     return parseDurationMs(this.refreshExpiresIn, 7 * 86_400_000);
   }
 
-  private sha256(value: string): string {
-    return crypto.createHash('sha256').update(value).digest('hex');
-  }
-
-  /** Legacy hash used before bcrypt — upgrade on successful login. */
-  private legacyHash(password: string): string {
-    return crypto
-      .createHash('sha256')
-      .update(password + (process.env.JWT_SECRET || 'salt'))
-      .digest('hex');
-  }
-
-  private async hashPassword(password: string): Promise<string> {
-    return bcrypt.hash(password, BCRYPT_ROUNDS);
-  }
-
-  private async verifyPassword(password: string, stored: string): Promise<'bcrypt' | 'legacy' | null> {
-    if (stored.startsWith('$2a$') || stored.startsWith('$2b$') || stored.startsWith('$2y$')) {
-      const ok = await bcrypt.compare(password, stored);
-      return ok ? 'bcrypt' : null;
-    }
-    if (stored === this.legacyHash(password)) return 'legacy';
-    return null;
-  }
-
   private assertPasswordMatch(password: string, confirm: string) {
     if (password !== confirm) {
       throw new BadRequestException('Passwords do not match');
@@ -94,18 +66,15 @@ export class AuthService {
   }
 
   private signAccessToken(user: { id: number; email: string | null }) {
-    return this.jwt.sign(
-      { sub: user.id, email: user.email },
-      { expiresIn: this.accessExpiresIn as `${number}${'s' | 'm' | 'h' | 'd'}` },
-    );
+    return this.crypto.signToken({ sub: user.id, email: user.email }, this.accessExpiresIn);
   }
 
   private async issueRefreshToken(
     userId: number,
     meta?: { userAgent?: string; ip?: string },
   ): Promise<string> {
-    const raw = crypto.randomBytes(48).toString('base64url');
-    const tokenHash = this.sha256(raw);
+    const raw = this.crypto.randomToken(48);
+    const tokenHash = this.crypto.digest(raw);
     const expiresAt = new Date(Date.now() + this.refreshMaxAgeMs);
     await this.prisma.refreshToken.create({
       data: {
@@ -142,7 +111,7 @@ export class AuthService {
       throw new ConflictException('Unable to create account with that email');
     }
 
-    const passwordHash = await this.hashPassword(dto.password);
+    const passwordHash = await this.crypto.hashPassword(dto.password);
     const user =
       existing && !existing.passwordHash
         ? await this.prisma.user.update({
@@ -167,13 +136,13 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    const match = await this.verifyPassword(dto.password, user.passwordHash);
+    const match = await this.crypto.verifyPassword(dto.password, user.passwordHash);
     if (!match) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
     if (match === 'legacy') {
-      const passwordHash = await this.hashPassword(dto.password);
+      const passwordHash = await this.crypto.hashPassword(dto.password);
       await this.prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
     }
 
@@ -182,9 +151,8 @@ export class AuthService {
 
   async refresh(rawRefresh: string | undefined, meta?: { userAgent?: string; ip?: string }) {
     if (!rawRefresh) throw new UnauthorizedException('Not authenticated');
-    const tokenHash = this.sha256(rawRefresh);
-    const stored = await this.prisma.refreshToken.findUnique({
-      where: { tokenHash },
+    const stored = await this.prisma.refreshToken.findFirst({
+      where: { tokenHash: { in: this.crypto.digestCandidates(rawRefresh) } },
       include: { user: true },
     });
     if (!stored || stored.revokedAt || stored.expiresAt.getTime() < Date.now()) {
@@ -202,9 +170,8 @@ export class AuthService {
 
   async logout(rawRefresh: string | undefined) {
     if (!rawRefresh) return { ok: true as const };
-    const tokenHash = this.sha256(rawRefresh);
     await this.prisma.refreshToken.updateMany({
-      where: { tokenHash, revokedAt: null },
+      where: { tokenHash: { in: this.crypto.digestCandidates(rawRefresh) }, revokedAt: null },
       data: { revokedAt: new Date() },
     });
     return { ok: true as const };
@@ -234,8 +201,8 @@ export class AuthService {
       data: { usedAt: new Date() },
     });
 
-    const raw = crypto.randomBytes(32).toString('base64url');
-    const tokenHash = this.sha256(raw);
+    const raw = this.crypto.randomToken(32);
+    const tokenHash = this.crypto.digest(raw);
     const expiresAt = new Date(Date.now() + 60 * 60_000); // 1 hour
     await this.prisma.passwordResetToken.create({
       data: { userId: user.id, tokenHash, expiresAt },
@@ -260,15 +227,14 @@ export class AuthService {
 
   async resetPassword(dto: ResetPasswordDto) {
     this.assertPasswordMatch(dto.password, dto.confirmPassword);
-    const tokenHash = this.sha256(dto.token);
-    const stored = await this.prisma.passwordResetToken.findUnique({
-      where: { tokenHash },
+    const stored = await this.prisma.passwordResetToken.findFirst({
+      where: { tokenHash: { in: this.crypto.digestCandidates(dto.token) } },
     });
     if (!stored || stored.usedAt || stored.expiresAt.getTime() < Date.now()) {
       throw new BadRequestException('Invalid or expired reset token');
     }
 
-    const passwordHash = await this.hashPassword(dto.password);
+    const passwordHash = await this.crypto.hashPassword(dto.password);
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: stored.userId },
@@ -291,10 +257,10 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user?.passwordHash) throw new UnauthorizedException();
 
-    const match = await this.verifyPassword(dto.currentPassword, user.passwordHash);
+    const match = await this.crypto.verifyPassword(dto.currentPassword, user.passwordHash);
     if (!match) throw new UnauthorizedException('Current password is incorrect');
 
-    const passwordHash = await this.hashPassword(dto.newPassword);
+    const passwordHash = await this.crypto.hashPassword(dto.newPassword);
     await this.prisma.$transaction([
       this.prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
       this.prisma.refreshToken.updateMany({

@@ -1,5 +1,7 @@
 import { HttpException, UnauthorizedException } from '@nestjs/common';
 import { EmailCodeService } from './email-code.service';
+import { NodeCryptoProvider } from '../crypto/crypto-provider';
+import { KeyManager } from '../crypto/key-manager';
 
 type Row = { id: number; email: string; codeHash: string; expiresAt: Date; attempts: number; consumedAt: Date | null; createdAt: Date };
 
@@ -37,7 +39,7 @@ function setup() {
   };
   const mail = { sendMailResult: async (o: any) => (sent.push(o), { ok: true as const }) };
   const auth = { issueSession: async (u: any) => ({ user: { id: u.id, email: u.email } }) };
-  const svc = new EmailCodeService(prisma as any, mail as any, auth as any);
+  const svc = new EmailCodeService(prisma as any, mail as any, auth as any, new NodeCryptoProvider(new KeyManager({})));
   // Skip real DNS and the bot check in unit tests.
   (svc as any).assertDeliverable = async () => undefined;
   const codeOf = () => /code is (\d{6})/.exec(sent[sent.length - 1].text)![1];

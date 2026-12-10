@@ -1,5 +1,5 @@
 # Install dependencies only when needed
-FROM node:22-slim AS deps
+FROM node:22.23-slim AS deps
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
@@ -63,7 +63,7 @@ ENV NEXT_PUBLIC_BUILD_DATE=$NEXT_PUBLIC_BUILD_DATE
 RUN npm run build
 
 # Production runner, copy all the files and run next
-FROM node:22-slim AS runner
+FROM node:22.23-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production

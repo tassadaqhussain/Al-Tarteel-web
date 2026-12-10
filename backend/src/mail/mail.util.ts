@@ -42,14 +42,29 @@ export function isEnvMailConfigured(): boolean {
   return envMailConfig() != null;
 }
 
+/** Plain-port SMTP must upgrade with STARTTLS, so passwords and sign-in codes never travel in clear. */
+function requireStartTls(host: string): boolean {
+  if (process.env.SMTP_REQUIRE_TLS === 'false') return false;
+  return !['localhost', '127.0.0.1', '::1', '[::1]'].includes(host);
+}
+
+export function secureSmtpUrl(raw: string): string {
+  const url = new URL(raw);
+  if (url.protocol === 'smtp:' && !url.searchParams.has('requireTLS') && requireStartTls(url.hostname)) {
+    url.searchParams.set('requireTLS', 'true');
+  }
+  return url.toString();
+}
+
 export function createTransporter(config: ResolvedMailConfig): Transporter {
   if (config.smtpUrl) {
-    return nodemailer.createTransport(config.smtpUrl);
+    return nodemailer.createTransport(secureSmtpUrl(config.smtpUrl));
   }
   return nodemailer.createTransport({
     host: config.host,
     port: config.port,
     secure: config.secure,
+    requireTLS: !config.secure && requireStartTls(config.host),
     auth: { user: config.user, pass: config.pass },
   });
 }

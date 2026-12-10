@@ -9,6 +9,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ExternalLink,
+  LogOut,
   Menu,
   Moon,
   Search,
@@ -18,11 +19,21 @@ import {
 import { adminApi, type AdminHealth } from '@/lib/api';
 import { ADMIN_NAV, ADMIN_NAV_FLAT, isNavActive } from '@/lib/admin-nav';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/components/ThemeProvider';
 import { StatusIndicator } from './ui';
 
 const COLLAPSE_KEY = 'qp-admin-sidebar-collapsed';
 const GROUPS_KEY = 'qp-admin-sidebar-groups';
+
+/** Full page load after sign-out so no admin data stays in memory. */
+function useAdminLogout() {
+  const logout = useAuthStore((s) => s.logout);
+  return async () => {
+    await logout();
+    window.location.assign('/login');
+  };
+}
 
 function Brand({ collapsed }: { collapsed?: boolean }) {
   return (
@@ -54,6 +65,7 @@ function Sidebar({
   admin: { name: string | null; email: string | null };
 }) {
   const initials = (admin.name || admin.email || 'A').split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  const logOut = useAdminLogout();
   return (
     <div className="flex h-full flex-col bg-[rgb(var(--ad-sidebar))] text-slate-300">
       <Brand collapsed={collapsed} />
@@ -121,6 +133,16 @@ function Sidebar({
             </span>
           )}
         </div>
+        <button
+          type="button"
+          onClick={() => void logOut()}
+          title={collapsed ? 'Log out' : undefined}
+          aria-label={collapsed ? 'Log out' : undefined}
+          className={cn('mt-2 flex h-9 w-full items-center gap-3 rounded-lg px-3 text-[13px] font-medium hover:bg-white/5 hover:text-white', collapsed && 'justify-center px-0')}
+        >
+          <LogOut className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
+          {!collapsed && 'Log out'}
+        </button>
       </div>
     </div>
   );
@@ -229,6 +251,7 @@ function NotificationCenter() {
 
 function ProfileMenu({ admin }: { admin: { name: string | null; email: string | null } }) {
   const [open, setOpen] = useState(false);
+  const logOut = useAdminLogout();
   const initials = (admin.name || admin.email || 'A').split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
   return (
     <div className="relative">
@@ -248,6 +271,9 @@ function ProfileMenu({ admin }: { admin: { name: string | null; email: string | 
           <Link href="/admin/site-settings" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-2 hover:bg-surface-3">
             Site settings
           </Link>
+          <button type="button" onClick={() => void logOut()} className="mt-1 flex w-full items-center gap-2 rounded-lg border-t border-line-subtle px-3 py-2 text-sm text-ink-2 hover:bg-surface-3">
+            <LogOut className="h-4 w-4" aria-hidden /> Log out
+          </button>
         </div>
       )}
     </div>

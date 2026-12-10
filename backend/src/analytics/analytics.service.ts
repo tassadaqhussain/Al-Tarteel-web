@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
-import { createHash } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { CRYPTO_PROVIDER, type CryptoProvider } from '../crypto/crypto-provider';
 
 const BOT_UA =
   /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegram|preview|lighthouse|headless|pingdom|monitor/i;
@@ -56,7 +56,10 @@ function resolveChannelSource(rawSource?: string, rawReferrer?: string): string 
 
 @Injectable()
 export class AnalyticsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CRYPTO_PROVIDER) private readonly crypto: CryptoProvider,
+  ) {}
 
   async recordVisit(meta: { ip?: string; userAgent?: string; path?: string; source?: string; referrer?: string }) {
     const userAgent = meta.userAgent?.slice(0, 400) || '';
@@ -70,8 +73,7 @@ export class AnalyticsService {
     const ip = (meta.ip || '').replace(/^::ffff:/, '').slice(0, 64);
     if (!ip) return { ok: true as const, skipped: true as const };
 
-    const salt = process.env.ANALYTICS_SALT || process.env.JWT_SECRET || 'qp-analytics';
-    const visitorHash = createHash('sha256').update(`${salt}|${ip}|${userAgent}`).digest('hex').slice(0, 40);
+    const visitorHash = this.crypto.pseudonym(`${ip}|${userAgent}`);
     const day = utcDay(0);
     const source = resolveChannelSource(meta.source, meta.referrer);
 

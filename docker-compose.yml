@@ -58,6 +58,8 @@ services:
       DATABASE_URL: postgresql://quran:quran_secret@postgres:5432/quran_app?schema=public
       REDIS_URL: redis://redis:6379
       JWT_SECRET: change-me-in-production
+      # Local stack only: lets the placeholder above run with NODE_ENV=production.
+      ALLOW_INSECURE_DEV_SECRETS: "1"
       CORS_ORIGINS: http://localhost:3010,http://127.0.0.1:3010
       FRONTEND_URL: http://localhost:3010
       # Stripe is loaded from backend/.env (STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, STRIPE_WEBHOOK_SECRET)

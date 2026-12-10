@@ -1,8 +1,9 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import type { Request } from 'express';
 import { PrismaService } from '../../prisma/prisma.service';
+import { CRYPTO_PROVIDER, type CryptoProvider } from '../../crypto/crypto-provider';
 import { ACCESS_COOKIE } from '../../auth/auth-cookies';
 import { isAdminEmail } from '../../admin/admin.util';
 
@@ -14,11 +15,22 @@ function cookieOrBearerExtractor(req: Request): string | null {
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CRYPTO_PROVIDER) crypto: CryptoProvider,
+  ) {
     super({
       jwtFromRequest: cookieOrBearerExtractor,
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET || 'default-secret-change-me',
+      // The key is chosen per token from its "kid" header.
+      secretOrKeyProvider: (_req: Request, token: string, done: (err: Error | null, secret?: string) => void) => {
+        try {
+          done(null, crypto.tokenVerification(token).secret);
+        } catch (err) {
+          done(err as Error);
+        }
+      },
+      algorithms: crypto.acceptedTokenAlgorithms(),
     });
   }
 
