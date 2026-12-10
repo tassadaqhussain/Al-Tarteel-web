@@ -2,6 +2,9 @@
   "name": "quranpilot-web",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.20"
+  },
   "scripts": {
     "dev": "next dev --webpack",
     "prebuild": "node scripts/check-no-visible-todos.mjs",

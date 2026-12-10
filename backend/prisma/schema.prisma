@@ -727,7 +727,8 @@ model MailSetting {
   port         Int      @default(587)
   secure       Boolean  @default(false)
   username     String   @db.VarChar(255)
-  password     String   @db.VarChar(500)
+  /// Plaintext, or "enc:v1:..." when DATA_ENCRYPTION_KEY is set.
+  password     String   @db.Text
   fromAddress  String?  @map("from_address") @db.VarChar(255)
   notifyEmail  String?  @map("notify_email") @db.VarChar(255)
   createdAt    DateTime @default(now()) @map("created_at")

@@ -369,6 +369,7 @@ if [[ -f "${NGINX_FILTER}" ]]; then
   cp "${NGINX_FILTER}" /etc/nginx/conf.d/00-next-action-filter.conf
   ok "Installed Next-Action probe filter"
 fi
+bash "${REPO_ROOT}/scripts/install-nginx-pqc.sh" || true
 chown -R www-data:www-data "${CERTBOT_WEBROOT}" 2>/dev/null \
   || chown -R nginx:nginx "${CERTBOT_WEBROOT}" 2>/dev/null \
   || true

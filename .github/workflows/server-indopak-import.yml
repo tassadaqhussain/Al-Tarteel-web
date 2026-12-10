@@ -16,7 +16,7 @@ jobs:
       contents: read
     steps:
       - name: Import IndoPak text over SSH
-        uses: appleboy/ssh-action@v1.2.2
+        uses: appleboy/ssh-action@2ead5e36573f08b82fbfce1504f1a4b05a647c6f # v1.2.2
         env:
           APP_DIR: ${{ secrets.AWS_EC2_APP_DIR }}
         with:
@@ -24,6 +24,8 @@ jobs:
           username: ${{ secrets.AWS_EC2_USER }}
           key: ${{ secrets.AWS_EC2_SSH_KEY }}
           port: ${{ secrets.AWS_EC2_PORT || 22 }}
+          # Verifies the server's identity once the secret is set (docs/CRYPTO.md).
+          fingerprint: ${{ secrets.AWS_EC2_HOST_FINGERPRINT }}
           command_timeout: 40m
           envs: APP_DIR
           script: |

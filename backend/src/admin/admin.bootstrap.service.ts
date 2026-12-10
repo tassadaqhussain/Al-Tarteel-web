@@ -1,15 +1,17 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CRYPTO_PROVIDER, type CryptoProvider } from '../crypto/crypto-provider';
 
-const BCRYPT_ROUNDS = 12;
 const MIN_PASSWORD_LENGTH = 8;
 
 @Injectable()
 export class AdminBootstrapService implements OnModuleInit {
   private readonly logger = new Logger(AdminBootstrapService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CRYPTO_PROVIDER) private readonly crypto: CryptoProvider,
+  ) {}
 
   async onModuleInit() {
     await this.ensureAdminUser();
@@ -37,7 +39,7 @@ export class AdminBootstrapService implements OnModuleInit {
     }
 
     try {
-      const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+      const passwordHash = await this.crypto.hashPassword(password);
       const existing = await this.prisma.user.findUnique({ where: { email } });
 
       if (existing) {

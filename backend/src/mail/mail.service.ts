@@ -1,7 +1,8 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { Transporter } from 'nodemailer';
 import { PrismaService } from '../prisma/prisma.service';
+import { CRYPTO_PROVIDER, type CryptoProvider } from '../crypto/crypto-provider';
 import {
   createTransporter,
   envMailConfig,
@@ -23,13 +24,32 @@ export type PublicMailSettings = {
   passwordSet: boolean;
 };
 
+/** Binds the ciphertext to this column. */
+const SMTP_SECRET = 'mail_settings.password';
+
 @Injectable()
 export class MailService {
   private readonly log = new Logger(MailService.name);
   private cachedConfig: ResolvedMailConfig | null | undefined;
   private cachedTransport: Transporter | null | undefined;
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CRYPTO_PROVIDER) private readonly crypto: CryptoProvider,
+  ) {}
+
+  /** Encrypts a password saved before encryption was on, or under a rotated key. */
+  async onModuleInit() {
+    try {
+      const row = await this.readRow();
+      if (!row?.password || !this.crypto.needsReseal(row.password)) return;
+      const password = this.crypto.seal(this.crypto.open(row.password, SMTP_SECRET), SMTP_SECRET);
+      await this.prisma.mailSetting.update({ where: { id: 1 }, data: { password } });
+      this.log.log('Stored SMTP password encrypted');
+    } catch (err) {
+      this.log.warn(`Could not encrypt the stored SMTP password: ${err instanceof Error ? err.message : err}`);
+    }
+  }
 
   invalidate() {
     this.cachedConfig = undefined;
@@ -91,7 +111,9 @@ export class MailService {
     const username = dto.username.trim();
     const incomingPass = dto.password?.trim() ?? '';
     const existing = await this.readRow();
-    const password = incomingPass || existing?.password || '';
+    const password = incomingPass
+      ? this.crypto.seal(incomingPass, SMTP_SECRET)
+      : existing?.password || '';
 
     if (!host || !username || !password) {
       throw new BadRequestException('Host, username, and password are required.');
@@ -187,13 +209,14 @@ export class MailService {
   private async resolveConfig(): Promise<ResolvedMailConfig | null> {
     if (this.cachedConfig !== undefined) return this.cachedConfig;
     const row = await this.readRow();
-    if (row?.host && row.username && row.password) {
+    const password = row?.password ? this.openPassword(row.password) : '';
+    if (row?.host && row.username && password) {
       this.cachedConfig = {
         host: row.host,
         port: row.port,
         secure: row.secure || row.port === 465,
         user: row.username,
-        pass: row.password,
+        pass: password,
         from: row.fromAddress,
         notifyEmail: row.notifyEmail,
         smtpUrl: null,
@@ -203,6 +226,15 @@ export class MailService {
     }
     this.cachedConfig = envMailConfig();
     return this.cachedConfig;
+  }
+
+  private openPassword(stored: string): string {
+    try {
+      return this.crypto.open(stored, SMTP_SECRET);
+    } catch (err) {
+      this.log.error(`Cannot decrypt the stored SMTP password: ${err instanceof Error ? err.message : err}`);
+      return '';
+    }
   }
 
   private async readRow() {

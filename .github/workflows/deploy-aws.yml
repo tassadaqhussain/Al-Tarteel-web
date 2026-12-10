@@ -48,7 +48,7 @@ jobs:
       contents: read
     steps:
       - name: Deploy over SSH
-        uses: appleboy/ssh-action@v1.2.2
+        uses: appleboy/ssh-action@2ead5e36573f08b82fbfce1504f1a4b05a647c6f # v1.2.2
         env:
           DEPLOY_BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
           APP_DIR: ${{ secrets.AWS_EC2_APP_DIR }}
@@ -59,6 +59,8 @@ jobs:
           username: ${{ secrets.AWS_EC2_USER }}
           key: ${{ secrets.AWS_EC2_SSH_KEY }}
           port: ${{ secrets.AWS_EC2_PORT || 22 }}
+          # Verifies the server's identity once the secret is set (docs/CRYPTO.md).
+          fingerprint: ${{ secrets.AWS_EC2_HOST_FINGERPRINT }}
           command_timeout: 150m
           envs: DEPLOY_BRANCH,APP_DIR,GH_REPO,GH_TOKEN
           script: |

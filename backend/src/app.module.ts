@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from './prisma/prisma.module';
+import { CryptoModule } from './crypto/crypto.module';
 import { CacheModule } from './cache/cache.module';
 import { QuranModule } from './quran/quran.module';
 import { AudioModule } from './audio/audio.module';
@@ -31,6 +32,7 @@ import { SiteSettingsModule } from './site-settings/site-settings.module';
       },
     ]),
     PrismaModule,
+    CryptoModule,
     MailModule,
     SiteSettingsModule,
     CacheModule,

@@ -67,7 +67,15 @@ function tryOnce() {
 NODE
 
 echo "Running schema sync..."
-npx prisma db push --skip-generate --accept-data-loss
+# No --accept-data-loss: it dropped the raw-SQL pgvector "embedding" column (and its data)
+# on every start. A refused push leaves the schema as it was; review it by hand.
+if ! npx prisma db push --skip-generate; then
+  echo "WARNING: schema push refused or failed; starting with the existing schema."
+fi
+# Additive column change that must land even when the push above is refused.
+npx prisma db execute --schema prisma/schema.prisma \
+  --file prisma/migrations/20261210120000_mail_password_text/migration.sql \
+  || echo "Warning: could not widen mail_settings.password."
 echo "Database ready."
 
 if [ -f prisma/sql/setup-pgvector.sql ]; then
