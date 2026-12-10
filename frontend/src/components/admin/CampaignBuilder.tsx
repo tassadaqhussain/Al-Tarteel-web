@@ -2,11 +2,13 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Check,
   Copy,
   ExternalLink,
   Link2,
+  Mail,
   Megaphone,
   Pause,
   Pencil,
@@ -23,6 +25,7 @@ import {
   type CampaignCopy,
   type CampaignPayload,
 } from '@/lib/api';
+import { emailApi } from '@/lib/email-studio-api';
 import {
   campaignDestinations,
   channelLabel,
@@ -220,6 +223,7 @@ export function CampaignBuilder() {
   const [form, setForm] = useState<FormState>(EMPTY_CAMPAIGN_FORM);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const router = useRouter();
   const [copies, setCopies] = useState<CampaignCopy[]>([]);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -455,9 +459,9 @@ export function CampaignBuilder() {
     } catch {
       // ignore storage errors
     }
-    adminApi
-      .getMailSettings()
-      .then((s) => setSmtpConfigured(s.configured))
+    emailApi
+      .settings()
+      .then((s) => setSmtpConfigured(s.smtp.configured))
       .catch(() => setSmtpConfigured(false));
   }, []);
 
@@ -698,7 +702,7 @@ export function CampaignBuilder() {
               </p>
               <div className="pt-1">
                 <Link
-                  href="/admin/email"
+                  href="/admin/email/settings"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline "
                 >
                   {smtpConfigured ? 'Manage SMTP & Email Broadcast →' : 'Configure SMTP in Email Settings →'}
@@ -982,6 +986,22 @@ export function CampaignBuilder() {
                   </div>
                   <ChannelGrid channels={EXTERNAL_CHANNELS} selected={form.channels} onToggle={toggleChannel} />
                 </div>
+
+                {editingId ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() =>
+                      void emailApi
+                        .fromAd(editingId)
+                        .then((draft) => router.push(`/admin/email/compose?id=${draft.id}`))
+                        .catch((err) => setError(err instanceof ApiError ? err.message : 'Could not create the email.'))
+                    }
+                  >
+                    <Mail className="h-4 w-4" />
+                    Create email from this campaign
+                  </Button>
+                ) : null}
 
                 {copies.length > 0 && (
                   <div>

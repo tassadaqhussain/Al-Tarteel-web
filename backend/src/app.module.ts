@@ -21,6 +21,7 @@ import { CampaignsModule } from './campaigns/campaigns.module';
 import { MailModule } from './mail/mail.module';
 import { RecitersModule } from './reciters/reciters.module';
 import { SiteSettingsModule } from './site-settings/site-settings.module';
+import { EmailStudioModule } from './email-studio/email-studio.module';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { SiteSettingsModule } from './site-settings/site-settings.module';
     AdminModule,
     CampaignsModule,
     AiKnowledgeModule,
+    EmailStudioModule,
   ],
 })
 export class AppModule {}

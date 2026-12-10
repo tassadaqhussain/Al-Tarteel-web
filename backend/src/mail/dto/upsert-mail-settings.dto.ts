@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class UpsertMailSettingsDto {
   @ApiProperty({ example: 'smtp.gmail.com' })
@@ -43,4 +43,9 @@ export class UpsertMailSettingsDto {
   @IsString()
   @MaxLength(255)
   notifyEmail?: string;
+
+  @ApiPropertyOptional({ example: 'gmail' })
+  @IsOptional()
+  @IsIn(['gmail', 'ses', 'resend', 'brevo', 'sendgrid', 'mailgun', 'custom'])
+  provider?: string;
 }

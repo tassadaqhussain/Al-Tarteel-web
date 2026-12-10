@@ -731,6 +731,7 @@ model MailSetting {
   password     String   @db.Text
   fromAddress  String?  @map("from_address") @db.VarChar(255)
   notifyEmail  String?  @map("notify_email") @db.VarChar(255)
+  provider     String   @default("custom") @db.VarChar(30)
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
@@ -766,6 +767,11 @@ model MailTemplate {
   body      String   @db.Text
   ctaLabel  String   @map("cta_label") @db.VarChar(60)
   ctaUrl    String   @map("cta_url") @db.VarChar(500)
+  category  String   @default("custom") @db.VarChar(40)
+  language  String   @default("en") @db.VarChar(10)
+  preheader String?  @db.VarChar(200)
+  /// Structured block design. NULL = original layout + body + button template.
+  design    Json?
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -787,4 +793,170 @@ model DailySubscriber {
 
   @@index([status])
   @@map("daily_subscribers")
+}
+
+// ——— Email Studio ———
+
+/// Singleton (id = 1): branding, sender, delivery, tracking and provider status.
+model EmailStudioSetting {
+  id        Int      @id
+  data      Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("email_studio_settings")
+}
+
+model EmailCampaign {
+  id               Int       @id @default(autoincrement())
+  name             String    @db.VarChar(120)
+  subject          String    @default("") @db.VarChar(200)
+  preheader        String    @default("") @db.VarChar(200)
+  category         String    @default("newsletter") @db.VarChar(40)
+  language         String    @default("en") @db.VarChar(10)
+  senderName       String    @default("") @map("sender_name") @db.VarChar(120)
+  senderEmail      String    @default("") @map("sender_email") @db.VarChar(254)
+  replyTo          String    @default("") @map("reply_to") @db.VarChar(254)
+  templateId       Int?      @map("template_id")
+  design           Json
+  audience         Json
+  /// draft | scheduled | queued | sending | completed | partially_failed | failed | cancelled
+  status           String    @default("draft") @db.VarChar(20)
+  scheduledAt      DateTime? @map("scheduled_at")
+  timezone         String?   @db.VarChar(64)
+  startedAt        DateTime? @map("started_at")
+  completedAt      DateTime? @map("completed_at")
+  /// Branding as it was when the campaign was queued; sent content never changes.
+  branding         Json?
+  recipientCount   Int       @default(0) @map("recipient_count")
+  sourceCampaignId Int?      @map("source_campaign_id")
+  createdBy        String?   @map("created_by") @db.VarChar(254)
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, scheduledAt])
+  @@index([createdAt])
+  @@map("email_campaigns")
+}
+
+/// One message to one recipient: the delivery queue and the delivery log.
+model EmailMessage {
+  id             Int       @id @default(autoincrement())
+  campaignId     Int?      @map("campaign_id")
+  automationId   Int?      @map("automation_id")
+  userId         Int?      @map("user_id")
+  email          String    @db.VarChar(254)
+  /// marketing | transactional | test
+  kind           String    @db.VarChar(20)
+  subject        String    @db.VarChar(300)
+  /// Snapshot needed to render exactly this message (content, branding, values).
+  payload        Json
+  /// queued | sending | accepted | delivered | bounced | failed | cancelled | suppressed
+  status         String    @default("queued") @db.VarChar(20)
+  provider       String?   @db.VarChar(30)
+  providerId     String?   @map("provider_id") @db.VarChar(255)
+  attempts       Int       @default(0)
+  lastError      String?   @map("last_error") @db.VarChar(500)
+  nextAttemptAt  DateTime  @default(now()) @map("next_attempt_at")
+  lockedAt       DateTime? @map("locked_at")
+  sentAt         DateTime? @map("sent_at")
+  deliveredAt    DateTime? @map("delivered_at")
+  openedAt       DateTime? @map("opened_at")
+  clickedAt      DateTime? @map("clicked_at")
+  unsubscribedAt DateTime? @map("unsubscribed_at")
+  /// Makes enqueueing idempotent (campaign or automation + recipient + period).
+  dedupeKey      String?   @unique @map("dedupe_key") @db.VarChar(320)
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([status, nextAttemptAt])
+  @@index([campaignId, status])
+  @@index([automationId, email])
+  @@index([email])
+  @@index([createdAt])
+  @@map("email_messages")
+}
+
+model EmailSuppression {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique @db.VarChar(254)
+  /// unsubscribed | bounced | complaint | manual
+  reason    String   @db.VarChar(20)
+  source    String?  @db.VarChar(120)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("email_suppressions")
+}
+
+/// Marketing consent and language, recorded explicitly. No row means no consent.
+model EmailPreference {
+  id               Int       @id @default(autoincrement())
+  email            String    @unique @db.VarChar(254)
+  marketingConsent Boolean   @default(false) @map("marketing_consent")
+  consentSource    String?   @map("consent_source") @db.VarChar(200)
+  consentAt        DateTime? @map("consent_at")
+  language         String?   @db.VarChar(10)
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@map("email_preferences")
+}
+
+model EmailSegment {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(80)
+  filters   Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("email_segments")
+}
+
+model EmailImportList {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(80)
+  /// Where these contacts gave permission, as attested by the importing admin.
+  consentNote  String   @map("consent_note") @db.VarChar(300)
+  authorizedBy String   @map("authorized_by") @db.VarChar(254)
+  contacts     Json
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("email_import_lists")
+}
+
+model EmailAutomation {
+  id            Int       @id @default(autoincrement())
+  key           String    @unique @db.VarChar(40)
+  enabled       Boolean   @default(false)
+  enabledAt     DateTime? @map("enabled_at")
+  templateId    Int?      @map("template_id")
+  delayHours    Int       @default(0) @map("delay_hours")
+  frequencyDays Int       @default(7) @map("frequency_days")
+  conditions    Json
+  schedule      Json
+  lastRunAt     DateTime? @map("last_run_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@map("email_automations")
+}
+
+model EmailAutomationRun {
+  id           Int      @id @default(autoincrement())
+  automationId Int      @map("automation_id")
+  matched      Int      @default(0)
+  queued       Int      @default(0)
+  skipped      Int      @default(0)
+  error        String?  @db.VarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([automationId, createdAt])
+  @@map("email_automation_runs")
+}
+
+model EmailAuditLog {
+  id        Int      @id @default(autoincrement())
+  actor     String   @db.VarChar(254)
+  action    String   @db.VarChar(60)
+  target    String?  @db.VarChar(200)
+  detail    Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("email_audit_logs")
 }

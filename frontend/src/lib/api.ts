@@ -330,13 +330,6 @@ export type AdminMotivationMessage = {
   updatedAt: string;
 };
 
-export type AdminRegisteredUser = {
-  id: number;
-  email: string | null;
-  name: string | null;
-  createdAt: string;
-};
-
 export type AdminMailSettings = {
   configured: boolean;
   source: 'database' | 'env' | null;
@@ -360,18 +353,6 @@ export type PublicSiteSettings = {
   googleSiteVerification: string;
   bingSiteVerification: string;
   analyticsEnabled: boolean;
-};
-
-export type AdminMailTemplate = {
-  id: number;
-  name: string;
-  layout: 'classic' | 'letter' | 'announcement' | 'reminder' | 'digest' | 'invite' | 'focus' | 'gratitude';
-  subject: string;
-  body: string;
-  ctaLabel: string;
-  ctaUrl: string;
-  createdAt: string;
-  updatedAt: string;
 };
 
 export const adminApi = {
@@ -492,69 +473,10 @@ export const adminApi = {
     api<AdminCampaign>(`/admin/campaigns/${id}/pause`, { method: 'POST', body: JSON.stringify({}) }),
   deleteCampaign: (id: number) =>
     api<{ ok: boolean }>(`/admin/campaigns/${id}`, { method: 'DELETE' }),
-  listUsers: () => api<AdminRegisteredUser[]>('/admin/users'),
-  mailStatus: () => api<AdminMailSettings>('/admin/mail/status'),
-  getMailSettings: () => api<AdminMailSettings>('/admin/mail/settings'),
-  saveMailSettings: (body: {
-    host: string;
-    port: number;
-    secure: boolean;
-    username: string;
-    password?: string;
-    fromAddress?: string;
-    notifyEmail?: string;
-  }) =>
-    api<AdminMailSettings>('/admin/mail/settings', {
-      method: 'PATCH',
-      body: JSON.stringify(body),
-    }),
   getSiteSettings: () => api<PublicSiteSettings>('/admin/site-settings'),
   saveSiteSettings: (body: Partial<PublicSiteSettings>) =>
     api<PublicSiteSettings>('/admin/site-settings', {
       method: 'PATCH',
-      body: JSON.stringify(body),
-    }),
-  listMailTemplates: () => api<AdminMailTemplate[]>('/admin/mail/templates'),
-  createMailTemplate: (body: {
-    name: string;
-    layout: AdminMailTemplate['layout'];
-    subject: string;
-    body: string;
-    ctaLabel?: string;
-    ctaUrl?: string;
-  }) =>
-    api<AdminMailTemplate>('/admin/mail/templates', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
-  updateMailTemplate: (
-    id: number,
-    body: {
-      name: string;
-      layout: AdminMailTemplate['layout'];
-      subject: string;
-      body: string;
-      ctaLabel?: string;
-      ctaUrl?: string;
-    },
-  ) =>
-    api<AdminMailTemplate>(`/admin/mail/templates/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(body),
-    }),
-  deleteMailTemplate: (id: number) =>
-    api<{ ok: boolean }>(`/admin/mail/templates/${id}`, { method: 'DELETE' }),
-  sendUserEmail: (body: {
-    subject: string;
-    body: string;
-    userIds?: number[];
-    preview?: boolean;
-    ctaLabel?: string;
-    ctaUrl?: string;
-    layout?: AdminMailTemplate['layout'];
-  }) =>
-    api<{ ok: boolean; sent: number; failed: number; total: number; errors: string[] }>('/admin/mail/send', {
-      method: 'POST',
       body: JSON.stringify(body),
     }),
 } as const;

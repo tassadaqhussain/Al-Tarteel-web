@@ -1,5 +1,5 @@
-import { UsersEmailManager } from '@/components/admin/UsersEmailManager';
+import { EmailOverview } from '@/components/admin/email-studio/EmailOverview';
 
-export default function AdminEmailPage() {
-  return <UsersEmailManager />;
+export default function Page() {
+  return <EmailOverview />;
 }

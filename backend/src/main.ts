@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import * as cookieParser from 'cookie-parser';
+import { json, type NextFunction, type Request, type Response } from 'express';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -13,6 +14,12 @@ async function bootstrap() {
   const prefix = process.env.API_PREFIX || 'api/v1';
   app.setGlobalPrefix(prefix);
   app.use(cookieParser());
+  // Email designs and recipient imports exceed the default 100 KB; only these routes get more.
+  // Wrapped in our own function on purpose: Nest skips its global parser if it finds one named `jsonParser`.
+  const studioBody = json({ limit: '600kb' });
+  app.use(`/${prefix}/admin/email-studio`, function emailStudioBody(req: Request, res: Response, next: NextFunction) {
+    studioBody(req, res, next);
+  });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

@@ -110,6 +110,15 @@ export class KeyManager {
     return Buffer.from(hkdfSync('sha256', this.signingKey().secret, '', `quranpilot:${purpose}`, 32)).toString('hex');
   }
 
+  /** Keys for unsubscribe and tracking links: newest first, old ones keep sent links working. */
+  linkKeys(): string[] {
+    if (this.env.EMAIL_LINK_SECRET) return [this.env.EMAIL_LINK_SECRET];
+    const secrets = [this.signingKey().secret, ...this.tokenKeys.values()];
+    return [...new Set(secrets)].map((secret) =>
+      Buffer.from(hkdfSync('sha256', secret, '', 'quranpilot:email-link', 32)).toString('hex'),
+    );
+  }
+
   /** The key that codes were MACed with before purpose keys existed. */
   preSplitSecret(): string {
     return this.env.JWT_SECRET || DEV_SECRET;

@@ -7,8 +7,10 @@ import {
   createTransporter,
   envMailConfig,
   notifyAddress,
+  OutgoingMail,
   ResolvedMailConfig,
   sendWithTransporter,
+  SendResult,
 } from './mail.util';
 import { UpsertMailSettingsDto } from './dto/upsert-mail-settings.dto';
 
@@ -22,6 +24,7 @@ export type PublicMailSettings = {
   fromAddress: string;
   notifyEmail: string;
   passwordSet: boolean;
+  provider: string;
 };
 
 /** Binds the ciphertext to this column. */
@@ -76,6 +79,7 @@ export class MailService {
         fromAddress: row.fromAddress ?? '',
         notifyEmail: row.notifyEmail ?? '',
         passwordSet: Boolean(row.password),
+        provider: row.provider ?? 'custom',
       };
     }
 
@@ -90,6 +94,7 @@ export class MailService {
         fromAddress: env.from ?? '',
         notifyEmail: env.notifyEmail ?? '',
         passwordSet: Boolean(env.pass || env.smtpUrl),
+        provider: 'custom',
       };
     }
 
@@ -103,6 +108,7 @@ export class MailService {
       fromAddress: '',
       notifyEmail: '',
       passwordSet: false,
+      provider: 'custom',
     };
   }
 
@@ -111,6 +117,10 @@ export class MailService {
     const username = dto.username.trim();
     const incomingPass = dto.password?.trim() ?? '';
     const existing = await this.readRow();
+    // A stored password is only ever reused against the server it was saved for.
+    if (!incomingPass && existing && (existing.host !== host || existing.username !== username)) {
+      throw new BadRequestException('Enter the password again when changing the host or username.');
+    }
     const password = incomingPass
       ? this.crypto.seal(incomingPass, SMTP_SECRET)
       : existing?.password || '';
@@ -132,6 +142,7 @@ export class MailService {
           secure,
           username,
           password,
+          provider: dto.provider ?? 'custom',
           fromAddress: dto.fromAddress?.trim() || null,
           notifyEmail: dto.notifyEmail?.trim() || null,
         },
@@ -141,6 +152,7 @@ export class MailService {
           secure,
           username,
           password,
+          provider: dto.provider ?? 'custom',
           fromAddress: dto.fromAddress?.trim() || null,
           notifyEmail: dto.notifyEmail?.trim() || null,
         },
@@ -157,31 +169,37 @@ export class MailService {
     return this.getPublicSettings();
   }
 
-  async sendMail(opts: {
-    to: string;
-    subject: string;
-    text: string;
-    html?: string;
-    replyTo?: string;
-  }): Promise<boolean> {
+  async sendMail(opts: OutgoingMail): Promise<boolean> {
     const result = await this.sendMailResult(opts);
     return result.ok;
   }
 
-  async sendMailResult(opts: {
-    to: string;
-    subject: string;
-    text: string;
-    html?: string;
-    replyTo?: string;
-  }): Promise<{ ok: true } | { ok: false; error: string }> {
+  async sendMailResult(opts: OutgoingMail): Promise<SendResult> {
     const config = await this.resolveConfig();
     const transport = await this.getTransporter();
     if (!config || !transport) {
       this.log.warn('SMTP not configured — email skipped');
-      return { ok: false, error: 'SMTP is not configured. Save settings in Admin → Email.' };
+      return { ok: false, error: 'SMTP is not configured. Save settings in Admin → Email Studio → Settings.' };
     }
     return sendWithTransporter(transport, config, opts);
+  }
+
+  /** Opens a connection and authenticates without sending anything. */
+  async verifyConnection(): Promise<{ ok: true } | { ok: false; error: string }> {
+    const transport = await this.getTransporter();
+    if (!transport) return { ok: false, error: 'SMTP is not configured.' };
+    try {
+      await transport.verify();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  }
+
+  /** Addresses the configured account already sends as. */
+  async configuredSenders(): Promise<{ from: string | null; user: string | null }> {
+    const config = await this.resolveConfig();
+    return { from: config?.from ?? null, user: config?.user || null };
   }
 
   async feedbackNotifyAddress(): Promise<string | null> {

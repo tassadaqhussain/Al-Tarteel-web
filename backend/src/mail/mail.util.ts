@@ -77,30 +77,42 @@ export function notifyAddress(config: ResolvedMailConfig): string | null {
   return config.notifyEmail?.trim() || config.user?.trim() || null;
 }
 
+export type OutgoingMail = {
+  to: string;
+  subject: string;
+  text: string;
+  html?: string;
+  replyTo?: string;
+  /** Overrides the configured From. Passed as an address object, never concatenated. */
+  from?: { name: string; address: string };
+  headers?: Record<string, string>;
+};
+
+export type SendResult =
+  | { ok: true; messageId?: string }
+  | { ok: false; error: string; code?: number; command?: string };
+
 export async function sendWithTransporter(
   transport: Transporter,
   config: ResolvedMailConfig,
-  opts: {
-    to: string;
-    subject: string;
-    text: string;
-    html?: string;
-    replyTo?: string;
-  },
-): Promise<{ ok: true } | { ok: false; error: string }> {
+  opts: OutgoingMail,
+): Promise<SendResult> {
   try {
-    await transport.sendMail({
-      from: fromAddress(config),
+    const info = await transport.sendMail({
+      from: opts.from?.address ? opts.from : fromAddress(config),
       to: opts.to,
       subject: opts.subject,
       text: opts.text,
       html: opts.html,
       replyTo: opts.replyTo,
+      headers: opts.headers,
     });
-    return { ok: true };
+    return { ok: true, messageId: info?.messageId };
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
+    const code = (err as { responseCode?: number })?.responseCode;
+    const command = (err as { command?: string })?.command;
     log.error(`Failed to send mail: ${error}`);
-    return { ok: false, error };
+    return { ok: false, error, code, command };
   }
 }

@@ -24,7 +24,22 @@ export type UserEmailContent = {
   ctaLabel?: string;
   ctaUrl?: string;
   layout?: EmailLayout;
+  /** Pre-rendered, already-sanitized body (block designs). Replaces the plain-text body. */
+  bodyHtml?: string;
+  preheader?: string;
+  brand?: EmailBrand;
 };
+
+export type EmailBrand = { name: string; tagline: string; logoUrl: string };
+
+export const DEFAULT_BRAND: EmailBrand = {
+  name: 'QuranPilot',
+  tagline: 'Read, listen, and understand the Quran',
+  logoUrl: LOGO,
+};
+
+/** Where Email Studio appends its footer (unsubscribe, preferences, address). */
+export const FOOTER_SLOT = '<!--qp-footer-->';
 
 export function publicSiteOrigin(): string {
   const raw = (process.env.FRONTEND_URL || SITE).replace(/\/$/, '');
@@ -36,6 +51,7 @@ export function resolveCtaUrl(ctaUrl?: string): string {
   const origin = publicSiteOrigin();
   const value = ctaUrl?.trim();
   if (!value) return origin;
+  if (/^\{\{\s*[a-z_]+\s*\}\}$/.test(value)) return value;
   if (/^https?:\/\//i.test(value)) return value;
   if (value.startsWith('/')) return `${origin}${value}`;
   return origin;
@@ -79,6 +95,7 @@ function wrapDocument(subject: string, preheader: string, pageBg: string, card: 
     <tr>
       <td align="center" style="padding:28px 12px;">
         ${card}
+        ${FOOTER_SLOT}
       </td>
     </tr>
   </table>
@@ -87,6 +104,7 @@ function wrapDocument(subject: string, preheader: string, pageBg: string, card: 
 }
 
 function ctaCell(label: string, url: string, bg: string, color = '#ffffff'): string {
+  if (!label) return '';
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px;">
   <tr>
     <td align="center" bgcolor="${bg}" style="background:${bg};border-radius:4px;">
@@ -96,16 +114,16 @@ function ctaCell(label: string, url: string, bg: string, color = '#ffffff'): str
 </table>`;
 }
 
-function brandHeader(): string {
+function brandHeader(brand: EmailBrand): string {
   return `<td style="background:#063a32;padding:22px 28px;">
   <table role="presentation" cellpadding="0" cellspacing="0">
     <tr>
       <td style="vertical-align:middle;padding-right:12px;">
-        <img src="${LOGO}" width="36" height="36" alt="QuranPilot" style="display:block;border:0;width:36px;height:36px;background:#ffffff;border-radius:4px;"/>
+        <img src="${escapeHtml(brand.logoUrl)}" width="36" height="36" alt="${escapeHtml(brand.name)}" style="display:block;border:0;width:36px;height:36px;background:#ffffff;border-radius:4px;"/>
       </td>
       <td style="vertical-align:middle;">
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.2;color:#ffffff;font-weight:bold;">QuranPilot</div>
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:12px;line-height:1.4;color:#d1fae5;padding-top:3px;">Read, listen, and understand the Quran</div>
+        <div style="font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.2;color:#ffffff;font-weight:bold;">${escapeHtml(brand.name)}</div>
+        <div style="font-family:Georgia,'Times New Roman',serif;font-size:12px;line-height:1.4;color:#d1fae5;padding-top:3px;">${escapeHtml(brand.tagline)}</div>
       </td>
     </tr>
   </table>
@@ -138,12 +156,14 @@ function cardTable(rows: string): string {
 function prepared(content: UserEmailContent) {
   const name = escapeHtml(content.name.trim() || 'there');
   const subject = escapeHtml(content.subject.trim());
-  const preheader = escapeHtml(content.body.trim().replace(/\s+/g, ' ').slice(0, 110));
+  const preheader = escapeHtml(content.preheader?.trim() || content.body.trim().replace(/\s+/g, ' ').slice(0, 110));
   const ctaUrl = escapeHtml(resolveCtaUrl(content.ctaUrl));
-  const ctaLabel = escapeHtml(content.ctaLabel?.trim() || 'Open QuranPilot');
+  // A block design brings its own buttons, so the layout button is left out.
+  const ctaLabel = content.bodyHtml != null ? '' : escapeHtml(content.ctaLabel?.trim() || 'Open QuranPilot');
   const year = new Date().getFullYear();
-  const paragraphs = bodyToHtml(content.body);
-  return { name, subject, preheader, ctaUrl, ctaLabel, year, paragraphs };
+  const paragraphs = content.bodyHtml ?? bodyToHtml(content.body);
+  const brand = content.brand ?? DEFAULT_BRAND;
+  return { name, subject, preheader, ctaUrl, ctaLabel, year, paragraphs, brand };
 }
 
 function classicHtml(c: ReturnType<typeof prepared>): string {
@@ -153,7 +173,7 @@ function classicHtml(c: ReturnType<typeof prepared>): string {
     '#eef3f0',
     cardTable(`
       <tr><td style="height:5px;line-height:5px;font-size:0;background:#c08829;">&nbsp;</td></tr>
-      <tr>${brandHeader()}</tr>
+      <tr>${brandHeader(c.brand)}</tr>
       <tr>
         <td style="padding:32px 28px 28px;font-family:Georgia,'Times New Roman',serif;">
           <p style="margin:0 0 18px;font-size:15px;line-height:1.5;color:#065f46;">Assalamu alaikum, ${c.name}</p>

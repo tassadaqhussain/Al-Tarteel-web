@@ -18,9 +18,6 @@ import { AdminService } from './admin.service';
 import { CampaignsService } from '../campaigns/campaigns.service';
 import { UpsertMotivationDto } from './dto/upsert-motivation.dto';
 import { PublishCampaignDto, UpsertCampaignDto } from '../campaigns/dto/upsert-campaign.dto';
-import { SendUserEmailDto } from './dto/send-user-email.dto';
-import { UpsertMailSettingsDto } from '../mail/dto/upsert-mail-settings.dto';
-import { UpsertMailTemplateDto } from '../mail/dto/upsert-mail-template.dto';
 import { UpsertSiteSettingsDto } from '../site-settings/dto/upsert-site-settings.dto';
 import { isAdminEmail } from './admin.util';
 
@@ -165,24 +162,6 @@ export class AdminController {
     return this.admin.listRegisteredUsers();
   }
 
-  @Get('mail/status')
-  @ApiOperation({ summary: 'Whether SMTP is configured' })
-  mailStatus() {
-    return this.admin.mailStatus();
-  }
-
-  @Get('mail/settings')
-  @ApiOperation({ summary: 'Get SMTP settings (password never returned)' })
-  getMailSettings() {
-    return this.admin.getMailSettings();
-  }
-
-  @Patch('mail/settings')
-  @ApiOperation({ summary: 'Save SMTP settings to the database' })
-  saveMailSettings(@Body() dto: UpsertMailSettingsDto) {
-    return this.admin.saveMailSettings(dto);
-  }
-
   @Get('site-settings')
   @ApiOperation({ summary: 'Get public SEO / analytics site settings' })
   getSiteSettings() {
@@ -193,35 +172,5 @@ export class AdminController {
   @ApiOperation({ summary: 'Save SEO / analytics site settings (no rebuild required)' })
   saveSiteSettings(@Body() dto: UpsertSiteSettingsDto) {
     return this.admin.saveSiteSettings(dto);
-  }
-
-  @Get('mail/templates')
-  @ApiOperation({ summary: 'List saved email templates' })
-  listMailTemplates() {
-    return this.admin.listMailTemplates();
-  }
-
-  @Post('mail/templates')
-  @ApiOperation({ summary: 'Create an email template' })
-  createMailTemplate(@Body() dto: UpsertMailTemplateDto) {
-    return this.admin.createMailTemplate(dto);
-  }
-
-  @Patch('mail/templates/:id')
-  @ApiOperation({ summary: 'Update an email template' })
-  updateMailTemplate(@Param('id', ParseIntPipe) id: number, @Body() dto: UpsertMailTemplateDto) {
-    return this.admin.updateMailTemplate(id, dto);
-  }
-
-  @Delete('mail/templates/:id')
-  @ApiOperation({ summary: 'Delete an email template' })
-  deleteMailTemplate(@Param('id', ParseIntPipe) id: number) {
-    return this.admin.deleteMailTemplate(id);
-  }
-
-  @Post('mail/send')
-  @ApiOperation({ summary: 'Email registered users' })
-  sendUserEmail(@Req() req: AuthedRequest, @Body() dto: SendUserEmailDto) {
-    return this.admin.sendUserEmail(dto, req.user?.email);
   }
 }

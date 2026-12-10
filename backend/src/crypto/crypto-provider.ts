@@ -29,6 +29,10 @@ export interface CryptoProvider {
   mac(value: string): string;
   verifyMac(value: string, stored: string): boolean;
 
+  /** Signature for links that arrive back from an email (unsubscribe, tracking). */
+  signLink(value: string): string;
+  verifyLink(value: string, signature: string): boolean;
+
   /** Stable, non-reversible visitor id. */
   pseudonym(value: string): string;
 
@@ -118,6 +122,16 @@ export class NodeCryptoProvider implements CryptoProvider {
     // Codes sent just before the upgrade (they expire within minutes).
     candidates.push(this.macWith('sha256', this.keys.preSplitSecret(), value));
     return candidates.some((candidate) => safeEqual(candidate, stored));
+  }
+
+  signLink(value: string): string {
+    return createHmac('sha256', this.keys.linkKeys()[0]).update(value).digest('base64url');
+  }
+
+  verifyLink(value: string, signature: string): boolean {
+    return this.keys
+      .linkKeys()
+      .some((key) => safeEqual(createHmac('sha256', key).update(value).digest('base64url'), signature));
   }
 
   pseudonym(value: string): string {

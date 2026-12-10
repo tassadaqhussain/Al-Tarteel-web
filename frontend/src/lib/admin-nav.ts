@@ -37,7 +37,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: 'Community & Growth',
     items: [
       { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone, keywords: 'marketing publish' },
-      { href: '/admin/email', label: 'Users & Email', icon: Mail, keywords: 'users accounts templates smtp send' },
+      { href: '/admin/email', label: 'Email Studio', icon: Mail, keywords: 'users accounts templates smtp send' },
       { href: '/admin/feedback', label: 'Feedback', icon: MessageSquare, keywords: 'reports bugs ideas' },
       { href: '/admin/messages', label: 'Daily Motivation', icon: Sparkles, keywords: 'messages motivational' },
     ],

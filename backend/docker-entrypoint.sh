@@ -76,6 +76,9 @@ fi
 npx prisma db execute --schema prisma/schema.prisma \
   --file prisma/migrations/20261210120000_mail_password_text/migration.sql \
   || echo "Warning: could not widen mail_settings.password."
+npx prisma db execute --schema prisma/schema.prisma \
+  --file prisma/migrations/20261210150000_email_studio/migration.sql \
+  || echo "Warning: could not apply the Email Studio tables."
 echo "Database ready."
 
 if [ -f prisma/sql/setup-pgvector.sql ]; then
