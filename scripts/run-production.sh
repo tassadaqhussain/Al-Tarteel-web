@@ -122,6 +122,10 @@ if [[ "${ASSUME_YES}" != "1" ]]; then
   [[ "${reply}" =~ ^[Yy]$ ]] || die "Aborted"
 fi
 
+# The API refuses to start without a real JWT_SECRET; create one on first need.
+bash "${SCRIPT_DIR}/ensure-jwt-secret.sh" "${ENV_FILE}" "${APP_DIR}/backend/.env"
+load_env_file "${ENV_FILE}" || die "Failed to load ${ENV_FILE}"
+
 cd "${APP_DIR}"
 
 LAST_SHA_FILE="${APP_DIR}/deploy/.last-deployed-sha"
