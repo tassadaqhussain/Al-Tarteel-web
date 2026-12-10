@@ -65,7 +65,7 @@ function MyQuranContent() {
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
         {/* Tabs */}
         <div className="mx-auto mb-10 flex max-w-md justify-center">
-          <div className="inline-flex w-full rounded-full bg-surface-3 p-1 sm:w-auto">
+          <div className="inline-flex w-full rounded-md bg-surface-3 p-1 sm:w-auto">
             {(
               [
                 ['saved', mq.tabSaved],
@@ -78,7 +78,7 @@ function MyQuranContent() {
                 type="button"
                 onClick={() => setTab(id)}
                 className={cn(
-                  'flex-1 rounded-full px-4 py-2.5 text-sm font-semibold transition sm:flex-none sm:px-5',
+                  'flex-1 rounded-md px-4 py-2.5 text-sm font-semibold transition sm:flex-none sm:px-5',
                   tab === id
                     ? 'bg-surface text-ink shadow-sm'
                     : 'text-ink-muted hover:text-ink-2'
@@ -200,7 +200,7 @@ function MyQuranContent() {
                 <button
                   type="button"
                   onClick={() => router.push(localizeHref(locale, loginHref('/my-quran')))}
-                  className="mt-6 inline-flex rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90"
+                  className="mt-6 inline-flex rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90"
                 >
                   {mq.signIn}
                 </button>

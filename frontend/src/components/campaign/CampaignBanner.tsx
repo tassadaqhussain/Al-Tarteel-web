@@ -102,7 +102,7 @@ export function CampaignBanner() {
         </div>
         <Link
           href={campaign.destination}
-          className="shrink-0 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-brand-contrast hover:opacity-90"
+          className="shrink-0 rounded-md bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-brand-contrast hover:opacity-90"
         >
           {campaign.ctaLabel}
         </Link>

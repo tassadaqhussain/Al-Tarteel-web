@@ -31,7 +31,7 @@ export function PinnedVersesBar() {
                   type="button"
                   onClick={() => setActive(pin.ayahId)}
                   className={cn(
-                    'inline-flex h-7 items-center rounded-l-full border px-2.5 text-xs font-semibold tabular-nums transition',
+                    'inline-flex h-7 items-center rounded-l-md border px-2.5 text-xs font-semibold tabular-nums transition',
                     active
                       ? 'border-[var(--accent)] bg-[var(--accent)] text-brand-contrast'
                       : 'border-[var(--accent)]/40 bg-surface text-[var(--accent)] hover:bg-[var(--accent)]/10'
@@ -43,7 +43,7 @@ export function PinnedVersesBar() {
                   type="button"
                   onClick={() => unpin(pin.ayahId)}
                   className={cn(
-                    'inline-flex h-7 items-center rounded-r-full border border-l-0 px-1.5 transition',
+                    'inline-flex h-7 items-center rounded-r-md border border-l-0 px-1.5 transition',
                     active
                       ? 'border-[var(--accent)] bg-[var(--accent)] text-brand-contrast hover:bg-[var(--accent)]/90'
                       : 'border-[var(--accent)]/40 text-[var(--accent)] hover:bg-[var(--accent)]/10'

@@ -80,7 +80,7 @@ export default function ForgotPasswordPage() {
           type="submit"
           disabled={submitting}
           className={cn(
-            'mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-3 text-sm font-bold text-brand-contrast hover:opacity-90',
+            'mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-4 py-3 text-sm font-bold text-brand-contrast hover:opacity-90',
             submitting && 'opacity-70',
           )}
         >

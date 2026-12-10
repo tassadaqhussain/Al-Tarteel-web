@@ -86,7 +86,7 @@ export function GlobalVoiceSearch() {
       />
 
       {/* Modal Container */}
-      <div className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overscroll-contain overflow-y-auto rounded border border-emerald-950/15 border-t-4 border-t-amber-500 bg-surface p-4 text-ink shadow-[0_28px_80px_-28px_rgba(2,44,38,0.55)] sm:p-6">
+      <div className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overscroll-contain overflow-y-auto rounded border border-emerald-950/15 border-t-4 border-t-amber-500 bg-surface p-4 text-ink shadow-sm sm:p-6">
         {/* Header bar */}
         <div className="flex items-center justify-between border-b border-line pb-4">
           <div className="flex items-center gap-3">

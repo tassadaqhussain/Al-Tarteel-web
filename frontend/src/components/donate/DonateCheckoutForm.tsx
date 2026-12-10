@@ -212,13 +212,13 @@ export function DonateCheckoutForm() {
       </header>
 
       <main className="mx-auto max-w-xl px-4 py-8 sm:px-6">
-        <div className="overflow-hidden rounded-2xl bg-surface shadow-[0_12px_40px_rgba(15,23,42,0.08)]">
+        <div className="overflow-hidden rounded-2xl bg-surface shadow-sm">
           <div className="flex items-start justify-between gap-4 border-b border-line-subtle px-5 py-4 sm:px-7">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{dn.checkout}</p>
               <h1 className="mt-1 text-lg font-bold text-ink">{dn.completeTitle}</h1>
               {demoMode && (
-                <p className="mt-2 inline-flex rounded-full bg-warning-surface px-2.5 py-0.5 text-[11px] font-semibold text-warning">
+                <p className="mt-2 inline-flex rounded-md bg-warning-surface px-2.5 py-0.5 text-[11px] font-semibold text-warning">
                   {dn.demoPayment}
                 </p>
               )}
@@ -394,7 +394,7 @@ export function DonateCheckoutForm() {
 
               <button
                 type="submit"
-                className="mt-6 w-full rounded-full bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90"
+                className="mt-6 w-full rounded-md bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90"
               >
                 {dn.continueToPayment}
               </button>
@@ -443,7 +443,7 @@ export function DonateCheckoutForm() {
                   type="button"
                   onClick={() => void completeDemoPayment()}
                   disabled={loading}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-60"
+                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-60"
                 >
                   {loading ? (
                     <>
@@ -462,7 +462,7 @@ export function DonateCheckoutForm() {
                   setStep(1);
                 }}
                 disabled={loading}
-                className="mt-3 w-full rounded-full border border-line px-5 py-3 text-sm font-semibold text-ink-2 hover:border-line-strong"
+                className="mt-3 w-full rounded-md border border-line px-5 py-3 text-sm font-semibold text-ink-2 hover:border-line-strong"
               >
                 {dn.backToInfo}
               </button>

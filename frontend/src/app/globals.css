@@ -69,7 +69,9 @@
 
   /* Height of the fixed AudioBar; 0 when no playlist is active. */
   --audio-bar-height: 0px;
-  --radius: 0.25rem;
+  --radius: 6px;
+  /* Same value as Tailwind's shadow-sm, for hand-written rules. */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 
   /* ── shadcn/ui HSL tokens ── */
   --background: 0 0% 97%;
@@ -98,7 +100,7 @@
   width: 2.5rem;
   align-items: center;
   justify-content: center;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: rgb(var(--c-surface-3));
   color: rgb(var(--c-ink-2));
 }
@@ -109,7 +111,7 @@
   align-items: center;
   gap: .5rem;
   border: 1px solid rgb(var(--c-line));
-  border-radius: .75rem;
+  border-radius: var(--radius);
   padding: 0 1rem;
   font-size: .875rem;
   white-space: nowrap;
@@ -147,7 +149,7 @@
 .tajweed-text tajweed.silent, .tajweed-text .tajweed-mark.silent { color: #6b7280; }
 .tajweed-text.tajweed-disabled tajweed,
 .tajweed-text.tajweed-disabled .tajweed-mark { color: inherit !important; }
-.tajweed-text .tajweed-mark.tajweed-interactive { cursor: pointer; border-radius: 0.15em; }
+.tajweed-text .tajweed-mark.tajweed-interactive { cursor: pointer; border-radius: var(--radius); }
 .tajweed-text .tajweed-mark.tajweed-interactive:hover,
 .tajweed-text .tajweed-mark.tajweed-interactive:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
@@ -295,8 +297,6 @@
   }
 }
 
-/* Keep content cards crisp with modern rounded corners while preserving pill controls. */
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -369,13 +369,13 @@
 /* Translation mode: soft teal fill behind the active verse */
 .ayah-current-teal {
   background-color: var(--ayah-highlight);
-  border-radius: 0.25rem;
+  border-radius: var(--radius);
 }
 
 /* Arabic mushaf mode: soft teal fill of the recited ayah */
 .ayah-current-arabic {
   background-color: var(--ayah-highlight);
-  border-radius: 0.375rem;
+  border-radius: var(--radius);
 }
 
 /* Ornate circular ayah end marker (Quran.com style) */
@@ -489,7 +489,7 @@
 * { scrollbar-width: thin; scrollbar-color: rgb(var(--c-line-strong)) transparent; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgb(var(--c-line-strong)); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: rgb(var(--c-line-strong)); border-radius: var(--radius); }
 ::-webkit-scrollbar-thumb:hover { background: rgb(var(--c-ink-faint)); }
 ::-webkit-scrollbar-corner { background: transparent; }
 
@@ -510,7 +510,6 @@
   --c-heading: 18 72 61;
   --ayah-highlight: rgb(var(--c-accent) / 0.09);
   --header-bg: rgb(var(--c-surface) / 0.96);
-  --radius: 0.25rem;
 }
 
 .dark.experience-kids {
@@ -569,14 +568,14 @@
 .experience-kids :where(div, section, article, aside, li, a)[class*='border'][class*='bg-surface'],
 .experience-kids :where(div, section, article, aside, li, a)[class*='border'][class*='bg-[var(--surface)]'] {
   border-color: var(--border) !important;
-  box-shadow: 0 8px 22px -18px rgba(18, 72, 61, 0.55);
+  box-shadow: var(--shadow-sm);
 }
 
 .experience-kids :is(button, a).bg-\[var\(--accent\)\] {
   background-color: var(--accent) !important;
   color: var(--accent-contrast) !important;
   font-weight: 700 !important;
-  box-shadow: 0 5px 12px -8px rgba(8, 112, 95, 0.75);
+  box-shadow: var(--shadow-sm);
 }
 
 .experience-kids :is(button, a).bg-\[var\(--accent\)\]:hover {
@@ -602,7 +601,7 @@
   background: transparent !important;
   border: 1px solid transparent !important;
   box-shadow: none !important;
-  border-radius: 0.375rem !important;
+  border-radius: var(--radius) !important;
   transform: none !important;
   color: inherit !important;
 }
@@ -636,7 +635,6 @@
   --c-surface-2: 245 243 238;
   --c-surface-3: 235 232 224;
   --c-surface-raised: 255 255 255;
-  --radius: 0.75rem;
 }
 
 /* Easy Read at night: maximum contrast the other way round, not a dimmed cream. */
@@ -723,7 +721,8 @@
 .experience-elderly button,
 .experience-elderly input,
 .experience-elderly select,
-.experience-elderly a[class*='rounded-full'] {
+.experience-elderly a[class*='rounded-full'],
+.experience-elderly a[class*='rounded-md'] {
   min-height: 2.85rem;
 }
 
@@ -851,7 +850,7 @@
 
 .view-mode-arabic .ayah-current-arabic {
   background-color: var(--ayah-highlight) !important;
-  border-radius: 0.375rem !important;
+  border-radius: var(--radius) !important;
   padding: 0.15rem 0.35rem !important;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -903,7 +902,7 @@
 /* Verse targeted by a URL hash (search result / shared link / resume) — fades out. */
 .ayah-hash-target {
   animation: ayah-hash-flash 2.6s ease-out 1;
-  border-radius: 0.375rem;
+  border-radius: var(--radius);
 }
 
 @keyframes ayah-hash-flash {
@@ -970,7 +969,6 @@
   --accent-gold: rgb(var(--c-gold));
   --header-bg: rgb(var(--c-bg) / 0.94);
   --page-glow: rgb(var(--c-bg));
-  --radius: 0.5rem;
 
   color: rgb(var(--c-ink));
   font-family: var(--font-inter), var(--font-ui), system-ui, sans-serif;
@@ -1054,12 +1052,12 @@ html[lang='ur'] .qp-eyebrow {
 .qp-card {
   background: rgb(var(--c-surface));
   border: 1px solid rgb(var(--c-line));
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
 }
 .qp-parchment {
   background: rgb(var(--c-surface-2));
   border: 1px solid rgb(var(--c-line-strong));
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
 }
 .qp-emerald {
   background: rgb(var(--qp-forest));
@@ -1085,7 +1083,7 @@ html[lang='ur'] .qp-eyebrow {
   to { background-position: -200% 0; }
 }
 .qp-skeleton {
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: linear-gradient(
     90deg,
     rgb(var(--c-surface-3)) 25%,
@@ -1102,7 +1100,7 @@ html[lang='ur'] .qp-eyebrow {
 .qp-rise { animation: qp-rise 0.5s ease-out both; }
 /* Pointed-arch clip for photography and tiles. */
 .qp-arch {
-  border-radius: 999px 999px 0.5rem 0.5rem / 55% 55% 0.5rem 0.5rem;
+  border-radius: 999px 999px var(--radius) var(--radius) / 55% 55% var(--radius) var(--radius);
 }
 /* Keep the mobile shell clear of the fixed bottom navigation. */
 @media (max-width: 1023.98px) {

@@ -43,7 +43,7 @@ export async function FeaturedLearningPlans() {
             <Link
               key={plan.slug}
               href={`/learning-plans/${plan.slug}`}
-              className="group overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
+              className="group overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
             >
               <div
                 className="relative flex h-32 items-center justify-center overflow-hidden px-5"

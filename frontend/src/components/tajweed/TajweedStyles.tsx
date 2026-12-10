@@ -8,7 +8,7 @@ export function TajweedStyles() {
     return [
       `.tajweed-text .tajweed-mark.${rule.id},.tajweed-text tajweed.${rule.id}{color:${rule.color}}`,
       `.dark .tajweed-text .tajweed-mark.${rule.id},.dark .tajweed-text tajweed.${rule.id}{color:${rule.colorDark}}`,
-      `.tajweed-text .tajweed-mark.${rule.id}.tajweed-interactive{cursor:pointer;border-radius:0.15em}`,
+      `.tajweed-text .tajweed-mark.${rule.id}.tajweed-interactive{cursor:pointer;border-radius:var(--radius)}`,
       `.tajweed-text .tajweed-mark.${rule.id}.tajweed-interactive:hover,.tajweed-text .tajweed-mark.${rule.id}.tajweed-interactive:focus-visible{outline:2px solid currentColor;outline-offset:2px}`,
     ].join('');
   }).join('');

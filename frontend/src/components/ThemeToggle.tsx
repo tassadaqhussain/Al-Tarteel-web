@@ -31,7 +31,7 @@ export function ThemeToggle({ variant = 'icon', className }: Props) {
         type="button"
         onClick={cycle}
         className={cn(
-          'inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line px-4 text-base font-medium transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]',
+          'inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border border-line px-4 text-base font-medium transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]',
           className,
         )}
         aria-label={`${t('theme')}: ${themeLabel}`}

@@ -216,7 +216,7 @@ export function Header() {
   return (
     <>
       <header className={cn(
-        'w-full border-b border-line bg-[var(--header-bg)] shadow-sm shadow-black/[0.03] backdrop-blur-xl',
+        'w-full border-b border-line bg-[var(--header-bg)] shadow-sm backdrop-blur-xl',
         'dark:shadow-none',
         // On reader routes the surah/juz sub-bar is sticky (z-40); keep site header
         // in normal flow with z-50 so its dropdowns layer above the sub-bar.
@@ -246,7 +246,7 @@ export function Header() {
 
           <form
             onSubmit={onSearch}
-            className="hidden h-10 max-w-xs flex-1 items-center gap-1.5 rounded-full border border-line bg-surface-2 pl-3 pr-1.5 transition focus-within:border-[var(--accent)] focus-within:bg-surface md:flex"
+            className="hidden h-10 max-w-xs flex-1 items-center gap-1.5 rounded-md border border-line bg-surface-2 pl-3 pr-1.5 transition focus-within:border-[var(--accent)] focus-within:bg-surface md:flex"
             role="search"
           >
             <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
@@ -282,7 +282,7 @@ export function Header() {
                   setAccountOpen(false);
                   setAgeOpen((v) => !v);
                 }}
-                className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-ink-2 transition hover:bg-surface-3 sm:h-10 sm:border sm:border-line sm:bg-surface sm:px-3"
+                className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2.5 text-ink-2 transition hover:bg-surface-3 sm:h-10 sm:border sm:border-line sm:bg-surface sm:px-3"
                 aria-label={ui.chrome.displaySettings}
                 aria-expanded={ageOpen}
                 aria-haspopup="dialog"
@@ -339,7 +339,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => setLanguageOpen(true)}
-              className="hidden h-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-ink-2 transition hover:bg-surface-3 sm:inline-flex"
+              className="hidden h-10 items-center justify-center gap-1.5 rounded-md px-2.5 text-ink-2 transition hover:bg-surface-3 sm:inline-flex"
               aria-label={t('language')}
             >
               <Globe className="h-4 w-4" strokeWidth={1.75} />
@@ -350,7 +350,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => router.push(loginHref(pathname))}
-                className="hidden h-10 items-center justify-center rounded-full border border-emerald-900/30 bg-surface px-4 text-sm font-bold text-brand transition hover:bg-emerald-900 hover:text-white sm:inline-flex"
+                className="hidden h-10 items-center justify-center rounded-md border border-emerald-900/30 bg-surface px-4 text-sm font-bold text-brand transition hover:bg-emerald-900 hover:text-white sm:inline-flex"
               >
                 {t('signIn')}
               </button>
@@ -364,7 +364,7 @@ export function Header() {
                     setAgeOpen(false);
                     setAccountOpen((v) => !v);
                   }}
-                  className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-1.5 pr-2.5 text-sm font-semibold text-ink transition hover:border-[var(--accent)]"
+                  className="flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-1.5 pr-2.5 text-sm font-semibold text-ink transition hover:border-[var(--accent)]"
                   aria-label={t('accountMenu')}
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-bold text-brand-contrast">
@@ -430,7 +430,7 @@ export function Header() {
               </div>
             )}
             {authLoading && (
-              <div className="hidden h-9 w-20 animate-pulse rounded-full bg-surface-3 sm:block" aria-hidden />
+              <div className="hidden h-9 w-20 animate-pulse rounded-md bg-surface-3 sm:block" aria-hidden />
             )}
 
             <button

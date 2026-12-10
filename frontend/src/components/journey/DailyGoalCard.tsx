@@ -19,7 +19,7 @@ export function DailyGoalCard({ className }: { className?: string }) {
       <div className="flex items-center justify-between gap-2">
         <p className="qp-eyebrow">{t.dailyGoal}</p>
         {p.mounted ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink-2">
+          <span className="inline-flex items-center gap-1 rounded-md bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink-2">
             <Flame className="h-3.5 w-3.5 text-[rgb(var(--qp-gold-text))]" aria-hidden />
             {p.goalMet ? t.goalMet : p.current > 0 ? t.activeToday : t.startStreak}
           </span>

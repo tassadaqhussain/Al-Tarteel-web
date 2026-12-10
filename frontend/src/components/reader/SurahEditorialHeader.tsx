@@ -142,14 +142,14 @@ export function SurahEditorialHeader({
           <Link
             key={j.number}
             href={`/juz/${j.number}`}
-            className="inline-flex min-h-8 items-center rounded-full border border-line bg-surface px-3 font-medium text-[var(--accent)] hover:border-[var(--accent)]"
+            className="inline-flex min-h-8 items-center rounded-md border border-line bg-surface px-3 font-medium text-[var(--accent)] hover:border-[var(--accent)]"
           >
             {j.label}
           </Link>
         ))}
         <a
           href={infoHref}
-          className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 font-medium text-ink-2 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-3 font-medium text-ink-2 hover:border-[var(--accent)] hover:text-[var(--accent)]"
         >
           <Info className="h-3.5 w-3.5" aria-hidden />
           {infoLabel}

@@ -69,7 +69,7 @@ export function MobileNav({
                   onOpenChange(false);
                   router.push(loginHref(pathname));
                 }}
-                className="rounded-full border border-[var(--accent)] px-3 py-1.5 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-white sm:px-4 sm:py-2 sm:text-base"
+                className="rounded-md border border-[var(--accent)] px-3 py-1.5 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-white sm:px-4 sm:py-2 sm:text-base"
               >
                 {t('signIn')}
               </button>
@@ -77,7 +77,7 @@ export function MobileNav({
               <Link
                 href="/profile"
                 onClick={() => onOpenChange(false)}
-                className="max-w-[8rem] truncate rounded-full bg-[var(--accent)]/10 px-3 py-1.5 text-sm font-semibold text-[var(--accent)] sm:px-4 sm:py-2"
+                className="max-w-[8rem] truncate rounded-md bg-[var(--accent)]/10 px-3 py-1.5 text-sm font-semibold text-[var(--accent)] sm:px-4 sm:py-2"
               >
                 {user?.name || t('account')}
               </Link>
@@ -191,7 +191,7 @@ export function MobileNav({
               <button
                 type="button"
                 onClick={onLanguageOpen}
-                className="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line px-4 text-base font-medium hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border border-line px-4 text-base font-medium hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 <Globe className="h-5 w-5 shrink-0" />
                 <span>{languageLabel}</span>
@@ -205,7 +205,7 @@ export function MobileNav({
           <Link
             href="/quran-in-year"
             onClick={() => onOpenChange(false)}
-            className="flex w-full items-center justify-center rounded-full bg-[var(--accent)] px-5 py-3 text-center text-sm font-bold text-brand-contrast transition hover:opacity-90 sm:text-base"
+            className="flex w-full items-center justify-center rounded-md bg-[var(--accent)] px-5 py-3 text-center text-sm font-bold text-brand-contrast transition hover:opacity-90 sm:text-base"
           >
             {experienceMode === 'kids' ? t('startAdventure') : t('startJourney')}
           </Link>

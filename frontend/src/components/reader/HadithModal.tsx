@@ -114,7 +114,7 @@ export function HadithModal({ open, onOpenChange, surahNumber, surahName, ayahNu
               <h2 className="text-lg font-medium sm:text-xl">{title}</h2>
               {activeText.chapterTitle && <p className="mt-6 text-base text-ink-3 sm:text-lg">{activeText.chapterTitle}</p>}
               <div className={`hadith-copy mt-5 leading-9 text-ink ${fontLarge ? 'text-xl sm:text-2xl' : 'text-base sm:text-xl'}`} dangerouslySetInnerHTML={{ __html: cleanHadithHtml(activeText.body) }} />
-              {activeText.grades?.map((grade) => <span key={grade.grade} className="mt-5 inline-flex rounded-full bg-brand/10 px-3 py-1 text-sm font-semibold text-brand">{grade.grade}</span>)}
+              {activeText.grades?.map((grade) => <span key={grade.grade} className="mt-5 inline-flex rounded-md bg-brand/10 px-3 py-1 text-sm font-semibold text-brand">{grade.grade}</span>)}
             </article>}
           </>}
         </div>

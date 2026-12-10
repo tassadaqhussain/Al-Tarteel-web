@@ -17,7 +17,7 @@ export function MobileReadingSettings() {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink-2"
+        className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink-2"
       >
         <SlidersHorizontal className="h-4 w-4" aria-hidden />
         <span className="max-[380px]:sr-only">{c.settingsShort}</span>

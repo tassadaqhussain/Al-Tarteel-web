@@ -221,7 +221,7 @@ export async function renderJuzPage({ params, searchParams, locale }: JuzPagePro
                   <Link
                     key={sNum}
                     href={localePath(activeLocale, getSurahPath(sNum))}
-                    className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    className="rounded-md border border-line bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     {sNum}. {surahName(sNum)}
                   </Link>
@@ -241,7 +241,7 @@ export async function renderJuzPage({ params, searchParams, locale }: JuzPagePro
                   <div className="h-px flex-1 bg-[var(--border)]" />
                   <Link
                     href={localePath(activeLocale, getSurahPath(group.surahNumber))}
-                    className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    className="flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     <span className="font-arabic" dir="rtl" lang="ar">{getSurahArabicName(group.ayahs[0]?.surah?.number ?? 0, group.ayahs[0]?.surah?.nameArabic ?? '')}</span>
                     <span>{isUr ? getSurahLocalizedName(group.surahNumber, 'ur') : group.surahName}</span>

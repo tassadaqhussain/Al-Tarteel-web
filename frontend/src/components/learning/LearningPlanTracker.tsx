@@ -49,10 +49,10 @@ export function LearningPlanTracker({
     <>
       {/* Header Progress Indicators */}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white">
+        <span className="rounded-md bg-white/20 px-3 py-1 text-xs font-semibold text-white">
           {fmt(ui.common.days, { n: plan.days })}
         </span>
-        <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white">
+        <span className="rounded-md bg-white/20 px-3 py-1 text-xs font-semibold text-white">
           {fmt(lp.complete, { done: doneCount, total: plan.days })}
         </span>
       </div>
@@ -71,7 +71,7 @@ export function LearningPlanTracker({
                 trackStartPlan(plan.slug, plan.title);
                 router.push(registerHref(`/learning-plans/${plan.slug}`));
               }}
-              className="rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+              className="rounded-md border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
             >
               {lp.createAccount}
             </button>

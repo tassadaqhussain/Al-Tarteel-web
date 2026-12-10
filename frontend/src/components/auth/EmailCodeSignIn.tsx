@@ -134,7 +134,7 @@ export function EmailCodeSignIn({ onSignedIn, onUsePassword }: Props) {
             type="submit"
             disabled={busy}
             className={cn(
-              'mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-3 text-sm font-bold text-brand-contrast transition hover:opacity-90',
+              'mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-4 py-3 text-sm font-bold text-brand-contrast transition hover:opacity-90',
               busy && 'opacity-70',
             )}
           >
@@ -175,7 +175,7 @@ export function EmailCodeSignIn({ onSignedIn, onUsePassword }: Props) {
             type="submit"
             disabled={busy || code.length !== 6}
             className={cn(
-              'mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-3 text-sm font-bold text-brand-contrast transition hover:opacity-90',
+              'mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-4 py-3 text-sm font-bold text-brand-contrast transition hover:opacity-90',
               (busy || code.length !== 6) && 'opacity-70',
             )}
           >

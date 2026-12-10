@@ -148,14 +148,14 @@ export function ReciterSheet({
         </div>
 
         <div className="shrink-0 px-5 pt-5 sm:px-7">
-          <div className="grid grid-cols-2 rounded-full bg-surface-3 p-1" role="tablist">
+          <div className="grid grid-cols-2 rounded-md bg-surface-3 p-1" role="tablist">
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'reciters'}
               onClick={() => setTab('reciters')}
               className={cn(
-                'rounded-full px-3 py-2.5 text-sm font-semibold transition',
+                'rounded-md px-3 py-2.5 text-sm font-semibold transition',
                 tab === 'reciters' ? 'bg-surface text-ink shadow' : 'text-ink-muted',
               )}
             >
@@ -167,7 +167,7 @@ export function ReciterSheet({
               aria-selected={tab === 'translations'}
               onClick={() => setTab('translations')}
               className={cn(
-                'rounded-full px-3 py-2.5 text-sm font-semibold transition',
+                'rounded-md px-3 py-2.5 text-sm font-semibold transition',
                 tab === 'translations' ? 'bg-surface text-ink shadow' : 'text-ink-muted',
               )}
             >
@@ -177,7 +177,7 @@ export function ReciterSheet({
         </div>
 
         <div className="shrink-0 px-5 pb-3 pt-5 sm:px-7">
-          <label className="flex h-[68px] items-center rounded-[28px] border border-line bg-surface px-5 shadow-sm transition focus-within:border-line-strong">
+          <label className="flex h-[68px] items-center rounded border border-line bg-surface px-5 shadow-sm transition focus-within:border-line-strong">
             <Search className="h-8 w-8 shrink-0 text-ink-3" />
             <input
               value={query}

@@ -103,7 +103,7 @@ export default async function QuranInYearPage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#subscribe"
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast shadow-sm transition hover:bg-[var(--accent)]/90"
+                className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast shadow-sm transition hover:bg-[var(--accent)]/90"
               >
                 <Mail className="h-4 w-4" />
                 {qy.subscribe}
@@ -113,7 +113,7 @@ export default async function QuranInYearPage() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/50 bg-surface px-5 py-2.5 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/10"
+                  className="inline-flex items-center gap-2 rounded-md border border-[var(--accent)]/50 bg-surface px-5 py-2.5 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/10"
                 >
                   {qy.whatsapp}
                 </a>
@@ -123,7 +123,7 @@ export default async function QuranInYearPage() {
                   href={telegramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/50 bg-surface px-5 py-2.5 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/10"
+                  className="inline-flex items-center gap-2 rounded-md border border-[var(--accent)]/50 bg-surface px-5 py-2.5 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/10"
                 >
                   {qy.telegram}
                 </a>
@@ -188,7 +188,7 @@ export default async function QuranInYearPage() {
             <div className="mt-6">
               <Link
                 href={weekReadingHref(week)}
-                className="inline-flex rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90"
+                className="inline-flex rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90"
               >
                 {qy.startReading}
               </Link>

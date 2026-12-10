@@ -40,7 +40,7 @@ export function ArticleCard({ article, badge, className, priority = false }: Pro
           priority={priority}
         />
         {badge && (
-          <span className="absolute left-3 top-3 rounded-full bg-emerald-800 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow">
+          <span className="absolute left-3 top-3 rounded-md bg-emerald-800 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow">
             {badge}
           </span>
         )}

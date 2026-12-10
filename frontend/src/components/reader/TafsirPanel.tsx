@@ -186,7 +186,7 @@ export function TafsirPanel({
             ) : (
               <div>
                 <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-1 text-xs font-medium text-[var(--accent)]">
+                  <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-1 text-xs font-medium text-[var(--accent)]">
                     {displayTafsir.source.name}
                   </span>
                   {displayTafsir.source.languageCode && (

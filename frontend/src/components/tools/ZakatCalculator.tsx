@@ -623,7 +623,7 @@ function SummaryBody({
           <dt className="text-ink-2">{t.eligibility}</dt>
           <dd>
             <span className={cn(
-              'inline-flex rounded-full px-2.5 py-1 text-xs font-bold',
+              'inline-flex rounded-md px-2.5 py-1 text-xs font-bold',
               s === 'due' ? 'bg-[var(--accent)] text-[var(--accent-contrast)]' : 'bg-surface-3 text-ink',
             )}>
               {statusLabel(t, s)}

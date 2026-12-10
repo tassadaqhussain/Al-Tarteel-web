@@ -270,7 +270,7 @@ export function GooglePayButton({
 
   if (!ready) {
     return (
-      <div className={cn('flex h-12 items-center justify-center rounded-full bg-[var(--accent)]/10 text-sm text-[var(--accent)]', className)}>
+      <div className={cn('flex h-12 items-center justify-center rounded-md bg-[var(--accent)]/10 text-sm text-[var(--accent)]', className)}>
         <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Checking Google Pay…
       </div>
     );
@@ -285,7 +285,7 @@ export function GooglePayButton({
         type="button"
         disabled={loading}
         onClick={onClick}
-        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[var(--accent)] text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-md bg-[var(--accent)] text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-60"
         aria-label={dn.googlePayAria}
       >
         {loading ? (

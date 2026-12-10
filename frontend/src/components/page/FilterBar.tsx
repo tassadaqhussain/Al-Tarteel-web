@@ -38,7 +38,7 @@ export function FilterBar<TTab extends string = string, TChip extends string = s
     >
       <MainContainer className="flex flex-col gap-3 py-3 lg:flex-row lg:items-center">
         {tabs && (
-          <div role="tablist" aria-label={tabs.label} className="inline-flex shrink-0 rounded-full bg-surface-3 p-1">
+          <div role="tablist" aria-label={tabs.label} className="inline-flex shrink-0 rounded-md bg-surface-3 p-1">
             {tabs.options.map((o) => (
               <button
                 key={o.id}
@@ -47,7 +47,7 @@ export function FilterBar<TTab extends string = string, TChip extends string = s
                 aria-selected={tabs.value === o.id}
                 onClick={() => tabs.onChange(o.id)}
                 className={cn(
-                  'min-h-11 flex-1 rounded-full px-4 text-sm font-semibold transition sm:flex-none',
+                  'min-h-11 flex-1 rounded-md px-4 text-sm font-semibold transition sm:flex-none',
                   tabs.value === o.id ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted hover:text-ink',
                 )}
               >
@@ -74,7 +74,7 @@ export function FilterBar<TTab extends string = string, TChip extends string = s
                     chips.onChange(on ? chips.value.filter((v) => v !== o.id) : [...chips.value, o.id])
                   }
                   className={cn(
-                    'inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition',
+                    'inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 text-sm font-semibold transition',
                     on
                       ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
                       : 'border-line bg-surface text-ink-2 hover:border-[var(--accent)]',

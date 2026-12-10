@@ -284,7 +284,7 @@ export function NavigateQuranDrawer({
         </div>
 
         <div className="px-5 pb-4">
-          <div className="flex items-center gap-2 rounded-full bg-surface-3 p-1">
+          <div className="flex items-center gap-2 rounded-md bg-surface-3 p-1">
             <div className="grid min-w-0 flex-1 grid-cols-4">
               {TABS.map((t) => (
                 <button
@@ -295,7 +295,7 @@ export function NavigateQuranDrawer({
                     setFilter('');
                   }}
                   className={cn(
-                    'rounded-full px-2 py-2 text-sm font-medium transition',
+                    'rounded-md px-2 py-2 text-sm font-medium transition',
                     tab === t.id
                       ? 'bg-surface text-ink shadow-sm'
                       : 'text-ink-muted hover:text-ink'
@@ -330,7 +330,7 @@ export function NavigateQuranDrawer({
                 goVerse();
               }}
             >
-              <div className="flex items-center gap-2 rounded-full bg-surface-3 px-4 py-3">
+              <div className="flex items-center gap-2 rounded-md bg-surface-3 px-4 py-3">
                 <Search className="h-4 w-4 shrink-0 text-ink-faint" />
                 <input
                   value={verseInput}
@@ -342,7 +342,7 @@ export function NavigateQuranDrawer({
               </div>
             </form>
           ) : (
-            <div className="flex items-center gap-2 rounded-full bg-surface-3 px-4 py-3">
+            <div className="flex items-center gap-2 rounded-md bg-surface-3 px-4 py-3">
               <Search className="h-4 w-4 shrink-0 text-ink-faint" />
               <input
                 value={filter}
@@ -365,7 +365,7 @@ export function NavigateQuranDrawer({
                   href={getSurahPath(s.number)}
                   onClick={() => onOpenChange(false)}
                   className={cn(
-                    'flex items-center gap-4 rounded-full px-4 py-3 text-[15px] transition',
+                    'flex items-center gap-4 rounded-md px-4 py-3 text-[15px] transition',
                     active ? 'bg-surface-3 font-medium text-ink' : 'text-ink hover:bg-surface-2'
                   )}
                 >
@@ -385,7 +385,7 @@ export function NavigateQuranDrawer({
                   key={j}
                   href={`/juz/${j}`}
                   onClick={() => onOpenChange(false)}
-                  className="flex items-center gap-4 rounded-full px-4 py-3 text-[15px] text-ink transition hover:bg-surface-3"
+                  className="flex items-center gap-4 rounded-md px-4 py-3 text-[15px] text-ink transition hover:bg-surface-3"
                 >
                   <span className="w-7 shrink-0 tabular-nums text-ink-muted">{j}</span>
                   <span className="min-w-0 flex-1 truncate">{fmt(ui.common.juzN, { n: j })}</span>
@@ -400,7 +400,7 @@ export function NavigateQuranDrawer({
                 key={p}
                 href={`/juz/${Math.min(30, Math.max(1, Math.ceil((p / 604) * 30)))}`}
                 onClick={() => onOpenChange(false)}
-                className="flex items-center gap-4 rounded-full px-4 py-3 text-[15px] text-ink transition hover:bg-surface-3"
+                className="flex items-center gap-4 rounded-md px-4 py-3 text-[15px] text-ink transition hover:bg-surface-3"
               >
                 <span className="w-10 shrink-0 tabular-nums text-ink-muted">{p}</span>
                 <span>{fmt(misc.pageN, { n: p })}</span>
@@ -431,7 +431,7 @@ export function NavigateQuranDrawer({
                     key={ref}
                     type="button"
                     onClick={() => goVerse(ref)}
-                    className="flex w-full items-center justify-between rounded-full px-4 py-3 text-left transition hover:bg-surface-3"
+                    className="flex w-full items-center justify-between rounded-md px-4 py-3 text-left transition hover:bg-surface-3"
                   >
                     <span className="font-medium text-ink">{ref}</span>
                     <span className="text-ink-muted">{label}</span>

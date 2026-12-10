@@ -41,7 +41,7 @@ export async function PopularSurahsRow() {
             <Link
               key={num}
               href={getSurahPath(num)}
-              className="group flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
+              className="group flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
             >
               <div className="flex min-w-0 items-center gap-3.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#B4832E]/25 bg-[#FAF6EC] text-xs font-bold text-[#8A5E14] transition-colors group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)] group-hover:text-brand-contrast dark:border-amber-400/20 dark:bg-surface-2 dark:text-amber-300">

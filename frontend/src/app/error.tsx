@@ -34,20 +34,20 @@ export default function GlobalError({
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-950"
+            className="inline-flex items-center gap-2 rounded-md bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-950"
           >
             <RefreshCw className="h-4 w-4" aria-hidden />
             {er.tryAgain}
           </button>
           <Link
             href="/"
-            className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 transition hover:border-emerald-800/40"
+            className="rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 transition hover:border-emerald-800/40"
           >
             {er.home}
           </Link>
           <Link
             href="/surahs"
-            className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 transition hover:border-emerald-800/40"
+            className="rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 transition hover:border-emerald-800/40"
           >
             {er.allSurahs}
           </Link>

@@ -124,7 +124,7 @@ export function TranslationSheet({ open, onOpenChange }: Props) {
         </div>
 
         <div className="shrink-0 px-5 pb-3 pt-7 sm:px-7">
-          <label className="flex h-[68px] items-center rounded-[28px] border border-line bg-surface px-5 shadow-sm transition focus-within:border-line-strong">
+          <label className="flex h-[68px] items-center rounded border border-line bg-surface px-5 shadow-sm transition focus-within:border-line-strong">
             <Search className="h-8 w-8 shrink-0 text-ink-3" />
             <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder={copy.searchPlaceholder} className="ms-4 min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-ink-muted sm:text-2xl" />
           </label>

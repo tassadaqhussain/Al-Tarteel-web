@@ -337,7 +337,7 @@ export function TajweedPracticePanel({
           {relatedRuleIds.map((id) => (
             <span
               key={id}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-3"
+              className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-3"
             >
               <span
                 className="h-2 w-2 rounded-full"
@@ -423,7 +423,7 @@ export function TajweedPracticePanel({
             <button
               type="button"
               onClick={retry}
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               <RefreshCw className="h-4 w-4" />
               {tp.tryAgain}
@@ -432,7 +432,7 @@ export function TajweedPracticePanel({
               <button
                 type="button"
                 onClick={goNext}
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
+                className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
               >
                 {tp.nextExample}
               </button>
@@ -440,7 +440,7 @@ export function TajweedPracticePanel({
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
+                className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
               >
                 {tp.practiceAgain}
               </button>

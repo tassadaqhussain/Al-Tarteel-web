@@ -52,7 +52,7 @@ export function ReciterSampleButton({
       type="button"
       onClick={() => void handleClick()}
       disabled={loading}
-      className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast shadow-xs transition hover:opacity-90 disabled:opacity-60"
+      className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast shadow-sm transition hover:opacity-90 disabled:opacity-60"
     >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

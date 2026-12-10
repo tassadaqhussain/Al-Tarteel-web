@@ -192,7 +192,7 @@ export function TodaySection() {
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
               {ui.today.dailyGoal}
             </p>
-            <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-ink-2">
+            <span className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-2.5 py-1 text-xs font-semibold text-ink-2">
               <Flame className="h-3.5 w-3.5 text-[#8A5E14] dark:text-amber-300" aria-hidden />
               {progress.goalCompleted
                 ? ui.today.goalMet

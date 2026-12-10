@@ -136,7 +136,7 @@ export default async function RecitersPage() {
             {RECITERS_DIRECTORY.map((r) => (
               <article
                 key={r.slug}
-                className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-xs transition hover:border-[var(--accent)] hover:shadow-md"
+                className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-sm transition hover:border-[var(--accent)] hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center gap-3.5">

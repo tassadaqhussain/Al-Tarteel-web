@@ -351,7 +351,7 @@ export default function SettingsPage() {
             <>
               {activeTafsir && (
                 <Row label={st.activeSource} description={activeTafsir.author ?? undefined}>
-                  <span className="rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-medium text-[var(--accent)]">
+                  <span className="rounded-md bg-[var(--accent)]/10 px-3 py-1 text-xs font-medium text-[var(--accent)]">
                     {activeTafsir.name}
                   </span>
                 </Row>
@@ -398,7 +398,7 @@ export default function SettingsPage() {
             <>
               {activeReciter && (
                 <Row label={st.activeReciter} description={st.activeReciterHint}>
-                  <span className="rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-medium text-[var(--accent)]">
+                  <span className="rounded-md bg-[var(--accent)]/10 px-3 py-1 text-xs font-medium text-[var(--accent)]">
                     {activeReciter.name}
                   </span>
                 </Row>

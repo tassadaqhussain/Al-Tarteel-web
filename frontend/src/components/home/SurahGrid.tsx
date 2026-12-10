@@ -142,7 +142,7 @@ export function SurahGrid({
                       placeholder={t('searchSurahPlaceholder')}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full rounded-full border border-line bg-surface py-2.5 pl-9 pr-9 text-xs text-ink placeholder-ink-faint outline-none transition focus:border-brand/50 focus:ring-4 focus:ring-brand/10"
+                      className="w-full rounded-md border border-line bg-surface py-2.5 pl-9 pr-9 text-xs text-ink placeholder-ink-faint outline-none transition focus:border-brand/50 focus:ring-4 focus:ring-brand/10"
                     />
                     {searchQuery && (
                       <button
@@ -221,7 +221,7 @@ export function SurahGrid({
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-brand-contrast shadow-sm transition hover:opacity-90"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-brand px-4 py-2 text-xs font-bold text-brand-contrast shadow-sm transition hover:opacity-90"
             >
               {ui.surahGrid.resetFilter}
             </button>
@@ -271,7 +271,7 @@ export function SurahGrid({
                 <button
                   type="button"
                   onClick={() => setExpanded((prev) => !prev)}
-                  className="inline-flex items-center gap-2 rounded-full border border-emerald-900/15 bg-surface px-6 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:border-brand/50 hover:text-brand hover:shadow-md"
+                  className="inline-flex items-center gap-2 rounded-md border border-emerald-900/15 bg-surface px-6 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:border-brand/50 hover:text-brand hover:shadow-md"
                 >
                   {expanded ? (
                     <>
@@ -310,7 +310,7 @@ function DiamondNumber({ n, isActive }: DiamondProps) {
     <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
       <div
         className={cn(
-          'absolute inset-1 rotate-45 rounded-[4px] border transition-colors duration-200',
+          'absolute inset-1 rotate-45 rounded border transition-colors duration-200',
           isActive
             ? 'border-brand bg-brand'
             : 'border-line bg-surface-2 group-hover:border-brand group-hover:bg-brand'

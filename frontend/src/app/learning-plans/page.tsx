@@ -56,7 +56,7 @@ export default async function LearningPlansPage() {
               >
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.22),transparent_45%)]" />
                 {plan.featured && (
-                  <span className="absolute right-3 top-3 rounded-full bg-sky-200 px-2 py-0.5 text-[11px] font-semibold text-sky-900">
+                  <span className="absolute right-3 top-3 rounded-md bg-sky-200 px-2 py-0.5 text-[11px] font-semibold text-sky-900">
                     {lp.featured}
                   </span>
                 )}

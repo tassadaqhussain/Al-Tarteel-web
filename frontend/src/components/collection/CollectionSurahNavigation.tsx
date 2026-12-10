@@ -60,7 +60,7 @@ export function CollectionSurahNavigation({ variant }: { variant: 'cards' | 'lis
                 onClick={go(s.id)}
                 aria-current={active ? 'true' : undefined}
                 className={cn(
-                  'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition',
+                  'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border px-3.5 text-sm font-medium transition',
                   active
                     ? 'border-[var(--accent)] bg-surface-3 text-ink'
                     : 'border-line bg-surface text-ink-2',

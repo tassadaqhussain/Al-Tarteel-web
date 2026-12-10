@@ -133,7 +133,7 @@ function GroupWeeks({
                 {fmt(qy.weekRange, { from: label(week.start), to: label(week.end) })}
               </Link>
               {isCurrent && (
-                <span className="rounded-full bg-warning-surface px-2.5 py-0.5 text-xs font-semibold text-warning">
+                <span className="rounded-md bg-warning-surface px-2.5 py-0.5 text-xs font-semibold text-warning">
                   {qy.current}
                 </span>
               )}
@@ -142,7 +142,7 @@ function GroupWeeks({
                   type="button"
                   onClick={() => onToggle(week.week)}
                   className={cn(
-                    'rounded-full px-2.5 py-0.5 text-xs font-semibold transition',
+                    'rounded-md px-2.5 py-0.5 text-xs font-semibold transition',
                     isDone
                       ? 'bg-[var(--accent)]/10 text-[var(--accent)]'
                       : 'bg-surface-3 text-ink-muted hover:bg-line'

@@ -68,7 +68,7 @@ export default function HifzSurahPracticePage() {
           {valid && (
             <Link
               href={getSurahPath(surahNumber)}
-              className="rounded-full border border-[var(--border)] px-4 py-2 text-sm font-medium hover:border-[var(--accent)]"
+              className="rounded-md border border-[var(--border)] px-4 py-2 text-sm font-medium hover:border-[var(--accent)]"
             >
               {hz.openReader}
             </Link>

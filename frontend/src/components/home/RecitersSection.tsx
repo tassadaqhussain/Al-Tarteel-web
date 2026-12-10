@@ -84,7 +84,7 @@ export function RecitersSection() {
             <article
               key={r.id}
               className={cn(
-                'group flex flex-col justify-between rounded-2xl border bg-surface p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md',
+                'group flex flex-col justify-between rounded-2xl border bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md',
                 isThisActive
                   ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]/25'
                   : 'border-line hover:border-[var(--accent)]/60',

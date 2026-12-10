@@ -79,7 +79,7 @@ export default async function LearningPlanDetailPage({ params }: Props) {
         <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
           <Link
             href="/learning-plans"
-            className="mb-6 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/25"
+            className="mb-6 inline-flex items-center gap-2 rounded-md bg-white/15 px-3 py-1.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/25"
           >
             <ArrowLeft className="h-4 w-4" />
             {lp.breadcrumb}
@@ -105,7 +105,7 @@ export default async function LearningPlanDetailPage({ params }: Props) {
         <div className="mb-6 flex flex-wrap gap-3">
           <Link
             href={readerHref}
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90"
+            className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90"
           >
             <BookOpen className="h-4 w-4" />
             {surahMeta ? fmt(lp.readSurah, { name: surahMeta.nameSimple }) : lp.openRelated}
@@ -113,7 +113,7 @@ export default async function LearningPlanDetailPage({ params }: Props) {
           {surahMeta && (
             <Link
               href={getSurahPath(plan.surahNumber!)}
-              className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-ink transition hover:border-[var(--accent)]"
+              className="inline-flex items-center gap-2 rounded-md border border-line px-5 py-2.5 text-sm font-medium text-ink transition hover:border-[var(--accent)]"
             >
               {fmt(lp.fullReader, { name: surahMeta.nameArabic })}
             </Link>

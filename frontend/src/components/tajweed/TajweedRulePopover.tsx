@@ -79,7 +79,7 @@ export function TajweedRulePopover({ open, onOpenChange, rule, sample }: Props) 
           {rule.lessonSlug && (
             <Link
               href={`/tajweed/${rule.lessonSlug}`}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-brand-contrast hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-brand-contrast hover:opacity-90"
               onClick={() => onOpenChange(false)}
             >
               <BookOpen className="h-4 w-4" />

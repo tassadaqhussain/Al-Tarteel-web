@@ -141,14 +141,14 @@ export function DonationCard() {
 
   return (
     <div className="w-full max-w-[26rem]">
-      <div className="overflow-hidden rounded-[1.35rem] bg-surface shadow-[0_12px_40px_rgba(15,23,42,0.1)]">
+      <div className="overflow-hidden rounded bg-surface shadow-sm">
         <div className="px-6 pb-2 pt-7 sm:px-8 sm:pt-8">
           <h1 className="text-center text-[1.35rem] font-bold leading-snug tracking-tight text-ink sm:text-[1.5rem]">
             {dn.title}
           </h1>
 
           {(config.demoMode || !config.configured) && (
-            <p className="mt-3 rounded-full bg-warning-surface px-3 py-1.5 text-center text-xs font-semibold text-warning">
+            <p className="mt-3 rounded-md bg-warning-surface px-3 py-1.5 text-center text-xs font-semibold text-warning">
               {dn.demoMode}
             </p>
           )}
@@ -161,7 +161,7 @@ export function DonationCard() {
 
           {/* Give once / Recurring — QF segmented control */}
           <div
-            className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1"
+            className="mt-6 grid grid-cols-2 gap-1 rounded-md bg-surface-2 p-1"
             role="tablist"
             aria-label={dn.typeAria}
           >
@@ -171,7 +171,7 @@ export function DonationCard() {
               aria-selected={mode === 'once'}
               onClick={() => setMode('once')}
               className={cn(
-                'rounded-full py-2.5 text-sm font-semibold transition',
+                'rounded-md py-2.5 text-sm font-semibold transition',
                 mode === 'once'
                   ? 'bg-[var(--accent)] text-brand-contrast outline outline-2 outline-dashed outline-[var(--accent)] outline-offset-1'
                   : 'bg-transparent text-ink hover:bg-surface/60'
@@ -185,7 +185,7 @@ export function DonationCard() {
               aria-selected={mode === 'recurring'}
               onClick={() => setMode('recurring')}
               className={cn(
-                'inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-semibold transition',
+                'inline-flex items-center justify-center gap-1.5 rounded-md py-2.5 text-sm font-semibold transition',
                 mode === 'recurring'
                   ? 'bg-[var(--accent)] text-brand-contrast outline outline-2 outline-dashed outline-[var(--accent)] outline-offset-1'
                   : 'bg-transparent text-ink hover:bg-surface/60'
@@ -322,7 +322,7 @@ export function DonationCard() {
           <button
             type="button"
             onClick={handleDonate}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90"
+            className="flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90"
           >
             {ctaLabel}
           </button>

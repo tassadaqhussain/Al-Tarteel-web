@@ -28,7 +28,7 @@ export function SurahCard({ number, progress, href, caption, className }: SurahC
       className={cn(CARD_BASE, CARD_INTERACTIVE, 'group relative flex min-h-[7.5rem] flex-col justify-between p-4', className)}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex h-7 min-w-[2rem] items-center justify-center rounded-full bg-[var(--accent)]/10 px-2 text-xs font-bold text-[var(--accent)]">
+        <span className="inline-flex h-7 min-w-[2rem] items-center justify-center rounded-md bg-[var(--accent)]/10 px-2 text-xs font-bold text-[var(--accent)]">
           {String(number).padStart(2, '0')}
         </span>
         <span className="font-arabic text-2xl leading-none text-ink" dir="rtl" lang="ar">

@@ -91,7 +91,7 @@ function ProfileContent() {
               type="submit"
               disabled={submitting}
               className={cn(
-                'inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast',
+                'inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast',
                 submitting && 'opacity-70',
               )}
             >
@@ -102,14 +102,14 @@ function ProfileContent() {
         </section>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/bookmarks" className="rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-[var(--accent)]">
+          <Link href="/bookmarks" className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:border-[var(--accent)]">
             {pf.bookmarks}
           </Link>
-          <Link href="/my-quran" className="rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-[var(--accent)]">
+          <Link href="/my-quran" className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:border-[var(--accent)]">
             {pf.myQuran}
           </Link>
           {user?.isAdmin && (
-            <Link href="/admin" className="rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-[var(--accent)]">
+            <Link href="/admin" className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:border-[var(--accent)]">
               {pf.admin}
             </Link>
           )}
@@ -119,7 +119,7 @@ function ProfileContent() {
               await logout();
               router.push(localizeHref(locale, '/'));
             }}
-            className="rounded-full border border-danger/30 px-4 py-2 text-sm font-medium text-danger hover:bg-danger-surface"
+            className="rounded-md border border-danger/30 px-4 py-2 text-sm font-medium text-danger hover:bg-danger-surface"
           >
             {pf.logOut}
           </button>

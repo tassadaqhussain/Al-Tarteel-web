@@ -27,7 +27,7 @@ export function VoiceSearchButton({ className, variant = 'icon', label }: VoiceS
         type="button"
         onClick={handleClick}
         className={cn(
-          'fixed bottom-24 left-4 z-[55] flex h-13 items-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-xl shadow-emerald-950/20 transition hover:scale-[1.03] hover:bg-emerald-800 active:scale-95 sm:bottom-28 sm:left-6',
+          'fixed bottom-24 left-4 z-[55] flex h-13 items-center gap-2 rounded-md bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:scale-[1.03] hover:bg-emerald-800 active:scale-95 sm:bottom-28 sm:left-6',
           isListening && 'ring-4 ring-emerald-400 ring-offset-2 animate-pulse',
           className
         )}
@@ -47,7 +47,7 @@ export function VoiceSearchButton({ className, variant = 'icon', label }: VoiceS
         type="button"
         onClick={handleClick}
         className={cn(
-          'inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-2 shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)]',
+          'inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-2 shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)]',
           isListening && 'border-emerald-600 bg-brand/10 text-brand animate-pulse',
           className
         )}

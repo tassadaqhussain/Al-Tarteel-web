@@ -124,7 +124,7 @@ export const label = (value: string) => {
 
 export function DeliveryStatus({ status }: { status: CampaignStatus | string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-2 py-0.5 text-xs font-medium', STATUS[status] ?? 'text-ink-2')}>
+    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-line px-2 py-0.5 text-xs font-medium', STATUS[status] ?? 'text-ink-2')}>
       <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />
       {status === 'no_consent' ? 'No consent' : status === 'accepted' ? 'Accepted' : label(status)}
     </span>

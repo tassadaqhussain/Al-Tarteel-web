@@ -115,7 +115,7 @@ export function ReaderSettingsSheet({ open, onOpenChange }: Props) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 rounded-full bg-surface-3 p-1.5">
+              <div className="grid grid-cols-3 rounded-md bg-surface-3 p-1.5">
                 {scripts.map((script) => (
                   <button
                     key={script.value}
@@ -124,7 +124,7 @@ export function ReaderSettingsSheet({ open, onOpenChange }: Props) {
                       setMushafType(script.value);
                       if (script.value === 'simple') setShowTajweedRules(true);
                     }}
-                    className={cn('rounded-full px-2 py-2.5 text-base transition', mushafType === script.value ? 'bg-surface font-medium text-ink shadow' : 'text-ink-muted')}
+                    className={cn('rounded-md px-2 py-2.5 text-base transition', mushafType === script.value ? 'bg-surface font-medium text-ink shadow' : 'text-ink-muted')}
                   >
                     {script.label}
                   </button>
@@ -308,5 +308,5 @@ function SizeSetting({ label, value, onChange }: { label: string; value: FontSiz
 }
 
 function Segmented({ options, value, onChange }: { options: [string, string][]; value: string; onChange: (value: string) => void }) {
-  return <div className="grid grid-cols-2 rounded-full bg-surface-3 p-1.5">{options.map(([key, label]) => <button key={key} type="button" onClick={() => onChange(key)} className={cn('rounded-full px-3 py-2.5 transition', value === key ? 'bg-surface font-medium shadow' : 'text-ink-muted')}>{label}</button>)}</div>;
+  return <div className="grid grid-cols-2 rounded-md bg-surface-3 p-1.5">{options.map(([key, label]) => <button key={key} type="button" onClick={() => onChange(key)} className={cn('rounded-md px-3 py-2.5 transition', value === key ? 'bg-surface font-medium shadow' : 'text-ink-muted')}>{label}</button>)}</div>;
 }

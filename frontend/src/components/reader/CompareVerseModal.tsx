@@ -269,7 +269,7 @@ export function CompareVerseModal() {
                 type="button"
                 onClick={() => setActive(p.ayahId)}
                 className={cn(
-                  'inline-flex h-7 shrink-0 items-center rounded-full border px-2.5 text-xs font-semibold tabular-nums',
+                  'inline-flex h-7 shrink-0 items-center rounded-md border px-2.5 text-xs font-semibold tabular-nums',
                   active
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-brand-contrast'
                     : 'border-[var(--accent)]/40 text-[var(--accent)] hover:bg-[var(--accent)]/10'

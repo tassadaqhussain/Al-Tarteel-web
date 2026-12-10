@@ -16,7 +16,7 @@ import { useReaderCopy } from '@/components/i18n/useReaderCopy';
 
 /** Pill control styling shared by Listen / Info / Translation (Quran.com chapter header). */
 const BUTTON_CLASS =
-  'inline-flex h-[30px] items-center justify-center gap-2 rounded-full border border-transparent bg-surface px-[15px] text-sm font-medium text-ink transition-colors hover:border-brand';
+  'inline-flex h-[30px] items-center justify-center gap-2 rounded-md border border-transparent bg-surface px-[15px] text-sm font-medium text-ink transition-colors hover:border-brand';
 
 interface Props {
   translationCount: number;

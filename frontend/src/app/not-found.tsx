@@ -23,19 +23,19 @@ export default async function NotFound() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="rounded-full bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-950"
+            className="rounded-md bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-950"
           >
             {er.home}
           </Link>
           <Link
             href="/surahs"
-            className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 hover:border-emerald-800/40"
+            className="rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 hover:border-emerald-800/40"
           >
             {er.allSurahs}
           </Link>
           <Link
             href="/search"
-            className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 hover:border-emerald-800/40"
+            className="rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 hover:border-emerald-800/40"
           >
             {er.search}
           </Link>

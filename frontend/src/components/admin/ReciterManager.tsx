@@ -189,7 +189,7 @@ export function ReciterManager() {
               <ul className="divide-y divide-slate-100 text-sm dark:divide-slate-800">
                 {logs.map((l) => (
                   <li key={l.id} className="flex flex-wrap items-center gap-3 py-2">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[l.status] ?? STATUS_STYLE.skipped}`}>{l.status}</span>
+                    <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[l.status] ?? STATUS_STYLE.skipped}`}>{l.status}</span>
                     <span className="font-medium">{l.mode}{l.dryRun ? ' (dry run)' : ''}</span>
                     <span className="text-ink-3">{l.triggeredBy} · {formatAdminDate(l.startedAt)}</span>
                     {l.counters?.chapterAudio ? (

@@ -424,7 +424,7 @@ export function SurahAyahFeed({
             <button
               type="button"
               onClick={loadNext}
-              className="rounded-[4px] border border-line bg-surface px-4 py-2 text-sm text-ink-2 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="rounded border border-line bg-surface px-4 py-2 text-sm text-ink-2 hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               {rd.loadMore}
             </button>

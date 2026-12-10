@@ -87,20 +87,20 @@ export async function SurahAboutSection({ surahNumber, surahName, locale }: Prop
           {labels.aboutPrefix} {surahName}
         </h2>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-3">
-          <span className="rounded-full border border-line bg-surface-2 px-3 py-1 font-medium">
+          <span className="rounded-md border border-line bg-surface-2 px-3 py-1 font-medium">
             {badges.surahBadge(info.revelationPeriod === 'Madani' ? badges.madani : badges.makki)}
           </span>
-          <span className="rounded-full border border-line bg-surface-2 px-3 py-1 font-medium">
+          <span className="rounded-md border border-line bg-surface-2 px-3 py-1 font-medium">
             {badges.versesBadge(info.verseCount)}
           </span>
-          <span className="rounded-full border border-line bg-surface-2 px-3 py-1 font-medium">
+          <span className="rounded-md border border-line bg-surface-2 px-3 py-1 font-medium">
             {badges.chapterOf114(info.surahNumber)}
           </span>
           {info.juzNumbers.map((juz) => (
             <Link
               key={juz}
               href={`/juz/${juz}`}
-              className="rounded-full border border-line bg-surface-2 px-3 py-1 font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
+              className="rounded-md border border-line bg-surface-2 px-3 py-1 font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
             >
               {badges.juzBadge(juz)}
             </Link>
@@ -216,7 +216,7 @@ export async function SurahAboutSection({ surahNumber, surahName, locale }: Prop
                   key={res.href}
                   href={res.href}
                   lang={bodyLang}
-                  className="rounded-full border border-line bg-surface-2/60 px-3.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
+                  className="rounded-md border border-line bg-surface-2/60 px-3.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
                 >
                   {res.label}
                 </Link>

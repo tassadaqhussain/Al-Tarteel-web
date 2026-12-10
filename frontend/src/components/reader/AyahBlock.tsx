@@ -761,7 +761,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
                     {wordClickSpeakMeaning && canSpeakLocale && meaning && (
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1 rounded-full bg-tooltip-ink/10 px-2 py-0.5 text-tooltip-ink/90 hover:bg-tooltip-ink/20"
+                        className="inline-flex items-center gap-1 rounded-md bg-tooltip-ink/10 px-2 py-0.5 text-tooltip-ink/90 hover:bg-tooltip-ink/20"
                         onClick={(event) => {
                           event.preventDefault();
                           event.stopPropagation();
@@ -799,7 +799,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
                             selectWordLocale(locale.code, word);
                           }}
                           className={cn(
-                            'cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-semibold transition',
+                            'cursor-pointer rounded-md px-2 py-0.5 text-[10px] font-semibold transition',
                             active
                               ? 'bg-surface text-ink'
                               : 'bg-surface/10 text-surface/90 hover:bg-surface/20',
@@ -976,7 +976,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
                 prefetch={false}
                 onClick={(e) => e.stopPropagation()}
                 className={cn(
-                  'inline-flex min-h-7 items-center justify-center rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums transition-colors',
+                  'inline-flex min-h-7 items-center justify-center rounded-md px-2.5 py-0.5 text-xs font-bold tabular-nums transition-colors',
                   isActiveVerse
                     ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
                     : 'bg-surface-2 text-ink-2 hover:bg-[var(--accent)]/15 hover:text-[var(--accent)]',
@@ -1148,7 +1148,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
       </Dialog>
 
       {toast && (
-        <div className="pointer-events-none fixed bottom-24 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-tooltip px-4 py-2 text-sm text-tooltip-ink shadow-lg">
+        <div className="pointer-events-none fixed bottom-24 left-1/2 z-[60] -translate-x-1/2 rounded-md bg-tooltip px-4 py-2 text-sm text-tooltip-ink shadow-lg">
           {toast}
         </div>
       )}

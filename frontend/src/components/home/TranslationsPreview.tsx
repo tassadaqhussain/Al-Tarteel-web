@@ -313,7 +313,7 @@ export function TranslationsPreview({
             </h2>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface p-1 shadow-sm">
+          <div className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface p-1 shadow-sm">
             <span className="inline-flex items-center gap-1 pl-2.5 pr-1 text-xs font-semibold text-ink-muted">
               <Languages className="h-3.5 w-3.5 text-brand" aria-hidden />
               <span className="hidden sm:inline">{tp.translation}</span>
@@ -324,7 +324,7 @@ export function TranslationsPreview({
                 type="button"
                 onClick={() => setActiveLangSlug(lang.slug)}
                 className={cn(
-                  'rounded-full px-3 py-1.5 text-xs font-bold transition',
+                  'rounded-md px-3 py-1.5 text-xs font-bold transition',
                   activeLangSlug === lang.slug
                     ? 'bg-emerald-800 text-white shadow-sm'
                     : 'text-ink-2 hover:bg-surface-2 hover:text-brand'
@@ -416,7 +416,7 @@ export function TranslationsPreview({
                 </div>
                 <Link
                   href={getSurahPath(activeSurah)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-800/10 px-4 py-1.5 text-xs font-bold text-brand transition hover:bg-emerald-800/20"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-emerald-800/10 px-4 py-1.5 text-xs font-bold text-brand transition hover:bg-emerald-800/20"
                 >
                   {t('openReader')}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden />
@@ -435,13 +435,13 @@ export function TranslationsPreview({
                       <button
                         type="button"
                         onClick={() => void loadAyahs(activeSurah, activeLangSlug, true)}
-                        className="rounded-full bg-emerald-800 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-900"
+                        className="rounded-md bg-emerald-800 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-900"
                       >
                         {tp.tryAgain}
                       </button>
                       <Link
                         href={getSurahPath(activeSurah)}
-                        className="rounded-full bg-emerald-800/10 px-4 py-1.5 text-xs font-bold text-brand hover:bg-emerald-800/20"
+                        className="rounded-md bg-emerald-800/10 px-4 py-1.5 text-xs font-bold text-brand hover:bg-emerald-800/20"
                       >
                         {t('openReader')}
                       </Link>
@@ -601,9 +601,9 @@ function VersePreviewSkeleton() {
     <div className="w-full max-w-xl space-y-6 py-4" aria-busy="true" aria-label={tp.loadingVerses}>
       {[0, 1, 2].map((i) => (
         <div key={i} className="space-y-3">
-          <div className="ml-auto h-7 w-4/5 animate-pulse rounded-full bg-surface-3" />
-          <div className="ml-auto h-7 w-3/5 animate-pulse rounded-full bg-surface-3" />
-          <div className="mx-auto h-3 w-2/3 animate-pulse rounded-full bg-surface-3" />
+          <div className="ml-auto h-7 w-4/5 animate-pulse rounded-md bg-surface-3" />
+          <div className="ml-auto h-7 w-3/5 animate-pulse rounded-md bg-surface-3" />
+          <div className="mx-auto h-3 w-2/3 animate-pulse rounded-md bg-surface-3" />
         </div>
       ))}
     </div>

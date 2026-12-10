@@ -114,11 +114,15 @@ const config: Config = {
           foreground: 'hsl(var(--card-foreground))',
         },
       },
-      borderRadius: {
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
-      },
+      // One corner radius for the whole app (--radius in globals.css).
+      // `rounded-full` stays for circles, switches and progress bars.
+      borderRadius: Object.fromEntries(
+        ['sm', 'DEFAULT', 'md', 'lg', 'xl', '2xl', '3xl'].map((k) => [k, 'var(--radius)']),
+      ),
+      // Every elevation step renders as Tailwind's `sm` shadow.
+      boxShadow: Object.fromEntries(
+        ['sm', 'DEFAULT', 'md', 'lg', 'xl', '2xl'].map((k) => [k, '0 1px 2px 0 rgb(0 0 0 / 0.05)']),
+      ),
       keyframes: {
         'accordion-down': {
           from: { height: '0' },

@@ -219,7 +219,7 @@ export function ContactForm({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Cont
             <button
               type="button"
               onClick={() => setDone(null)}
-              className="mt-4 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-brand-contrast transition hover:opacity-90"
+              className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-brand-contrast transition hover:opacity-90"
             >
               {copy.sendAnother}
             </button>
@@ -347,7 +347,7 @@ export function ContactForm({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: Cont
         type="submit"
         disabled={submitting}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-bold text-brand-contrast transition hover:opacity-90',
+          'inline-flex items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3 text-sm font-bold text-brand-contrast transition hover:opacity-90',
           submitting && 'opacity-70',
         )}
       >

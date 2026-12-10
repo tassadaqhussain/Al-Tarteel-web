@@ -174,7 +174,7 @@ export function SmartSearchBox({
             'relative flex items-center',
             variant === 'hero'
               ? 'overflow-visible rounded-xl border border-line-strong bg-surface p-1.5 shadow-sm focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20'
-              : 'rounded-full border border-line bg-surface px-4 py-3 shadow-sm focus-within:border-[var(--accent)]',
+              : 'rounded-md border border-line bg-surface px-4 py-3 shadow-sm focus-within:border-[var(--accent)]',
           )}
         >
           <Search

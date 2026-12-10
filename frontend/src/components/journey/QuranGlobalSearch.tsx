@@ -33,7 +33,7 @@ export function QuranGlobalSearch({ className }: { className?: string }) {
           <Link
             key={c.key}
             href={c.href}
-            className="inline-flex min-h-9 items-center rounded-full border border-line-strong bg-surface px-3.5 text-xs font-semibold text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="inline-flex min-h-9 items-center rounded-md border border-line-strong bg-surface px-3.5 text-xs font-semibold text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             {c.label ?? j.ayatulKursi}
           </Link>

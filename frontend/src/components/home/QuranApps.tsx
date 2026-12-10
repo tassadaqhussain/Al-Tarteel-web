@@ -24,7 +24,7 @@ export function QuranApps() {
             </h2>
             <p className="mt-1 max-w-md text-sm text-ink-muted">{t('appsWhereverBody')}</p>
           </div>
-          <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent)]/10 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+          <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-md bg-[var(--accent)]/10 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
             {t('mobileAppComingSoon')}
           </span>
         </div>

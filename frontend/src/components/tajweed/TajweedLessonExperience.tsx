@@ -124,7 +124,7 @@ export function TajweedLessonExperience({ slug }: Props) {
           <button
             type="button"
             onClick={startLesson}
-            className="mt-6 inline-flex rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
+            className="mt-6 inline-flex rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
           >
             {tl.startLesson}
           </button>
@@ -155,14 +155,14 @@ export function TajweedLessonExperience({ slug }: Props) {
             <Link
               href={getSurahPath(lesson.exampleRefs[0]?.surah ?? 1)}
               onClick={() => markPracticed(slug, lesson.exampleRefs.length || 1)}
-              className="rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:border-[var(--accent)]"
+              className="rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:border-[var(--accent)]"
             >
               {tl.reviewExamples}
             </Link>
             {nextLesson && (
               <Link
                 href={`/tajweed/${nextLesson.slug}`}
-                className="rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
+                className="rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
               >
                 {fmt(tl.nextLesson, { name: nextLesson.name })}
               </Link>
@@ -190,7 +190,7 @@ export function TajweedLessonExperience({ slug }: Props) {
             <span className="ms-2 text-sm font-semibold text-ink-2">{Math.round(stepPercent)}%</span>
           </div>
         </div>
-        <span className="rounded-full bg-surface-3 px-3 py-1 text-xs font-semibold text-ink-3">
+        <span className="rounded-md bg-surface-3 px-3 py-1 text-xs font-semibold text-ink-3">
           {coach.mastery[mastery]}
         </span>
       </div>
@@ -316,7 +316,7 @@ function Section({
       <button
         type="button"
         onClick={onAction}
-        className="mt-5 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
+        className="mt-5 rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-brand-contrast hover:opacity-90"
       >
         {actionLabel}
       </button>

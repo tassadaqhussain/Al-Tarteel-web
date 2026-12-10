@@ -102,13 +102,13 @@ export default function FeedbackPage() {
                   <button
                     type="button"
                     onClick={() => setDone(null)}
-                    className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-brand-contrast"
+                    className="rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-brand-contrast"
                   >
                     {fb.sendMore}
                   </button>
                   <Link
                     href="/"
-                    className="rounded-full border border-[var(--border)] px-4 py-2 text-sm font-semibold"
+                    className="rounded-md border border-[var(--border)] px-4 py-2 text-sm font-semibold"
                   >
                     {fb.backHome}
                   </Link>
@@ -119,7 +119,7 @@ export default function FeedbackPage() {
         ) : (
           <form
             onSubmit={onSubmit}
-            className="space-y-7 rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_18px_45px_-38px_rgba(0,0,0,0.8)] sm:p-9"
+            className="space-y-7 rounded border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-9"
           >
             <div>
               <p className="mb-3 text-sm font-semibold">{fb.topic}</p>
@@ -222,7 +222,7 @@ export default function FeedbackPage() {
               type="submit"
               disabled={submitting}
               className={cn(
-                'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-7 py-3.5 text-sm font-bold text-brand-contrast hover:opacity-90 sm:w-auto',
+                'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-7 py-3.5 text-sm font-bold text-brand-contrast hover:opacity-90 sm:w-auto',
                 submitting && 'opacity-70',
               )}
             >

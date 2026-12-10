@@ -80,7 +80,7 @@ export function ReaderToolbar(_props: Props) {
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs transition-all sm:px-3',
                   active
-                    ? 'bg-surface font-semibold text-ink shadow-xs'
+                    ? 'bg-surface font-semibold text-ink shadow-sm'
                     : 'font-medium text-ink-muted hover:text-ink'
                 )}
               >

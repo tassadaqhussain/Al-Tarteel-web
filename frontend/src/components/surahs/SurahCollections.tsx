@@ -85,7 +85,7 @@ export function SurahCollections({
                       <li key={n}>
                         <Link
                           href={getSurahPath(n)}
-                          className="inline-flex min-h-8 items-center rounded-full border border-line bg-surface px-2.5 text-xs font-medium text-ink-2 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                          className="inline-flex min-h-8 items-center rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink-2 hover:border-[var(--accent)] hover:text-[var(--accent)]"
                         >
                           {getSurahMeta(n).nameSimple}
                         </Link>

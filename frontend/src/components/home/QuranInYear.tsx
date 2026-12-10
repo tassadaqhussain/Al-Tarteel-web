@@ -79,13 +79,13 @@ export function QuranInYear() {
             <div className="mt-4 flex flex-wrap justify-stretch gap-2 sm:mt-5 sm:justify-end">
               <Link
                 href="/quran-in-year"
-                className="flex-1 rounded-full bg-surface-3 px-4 py-2.5 text-center text-sm font-semibold text-ink-2 transition hover:bg-line sm:flex-none"
+                className="flex-1 rounded-md bg-surface-3 px-4 py-2.5 text-center text-sm font-semibold text-ink-2 transition hover:bg-line sm:flex-none"
               >
                 <Msg k="learnMore" />
               </Link>
               <Link
                 href={weekReadingHref(week)}
-                className="flex-1 rounded-full bg-[var(--accent)] px-4 py-2.5 text-center text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90 sm:flex-none"
+                className="flex-1 rounded-md bg-[var(--accent)] px-4 py-2.5 text-center text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90 sm:flex-none"
               >
                 <Msg k="startReading" />
               </Link>

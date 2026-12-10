@@ -66,7 +66,7 @@ export function VerseResourcePanel({ open, onOpenChange, resource, ayahId, surah
         </div>
 
         <div className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2">
-          {(Object.keys(TITLES) as VerseResource[]).map((item) => <button key={item} type="button" onClick={() => setActive(item)} className={`shrink-0 rounded-full px-3 py-2 text-sm ${active === item ? 'bg-[var(--accent)]/10 font-semibold text-[var(--accent)]' : 'text-ink-muted hover:bg-surface-2'}`}>{TITLES[item]}</button>)}
+          {(Object.keys(TITLES) as VerseResource[]).map((item) => <button key={item} type="button" onClick={() => setActive(item)} className={`shrink-0 rounded-md px-3 py-2 text-sm ${active === item ? 'bg-[var(--accent)]/10 font-semibold text-[var(--accent)]' : 'text-ink-muted hover:bg-surface-2'}`}>{TITLES[item]}</button>)}
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">

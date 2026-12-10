@@ -1095,7 +1095,7 @@ export function CampaignBuilder() {
                           onClick={() => setPreviewChannel(id)}
                           className={`flex-1 rounded-md px-1.5 py-1 text-[11px] font-semibold transition ${
                             previewChannel === id
-                              ? 'bg-surface text-emerald-800 shadow-xs '
+                              ? 'bg-surface text-emerald-800 shadow-sm '
                               : 'text-ink-3 hover:text-ink'
                           }`}
                         >
@@ -1105,7 +1105,7 @@ export function CampaignBuilder() {
                     </div>
 
                     {previewChannel === 'facebook' && (
-                      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs ">
+                      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm ">
                         <div className="flex items-center gap-2.5 px-3.5 py-2.5">
                           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgb(var(--ad-green))] text-xs font-semibold text-white">
                             QP
@@ -1126,7 +1126,7 @@ export function CampaignBuilder() {
                           />
                         ) : (
                           <div className="flex h-28 flex-col justify-between bg-gradient-to-br from-emerald-900 via-emerald-800 to-slate-900 p-4 text-white">
-                            <span className="w-fit rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
+                            <span className="w-fit rounded-md border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
                               QuranPilot
                             </span>
                             <p className="line-clamp-2 text-sm font-semibold leading-snug">
@@ -1151,7 +1151,7 @@ export function CampaignBuilder() {
                     )}
 
                     {previewChannel === 'instagram' && (
-                      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs ">
+                      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm ">
                         <div className="flex items-center gap-2 px-3.5 py-2.5">
                           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[rgb(var(--ad-green))] text-[10px] font-semibold text-white">
                             QP
@@ -1186,7 +1186,7 @@ export function CampaignBuilder() {
                     )}
 
                     {previewChannel === 'x' && (
-                      <div className="rounded-xl border border-line bg-surface p-3.5 shadow-xs ">
+                      <div className="rounded-xl border border-line bg-surface p-3.5 shadow-sm ">
                         <div className="flex items-start gap-2.5">
                           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--ad-green))] text-xs font-semibold text-white">
                             QP
@@ -1217,7 +1217,7 @@ export function CampaignBuilder() {
 
                     {previewChannel === 'in_app' && (
                       <div className="rounded-xl border border-emerald-700/30 bg-emerald-950/[0.04] p-4 ">
-                        <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-800 ">
+                        <span className="inline-flex rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-800 ">
                           In-App Surface
                         </span>
                         <p className="mt-2 text-sm font-semibold text-ink ">
@@ -1227,7 +1227,7 @@ export function CampaignBuilder() {
                           {form.body || 'Body copy appears here.'}
                         </p>
                         <div className="mt-3 flex items-center justify-between gap-2">
-                          <span className="inline-flex rounded-full bg-[rgb(var(--ad-green))] px-3 py-1 text-[11px] font-semibold text-white">
+                          <span className="inline-flex rounded-md bg-[rgb(var(--ad-green))] px-3 py-1 text-[11px] font-semibold text-white">
                             {form.ctaLabel || 'Start reading'}
                           </span>
                           <span className="truncate font-mono text-[11px] text-ink-4">{form.destination || '/'}</span>
@@ -1237,7 +1237,7 @@ export function CampaignBuilder() {
 
                     {previewChannel === 'whatsapp' && (
                       <div className="rounded-xl border border-line bg-surface-3 p-3.5 ">
-                        <div className="rounded-lg bg-surface p-3 shadow-xs ">
+                        <div className="rounded-lg bg-surface p-3 shadow-sm ">
                           <p className="text-xs font-semibold text-ink ">
                             *{form.headline || 'Headline'}*
                           </p>
@@ -1392,7 +1392,7 @@ export function CampaignBuilder() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={cn(
-                          'rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide',
+                          'rounded-md px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide',
                           STATUS_PILL[item.status],
                         )}
                       >

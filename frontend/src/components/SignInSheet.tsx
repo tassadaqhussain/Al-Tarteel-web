@@ -93,7 +93,7 @@ export function SignInSheet({ open, onOpenChange }: SignInSheetProps) {
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="mt-5 w-full rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90"
+                className="mt-5 w-full rounded-md bg-[var(--accent)] px-5 py-3 text-sm font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90"
               >
                 {t('continueReadingCta')}
               </button>
@@ -132,7 +132,7 @@ export function SignInSheet({ open, onOpenChange }: SignInSheetProps) {
               )}
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90"
+                className="flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-5 py-3 text-sm font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90"
               >
                 <Bell className="h-4 w-4" />
                 {t('notifyMe')}

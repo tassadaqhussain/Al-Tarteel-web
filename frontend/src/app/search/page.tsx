@@ -531,7 +531,7 @@ function SearchPageContent() {
         <div className="relative mb-10" ref={boxRef}>
           <div
             className={cn(
-              'flex min-h-16 items-center gap-3 rounded border bg-surface p-2 pl-4 shadow-[0_14px_40px_-30px_rgba(6,78,59,0.65)] transition-all sm:pl-5',
+              'flex min-h-16 items-center gap-3 rounded border bg-surface p-2 pl-4 shadow-sm transition-all sm:pl-5',
               committed || query
                 ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/10'
                 : 'border-line hover:border-line-strong'
@@ -770,7 +770,7 @@ function SearchPageContent() {
                       key={r}
                       type="button"
                       onClick={() => setQuery(r)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-sm text-ink-2 shadow-sm hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 py-2 text-sm text-ink-2 shadow-sm hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
                     >
                       <Clock className="h-3 w-3 text-ink-faint" />
                       {r}
@@ -791,7 +791,7 @@ function SearchPageContent() {
                     key={p.q}
                     type="button"
                     onClick={() => setQuery(p.q)}
-                    className="rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink-2 shadow-sm transition hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/5 hover:text-[var(--accent)]"
+                    className="rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink-2 shadow-sm transition hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/5 hover:text-[var(--accent)]"
                   >
                     {'key' in p ? popularUi[p.key] : p.label}
                   </button>
@@ -854,14 +854,14 @@ function SearchPageContent() {
         {committed && !loading && hasResults && (
           <>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex gap-1 rounded-full border border-line bg-surface p-1 shadow-sm">
+              <div className="flex gap-1 rounded-md border border-line bg-surface p-1 shadow-sm">
                 {(['all', 'arabic', 'translation'] as Tab[]).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setTab(t)}
                     className={cn(
-                      'rounded-full px-3.5 py-1.5 text-sm font-semibold capitalize transition',
+                      'rounded-md px-3.5 py-1.5 text-sm font-semibold capitalize transition',
                       tab === t
                         ? 'bg-[var(--accent)] text-brand-contrast'
                         : 'text-ink-muted hover:text-ink'
@@ -897,7 +897,7 @@ function SearchPageContent() {
                       className="group block rounded border border-line bg-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)]/35 hover:shadow-md sm:p-5"
                     >
                       <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[var(--accent)]/10 px-2.5 py-0.5 text-xs font-bold text-[var(--accent)]">
+                        <span className="rounded-md bg-[var(--accent)]/10 px-2.5 py-0.5 text-xs font-bold text-[var(--accent)]">
                           {a.surah.nameSimple} · {a.number}
                         </span>
                         <span
@@ -945,7 +945,7 @@ function SearchPageContent() {
                       className="group block rounded border border-line bg-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)]/35 hover:shadow-md sm:p-5"
                     >
                       <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-surface-3 px-2.5 py-0.5 text-xs font-bold text-ink-3">
+                        <span className="rounded-md bg-surface-3 px-2.5 py-0.5 text-xs font-bold text-ink-3">
                           {t.surah.nameSimple} · {t.ayahNumber}
                         </span>
                         <span className="text-xs text-ink-faint">{t.translator.name}</span>
@@ -965,7 +965,7 @@ function SearchPageContent() {
                       type="button"
                       onClick={() => void loadMoreTranslations()}
                       disabled={loadingMore}
-                      className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-6 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-60"
+                      className="inline-flex min-h-11 items-center justify-center rounded-md border border-line bg-surface px-6 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-60"
                     >
                       {loadingMore ? copy.loadingMore : copy.loadMore}
                     </button>
@@ -1021,7 +1021,7 @@ function SearchPageContent() {
                     key={p.q}
                     type="button"
                     onClick={() => setQuery(p.q)}
-                    className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink-3 hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
+                    className="rounded-md border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink-3 hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
                   >
                     {copy.try} “{p.label}”
                   </button>
@@ -1030,7 +1030,7 @@ function SearchPageContent() {
 
               <Link
                 href={localePath(contentLocale, '/')}
-                className="mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-brand-contrast shadow-md hover:bg-[var(--accent)]/90"
+                className="mt-8 inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-brand-contrast shadow-md hover:bg-[var(--accent)]/90"
               >
                 {copy.browseChapters}
                 <ArrowRight className="h-4 w-4" />

@@ -30,7 +30,7 @@ export function ReadingPlanPreview({ draft, valid }: { draft: PlanDraft; valid: 
       <h2 id="plan-preview-title" className="mt-1 font-serif text-xl font-bold text-ink">
         {planName(rj, draft.id)}
       </h2>
-      <p className="mt-1 inline-flex rounded-full border border-[rgb(var(--c-gold))]/60 px-2.5 py-0.5 text-[11px] font-semibold text-[rgb(var(--qp-gold-text))]">
+      <p className="mt-1 inline-flex rounded-md border border-[rgb(var(--c-gold))]/60 px-2.5 py-0.5 text-[11px] font-semibold text-[rgb(var(--qp-gold-text))]">
         {rj.planned}
       </p>
 

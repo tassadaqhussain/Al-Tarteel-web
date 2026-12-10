@@ -64,7 +64,7 @@ export function HeroContent() {
   return (
     <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
       <div className="text-center sm:text-left">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#B4832E]/30 bg-surface/85 px-3.5 py-1 text-xs font-semibold text-[#8A5E14] shadow-sm backdrop-blur-sm dark:border-amber-400/25 dark:text-amber-300">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-md border border-[#B4832E]/30 bg-surface/85 px-3.5 py-1 text-xs font-semibold text-[#8A5E14] shadow-sm backdrop-blur-sm dark:border-amber-400/25 dark:text-amber-300">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
           {ui.hero.badge}
         </div>
@@ -97,7 +97,7 @@ export function HeroContent() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-full border border-line bg-surface/90 px-3 py-1 text-xs font-medium text-ink-2 shadow-xs transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="rounded-md border border-line bg-surface/90 px-3 py-1 text-xs font-medium text-ink-2 shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               {item.label}
             </Link>
@@ -106,7 +106,7 @@ export function HeroContent() {
       </div>
 
       {/* Continue reading / Start with Al-Fatihah card */}
-      <div className="rounded-2xl border border-line border-t-2 border-t-[var(--accent)] bg-surface p-5 shadow-lg shadow-emerald-950/10 sm:p-6">
+      <div className="rounded-2xl border border-line border-t-2 border-t-[var(--accent)] bg-surface p-5 shadow-sm sm:p-6">
         {showContinue && lastRead ? (
           <>
             <div className="flex items-start justify-between gap-3">

@@ -178,7 +178,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
         {prevSurah && prevSurahNumber ? (
           <Link
             href={localePath(activeLocale, getSurahPath(prevSurahNumber))}
-            className="flex items-center gap-3 rounded-[4px] border border-line bg-surface px-5 py-4 text-left shadow-xs transition hover:border-[var(--accent)] hover:shadow-md"
+            className="flex items-center gap-3 rounded border border-line bg-surface px-5 py-4 text-left shadow-sm transition hover:border-[var(--accent)] hover:shadow-md"
           >
             <ChevronLeft className="h-5 w-5 text-ink-faint rtl:rotate-180" />
             <div>
@@ -201,7 +201,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
         {nextSurah && nextSurahNumber ? (
           <Link
             href={localePath(activeLocale, getSurahPath(nextSurahNumber))}
-            className="flex items-center gap-3 rounded-[4px] border border-line bg-surface px-5 py-4 text-right shadow-xs transition hover:border-[var(--accent)] hover:shadow-md"
+            className="flex items-center gap-3 rounded border border-line bg-surface px-5 py-4 text-right shadow-sm transition hover:border-[var(--accent)] hover:shadow-md"
           >
             <div>
               <p className="text-xs text-ink-muted">{su.navLabel('next')}</p>
@@ -380,7 +380,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
                   lang={cfg.hreflang}
                   aria-current={isCurrent ? 'page' : undefined}
                   className={cn(
-                    'rounded-full border px-2.5 py-1 font-medium transition',
+                    'rounded-md border px-2.5 py-1 font-medium transition',
                     isCurrent
                       ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
                       : 'border-line text-ink-3 hover:border-[var(--accent)] hover:text-[var(--accent)]',
@@ -416,7 +416,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
                 <Link
                   key={juz}
                   href={`/juz/${juz}`}
-                  className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent)] hover:border-[var(--accent)]"
+                  className="rounded-md border border-line bg-surface px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent)] hover:border-[var(--accent)]"
                 >
                   {surahIntro.juzLabelPrefix} {juz}
                 </Link>
@@ -433,7 +433,7 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
           <div className="mb-6 flex justify-center">
             <Link
               href={surahPath}
-              className="rounded-[4px] border border-line bg-surface px-4 py-2 text-sm text-ink-3 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="rounded border border-line bg-surface px-4 py-2 text-sm text-ink-3 hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               {su.startFromBeginning()}
             </Link>

@@ -391,13 +391,13 @@ export async function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { local
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href={surahsHref}
-            className="rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:opacity-90"
+            className="rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast transition hover:opacity-90"
           >
             {copy.browseCta}
           </Link>
           <Link
             href={contactHref}
-            className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-[var(--accent)]"
+            className="rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-[var(--accent)]"
           >
             {copy.contactCta}
           </Link>

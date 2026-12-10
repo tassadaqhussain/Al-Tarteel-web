@@ -106,11 +106,11 @@ export async function DailyVerse() {
         {/* Footer */}
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="rounded-full border border-gold-500/30 bg-gold-500/10 px-3 py-1 text-xs font-medium text-gold-500">
+            <span className="rounded-md border border-gold-500/30 bg-gold-500/10 px-3 py-1 text-xs font-medium text-gold-500">
               {getSurahArabicName(surah.number, surah.nameArabic)}
             </span>
             {ayah.juz && (
-              <span className="rounded-full border border-emerald-800 bg-emerald-900/50 px-3 py-1 text-xs text-slate-400">
+              <span className="rounded-md border border-emerald-800 bg-emerald-900/50 px-3 py-1 text-xs text-slate-400">
                 Juz {ayah.juz}
               </span>
             )}

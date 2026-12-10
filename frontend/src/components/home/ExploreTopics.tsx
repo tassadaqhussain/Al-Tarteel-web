@@ -21,7 +21,7 @@ export function ExploreTopics() {
           <Link
             key={topic.q}
             href={`/search?q=${encodeURIComponent(topic.q)}`}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface-3 px-3.5 py-2 text-sm font-medium text-ink-2 transition hover:bg-[var(--accent)]/10 hover:text-[var(--accent)] sm:px-4 sm:py-2.5"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-surface-3 px-3.5 py-2 text-sm font-medium text-ink-2 transition hover:bg-[var(--accent)]/10 hover:text-[var(--accent)] sm:px-4 sm:py-2.5"
           >
             {topic.label}
             <ChevronRight className="h-3.5 w-3.5 opacity-60" />

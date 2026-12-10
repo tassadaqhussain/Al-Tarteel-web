@@ -186,7 +186,7 @@ export default async function ArticlePage({ params }: Props) {
                     <Link
                       key={lnk.href}
                       href={lnk.href}
-                      className="rounded-full border border-line bg-surface-2/60 px-3 py-1 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
+                      className="rounded-md border border-line bg-surface-2/60 px-3 py-1 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
                     >
                       {lnk.label}
                     </Link>

@@ -365,7 +365,7 @@ export function HifzPracticeSession({
             />
           </div>
         </div>
-        <div className="flex rounded-[4px] border border-[var(--border)] p-1">
+        <div className="flex rounded border border-[var(--border)] p-1">
           <button
             type="button"
             onClick={() => {
@@ -373,7 +373,7 @@ export function HifzPracticeSession({
               setMode('type');
             }}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-sm font-medium',
+              'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium',
               mode === 'type' ? 'bg-[var(--accent)] text-brand-contrast' : 'text-[var(--muted)]',
             )}
           >
@@ -390,7 +390,7 @@ export function HifzPracticeSession({
               window.setTimeout(() => startListeningRef.current(), 100);
             }}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-sm font-medium',
+              'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium',
               mode === 'speech' ? 'bg-[var(--accent)] text-brand-contrast' : 'text-[var(--muted)]',
             )}
           >
@@ -399,7 +399,7 @@ export function HifzPracticeSession({
         </div>
       </div>
 
-      <div className="rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
+      <div className="rounded border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
         <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
           {hz.wholeSurah}
         </p>
@@ -414,7 +414,7 @@ export function HifzPracticeSession({
                 ref={isCurrent ? currentRowRef : undefined}
                 onClick={() => jumpTo(i)}
                 className={cn(
-                  'flex w-full items-start gap-3 rounded-[4px] px-3 py-3 text-right transition',
+                  'flex w-full items-start gap-3 rounded px-3 py-3 text-right transition',
                   isCurrent && 'bg-[var(--accent)]/10 ring-2 ring-[var(--accent)]/40',
                   isLearned && !isCurrent && 'bg-brand/[0.06]',
                   !isLearned && !isCurrent && 'hover:bg-surface-2',
@@ -455,7 +455,7 @@ export function HifzPracticeSession({
 
       {!complete && ayah && (
         <>
-          <div className="rounded-[4px] border border-[var(--accent)]/30 bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
+          <div className="rounded border border-[var(--accent)]/30 bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
             {mode === 'speech' ? (
               <>
                 <Emph text={fmt(hz.speakPrompt, { n: ayah.number })} />
@@ -473,7 +473,7 @@ export function HifzPracticeSession({
           </div>
 
           {mode === 'speech' ? (
-            <div className="flex flex-col items-center gap-3 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-5">
+            <div className="flex flex-col items-center gap-3 rounded border border-[var(--border)] bg-[var(--surface)] p-5">
               <button
                 type="button"
                 disabled={busy}
@@ -497,7 +497,7 @@ export function HifzPracticeSession({
                       : hz.tapMic}
               </p>
               {liveFill?.mistakeExpected && liveFill.mistakeHeard && !feedback && (
-                <div className="flex w-full flex-wrap items-center gap-3 rounded-[4px] border border-amber-300 bg-warning-surface px-4 py-3 text-amber-950">
+                <div className="flex w-full flex-wrap items-center gap-3 rounded border border-amber-300 bg-warning-surface px-4 py-3 text-amber-950">
                   <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <span className="text-sm font-semibold">{hz.checkWord}</span>
                   <span className="text-xs text-warning">{hz.expected}</span>
@@ -514,7 +514,7 @@ export function HifzPracticeSession({
                 <p
                   dir="rtl"
                   lang="ar"
-                  className="w-full rounded-[4px] bg-surface-2 px-4 py-3 font-arabic text-lg"
+                  className="w-full rounded bg-surface-2 px-4 py-3 font-arabic text-lg"
                 >
                   {transcript}
                 </p>
@@ -528,14 +528,14 @@ export function HifzPracticeSession({
               onChange={(e) => setTranscript(e.target.value)}
               placeholder="اكتب الآية الحالية من حفظك…"
               rows={3}
-              className="w-full rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 font-arabic text-xl leading-relaxed outline-none focus:border-[var(--accent)]"
+              className="w-full rounded border border-[var(--border)] bg-[var(--surface)] px-4 py-3 font-arabic text-xl leading-relaxed outline-none focus:border-[var(--accent)]"
             />
           )}
         </>
       )}
 
       {error && (
-        <p className="rounded-[4px] border border-danger/30 bg-danger-surface px-4 py-3 text-sm text-rose-800">
+        <p className="rounded border border-danger/30 bg-danger-surface px-4 py-3 text-sm text-rose-800">
           {error}
         </p>
       )}
@@ -543,7 +543,7 @@ export function HifzPracticeSession({
       {feedback && (
         <div
           className={cn(
-            'rounded-[4px] border p-5',
+            'rounded border p-5',
             feedback.isCorrect
               ? 'border-brand/25 bg-brand/10'
               : 'border-line-strong bg-surface',
@@ -599,7 +599,7 @@ export function HifzPracticeSession({
                     <span
                       key={`${word.expected}-${word.heard}-${index}`}
                       className={cn(
-                        'flex min-w-[7rem] flex-col rounded-[4px] border px-3 py-2 text-right',
+                        'flex min-w-[7rem] flex-col rounded border px-3 py-2 text-right',
                         isChanged && 'border-rose-300 bg-danger-surface text-rose-950',
                         isMissed && 'border-amber-300 bg-warning-surface text-amber-950',
                         word.status === 'extra' && 'border-line-strong bg-surface-3 text-ink-2',
@@ -619,7 +619,7 @@ export function HifzPracticeSession({
                   );
                 })}
               </div>
-              <div className="rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+              <div className="rounded border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
                   {hz.correctAyah}
                 </p>
@@ -632,7 +632,7 @@ export function HifzPracticeSession({
                   type="button"
                   disabled={audioBusy}
                   onClick={() => void listenToCurrentAyah()}
-                  className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/5 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded border border-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/5 disabled:opacity-50"
                 >
                   <Volume2 className="h-4 w-4" />
                   {audioBusy ? ui_loading : hz.listenAyah}
@@ -640,7 +640,7 @@ export function HifzPracticeSession({
                 <button
                   type="button"
                   onClick={retryCurrentAyah}
-                  className="inline-flex items-center gap-2 rounded-[4px] bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-brand-contrast hover:opacity-90"
+                  className="inline-flex items-center gap-2 rounded bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-brand-contrast hover:opacity-90"
                 >
                   <RotateCcw className="h-4 w-4" />
                   {hz.tryAgain}
@@ -658,7 +658,7 @@ export function HifzPracticeSession({
               type="button"
               disabled={busy}
               onClick={submitTyped}
-              className="inline-flex items-center gap-2 rounded-[4px] bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast hover:opacity-90 disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
               {busy ? hz.checking : hz.check}
@@ -668,7 +668,7 @@ export function HifzPracticeSession({
       )}
 
       {complete && (
-        <div className="rounded-[4px] border border-brand/25 bg-brand/10 px-5 py-4 text-sm text-brand">
+        <div className="rounded border border-brand/25 bg-brand/10 px-5 py-4 text-sm text-brand">
           {hz.complete}
         </div>
       )}

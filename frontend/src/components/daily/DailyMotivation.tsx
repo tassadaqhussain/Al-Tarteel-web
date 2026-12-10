@@ -254,7 +254,7 @@ export function DailyMotivation({
               <p className="mt-1 font-semibold text-ink">{continueLabel}</p>
               <Link
                 href={continueHref}
-                className="mt-3 inline-flex rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-brand-contrast hover:opacity-90"
+                className="mt-3 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-bold text-brand-contrast hover:opacity-90"
               >
                 {t('continueReading')}
               </Link>
@@ -267,7 +267,7 @@ export function DailyMotivation({
               <p className="mt-1 font-semibold text-ink">{tjLesson.name}</p>
               <Link
                 href={`/tajweed/${tjLesson.slug}`}
-                className="mt-3 inline-flex rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-brand-contrast hover:opacity-90"
+                className="mt-3 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-bold text-brand-contrast hover:opacity-90"
               >
                 {t('continueTajweed')}
               </Link>
@@ -287,7 +287,7 @@ export function DailyMotivation({
               </p>
               <Link
                 href={continueHref}
-                className="mt-3 inline-flex rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-brand-contrast hover:opacity-90"
+                className="mt-3 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-bold text-brand-contrast hover:opacity-90"
               >
                 {t('startReading')}
               </Link>
@@ -355,7 +355,7 @@ export function DailyMotivation({
                     type="button"
                     onClick={() => setGoal({ goalType: opt.type, goalValue: opt.value })}
                     className={cn(
-                      'rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+                      'rounded-md border px-3 py-1.5 text-xs font-semibold transition',
                       active
                         ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
                         : 'border-line text-ink-3 hover:border-[var(--accent)]',
@@ -402,7 +402,7 @@ export function DailyMotivation({
             </p>
             <Link
               href={getSurahPath(ayahCard.surah)}
-              className="rounded-full border border-line bg-surface-2 px-4 py-2 text-xs font-bold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="rounded-md border border-line bg-surface-2 px-4 py-2 text-xs font-bold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               {t('readInQuran')}
             </Link>
@@ -421,7 +421,7 @@ export function DailyMotivation({
           <p className="mt-1 text-sm text-ink-3">{t('listenTajweedHint')}</p>
           <Link
             href={`/tajweed/${tjLesson.slug}`}
-            className="mt-3 inline-flex rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-brand-contrast hover:opacity-90"
+            className="mt-3 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-bold text-brand-contrast hover:opacity-90"
           >
             {t('learnNamed').replace('{name}', tjLesson.name)}
           </Link>

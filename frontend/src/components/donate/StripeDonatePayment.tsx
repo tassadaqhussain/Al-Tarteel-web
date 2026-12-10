@@ -92,7 +92,7 @@ function PaymentForm({
       <button
         type="submit"
         disabled={!stripe || !elements || submitting}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-60"
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-60"
       >
         {submitting ? (
           <>
@@ -175,7 +175,7 @@ export function StripeDonatePayment({
       theme: 'stripe',
       variables: {
         colorPrimary: '#b45309',
-        borderRadius: '10px',
+        borderRadius: '6px',
         fontFamily: 'system-ui, sans-serif',
       },
     },
