@@ -9,6 +9,9 @@ export type ExperienceMode = 'default' | 'kids' | 'elderly';
 /** Quran.com-style reading layout for the surah reader. */
 export type ReaderViewMode = 'verse' | 'arabic' | 'translation';
 
+/** Reader page surface; light/dark come from the site theme. */
+export type ReaderSurface = 'default' | 'sepia';
+
 export type ReadingGoalId = 'minutes-10' | 'days-30' | 'year' | 'custom';
 
 export type UiLocale =
@@ -100,6 +103,10 @@ export interface SettingsState {
   /** Speak the word meaning in the selected WBW language (browser TTS). */
   wordClickSpeakMeaning: boolean;
 
+  autoScroll: boolean;
+  highlightActiveAyah: boolean;
+  readerSurface: ReaderSurface;
+
   // Translations / Tafsir
   translationSlugs: string[]; // e.g. ['en-sahih-international', 'ur-maududi']
   tafsirSlug: string | null;
@@ -148,6 +155,9 @@ export interface SettingsState {
   setWordByWordLocale: (v: UiLocale) => void;
   setWordClickPlayAudio: (v: boolean) => void;
   setWordClickSpeakMeaning: (v: boolean) => void;
+  setAutoScroll: (v: boolean) => void;
+  setHighlightActiveAyah: (v: boolean) => void;
+  setReaderSurface: (v: ReaderSurface) => void;
   setTranslationSlugs: (slugs: string[]) => void;
   toggleTranslationSlug: (slug: string) => void;
   setTafsirSlug: (slug: string | null) => void;
@@ -184,6 +194,9 @@ export const useSettingsStore = create<SettingsState>()(
       wordByWordLocale: 'ur',
       wordClickPlayAudio: true,
       wordClickSpeakMeaning: true,
+      autoScroll: true,
+      highlightActiveAyah: true,
+      readerSurface: 'default',
       translationSlugs: [],
       tafsirSlug: null,
       reciterSlug: null,
@@ -215,6 +228,10 @@ export const useSettingsStore = create<SettingsState>()(
       setWordByWordLocale: (wordByWordLocale) => set({ wordByWordLocale }),
       setWordClickPlayAudio: (wordClickPlayAudio) => set({ wordClickPlayAudio }),
       setWordClickSpeakMeaning: (wordClickSpeakMeaning) => set({ wordClickSpeakMeaning }),
+
+      setAutoScroll: (autoScroll) => set({ autoScroll }),
+      setHighlightActiveAyah: (highlightActiveAyah) => set({ highlightActiveAyah }),
+      setReaderSurface: (readerSurface) => set({ readerSurface }),
 
       setTranslationSlugs: (translationSlugs) => {
         const next = normalizeTranslationSlugs(translationSlugs);

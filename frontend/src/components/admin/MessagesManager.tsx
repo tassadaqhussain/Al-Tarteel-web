@@ -18,6 +18,7 @@ import {
   AdminPageHeader,
 } from './AdminShell';
 import { useConfirm } from './overlays';
+import { DailyRotationPanel } from './DailyRotationPanel';
 import { cn } from '@/lib/utils';
 
 export function MessagesManager() {
@@ -114,8 +115,8 @@ export function MessagesManager() {
     <>
       {confirmDialog}
       <AdminPageHeader
-        title="Motivation messages"
-        description="Manage daily motivation messages shown to signed-in users alongside the built-in pool."
+        title="Daily Motivation"
+        description="A new message appears every day on its own. Pin or hide it only when you want to."
         action={
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
@@ -132,6 +133,8 @@ export function MessagesManager() {
       </div>
 
       {error ? <AdminErrorBanner message={error} /> : null}
+
+      <DailyRotationPanel refreshKey={items} />
 
       {showForm && editingId && (
         <AdminCard className="mb-8">
@@ -238,7 +241,7 @@ export function MessagesManager() {
       ) : items.length === 0 ? (
         <AdminEmptyState
           title="No custom messages yet"
-          description="Approved active messages from the database appear here. The built-in motivation pool still shows to signed-in users."
+          description="Approved active messages saved here join the daily rotation. The built-in messages rotate without them."
         />
       ) : (
         <AdminCard padding={false} className="overflow-hidden">

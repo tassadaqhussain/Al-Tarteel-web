@@ -1270,3 +1270,144 @@ html[data-reader-focus] .qp-bottom-nav {
     animation-duration: 0.01ms !important; transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Homepage design tokens (.qp-home) ─────────────────────────────────
+   Layered on top of .qp-journey. Brand palette: green #075747, teal #008B8B,
+   gold #B58B3E, coral #D96145, ivory #FAF7F1, navy #10283F.
+   Small text and filled buttons use the darker hover teal (#006D70) and a
+   darker muted grey so they keep WCAG AA contrast on ivory. */
+.qp-home {
+  --qp-brand: 7 87 71;
+  --qp-teal: 0 139 139;
+  --qp-teal-soft: 229 240 236;
+  --qp-coral: 217 97 69;
+  --qp-coral-soft: 251 232 224;
+  --qp-coral-text: 166 66 42;
+  --qp-heading: 16 40 63;
+  --qp-input: 255 255 255;
+}
+.experience-default .qp-home {
+  --c-bg: 250 247 241;
+  --c-surface: 255 253 250;
+  --c-surface-2: 245 240 231;
+  --c-surface-3: 229 240 236;
+  --c-surface-raised: 255 253 250;
+  --c-ink: 23 45 61;
+  --c-ink-2: 82 97 107;
+  --c-ink-3: 82 97 107;
+  --c-ink-muted: 100 111 119;
+  --c-ink-faint: 100 111 119;
+  --c-line: 222 216 205;
+  --c-line-subtle: 236 231 221;
+  --c-line-strong: 206 198 184;
+  --c-accent: 0 109 112;
+  --c-accent-contrast: 255 255 255;
+  --c-gold: 181 139 62;
+  --qp-gold-muted: 210 184 132;
+  --qp-gold-text: 128 96 36;
+  --header-bg: rgb(252 250 246 / 0.97);
+  --bg: rgb(var(--c-bg));
+  --fg: rgb(var(--c-ink));
+  --muted: rgb(var(--c-ink-muted));
+  --border: rgb(var(--c-line));
+  --surface: rgb(var(--c-surface));
+  --accent: rgb(var(--c-accent));
+  --accent-contrast: rgb(var(--c-accent-contrast));
+  --accent-gold: rgb(var(--c-gold));
+}
+.experience-kids .qp-home,
+.experience-elderly .qp-home {
+  --qp-heading: var(--c-ink);
+  --qp-input: var(--c-surface);
+}
+.dark .qp-home {
+  --qp-brand: 69 185 179;
+  --qp-teal: 69 185 179;
+  --qp-teal-soft: 28 58 60;
+  --qp-coral: 229 138 114;
+  --qp-coral-soft: 62 42 39;
+  --qp-coral-text: 240 168 148;
+  --qp-heading: 242 240 233;
+  --qp-input: 32 50 56;
+}
+.dark.experience-default .qp-home {
+  color-scheme: dark;
+  --c-bg: 16 27 32;
+  --c-surface: 24 39 44;
+  --c-surface-2: 20 33 38;
+  --c-surface-3: 32 50 56;
+  --c-surface-raised: 32 50 56;
+  --c-ink: 242 240 233;
+  --c-ink-2: 168 182 184;
+  --c-ink-3: 168 182 184;
+  --c-ink-muted: 150 166 169;
+  --c-ink-faint: 142 159 162;
+  --c-line: 48 67 74;
+  --c-line-subtle: 36 53 59;
+  --c-line-strong: 66 90 98;
+  --c-accent: 69 185 179;
+  --c-accent-contrast: 8 30 31;
+  --c-gold: 198 163 99;
+  --qp-gold-muted: 198 163 99;
+  --qp-gold-text: 206 176 118;
+  --header-bg: rgb(16 27 32 / 0.97);
+}
+
+.qp-shell {
+  margin-inline: auto;
+  width: 100%;
+  padding-inline: 1rem;
+}
+@media (min-width: 768px) { .qp-shell { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) { .qp-shell { padding-inline: 2.5rem; } }
+@media (min-width: 1280px) { .qp-shell { padding-inline: 3rem; } }
+@media (min-width: 1536px) { .qp-shell { padding-inline: 4rem; } }
+
+.qp-panel {
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 14px;
+}
+.qp-heading { color: rgb(var(--qp-heading)); }
+.qp-icon-coral {
+  display: inline-flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgb(var(--qp-coral-soft));
+  color: rgb(var(--qp-coral));
+}
+.qp-icon-teal {
+  background: rgb(var(--qp-teal-soft));
+  color: rgb(var(--qp-brand));
+}
+.qp-row { transition: background-color 150ms ease; }
+.qp-row:hover { background: rgb(var(--c-surface-2) / 0.7); }
+.qp-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+.qp-action:hover { text-decoration: underline; text-underline-offset: 4px; }
+.qp-home .qp-card { border-radius: 14px; }
+.qp-home .qp-eyebrow { letter-spacing: 0; text-transform: none; font-size: 0.8125rem; font-weight: 600; }
+.qp-home h2.font-serif,
+.qp-home h3.font-serif { color: rgb(var(--qp-heading)); }
+
+.qp-home article img { transform: none !important; }
+.qp-no-scrollbar { scrollbar-width: none; }
+.qp-no-scrollbar::-webkit-scrollbar { display: none; }
+/* The footer follows <main>, so the global phone padding would leave a blank band. */
+.qp-home main { padding-bottom: 0 !important; }
+
+/* Homepage: reserve exactly the bottom navigation's height, so no strip shows under the footer. */
+@media (max-width: 1023.98px) {
+  .qp-home.qp-journey-page { padding-bottom: var(--qp-bottom-nav, calc(4.5rem + env(safe-area-inset-bottom, 0px))); }
+}

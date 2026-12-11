@@ -2,9 +2,9 @@
 import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { localizeHref } from '@/lib/i18n/localize-href';
-import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookMarked, Clock, Hash, Search, X } from 'lucide-react';
+import { BookMarked, Clock, Hash, Loader2, Search, X } from 'lucide-react';
 import {
   getSearchSuggestions,
   type SearchSuggestion,
@@ -33,8 +33,8 @@ function readRecents(): string[] {
 interface Props {
   placeholder?: string;
   searchButtonLabel?: string;
-  /** hero = pill with green Search button; plain = input only */
-  variant?: 'hero' | 'plain';
+  /** hero = pill with green Search button; pill = rounded homepage field; plain = input only */
+  variant?: 'hero' | 'pill' | 'plain';
   className?: string;
   autoFocus?: boolean;
   initialQuery?: string;
@@ -55,6 +55,9 @@ export function SmartSearchBox({
   const miscUi = ui.misc;
   const j = ui.journey;
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const push = (href: string) => startTransition(() => router.push(href));
+  const listId = useId();
   const { locale } = useT();
   const localizedHref = (href: string) => localizeHref(locale, href);
   const [query, setQuery] = useState(initialQuery);
@@ -113,7 +116,7 @@ export function SmartSearchBox({
 
     const directHref = resolveDirectSearchHref(typed);
     if (directHref) {
-      router.push(localizedHref(directHref));
+      push(localizedHref(directHref));
       return;
     }
 
@@ -121,13 +124,13 @@ export function SmartSearchBox({
       onSearchNavigate(typed);
       return;
     }
-    router.push(localizedHref(`/search?q=${encodeURIComponent(typed)}`));
+    push(localizedHref(`/search?q=${encodeURIComponent(typed)}`));
   };
 
   const applySuggestion = (s: SearchSuggestion) => {
     setSuggestOpen(false);
     if (s.href) {
-      router.push(localizedHref(s.href));
+      push(localizedHref(s.href));
       return;
     }
     setQuery(s.query);
@@ -174,15 +177,19 @@ export function SmartSearchBox({
             'relative flex items-center',
             variant === 'hero'
               ? 'overflow-visible rounded-xl border border-line-strong bg-surface p-1.5 shadow-sm focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20'
-              : 'rounded-md border border-line bg-surface px-4 py-3 shadow-sm focus-within:border-[var(--accent)]',
+              : variant === 'pill'
+                ? 'h-[52px] rounded-[28px] border border-[rgb(var(--qp-teal))] bg-[rgb(var(--qp-input))] pe-1.5 focus-within:ring-2 focus-within:ring-[rgb(var(--qp-teal))]/30 lg:h-14'
+                : 'rounded-md border border-line bg-surface px-4 py-3 shadow-sm focus-within:border-[var(--accent)]',
           )}
         >
-          <Search
-            className={cn(
-              'shrink-0 text-brand',
-              variant === 'hero' ? 'ms-4 h-5 w-5' : 'h-5 w-5',
-            )}
-          />
+          {pending ? (
+            <Loader2
+              className={cn('h-5 w-5 shrink-0 animate-spin text-brand', variant !== 'plain' && 'ms-4')}
+              aria-hidden
+            />
+          ) : (
+            <Search className={cn('h-5 w-5 shrink-0 text-brand', variant !== 'plain' && 'ms-4')} aria-hidden />
+          )}
           <input
             ref={inputRef}
             type="text"
@@ -198,6 +205,9 @@ export function SmartSearchBox({
             autoComplete="off"
             aria-autocomplete="list"
             aria-expanded={suggestOpen}
+            aria-controls={listId}
+            aria-activedescendant={suggestOpen && activeSuggest >= 0 ? `${listId}-${activeSuggest}` : undefined}
+            aria-busy={pending}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => {
               if (
@@ -224,6 +234,11 @@ export function SmartSearchBox({
             </button>
           )}
           <VoiceSearchButton className="me-1" />
+          {variant === 'pill' && (
+            <button type="submit" className="sr-only">
+              {searchButtonLabel}
+            </button>
+          )}
           {variant === 'hero' && (
             <button
               type="submit"
@@ -277,11 +292,12 @@ export function SmartSearchBox({
 
       {suggestOpen && suggestions.length > 0 && (
         <ul
+          id={listId}
           role="listbox"
           className="absolute z-40 mt-2 max-h-96 w-full overflow-auto rounded-xl border border-line bg-surface py-2 shadow-lg"
         >
           {suggestions.map((s, i) => (
-            <li key={s.id} role="option" aria-selected={i === activeSuggest}>
+            <li key={s.id} id={`${listId}-${i}`} role="option" aria-selected={i === activeSuggest}>
               {(i === 0 || suggestions[i - 1].kind !== s.kind) && (
                 <p className="qp-eyebrow px-4 pb-1 pt-2">{catLabel(s.kind)}</p>
               )}

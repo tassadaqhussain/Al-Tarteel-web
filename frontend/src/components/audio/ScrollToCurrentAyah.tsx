@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAudioStore } from '@/stores/audioStore';
 import { getSurahNumberFromSlug } from '@/lib/surah-meta';
+import { useSettingsStore } from '@/stores/settingsStore';
 
 function buildUrl(pathname: string, page: number) {
   const params = new URLSearchParams(window.location.search);
@@ -48,12 +49,13 @@ export function ScrollToCurrentAyah() {
   const currentIndex = useAudioStore((s) => s.currentIndex);
   const isPlaying = useAudioStore((s) => s.isPlaying);
   const current = useAudioStore((s) => s.playlist[s.currentIndex] ?? null);
+  const autoScroll = useSettingsStore((s) => s.autoScroll);
   const navigatingTo = useRef<string | null>(null);
   const lastScrolledAyah = useRef<string | null>(null);
 
   useEffect(() => {
     if (current?.trackKind === 'bismillah') return;
-    if (!current || !isPlaying) return;
+    if (!current || !isPlaying || !autoScroll) return;
 
     const ayahKey = `${current.surahNumber}:${current.ayahNumber}`;
 
@@ -71,8 +73,9 @@ export function ScrollToCurrentAyah() {
       if (!el) return false;
 
       const rect = el.getBoundingClientRect();
-      // Position active verse comfortably below the sticky subheader (~100px from top)
-      const targetScrollY = window.scrollY + rect.top - 110;
+      // scroll-margin-top already encodes the sticky header + toolbar height.
+      const offset = parseFloat(getComputedStyle(el).scrollMarginTop) || 110;
+      const targetScrollY = window.scrollY + rect.top - offset;
 
       window.scrollTo({
         top: Math.max(0, targetScrollY),
@@ -95,7 +98,7 @@ export function ScrollToCurrentAyah() {
         }
       });
     }
-  }, [current, currentIndex, isPlaying, pathname, router]);
+  }, [autoScroll, current, currentIndex, isPlaying, pathname, router]);
 
   useEffect(() => {
     if (!isPlaying) lastScrolledAyah.current = null;

@@ -14,8 +14,12 @@ import { LOCALE_TEXT_TRANSLATION_SLUG } from '@/lib/i18n/locale-translation-slug
 import { TranslationSheet } from './TranslationSheet';
 import { ReciterSheet } from './ReciterSheet';
 import { rebuildActivePlayback } from '@/lib/audio/playback';
+import { useUi } from '@/components/i18n/LocaleProvider';
+import { useTheme } from '@/components/ThemeProvider';
+import { AgeModeSelector } from '@/components/AgeModeSelector';
+import { useReadingMode, type ReadingModeId } from './workspace/reading-mode';
 
-type SettingsTab = 'arabic' | 'translation' | 'word';
+type SettingsTab = 'reading' | 'arabic' | 'translation' | 'word';
 const FONT_SIZES: FontSize[] = ['sm', 'md', 'lg', 'xl'];
 
 interface Props { open: boolean; onOpenChange: (open: boolean) => void }
@@ -28,7 +32,18 @@ export function ReaderSettingsSheet({ open, onOpenChange }: Props) {
     { value: 'indopak', label: copy.scriptIndoPak },
     { value: 'simple', label: copy.scriptTajweed },
   ];
-  const [tab, setTab] = useState<SettingsTab>('arabic');
+  const [tab, setTab] = useState<SettingsTab>('reading');
+  const ui = useUi();
+  const w = ui.readerWorkspace;
+  const { setTheme, resolved } = useTheme();
+  const readerSurface = useSettingsStore((s) => s.readerSurface);
+  const setReaderSurface = useSettingsStore((s) => s.setReaderSurface);
+  const autoScroll = useSettingsStore((s) => s.autoScroll);
+  const setAutoScroll = useSettingsStore((s) => s.setAutoScroll);
+  const highlightActiveAyah = useSettingsStore((s) => s.highlightActiveAyah);
+  const setHighlightActiveAyah = useSettingsStore((s) => s.setHighlightActiveAyah);
+  const [mode, setMode] = useReadingMode();
+  const appearance = resolved === 'dark' ? 'dark' : readerSurface === 'sepia' ? 'sepia' : 'light';
   const [reciters, setReciters] = useState<Reciter[]>([]);
   const [recitersOpen, setRecitersOpen] = useState(false);
   const [translationPickerOpen, setTranslationPickerOpen] = useState(false);
@@ -65,6 +80,7 @@ export function ReaderSettingsSheet({ open, onOpenChange }: Props) {
     const contentLocale = toContentLocale(locale);
     const defaultWordLocale = contentLocale === 'fa' ? 'fa' : contentLocale === 'ur' ? 'ur' : 'en';
     setMushafType('uthmani'); setFontSize('md'); setMushafLines(15);
+    setReaderSurface('default'); setAutoScroll(true); setHighlightActiveAyah(true); setMode('translation');
     setShowTajweedRules(false); setCopyVerseAsGlyphs(false);
     setTranslationFontSize('md'); setWordByWordFontSize('md'); setWordByWordDisplay('tooltip');
     setWordByWordShowTranslation(true); setWordByWordShowTransliteration(false); setWordByWordLocale(defaultWordLocale); setWordClickPlayAudio(true); setWordClickSpeakMeaning(true);
@@ -89,17 +105,47 @@ export function ReaderSettingsSheet({ open, onOpenChange }: Props) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side={isRtl ? 'left' : 'right'} dir={isRtl ? 'rtl' : 'ltr'} className="flex w-full max-w-none flex-col bg-surface p-0 text-ink [&>button]:hidden sm:w-[460px] sm:max-w-[460px]">
         <SheetTitle className="sr-only">{copy.sheetTitle}</SheetTitle>
-        <div className="grid grid-cols-3 border-b border-line" role="tablist" aria-label={copy.tablistLabel}>
+        <div className="grid grid-cols-4 border-b border-line" role="tablist" aria-label={copy.tablistLabel}>
           {([
-            ['arabic', copy.tabArabic], ['translation', copy.tabTranslation], ['word', copy.tabWordByWord],
+            ['reading', w.readingTab], ['arabic', copy.tabArabic], ['translation', copy.tabTranslation], ['word', copy.tabWordByWord],
           ] as const).map(([value, label]) => (
-            <button key={value} type="button" role="tab" aria-selected={tab === value} data-state={tab === value ? 'active' : 'inactive'} onPointerUp={(event) => { event.preventDefault(); selectTab(value); }} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectTab(value); } }} className={cn('touch-manipulation select-none border-b-2 px-2 py-6 text-base font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-[-2px]', tab === value ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-ink-muted hover:text-ink')}>
+            <button key={value} type="button" role="tab" aria-selected={tab === value} data-state={tab === value ? 'active' : 'inactive'} onPointerUp={(event) => { event.preventDefault(); selectTab(value); }} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectTab(value); } }} className={cn('touch-manipulation select-none border-b-2 px-1 py-5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-[-2px]', tab === value ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-ink-muted hover:text-ink')}>
               {label}
             </button>
           ))}
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+          {tab === 'reading' && (
+            <div className="space-y-6">
+              <div>
+                <p className="mb-3 text-lg font-medium">{w.readingMode}</p>
+                <Segmented
+                  options={[['translation', w.modeTranslation], ['mushaf', w.modeMushaf], ['words', w.modeWords], ['tajweed', w.modeTajweed]]}
+                  value={mode}
+                  onChange={(v) => setMode(v as ReadingModeId)}
+                />
+              </div>
+              <div>
+                <p className="mb-3 text-lg font-medium">{ui.settings.theme}</p>
+                <Segmented
+                  options={[['light', ui.settings.light], ['sepia', w.sepia], ['dark', ui.settings.dark]]}
+                  value={appearance}
+                  onChange={(v) => {
+                    setTheme(v === 'dark' ? 'dark' : 'light');
+                    setReaderSurface(v === 'sepia' ? 'sepia' : 'default');
+                  }}
+                />
+              </div>
+              <CheckSetting label={w.autoScroll} checked={autoScroll} onChange={setAutoScroll} />
+              <CheckSetting label={w.highlightAyah} checked={highlightActiveAyah} onChange={setHighlightActiveAyah} />
+              <CheckSetting label={copy.wordByWordTitle} checked={showWordByWord} onChange={setShowWordByWord} />
+              <div>
+                <p className="mb-3 text-lg font-medium">{ui.chrome.displaySettings}</p>
+                <AgeModeSelector variant="dropdown" />
+              </div>
+            </div>
+          )}
           {tab === 'arabic' && (
             <div className="space-y-6">
               <div className="rounded-2xl bg-surface-2 p-4">
@@ -308,5 +354,5 @@ function SizeSetting({ label, value, onChange }: { label: string; value: FontSiz
 }
 
 function Segmented({ options, value, onChange }: { options: [string, string][]; value: string; onChange: (value: string) => void }) {
-  return <div className="grid grid-cols-2 rounded-md bg-surface-3 p-1.5">{options.map(([key, label]) => <button key={key} type="button" onClick={() => onChange(key)} className={cn('rounded-md px-3 py-2.5 transition', value === key ? 'bg-surface font-medium shadow' : 'text-ink-muted')}>{label}</button>)}</div>;
+  return <div className={cn('grid gap-1 rounded-md bg-surface-3 p-1.5', options.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>{options.map(([key, label]) => <button key={key} type="button" aria-pressed={value === key} onClick={() => onChange(key)} className={cn('rounded-md px-3 py-2.5 transition', value === key ? 'bg-surface font-medium shadow' : 'text-ink-muted')}>{label}</button>)}</div>;
 }

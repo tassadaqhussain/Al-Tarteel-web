@@ -149,6 +149,7 @@ export async function startSurahPlayback(opts: {
 
   audio.setReciter(arabicSlug);
   settings.setReciterSlug(arabicSlug);
+  audio.setRepeatLoop(null);
   audio.setContinuous(Boolean(opts.continuous));
   audio.setPlaylist(tracks, opts.verseOnly ? 0 : idx);
   audio.setPlaying(opts.playing ?? true);
@@ -260,6 +261,7 @@ export async function startCollectionPlayback(opts: {
 
   audio.setReciter(arabicSlug);
   settings.setReciterSlug(arabicSlug);
+  audio.setRepeatLoop(null);
   audio.setContinuous(Boolean(opts.loop));
   audio.setPlaylist(tracks, idx);
   audio.setPlaying(true);

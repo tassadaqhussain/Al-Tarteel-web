@@ -16,6 +16,7 @@
     "test:reciter-tiles": "node scripts/test-reciter-tiles.mjs",
     "test:seo-unit": "node scripts/test-seo.cjs",
     "test:seo-tools": "node scripts/test-seo-tools.cjs",
+    "test:daily-motivation": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-daily-motivation.mjs",
     "test:tools": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-tools.mjs",
     "test:content-integrity": "node scripts/test-content-integrity.cjs",
     "check:hreflang": "node scripts/check-hreflang.cjs",

@@ -55,3 +55,12 @@ export function getJuzMeta(juzNumber: number): JuzMeta {
     }
   );
 }
+
+/** Juz containing a verse, derived from each Juz's first verse. */
+export function getJuzNumber(surah: number, ayah: number): number {
+  for (let n = 30; n > 1; n--) {
+    const [s, a] = JUZ_META[n].startRef.split(' ').pop()!.split(':').map(Number);
+    if (surah > s || (surah === s && ayah >= a)) return n;
+  }
+  return 1;
+}

@@ -18,6 +18,7 @@ import { useAskAiStore } from '@/stores/askAiStore';
 import { useT } from '@/lib/i18n';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
+import { useMediaQuery } from './workspace/useMediaQuery';
 
 const TABS: { id: StudyTab; label: string }[] = [
   { id: 'tafsir', label: 'Tafsir' },
@@ -440,43 +441,28 @@ function StudyBody({ showCloseButton }: { showCloseButton: boolean }) {
 }
 
 export function StudyPanel() {
-  const studyPanelLabel = useUi().reader.studyPanel;
   const studyOpen = useStudyStore((s) => s.studyOpen);
   const activeVerse = useStudyStore((s) => s.activeVerse);
   const closeStudy = useStudyStore((s) => s.closeStudy);
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setIsDesktop(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   if (!studyOpen || !activeVerse) return null;
-
-  if (isDesktop) {
-    return (
-      <aside
-        aria-label={studyPanelLabel}
-        className="sticky top-24 flex max-h-[calc(100vh-7.5rem)] w-[360px] shrink-0 flex-col self-start overflow-hidden rounded-2xl border border-line bg-surface p-5"
-      >
-        <StudyBody showCloseButton={true} />
-      </aside>
-    );
-  }
 
   return (
     <Sheet open={studyOpen} onOpenChange={(open) => !open && closeStudy()}>
       <SheetContent
-        side="bottom"
-        className="max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-line bg-surface p-5"
+        side={isDesktop ? 'right' : 'bottom'}
+        showClose={false}
+        className={
+          isDesktop
+            ? 'w-[420px] border-s border-line bg-surface p-5 sm:max-w-[420px]'
+            : 'max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-line bg-surface p-5'
+        }
       >
         <SheetTitle className="sr-only">
           Study Verse {activeVerse.surahNumber}:{activeVerse.ayahNumber}
         </SheetTitle>
-        <StudyBody showCloseButton={false} />
+        <StudyBody showCloseButton />
       </SheetContent>
     </Sheet>
   );

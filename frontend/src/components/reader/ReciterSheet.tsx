@@ -23,6 +23,16 @@ interface Props {
   onSelect: (slug: string) => void;
   selectedTranslationSlug?: string | null;
   onSelectTranslation?: (slug: string | null) => void;
+  initialTab?: 'reciters' | 'translations';
+  /** Lets a host (the audio player) theme the sheet. */
+  contentClassName?: string;
+  overlayClassName?: string;
+  onCloseAutoFocus?: (event: Event) => void;
+}
+
+function initials(name: string) {
+  const parts = name.split(/[\s-]+/).filter(Boolean);
+  return `${parts[0]?.[0] ?? ''}${parts.length > 1 ? parts[parts.length - 1][0] : ''}`.toUpperCase();
 }
 
 function styleLabel(style: string | null | undefined) {
@@ -39,6 +49,10 @@ export function ReciterSheet({
   onSelect,
   selectedTranslationSlug,
   onSelectTranslation,
+  initialTab = 'reciters',
+  contentClassName,
+  overlayClassName,
+  onCloseAutoFocus,
 }: Props) {
   const { locale, isRtl } = useT();
   const copy = useReaderCopy().reciterSheet;
@@ -62,11 +76,9 @@ export function ReciterSheet({
   }, [open]);
 
   useEffect(() => {
-    if (!open) {
-      setQuery('');
-      setTab('reciters');
-    }
-  }, [open]);
+    setQuery('');
+    setTab(initialTab);
+  }, [open, initialTab]);
 
   const arabicReciters = useMemo(
     () => reciters.filter((item) => item.kind !== 'translation'),
@@ -122,7 +134,9 @@ export function ReciterSheet({
       <SheetContent
         side={isRtl ? 'left' : 'right'}
         dir={isRtl ? 'rtl' : 'ltr'}
-        className="flex w-full flex-col bg-surface p-0 text-ink [&>button]:hidden sm:max-w-[560px]"
+        overlayClassName={overlayClassName}
+        {...(onCloseAutoFocus ? { onCloseAutoFocus } : {})}
+        className={cn('flex w-full flex-col bg-surface p-0 text-ink [&>button]:hidden sm:max-w-[560px]', contentClassName)}
       >
         <div className="flex h-[92px] shrink-0 items-center border-b border-line px-5 sm:px-7">
           <button
@@ -212,6 +226,7 @@ export function ReciterSheet({
                       disabled={Boolean(unavailable)}
                       title={unavailable ?? undefined}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => {
                         trackSelectContent('reciter', reciter.slug, label);
                         onSelect(reciter.slug);
@@ -228,7 +243,10 @@ export function ReciterSheet({
                       >
                         {selected && <span className="h-3 w-3 rounded-full bg-ink" />}
                       </span>
-                      <span className="min-w-0 flex-1 text-lg leading-snug sm:text-xl">{label}{unavailable && <span className="mt-1 block text-xs text-ink-muted">{unavailable}</span>}</span>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-strong text-xs font-semibold text-ink-2" aria-hidden>
+                        {initials(reciter.name)}
+                      </span>
+                      <span className="min-w-0 flex-1 text-lg leading-snug sm:text-xl">{reciter.name}{unavailable && <span className="mt-1 block text-xs text-ink-muted">{unavailable}</span>}</span>
                       {style && (
                         <span className="shrink-0 rounded-md bg-[var(--accent)]/10 px-2.5 py-1 text-sm font-medium text-[var(--accent)]">
                           {style}

@@ -27,6 +27,9 @@ export function useReciterPicker() {
       ? `${active.name} (${active.style})`
       : active.name
     : activeReciter ?? 'Reciter';
+  const activeReciterInfo = active
+    ? { name: active.name, style: active.style && active.style.toLowerCase() !== 'none' ? active.style : null }
+    : null;
   const activeTranslationName = activeTranslation
     ? `${activeTranslation.languageName || 'Translation'} · ${activeTranslation.name}`
     : 'Voice translation off';
@@ -92,6 +95,7 @@ export function useReciterPicker() {
     reciterLoading,
     activeReciter,
     activeReciterName,
+    activeReciterInfo,
     translationReciterSlug,
     activeTranslationName,
     changeReciter,

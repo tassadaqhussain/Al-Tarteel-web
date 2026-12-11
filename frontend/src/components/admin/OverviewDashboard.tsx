@@ -278,7 +278,7 @@ export function OverviewDashboard() {
               { href: '/admin/campaigns', label: 'Create campaign', icon: Megaphone },
               { href: '/admin/email', label: 'Send email', icon: Mail },
               { href: '/admin/reciters', label: 'Sync reciters', icon: Mic2 },
-              { href: '/admin/messages', label: 'Publish motivation', icon: Sparkles },
+              { href: '/admin/messages', label: 'Daily motivation', icon: Sparkles },
               { href: '/admin/site-settings', label: 'Manage website', icon: Globe },
               { href: '/admin/feedback', label: 'Review feedback', icon: MessageSquare },
             ].map((a) => (
