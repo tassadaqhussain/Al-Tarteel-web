@@ -64,7 +64,7 @@ export function CollectionPager({ hasRelated }: { hasRelated: boolean }) {
               <RotateCcw className="h-4 w-4" aria-hidden />
               {c.readAgain}
             </button>
-            <button type="button" className={btn} onClick={() => void audio.playAll()}>
+            <button type="button" className={btn} onClick={() => void audio.playAll(true)}>
               <Play className="h-4 w-4" aria-hidden />
               {c.playAgain}
             </button>

@@ -10,7 +10,18 @@ type Options = Parameters<typeof startCollectionPlayback>[0];
 
 const currentTrack = (s: AudioState) => s.playlist[s.currentIndex] ?? null;
 
+const audioElement = () => document.querySelector<HTMLAudioElement>('audio[data-qp-audio]');
+
+/** True when the loaded queue spans every section, i.e. it is "all Surahs". */
+const isWholeQueue = (s: AudioState, sections: CollectionSectionLite[]) =>
+  sections.every((x) => s.playlist.some((t) => t.surahNumber === x.surah && t.ayahNumber === x.to)) &&
+  s.playlist.every((t) => sections.some((x) => x.surah === t.surahNumber));
+
 async function run(opts: Options, errorText: string) {
+  // WebKit only lets an element play later if it was touched during the tap,
+  // and the queue is fetched before play() can be called.
+  const el = audioElement();
+  if (el && !el.getAttribute('src')) el.load();
   try {
     const ok = await startCollectionPlayback(opts);
     if (!ok) useAudioStore.getState().setPlaybackNotice(errorText);
@@ -80,7 +91,31 @@ export function useCollectionAudio(errorText: string) {
     };
 
     return {
-      playAll: () => start(null, undefined, repeat()),
+      /**
+       * Every surah in collection order. Resumes if that queue is paused midway,
+       * unless `fromStart`. A repeat that would never leave the first surah or
+       * ayah is switched off.
+       */
+      playAll: async (fromStart = false) => {
+        const view = useCollectionView.getState();
+        if (view.preparing) return;
+        const st = useAudioStore.getState();
+        if (!fromStart && isWholeQueue(st, sections) && !audioElement()?.ended) {
+          st.setPlaying(true);
+          return;
+        }
+        let mode = view.repeat;
+        if (mode === 'surah' || (mode === 'ayah' && view.repeatCount === 0)) {
+          mode = 'off';
+          view.setRepeat(mode);
+        }
+        view.setPreparing(true);
+        try {
+          await start(null, undefined, mode);
+        } finally {
+          useCollectionView.getState().setPreparing(false);
+        }
+      },
       /** Surah header: this surah only. */
       playSurah: (s: CollectionSectionLite) => {
         if (toggle(s.surah)) return;
@@ -128,9 +163,8 @@ export function useCurrentSurah(): number | null {
   });
 }
 
-/** True while the audio engine is playing something from this collection. */
-export function useCollectionPlaying(): boolean {
-  const surah = useCurrentSurah();
-  const playing = useAudioStore((s) => s.isPlaying);
-  return playing && surah != null;
+/** True while the whole-collection queue is playing (what Play All started). */
+export function useAllPlaying(): boolean {
+  const { sections } = useCollection();
+  return useAudioStore((s) => s.isPlaying && isWholeQueue(s, sections));
 }
