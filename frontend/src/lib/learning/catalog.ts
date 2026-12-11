@@ -44,11 +44,12 @@ const TOPIC_BY_SLUG: Record<string, CategoryId[]> = {
   'children-salah': ['family', 'children'],
   'prepare-ramadan': ['ramadan'],
   '30-days-al-mulk': ['memorization'],
+  'surahs-of-virtue': ['spiritual'],
 };
 
 export function planCategories(plan: LearningPlan): CategoryId[] {
   const out: CategoryId[] = [];
-  if (plan.surahNumber && plan.slug !== 'recitation-to-transformation') out.push('surah');
+  if ((plan.surahNumber || plan.surahs) && plan.slug !== 'recitation-to-transformation') out.push('surah');
   out.push(...(TOPIC_BY_SLUG[plan.slug] ?? []));
   return out;
 }

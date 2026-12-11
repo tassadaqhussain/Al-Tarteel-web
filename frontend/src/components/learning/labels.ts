@@ -34,6 +34,10 @@ export function durationLabel(lp: Lp, id: DurationId): string {
 
 /** Title of one lesson. Only Al-Fatihah's seven-day plan has a verse per day. */
 export function lessonTitle(lp: Lp, plan: LearningPlan, day: number): string {
+  if (plan.surahs) {
+    const s = getSurahMeta(plan.surahs[day - 1]);
+    return `${fmt(lp.dayN, { n: day })} · ${s.nameSimple}`;
+  }
   if (plan.versePerDay && plan.surahNumber) {
     return fmt(lp.verseOf, { n: day, name: getSurahMeta(plan.surahNumber).nameSimple });
   }
@@ -41,7 +45,8 @@ export function lessonTitle(lp: Lp, plan: LearningPlan, day: number): string {
 }
 
 /** One-line description of a lesson, from the existing lesson wording. */
-export function lessonBlurb(lp: Lp, plan: LearningPlan, day: number): string {
+export function lessonBlurb(lp: Lp, plan: LearningPlan, day: number, note?: string): string {
+  if (note) return note;
   return plan.surahNumber
     ? fmt(lp.reflectLesson, { surah: plan.surahNumber, day, total: plan.days })
     : fmt(lp.studyLesson, { day, total: plan.days });
