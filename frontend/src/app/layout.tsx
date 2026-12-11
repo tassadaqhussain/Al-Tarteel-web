@@ -120,6 +120,7 @@ export const metadata: Metadata = {
     apple: '/images/apple-touch-icon.png',
   },
   manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: 'default' },
   // Verification meta tags are injected from Admin → Site (or env fallback) in RootLayout.
 };
 
@@ -131,6 +132,7 @@ export const viewport: Viewport = {
 };
 
 import { VoiceSearchProvider } from '@/providers/VoiceSearchProvider';
+import { ServiceWorker } from '@/components/pwa/ServiceWorker';
 
 export default async function RootLayout({
   children,
@@ -217,6 +219,7 @@ export default async function RootLayout({
                 <DeferredWidgets />
                 <VisitTracker />
                 <Analytics />
+                <ServiceWorker />
               </VoiceSearchProvider>
             </AudioPlayerProvider>
           </AuthProvider>

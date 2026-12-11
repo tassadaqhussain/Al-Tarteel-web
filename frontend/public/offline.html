@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>QuranPilot</title>
+    <style>
+      :root { --bg: #faf7f1; --ink: #172d3d; --muted: #52606b; --accent: #075747; --on-accent: #fff; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #0b1214; --ink: #eef3f2; --muted: #a9b7b5; --accent: #45b9b3; --on-accent: #06201e; }
+      }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+        background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; text-align: center; }
+      main { max-width: 26rem; }
+      img { width: 96px; height: 96px; background: #fff; border-radius: 20px; }
+      h1 { font-size: 1.5rem; margin: 20px 0 8px; }
+      p { color: var(--muted); line-height: 1.6; margin: 0 0 24px; }
+      button, a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px;
+        margin: 4px; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+      button { border: 0; background: var(--accent); color: var(--on-accent); }
+      a { border: 1px solid var(--accent); color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/images/icon-192.png" alt="QuranPilot" />
+      <h1 id="title">You're offline</h1>
+      <p id="body">This page isn't saved on your device yet. Check your connection and try again.</p>
+      <button type="button" id="retry">Try again</button>
+      <a id="home" href="/">Home</a>
+    </main>
+    <script>
+      var text = {
+        en: ["You're offline", "This page isn't saved on your device yet. Check your connection and try again.", "Try again", "Home"],
+        ar: ["أنت غير متصل بالإنترنت", "هذه الصفحة غير محفوظة على جهازك بعد. تحقّق من اتصالك ثم أعد المحاولة.", "أعد المحاولة", "الرئيسية"],
+        bn: ["আপনি অফলাইনে আছেন", "এই পৃষ্ঠাটি এখনও আপনার ডিভাইসে সংরক্ষিত হয়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।", "আবার চেষ্টা করুন", "হোম"],
+        fa: ["شما آفلاین هستید", "این صفحه هنوز روی دستگاه شما ذخیره نشده است. اتصال خود را بررسی کنید و دوباره تلاش کنید.", "تلاش دوباره", "صفحه اصلی"],
+        fr: ["Vous êtes hors ligne", "Cette page n’est pas encore enregistrée sur votre appareil. Vérifiez votre connexion et réessayez.", "Réessayer", "Accueil"],
+        hi: ["आप ऑफ़लाइन हैं", "यह पेज अभी आपके डिवाइस पर सहेजा नहीं गया है। अपना कनेक्शन जाँचें और फिर से कोशिश करें।", "फिर से कोशिश करें", "होम"],
+        id: ["Anda sedang offline", "Halaman ini belum tersimpan di perangkat Anda. Periksa koneksi Anda lalu coba lagi.", "Coba lagi", "Beranda"],
+        it: ["Sei offline", "Questa pagina non è ancora salvata sul tuo dispositivo. Controlla la connessione e riprova.", "Riprova", "Home"],
+        nl: ["Je bent offline", "Deze pagina is nog niet op je apparaat opgeslagen. Controleer je verbinding en probeer het opnieuw.", "Opnieuw proberen", "Home"],
+        ps: ["تاسو آفلاین یاست", "دا پاڼه لا ستاسو په وسیله کې نه ده خوندي شوې. خپله اړیکه وګورئ او بیا هڅه وکړئ.", "بیا هڅه وکړئ", "کور پاڼه"],
+        pt: ["Você está offline", "Esta página ainda não está salva no seu dispositivo. Verifique sua conexão e tente novamente.", "Tentar novamente", "Início"],
+        ru: ["Вы не в сети", "Эта страница ещё не сохранена на вашем устройстве. Проверьте подключение и повторите попытку.", "Повторить", "Главная"],
+        sq: ["Jeni jashtë linje", "Kjo faqe ende nuk është ruajtur në pajisjen tuaj. Kontrolloni lidhjen dhe provoni përsëri.", "Provo përsëri", "Kreu"],
+        th: ["คุณออฟไลน์อยู่", "หน้านี้ยังไม่ได้บันทึกไว้ในอุปกรณ์ของคุณ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง", "ลองอีกครั้ง", "หน้าแรก"],
+        tr: ["Çevrimdışısınız", "Bu sayfa henüz cihazınıza kaydedilmedi. Bağlantınızı kontrol edip tekrar deneyin.", "Tekrar dene", "Ana sayfa"],
+        ur: ["آپ آف لائن ہیں", "یہ صفحہ ابھی آپ کے آلے پر محفوظ نہیں ہے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔", "دوبارہ کوشش کریں", "ہوم"],
+        zh: ["您已离线", "此页面尚未保存到您的设备。请检查网络连接后重试。", "重试", "首页"],
+        ms: ["Anda di luar talian", "Halaman ini belum disimpan pada peranti anda. Periksa sambungan anda dan cuba lagi.", "Cuba lagi", "Laman utama"],
+        es: ["Estás sin conexión", "Esta página aún no está guardada en tu dispositivo. Comprueba tu conexión e inténtalo de nuevo.", "Reintentar", "Inicio"],
+        sw: ["Uko nje ya mtandao", "Ukurasa huu bado haujahifadhiwa kwenye kifaa chako. Angalia muunganisho wako kisha ujaribu tena.", "Jaribu tena", "Mwanzo"],
+        vi: ["Bạn đang ngoại tuyến", "Trang này chưa được lưu trên thiết bị của bạn. Hãy kiểm tra kết nối rồi thử lại.", "Thử lại", "Trang chủ"]
+      };
+      var first = location.pathname.split('/')[1];
+      var lang = Object.prototype.hasOwnProperty.call(text, first) ? first : 'en';
+      var t = text[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = ['ar', 'fa', 'ur', 'ps'].indexOf(lang) > -1 ? 'rtl' : 'ltr';
+      ['title', 'body', 'retry', 'home'].forEach(function (id, i) { document.getElementById(id).textContent = t[i]; });
+      document.getElementById('home').href = lang === 'en' ? '/' : '/' + lang;
+      document.getElementById('retry').onclick = function () { location.reload(); };
+      window.addEventListener('online', function () { location.reload(); });
+    </script>
+  </body>
+</html>
