@@ -106,8 +106,6 @@ export default async function LessonPage({ params }: Props) {
       ) : (
         <VerseLoadError />
       );
-  } else if (plan.surahs) {
-    reading = <SurahReference surah={plan.surahs[day - 1]} readHref={getSurahPath(plan.surahs[day - 1])} />;
   } else if (plan.surahNumber) {
     reading = <SurahReference surah={plan.surahNumber} readHref={getPlanHref(plan)} />;
   } else {

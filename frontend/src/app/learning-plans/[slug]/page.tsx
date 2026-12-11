@@ -14,7 +14,7 @@ import { LessonStatus, PlanPanel, PlanStickyBar } from '@/components/learning/Pl
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { fmt } from '@/lib/i18n/format';
-import { planLessonNote, planText } from '@/lib/i18n/ui/plan-text';
+import { planText } from '@/lib/i18n/ui/plan-text';
 import { getUi } from '@/lib/i18n/ui/server';
 import { planCategories } from '@/lib/learning/catalog';
 import { LEARNING_PLANS, getLearningPlan, getPlanHref } from '@/lib/learning-plans';
@@ -130,7 +130,7 @@ export default async function LearningPlanDetailPage({ params }: Props) {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="ql-title block font-semibold text-ink [overflow-wrap:anywhere]">{lessonTitle(lp, plan, day)}</span>
-                          <span className="ql-ui block text-[13px] text-ink-3">{lessonBlurb(lp, plan, day, planLessonNote(ui, plan, day))}</span>
+                          <span className="ql-ui block text-[13px] text-ink-3">{lessonBlurb(lp, plan, day)}</span>
                         </span>
                         <LessonStatus slug={plan.slug} days={plan.days} day={day} />
                         <span className="ql-ui hidden items-center gap-1 text-sm font-semibold text-[var(--accent)] sm:inline-flex">

@@ -8,7 +8,7 @@ import { journeyFontVars } from '@/components/journey/fonts';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { trackSelectContent } from '@/lib/analytics';
 import { fmt } from '@/lib/i18n/format';
-import { planLessonNote, planText } from '@/lib/i18n/ui/plan-text';
+import { planText } from '@/lib/i18n/ui/plan-text';
 import type { LearningPlan } from '@/lib/learning-plans';
 import { cn } from '@/lib/utils';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -182,7 +182,7 @@ export function LessonWorkspace({ plan, day, children }: { plan: LearningPlan; d
             {lessonTitle(lp, plan, day)}
           </h1>
           <p className="ql-ui mt-1 text-sm text-ink-3">{title}</p>
-          <p className="ql-body ql-prose mt-3 text-ink-2">{lessonBlurb(lp, plan, day, planLessonNote(ui, plan, day))}</p>
+          <p className="ql-body ql-prose mt-3 text-ink-2">{lessonBlurb(lp, plan, day)}</p>
 
           <div className="mt-6 space-y-6">
             {children}

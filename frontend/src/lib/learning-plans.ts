@@ -9,8 +9,6 @@ export type LearningPlan = {
   searchQuery?: string;
   /** Day N of the plan covers verse N of its surah. */
   versePerDay?: boolean;
-  /** Multi-surah plan: day N is dedicated to surahs[N - 1]. */
-  surahs?: number[];
   featured?: boolean;
 };
 
@@ -303,13 +301,6 @@ export const LEARNING_PLANS: LearningPlan[] = [
     days: 7,
     searchQuery: 'tongue',
   },
-  {
-    slug: 'surahs-of-virtue',
-    title: 'Eight Surahs of Virtue: A Recitation Routine',
-    summary: 'One surah a day — Al-Kahf, Al-Mulk, Ar-Rahman, Al-Waqi\'ah, Al-Hashr, Ya-Sin, Al-Muzzammil and Al-Baqarah — with the time and the benefit each is recited for.',
-    days: 8,
-    surahs: [18, 67, 55, 56, 59, 36, 73, 2],
-  },
 ];
 
 export function getLearningPlan(slug: string): LearningPlan | undefined {
@@ -326,13 +317,7 @@ export function getLearningPlansForSurah(surahNumber: number): LearningPlan[] {
   return LEARNING_PLANS.filter((p) => p.surahNumber === surahNumber);
 }
 
-/** Surah a lesson focuses on, for single-surah and multi-surah plans. */
-export function lessonSurah(plan: LearningPlan, day: number): number | undefined {
-  return plan.surahs ? plan.surahs[day - 1] : plan.surahNumber;
-}
-
 export function getPlanHref(plan: LearningPlan): string {
-  if (plan.surahs) return getSurahPath(plan.surahs[0]);
   if (plan.surahNumber) return getSurahPath(plan.surahNumber);
   if (plan.searchQuery) return `/search?q=${encodeURIComponent(plan.searchQuery)}`;
   return '/learning-plans';

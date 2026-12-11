@@ -980,20 +980,6 @@ const enSource = {
   },
   /** Learning plan titles and summaries by plan slug. */
   plans: {
-    'surahs-of-virtue': {
-      title: 'Eight Surahs of Virtue: A Recitation Routine',
-      summary: "One surah a day — Al-Kahf, Al-Mulk, Ar-Rahman, Al-Waqi'ah, Al-Hashr, Ya-Sin, Al-Muzzammil and Al-Baqarah — with the time and the benefit each is recited for.",
-      lessons: [
-        'Surah Al-Kahf — recited especially on Friday, for protection from the trial of the Dajjal and for light through the week.',
-        'Surah Al-Mulk — recited at night before sleep, for salvation from the punishment of the grave and for intercession.',
-        "Surah Ar-Rahman — recited in gratitude for Allah's blessings and for peace of heart.",
-        "Surah Al-Waqi'ah — recited at Maghrib or at night, for blessing in provision and protection from hardship.",
-        'Surah Al-Hashr — especially its last three verses, recited morning and evening, for the prayers and protection of the angels.',
-        'Surah Ya-Sin — recited in the morning or in a time of difficulty or need, for ease in the day\'s tasks.',
-        'Surah Al-Muzzammil — recited for the resolution of difficulties, acceptance of dua and expansion in provision.',
-        'Surah Al-Baqarah — recited for blessing in the home and protection from the devils, especially its last two verses at night.',
-      ],
-    },
     'seven-days-al-fatihah': {
       title: 'Seven Days, Seven Verses: Living the Message of Al-Fatihah',
       summary: 'Walk through each verse of Al-Fatihah over seven days — reflect, understand, and live the opening of the Quran.',
