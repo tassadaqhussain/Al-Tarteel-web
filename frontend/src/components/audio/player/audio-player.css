@@ -1,0 +1,241 @@
+/*
+ * QuranPilot audio player: emerald and gold in both site themes.
+ * `.qp-audio` carries the player's semantic tokens and also remaps the app's
+ * surface/ink tokens, so shared pieces (e.g. the reciter sheet) match.
+ */
+.qp-audio {
+  --qpa-bg: #064c40;
+  --qpa-deep: #06483d;
+  --qpa-surface-dark: #033c33;
+  --qpa-surface-raised: #105b4d;
+  --qpa-gold: #e8c46a;
+  --qpa-gold-hi: #f3d98b;
+  --qpa-gold-border: #b99a55;
+  --qpa-border: #c6a65e;
+  --qpa-text: #fffcf4;
+  --qpa-text-2: #d5e4de;
+  --qpa-text-muted: #a8c3b9;
+  --qpa-track: #729c90;
+  --qpa-buffered: #9cb8ae;
+  --qpa-divider: rgb(255 255 255 / 0.15);
+  --qpa-pattern-opacity: 0.08;
+  --qpa-shadow: 0 10px 30px -12px rgb(3 44 36 / 0.45);
+
+  color-scheme: dark;
+  --c-bg: 3 60 51;
+  --c-surface: 6 76 64;
+  --c-surface-2: 16 91 77;
+  --c-surface-3: 16 91 77;
+  --c-surface-raised: 16 91 77;
+  --c-ink: 255 252 244;
+  --c-ink-2: 213 228 222;
+  --c-ink-3: 213 228 222;
+  --c-ink-muted: 168 195 185;
+  --c-ink-faint: 168 195 185;
+  --c-line: 52 111 99;
+  --c-line-subtle: 35 99 86;
+  --c-line-strong: 114 156 144;
+  --c-accent: 232 196 106;
+  --c-accent-contrast: 6 72 61;
+  --c-gold: 232 196 106;
+  --accent: var(--qpa-gold);
+  --accent-contrast: var(--qpa-deep);
+  --fg: var(--qpa-text);
+  --muted: var(--qpa-text-muted);
+  --border: var(--qpa-divider);
+
+  color: var(--qpa-text);
+  font-family: var(--font-inter), var(--font-ui), system-ui, sans-serif;
+}
+
+.dark .qp-audio {
+  --qpa-bg: #053f35;
+  --qpa-deep: #043a31;
+  --qpa-surface-dark: #022f28;
+  --qpa-surface-raised: #0c4d41;
+  --qpa-border: #8f7a46;
+  --qpa-gold-border: #8f7a46;
+  --qpa-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  --c-bg: 2 47 40;
+  --c-surface: 5 63 53;
+  --c-surface-2: 12 77 65;
+  --c-surface-3: 12 77 65;
+  --c-surface-raised: 12 77 65;
+}
+
+.qp-audio .font-serif {
+  font-family: var(--font-baskerville), 'Libre Baskerville', Georgia, serif;
+}
+html[lang='ar'] .qp-audio,
+html[lang='fa'] .qp-audio,
+html[lang='ps'] .qp-audio,
+html[lang='ar'] .qp-audio .font-serif,
+html[lang='fa'] .qp-audio .font-serif,
+html[lang='ps'] .qp-audio .font-serif {
+  font-family: var(--font-noto-naskh), var(--font-inter), serif;
+}
+html[lang='ur'] .qp-audio,
+html[lang='ur'] .qp-audio .font-serif {
+  font-family: var(--font-noto-nastaliq), var(--font-noto-naskh), serif;
+}
+.qp-audio .font-arabic {
+  font-family: var(--font-amiri-quran), var(--font-amiri), 'Amiri Quran', serif;
+}
+
+.qp-audio :focus-visible {
+  outline: 2px solid var(--qpa-gold-hi);
+  outline-offset: 2px;
+}
+
+/* Nastaliq hangs well below the baseline; tight leading would clip it. */
+html[lang='ur'] .qp-audio .qpa-tool-label { line-height: 2; }
+
+/* ── Controls ─────────────────────────────────────────────────────────── */
+/* Zero specificity, so `hidden lg:inline-flex` on a button still works. */
+:where(.qpa-icon) { display: inline-flex; }
+.qpa-icon {
+  height: 2.75rem;
+  width: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--qpa-text);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.qpa-icon:hover:not(:disabled) { background: var(--qpa-surface-raised); }
+.qpa-icon:active:not(:disabled) { background: var(--qpa-surface-dark); }
+.qpa-icon:disabled { opacity: 0.35; }
+.qpa-icon[data-active='true'] { color: var(--qpa-gold); }
+
+.qpa-play {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--qpa-gold);
+  color: var(--qpa-deep);
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+.qpa-play:hover { background: var(--qpa-gold-hi); }
+.qpa-play:active { transform: scale(0.96); }
+
+.qpa-chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid var(--qpa-divider);
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+  color: var(--qpa-text-2);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+.qpa-chip:hover { border-color: var(--qpa-gold-border); }
+.qpa-chip[aria-checked='true'],
+.qpa-chip[aria-pressed='true'] {
+  border-color: var(--qpa-gold);
+  background: var(--qpa-gold);
+  color: var(--qpa-deep);
+  font-weight: 600;
+}
+
+/* ── Sliders: native range inputs, so mouse, touch and keys all work ──── */
+.qpa-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1.5rem; /* invisible hit area around a 5px track */
+  background: transparent;
+  cursor: pointer;
+  --qpa-to: right;
+  --played: 0%;
+  --buffered: 0%;
+}
+[dir='rtl'] .qpa-range { --qpa-to: left; }
+.qpa-range::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to var(--qpa-to),
+    var(--qpa-gold) var(--played),
+    var(--qpa-buffered) var(--played),
+    var(--qpa-buffered) max(var(--played), var(--buffered)),
+    var(--qpa-track) max(var(--played), var(--buffered))
+  );
+}
+.qpa-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 13px;
+  width: 13px;
+  margin-top: -4px;
+  border-radius: 9999px;
+  background: var(--qpa-gold);
+}
+.qpa-range::-moz-range-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--qpa-track);
+}
+.qpa-range::-moz-range-progress {
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--qpa-gold);
+}
+.qpa-range::-moz-range-thumb {
+  height: 13px;
+  width: 13px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--qpa-gold);
+}
+.qpa-range:disabled { cursor: default; }
+
+/* ── Surfaces ─────────────────────────────────────────────────────────── */
+.qpa-bar {
+  background: var(--qpa-bg);
+  border: 1.5px solid var(--qpa-border);
+  border-radius: 20px;
+  box-shadow: var(--qpa-shadow);
+}
+.qpa-mini {
+  background: var(--qpa-bg);
+  border-top: 1px solid var(--qpa-gold-border);
+  border-radius: 18px 18px 0 0;
+  box-shadow: var(--qpa-shadow);
+}
+.qpa-ornament {
+  pointer-events: none;
+  position: absolute;
+  color: var(--qpa-gold);
+  opacity: var(--qpa-pattern-opacity);
+}
+
+/* ── Motion (180–250ms) ───────────────────────────────────────────────── */
+@keyframes qpa-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes qpa-sink { to { opacity: 0; transform: translateY(24px); } }
+.qpa-motion[data-state='open'] { animation: qpa-rise 220ms ease-out; }
+.qpa-motion[data-state='closed'] { animation: qpa-sink 180ms ease-in; }
+@media (prefers-reduced-motion: reduce) {
+  .qpa-motion[data-state] { animation: none; }
+  .qp-audio *,
+  .qp-audio *::before,
+  .qp-audio *::after { transition: none !important; }
+}
+
+/* Elderly mode resizes every svg and pads every button; keep the artwork intact. */
+.experience-elderly .qp-audio svg.qpa-art {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+.experience-elderly .qp-audio button.qpa-icon,
+.experience-elderly .qp-audio button.qpa-play {
+  padding: 0 !important;
+}

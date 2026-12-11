@@ -68,7 +68,7 @@ export function AskAiFab() {
           'fixed right-4 z-[55] flex h-11 items-center justify-center gap-2 rounded-md bg-emerald-800 px-4 text-sm font-bold text-white shadow-lg transition hover:bg-emerald-900 active:scale-95 sm:right-6 sm:h-12 sm:px-4',
           hasPlaylist
             ? 'bottom-[calc(var(--audio-bar-height,0px)+0.75rem)]'
-            : 'bottom-[max(1.25rem,env(safe-area-inset-bottom,0px)+0.75rem)] sm:bottom-8',
+            : 'bottom-[calc(var(--qp-bottom-nav,0px)+max(1.25rem,env(safe-area-inset-bottom,0px)+0.75rem))] sm:bottom-[calc(var(--qp-bottom-nav,0px)+2rem)]',
           open && 'pointer-events-none opacity-0',
           !open && hiddenOnMobileScroll && 'max-[480px]:pointer-events-none max-[480px]:translate-y-4 max-[480px]:opacity-0',
         )}
@@ -77,7 +77,7 @@ export function AskAiFab() {
         tabIndex={open ? -1 : 0}
       >
         <MessageCircle className="h-4 w-4 shrink-0" />
-        <span>{t('askAi')}</span>
+        <span className="max-sm:sr-only">{t('askAi')}</span>
       </button>
       {loaded && <AskAiSheet open={open} onOpenChange={setOpen} />}
     </>

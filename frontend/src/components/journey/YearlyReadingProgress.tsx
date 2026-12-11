@@ -16,15 +16,24 @@ import { fmt } from '@/lib/i18n/format';
 import { cn } from '@/lib/utils';
 import { useMounted } from './useJourney';
 
-export function YearlyReadingProgress({ className }: { className?: string }) {
+export function YearlyReadingProgress({
+  serverWeek,
+  className,
+}: {
+  /** Week the server rendered; hydration must start from the same number. */
+  serverWeek: number;
+  className?: string;
+}) {
   const ui = useUi();
   const j = ui.journey;
   const mounted = useMounted();
-  const tracking = useSettingsStore((s) => s.quranYearTracking);
+  const savedTracking = useSettingsStore((s) => s.quranYearTracking);
   const completed = useSettingsStore((s) => s.quranYearCompletedWeeks);
 
-  const week = getCalendarWeek(getCurrentProgramWeek()) ?? getCalendarWeek(1)!;
-  const done = mounted && tracking ? completed.length : 0;
+  // Device-only values (local date, saved setting) apply once mounted.
+  const tracking = mounted && savedTracking;
+  const week = getCalendarWeek(mounted ? getCurrentProgramWeek() : serverWeek) ?? getCalendarWeek(1)!;
+  const done = tracking ? completed.length : 0;
   const pct = tracking
     ? Math.round((done / TOTAL_PROGRAM_WEEKS) * 100)
     : getProgramYearPercent(week.week);

@@ -2,7 +2,8 @@
 import { fmt } from '@/lib/i18n/format';
 import { useUi } from '@/components/i18n/LocaleProvider';
 
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { Fragment, memo, useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import Link from '@/components/i18n/LocaleLink';
 import {
   Play,
@@ -17,10 +18,6 @@ import {
   Volume2,
   X,
   SquarePen,
-  GraduationCap,
-  MessageCircle,
-  BookMarked,
-  PanelsTopLeft,
 } from 'lucide-react';
 import { useAudioStore } from '@/stores/audioStore';
 import { cleanTranslationText } from '@/lib/clean-translation';
@@ -28,7 +25,10 @@ import { useSettingsStore, WORD_BY_WORD_LOCALES } from '@/stores/settingsStore';
 import { useBookmarksStore } from '@/stores/bookmarksStore';
 import { useComparePinStore } from '@/stores/comparePinStore';
 import { useStudyStore } from '@/stores/studyStore';
-import { usersApi, type AyahWithRelations } from '@/lib/api';
+import { type AyahWithRelations } from '@/lib/api';
+import { useVerseBookmark } from './useVerseBookmark';
+import { useReaderLayoutStore } from '@/stores/readerLayoutStore';
+import { SurahNumberBadge } from './workspace/ornaments';
 import { startSurahPlayback } from '@/lib/audio/playback';
 import { useRequireAuth } from '@/components/auth/AuthProvider';
 import { TajweedText } from '@/components/tajweed/TajweedText';
@@ -67,11 +67,12 @@ interface Props {
   surahName?: string;
   hasTranslations?: boolean;
   locale?: ContentLocale;
+  /** Set where a reading companion exists (the Surah workspace). */
+  companion?: boolean;
 }
 
-export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', locale = 'en' }: Props) {
+function AyahBlockView({ ayah: initialAyah, surahNumber, surahName = '', locale = 'en', companion = false }: Props) {
   const ayahHref = localePath(locale, getAyahPath(surahNumber, initialAyah.number));
-  const { getCurrentAyah } = useAudioStore();
   const {
     fontSize,
     showWordByWord,
@@ -87,7 +88,28 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
     setWordByWordLocale,
     wordClickPlayAudio,
     wordClickSpeakMeaning,
-  } = useSettingsStore();
+    highlightActiveAyah,
+    autoScroll,
+  } = useSettingsStore(
+    useShallow((s) => ({
+      fontSize: s.fontSize,
+      showWordByWord: s.showWordByWord,
+      setShowWordByWord: s.setShowWordByWord,
+      showTajweedRules: s.showTajweedRules,
+      mushafType: s.mushafType,
+      translationFontSize: s.translationFontSize,
+      wordByWordFontSize: s.wordByWordFontSize,
+      wordByWordDisplay: s.wordByWordDisplay,
+      wordByWordShowTranslation: s.wordByWordShowTranslation,
+      wordByWordShowTransliteration: s.wordByWordShowTransliteration,
+      wordByWordLocale: s.wordByWordLocale,
+      setWordByWordLocale: s.setWordByWordLocale,
+      wordClickPlayAudio: s.wordClickPlayAudio,
+      wordClickSpeakMeaning: s.wordClickSpeakMeaning,
+      highlightActiveAyah: s.highlightActiveAyah,
+      autoScroll: s.autoScroll,
+    })),
+  );
   const [fallbackWords, setFallbackWords] = useState<{ key: string; words: ReaderWord[] } | null>(null);
   const wordDataKey = `${surahNumber}:${initialAyah.number}:${wordByWordLocale}`;
   const ayah = initialAyah.words?.length ? initialAyah : {
@@ -102,21 +124,24 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
     return () => { cancelled = true; };
   }, [initialAyah.words, initialAyah.number, showWordByWord, surahNumber, wordByWordLocale, wordDataKey]);
   const { t } = useT();
-  const rd = useUi().reader;
+  const ui = useUi();
+  const rd = ui.reader;
   const showTranslation = useSettingsStore((s) => s.showTranslation);
   const readerViewMode = useSettingsStore((s) => s.readerViewMode);
-  const { add: addBookmark, remove: removeBookmark, isBookmarked, get: getBookmark, updateNote } = useBookmarksStore();
   const { pins, pin, unpin, isPinned } = useComparePinStore();
   const requireAuth = useRequireAuth();
   const pinned = pins[0] ?? null;
 
-  const current = getCurrentAyah();
-  const isCurrent = current?.ayahId === ayah.id;
-  const isPlaying = useAudioStore((s) => s.isPlaying);
-  const currentTime = useAudioStore((s) => s.currentTime);
-  const duration = useAudioStore((s) => s.duration);
-  const wordTimingsByAyah = useAudioStore((s) => s.wordTimingsByAyah);
-  const bookmarked = isBookmarked(ayah.id);
+  // Every selector answers "for this verse", so playback ticks re-render only the recited row.
+  const current = useAudioStore((s) => {
+    const track = s.playlist[s.currentIndex];
+    return track?.ayahId === ayah.id ? track : null;
+  });
+  const isCurrent = current !== null;
+  const isPlaying = useAudioStore((s) => s.isPlaying && s.playlist[s.currentIndex]?.ayahId === ayah.id);
+  const currentTime = useAudioStore((s) => (s.playlist[s.currentIndex]?.ayahId === ayah.id ? s.currentTime : 0));
+  const duration = useAudioStore((s) => (s.playlist[s.currentIndex]?.ayahId === ayah.id ? s.duration : 0));
+  const wordTimingsByAyah = useAudioStore((s) => (s.playlist[s.currentIndex]?.ayahId === ayah.id ? s.wordTimingsByAyah : null));
   const versePinned = isPinned(ayah.id);
 
   const [resourceOpen, setResourceOpen] = useState<VerseResource | null>(null);
@@ -194,6 +219,16 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
     window.dispatchEvent(new CustomEvent('wbw-popover-open', { detail: popoverOwnerId }));
   }, [selectedWordPosition, hoverWordPosition, popoverOwnerId]);
 
+  const versePayload = {
+    ayahId: ayah.id,
+    surahNumber,
+    ayahNumber: ayah.number,
+    surahName: surahName || fmt(rd.surahN, { n: surahNumber }),
+    textUthmani: ayah.textUthmani,
+    translation: ayah.translations?.[0]?.text ? cleanTranslationText(ayah.translations[0].text) : undefined,
+  };
+  const { bookmarked, note, toggle: toggleBookmark, saveNote } = useVerseBookmark(versePayload);
+
   // ── Playback ─────────────────────────────────────────────────────────────
   const handlePlay = useCallback(async () => {
     if (isCurrent) {
@@ -214,37 +249,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
   }, []);
 
   // ── Bookmark ──────────────────────────────────────────────────────────────
-  const handleBookmark = useCallback(() => {
-    requireAuth(async () => {
-      if (bookmarked) {
-        removeBookmark(ayah.id);
-        try {
-          await usersApi.removeBookmark(ayah.id);
-        } catch {
-          /* optimistic local remove kept; refresh on next login sync */
-        }
-      } else {
-        addBookmark({
-          ayahId: ayah.id,
-          surahNumber,
-          surahName: surahName || fmt(rd.surahN, { n: surahNumber }),
-          ayahNumber: ayah.number,
-          textUthmani: ayah.textUthmani,
-          translation: ayah.translations?.[0]?.text
-            ? cleanTranslationText(ayah.translations[0].text)
-            : undefined,
-          note: '',
-          color: 'gold',
-        });
-        try {
-          await usersApi.addBookmark(ayah.id);
-        } catch {
-          removeBookmark(ayah.id);
-          showToast(rd.bookmarkFailed);
-        }
-      }
-    }, { key: `bookmark:${ayah.id}` });
-  }, [ayah, bookmarked, surahNumber, surahName, addBookmark, removeBookmark, requireAuth, showToast]);
+  const handleBookmark = () => toggleBookmark(() => showToast(rd.bookmarkFailed));
 
   // ── Copy ─────────────────────────────────────────────────────────────────
   const handleCopy = useCallback(async () => {
@@ -262,39 +267,16 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
 
   const handleOpenNote = useCallback(() => {
     requireAuth(() => {
-      const existing = getBookmark(ayah.id);
-      setNoteDraft(existing?.note ?? '');
+      setNoteDraft(note);
       setNoteOpen(true);
     }, { key: `note-open:${ayah.id}` });
-  }, [ayah.id, getBookmark, requireAuth]);
+  }, [ayah.id, note, requireAuth]);
 
-  const handleSaveNote = useCallback(() => {
-    requireAuth(async () => {
-      if (!isBookmarked(ayah.id)) {
-        addBookmark({
-          ayahId: ayah.id,
-          surahNumber,
-          surahName: surahName || fmt(rd.surahN, { n: surahNumber }),
-          ayahNumber: ayah.number,
-          textUthmani: ayah.textUthmani,
-          translation: ayah.translations?.[0]?.text
-            ? cleanTranslationText(ayah.translations[0].text)
-            : undefined,
-          note: noteDraft,
-          color: 'gold',
-        });
-      } else {
-        updateNote(ayah.id, noteDraft);
-      }
-      try {
-        await usersApi.addBookmark(ayah.id, noteDraft);
-        setNoteOpen(false);
-        showToast(rd.noteSaved);
-      } catch {
-        showToast(rd.noteFailed);
-      }
-    }, { key: `note-save:${ayah.id}` });
-  }, [addBookmark, ayah, isBookmarked, noteDraft, requireAuth, showToast, surahName, surahNumber, updateNote]);
+  const handleSaveNote = () =>
+    saveNote(noteDraft, (ok) => {
+      if (ok) setNoteOpen(false);
+      showToast(ok ? rd.noteSaved : rd.noteFailed);
+    });
 
   const playCurrentVerseOnly = useCallback(async (repeat: boolean) => {
     try {
@@ -440,7 +422,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
       cancelWordMeaningSpeech();
 
       // Pause continuous ayah playback so word audio is clear (Quran.com behaviour).
-      if (isPlaying) {
+      if (useAudioStore.getState().isPlaying) {
         useAudioStore.setState({ isPlaying: false });
       }
 
@@ -489,7 +471,6 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
     },
     [
       ayah.number,
-      isPlaying,
       resolveWordMeaning,
       speakMeaningForWord,
       surahNumber,
@@ -540,7 +521,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
 
   // Keep the recited word in view horizontally without fighting ayah auto-scroll.
   useEffect(() => {
-    if (playingWordPosition == null || !wordsContainerRef.current) return;
+    if (!autoScroll || playingWordPosition == null || !wordsContainerRef.current) return;
     const el = wordsContainerRef.current.querySelector<HTMLElement>(
       `[data-word-position="${playingWordPosition}"]`,
     );
@@ -552,18 +533,17 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
     if (rect.top < viewTop || rect.bottom > viewBottom) {
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
     }
-  }, [playingWordPosition]);
+  }, [autoScroll, playingWordPosition]);
 
-  const activeVerse = useStudyStore((s) => s.activeVerse);
+  const selected = useStudyStore((s) => s.activeVerse?.ayahId === ayah.id);
   const setActiveVerse = useStudyStore((s) => s.setActiveVerse);
   const openStudy = useStudyStore((s) => s.openStudy);
-  const isActiveVerse = activeVerse ? activeVerse.ayahId === ayah.id : isCurrent;
-  const versePayload = {
-    ayahId: ayah.id,
-    surahNumber,
-    ayahNumber: ayah.number,
-    surahName: surahName || fmt(rd.surahN, { n: surahNumber }),
-    textUthmani: ayah.textUthmani,
+
+  const openCompanion = () => {
+    setActiveVerse(versePayload);
+    const layout = useReaderLayoutStore.getState();
+    layout.setCompanionTab('tafsir');
+    layout.setCompanionSheetOpen(true);
   };
 
   useEffect(() => {
@@ -575,19 +555,12 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
 
   const fontSizeClass = (
     readerViewMode === 'verse'
-      ? { sm: 'text-[24px] sm:text-[28px]', md: 'text-[28px] sm:text-[34px]', lg: 'text-[32px] sm:text-[40px]', xl: 'text-[36px] sm:text-[46px]' }
+      ? { sm: 'text-[28px] lg:text-[32px]', md: 'text-[30px] lg:text-[38px]', lg: 'text-[34px] lg:text-[42px]', xl: 'text-[38px] lg:text-[48px]' }
       : { sm: 'text-2xl', md: 'text-3xl', lg: 'text-4xl', xl: 'text-5xl' }
   )[fontSize];
-  const translationSizeClass = { sm: 'text-base', md: 'text-lg', lg: 'text-xl', xl: 'text-2xl' }[translationFontSize];
+  const translationSizeClass = { sm: 'text-[15px] sm:text-base', md: 'text-base sm:text-[17px]', lg: 'text-lg sm:text-xl', xl: 'text-xl sm:text-2xl' }[translationFontSize];
   const wordSizeClass = { sm: 'text-[10px]', md: 'text-xs', lg: 'text-sm', xl: 'text-base' }[wordByWordFontSize];
-  const verseProgress =
-    current?.surahNumber === surahNumber
-      ? current.ayahNumber > ayah.number
-        ? 100
-        : isCurrent && duration > 0
-          ? Math.min(100, Math.max(0, (currentTime / duration) * 100))
-          : 0
-      : 0;
+  const verseProgress = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   const endMarkerNode = (
     <Link
@@ -662,8 +635,8 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
           (meaning || word.transliteration || availableLocales.length > 0 || wordClickPlayAudio || wordClickSpeakMeaning);
 
         return (
+          <Fragment key={word.id}>
           <div
-            key={word.id}
             role="button"
             tabIndex={0}
             data-word-position={word.position}
@@ -816,6 +789,9 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
               </WordPopover>
             )}
           </div>
+          {/* Inline words need a real space between them, or a long verse cannot wrap. */}
+          {readerViewMode === 'arabic' ? ' ' : null}
+          </Fragment>
         );
       })}
       {endMarkerNode}
@@ -866,7 +842,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
           >
             <p
               className={cn(
-                'max-w-[68ch] break-words not-italic leading-relaxed text-[#334155] dark:text-ink-2 [overflow-wrap:anywhere]',
+                'max-w-[68ch] break-words not-italic leading-relaxed text-ink [overflow-wrap:anywhere]',
                 rtl ? 'font-arabic text-lg sm:text-xl leading-loose' : 'font-sans',
                 translationSizeClass,
               )}
@@ -885,7 +861,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
             {readerViewMode === 'verse' && (
               <p
                 className={cn(
-                  'mt-1.5 max-w-full break-words text-xs text-ink-faint tracking-wide font-normal',
+                  'mt-1.5 max-w-full break-words text-xs text-ink-muted tracking-wide font-normal sm:text-[13px]',
                   rtl && 'text-right',
                 )}
               >
@@ -930,29 +906,30 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
               }
             : undefined
         }
+        data-playing={isPlaying ? 'true' : undefined}
         className={cn(
-          'group relative transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] scroll-mt-28 sm:scroll-mt-32',
-          readerViewMode === 'verse' &&
-            'border-b border-line-subtle px-1 py-5 sm:px-6 sm:py-7',
+          'group relative transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] scroll-mt-28 sm:scroll-mt-32',
+          readerViewMode === 'verse' && 'border-s-[3px] border-s-transparent px-3 py-5 sm:px-5 sm:py-7',
           // Bookmarked verses carry a quiet antique-gold edge instead of a box.
+          readerViewMode === 'verse' && bookmarked && 'border-s-[rgb(var(--c-gold))]',
+          readerViewMode === 'verse' && selected && !isCurrent && 'border-s-[rgb(var(--c-accent)/0.45)]',
+          // The playing treatment follows the audio store, never the selection.
           readerViewMode === 'verse' &&
-            bookmarked &&
-            !isActiveVerse &&
-            'border-s-[3px] border-s-[rgb(var(--c-gold))] ps-3 sm:ps-5',
+            isCurrent &&
+            highlightActiveAyah &&
+            'qr-ayah-playing border-s-[rgb(var(--qr-primary,var(--c-accent)))]',
           readerViewMode === 'arabic' && 'inline',
           readerViewMode === 'translation' && 'rounded-md px-2 py-2 sm:px-3',
-          readerViewMode === 'verse' &&
-            isActiveVerse &&
-            'ayah-current border-[var(--accent)] border-s-[3px] border-s-[var(--accent)] bg-[var(--ayah-highlight)] sm:bg-[var(--ayah-highlight)]',
-          readerViewMode === 'translation' && isCurrent && 'ayah-current-teal',
-          readerViewMode === 'arabic' && isCurrent && 'ayah-current-arabic',
+          readerViewMode === 'translation' && isCurrent && highlightActiveAyah && 'ayah-current-teal',
+          readerViewMode === 'arabic' && isCurrent && highlightActiveAyah && 'ayah-current-arabic',
           versePinned && readerViewMode !== 'arabic' && 'ring-1 ring-[var(--accent)]/30',
           'cursor-pointer',
         )}
       >
         <span
           id={`ayah-number-${ayah.number}`}
-          className="block scroll-mt-28 sm:scroll-mt-32"
+          // Inline in Mushaf view, so verses flow on continuously.
+          className={cn('scroll-mt-28 sm:scroll-mt-32', readerViewMode === 'arabic' ? 'inline' : 'block')}
           aria-hidden
         />
         {pinned && versePinned && readerViewMode !== 'arabic' && (
@@ -968,23 +945,18 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
         )}
 
         {readerViewMode === 'verse' ? (
-          <div className="sm:flex sm:items-start sm:gap-5">
-            {/* Gutter: verse-ref pill + round play button */}
-            <div className="mb-3 flex shrink-0 items-center gap-2 sm:mb-0 sm:w-20 sm:flex-col sm:items-start sm:gap-2.5 sm:pt-1">
+          <div className="sm:flex sm:items-start sm:gap-4">
+            {/* Number badge, play, bookmark, more: a column on wide screens, a toolbar on phones */}
+            <div className="mb-3 flex shrink-0 items-center gap-1 sm:mb-0 sm:w-11 sm:flex-col sm:gap-1.5">
               <Link
                 href={ayahHref}
                 prefetch={false}
                 onClick={(e) => e.stopPropagation()}
-                className={cn(
-                  'inline-flex min-h-7 items-center justify-center rounded-md px-2.5 py-0.5 text-xs font-bold tabular-nums transition-colors',
-                  isActiveVerse
-                    ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
-                    : 'bg-surface-2 text-ink-2 hover:bg-[var(--accent)]/15 hover:text-[var(--accent)]',
-                )}
+                className="me-auto flex h-11 w-11 items-center justify-center sm:me-0"
+                aria-label={`${fmt(rd.ayahN, { n: ayah.number })} (${surahNumber}:${ayah.number})`}
+                title={`${surahNumber}:${ayah.number}`}
               >
-                <bdi dir="ltr">
-                  {surahNumber}:{ayah.number}
-                </bdi>
+                <SurahNumberBadge number={ayah.number} />
               </Link>
               <button
                 type="button"
@@ -993,21 +965,20 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
                   setActiveVerse(versePayload);
                   void handlePlay();
                 }}
-                aria-label={isCurrent && isPlaying ? rd.pauseVerse : fmt(rd.playVerseN, { n: ayah.number })}
-                aria-pressed={isCurrent}
-                className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9',
-                  isCurrent && isPlaying
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
-                    : 'border-line bg-surface text-ink-2 hover:border-[var(--accent)] hover:text-[var(--accent)]',
-                )}
-                title={isCurrent && isPlaying ? rd.pauseVerse : rd.playVerse}
+                aria-label={isPlaying ? rd.pauseVerse : fmt(rd.playVerseN, { n: ayah.number })}
+                className="flex h-11 w-11 items-center justify-center rounded-full sm:h-10 sm:w-10"
+                title={isPlaying ? rd.pauseVerse : rd.playVerse}
               >
-                {isCurrent && isPlaying ? (
-                  <Pause className="h-3.5 w-3.5 fill-current" />
-                ) : (
-                  <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
-                )}
+                <span
+                  className={cn(
+                    'flex h-9 w-9 items-center justify-center rounded-full border transition-colors',
+                    isPlaying
+                      ? 'border-[rgb(var(--qr-primary,var(--c-accent)))] bg-[rgb(var(--qr-primary,var(--c-accent)))] text-white dark:text-[#081e1f]'
+                      : 'border-line bg-surface text-ink-2 group-hover:border-[var(--accent)]',
+                  )}
+                >
+                  {isPlaying ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />}
+                </span>
               </button>
               <button
                 type="button"
@@ -1019,14 +990,25 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
                 aria-pressed={bookmarked}
                 title={bookmarked ? t('actBookmarked') : t('actBookmark')}
                 className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9',
-                  bookmarked
-                    ? 'border-[rgb(var(--c-gold))] text-[rgb(var(--qp-gold-text))]'
-                    : 'border-line bg-surface text-ink-2 hover:border-[var(--accent)] hover:text-[var(--accent)]',
+                  'flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-surface-2 sm:h-10 sm:w-10',
+                  bookmarked ? 'text-[rgb(var(--qp-gold-text))]' : 'text-ink-3 hover:text-[var(--accent)]',
                 )}
               >
                 {bookmarked ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
               </button>
+              {companion && <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openCompanion();
+                }}
+                aria-label={`${rd.tabTafsir} ${surahNumber}:${ayah.number}`}
+                aria-haspopup="dialog"
+                title={rd.tabTafsir}
+                className="flex h-11 w-11 items-center justify-center rounded-full text-ink-3 hover:bg-surface-2 hover:text-[var(--accent)] sm:h-10 sm:w-10 xl:hidden"
+              >
+                <BookOpen className="h-4 w-4" />
+              </button>}
               <div className="relative" onClick={(e) => e.stopPropagation()}>
                 <button
                   type="button"
@@ -1035,7 +1017,7 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
                   aria-expanded={moreOpen}
                   aria-label={t('actVerseActions')}
                   title={t('actMore')}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:h-9 sm:w-9"
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-[var(--accent)] sm:h-10 sm:w-10"
                 >
                   <MoreHorizontal className="h-4 w-4" />
                 </button>
@@ -1050,6 +1032,17 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
             </div>
 
             <div className="min-w-0 flex-1">
+              {isPlaying && (
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[rgb(var(--qr-primary,var(--c-accent)))]">
+                  <svg aria-hidden viewBox="0 0 16 12" className="qr-wave h-3 w-4 fill-current">
+                    <rect x="0" y="1" width="2" height="10" rx="1" />
+                    <rect x="4.5" y="1" width="2" height="10" rx="1" />
+                    <rect x="9" y="1" width="2" height="10" rx="1" />
+                    <rect x="13.5" y="1" width="2" height="10" rx="1" />
+                  </svg>
+                  {ui.readerWorkspace.playing}
+                </p>
+              )}
               {isCurrent && (
                 <div
                   className="mb-3 h-0.5 overflow-hidden rounded-full bg-surface-3"
@@ -1155,3 +1148,6 @@ export function AyahBlock({ ayah: initialAyah, surahNumber, surahName = '', loca
     </>
   );
 }
+
+/** Memoised: the feed re-renders as the recitation advances, unchanged verses need not. */
+export const AyahBlock = memo(AyahBlockView);

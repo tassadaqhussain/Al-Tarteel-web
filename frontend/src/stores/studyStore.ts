@@ -10,6 +10,8 @@ export interface StudyVerse {
   ayahNumber: number;
   surahName: string;
   textUthmani: string;
+  /** First selected translation, for the companion's copy / share / bookmark. */
+  translation?: string;
 }
 
 interface StudyState {

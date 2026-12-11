@@ -394,12 +394,12 @@ export function SurahAyahFeed({
       <div
         ref={feedRef}
         className={cn(
-          readerViewMode === 'verse' &&
-            'space-y-3 sm:space-y-0 sm:[&>*:first-child]:rounded-t-2xl sm:[&>*:last-child]:rounded-b-2xl sm:rounded-2xl sm:border sm:border-line sm:bg-surface sm:divide-y sm:divide-line',
+          // `audio` siblings are fixed and invisible; only the verse rows are divided.
+          readerViewMode === 'verse' && 'qr-card [&>article+audio+article]:border-t [&>article+audio+article]:border-t-line',
           readerViewMode === 'arabic' &&
-            'arabic-mushaf-feed rounded-2xl border border-line bg-surface px-3 py-8 text-center sm:px-8 sm:py-10',
+            'arabic-mushaf-feed qr-card px-3 py-8 text-center leading-[2.8] sm:px-8 sm:py-10',
           readerViewMode === 'translation' &&
-            'space-y-1 rounded-2xl border border-line bg-surface px-3 py-4 sm:px-6'
+            'qr-card space-y-1 px-3 py-4 sm:px-6'
         )}
       >
         {ayahs.map((ayah) => (
@@ -410,6 +410,7 @@ export function SurahAyahFeed({
             surahName={surahName}
             hasTranslations={hasTranslations}
             locale={locale}
+            companion
           />
         ))}
       </div>

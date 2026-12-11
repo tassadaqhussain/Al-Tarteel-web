@@ -1,14 +1,12 @@
 import { overlayCopy } from '@/lib/i18n/ui/overlay';
 import { getReaderUiStrings } from '@/lib/i18n/reader-ui-strings';
-import { fmt } from '@/lib/i18n/format';
 import { getUi } from '@/lib/i18n/ui/server';
 import Link from '@/components/i18n/LocaleLink';
-import { BookOpen, ChevronLeft, ChevronRight, HelpCircle, Sparkles } from 'lucide-react';
+import { BookOpen, HelpCircle, Sparkles } from 'lucide-react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqJsonLd } from '@/lib/seo';
 import { getSurahInfo } from '@/content/surah-info';
-import { getSurahMeta, getSurahPath } from '@/lib/surah-meta';
-import { localeConfig, localePath, type ContentLocale } from '@/lib/i18n/content-locales';
+import { localeConfig, type ContentLocale } from '@/lib/i18n/content-locales';
 
 interface Props {
   surahNumber: number;
@@ -64,17 +62,12 @@ export async function SurahAboutSection({ surahNumber, surahName, locale }: Prop
   const badges = (own ? getReaderUiStrings(locale) : overlayCopy(getReaderUiStrings('en'), ui.readerUi)).surahAbout;
   // Long-form surah info stays English under interface-only locales (fr, tr, …).
   const bodyLang = own ? undefined : 'en';
-  const prevNumber = surahNumber > 1 ? surahNumber - 1 : null;
-  const nextNumber = surahNumber < 114 ? surahNumber + 1 : null;
-  const prevMeta = prevNumber ? getSurahMeta(prevNumber) : null;
-  const nextMeta = nextNumber ? getSurahMeta(nextNumber) : null;
-
   return (
     <section
       lang={own ? cfg.hreflang : undefined}
       dir={own ? cfg.dir : undefined}
       aria-labelledby="about-surah-heading"
-      className="mt-10 space-y-6 rounded-2xl border border-line bg-surface p-5 sm:p-7"
+      className="qr-card mt-6 scroll-mt-32 space-y-6 p-5 sm:p-7"
     >
       {info.faqs.length > 0 && <JsonLd data={faqJsonLd(info.faqs, cfg.hreflang)} />}
 
@@ -116,7 +109,7 @@ export async function SurahAboutSection({ surahNumber, surahName, locale }: Prop
 
       {info.mainThemes.length > 0 && (
         <div>
-          <h3 className="text-base font-bold text-ink">{labels.themes}</h3>
+          <h3 className="qp-heading font-serif text-lg font-bold">{labels.themes}</h3>
           <ul lang={bodyLang} className="mt-2.5 list-disc space-y-1.5 pl-5 text-sm leading-6 text-ink-2">
             {info.mainThemes.map((theme, idx) => (
               <li key={idx}>{theme}</li>
@@ -127,7 +120,7 @@ export async function SurahAboutSection({ surahNumber, surahName, locale }: Prop
 
       {info.virtues.length > 0 && (
         <div className="rounded-xl border border-line-subtle bg-surface-2/60 p-4 sm:p-5">
-          <h3 className="flex items-center gap-2 text-base font-bold text-ink">
+          <h3 className="qp-heading flex items-center gap-2 font-serif text-lg font-bold">
             <Sparkles className="h-4 w-4 text-[var(--accent)]" aria-hidden />
             {labels.virtues}
           </h3>
@@ -144,7 +137,7 @@ export async function SurahAboutSection({ surahNumber, surahName, locale }: Prop
 
       {info.faqs.length > 0 && (
         <div className="border-t border-line-subtle pt-5">
-          <h3 className="flex items-center gap-2 text-base font-bold text-ink">
+          <h3 className="qp-heading flex items-center gap-2 font-serif text-lg font-bold">
             <HelpCircle className="h-4 w-4 text-[var(--accent)]" aria-hidden />
             {labels.faq}
           </h3>
@@ -159,72 +152,23 @@ export async function SurahAboutSection({ surahNumber, surahName, locale }: Prop
         </div>
       )}
 
-      {/* Visible internal links: previous/next surah, related surahs, and guides */}
-      <div className="space-y-4 border-t border-line-subtle pt-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {prevNumber && prevMeta ? (
-            <Link
-              href={localePath(locale, getSurahPath(prevNumber))}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:text-sm"
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden />
-              {fmt(d.previousNamed, { name: prevMeta.nameSimple, n: prevNumber })}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {nextNumber && nextMeta && (
-            <Link
-              href={localePath(locale, getSurahPath(nextNumber))}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:ml-auto sm:text-sm"
-            >
-              {fmt(d.nextNamed, { name: nextMeta.nameSimple, n: nextNumber })}
-              <ChevronRight className="h-4 w-4" aria-hidden />
-            </Link>
-          )}
+      {info.relatedResources.length > 0 && (
+        <div className="border-t border-line-subtle pt-5">
+          <h3 className="qp-heading font-serif text-base font-bold">{d.continueLearning}</h3>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {info.relatedResources.map((res) => (
+              <Link
+                key={res.href}
+                href={res.href}
+                lang={bodyLang}
+                className="rounded-md border border-line bg-surface-2/60 px-3.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
+              >
+                {res.label}
+              </Link>
+            ))}
+          </div>
         </div>
-
-        {info.relatedSurahs.length > 0 && (
-          <div>
-            <h3 className="text-sm font-bold text-ink">{d.relatedSurahs}</h3>
-            <div className="mt-2 grid gap-2 sm:grid-cols-3">
-              {info.relatedSurahs.map((rel) => {
-                const relMeta = getSurahMeta(rel.surahNumber);
-                return (
-                  <Link
-                    key={rel.surahNumber}
-                    href={localePath(locale, getSurahPath(rel.surahNumber))}
-                    className="rounded-xl border border-line bg-surface-2/40 p-3 transition hover:border-[var(--accent)]"
-                  >
-                    <p className="text-sm font-semibold text-ink">
-                      {fmt(d.relatedItem, { n: rel.surahNumber, name: relMeta.nameSimple })}
-                    </p>
-                    <p lang={bodyLang} className="mt-1 text-xs leading-5 text-ink-muted">{rel.reason}</p>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {info.relatedResources.length > 0 && (
-          <div>
-            <h3 className="text-sm font-bold text-ink">{d.continueLearning}</h3>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {info.relatedResources.map((res) => (
-                <Link
-                  key={res.href}
-                  href={res.href}
-                  lang={bodyLang}
-                  className="rounded-md border border-line bg-surface-2/60 px-3.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
-                >
-                  {res.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      )}
     </section>
   );
 }

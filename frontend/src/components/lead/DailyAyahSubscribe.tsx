@@ -183,6 +183,7 @@ export function DailyAyahSlideIn() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const authStatus = useAuthStore((s) => s.status);
   const [visible, setVisible] = useState(false);
+  const [footerInView, setFooterInView] = useState(false);
 
   const isExcludedPath =
     !pathname ||
@@ -229,12 +230,27 @@ export function DailyAyahSlideIn() {
     };
   }, [authStatus, isAuthenticated, isExcludedPath]);
 
+  // The prompt floats over the page, so it steps aside while the footer is on screen.
+  useEffect(() => {
+    if (!visible) return;
+    const footer = document.querySelector('[data-site-footer]');
+    if (!footer) return;
+    const observer = new IntersectionObserver(([entry]) => setFooterInView(entry.isIntersecting));
+    observer.observe(footer);
+    return () => {
+      observer.disconnect();
+      setFooterInView(false);
+    };
+  }, [visible, pathname]);
+
   if (!visible || isAuthenticated || isExcludedPath) return null;
 
   return (
     <aside
       aria-label={sub.slideInAria}
-      className="fixed bottom-20 left-4 right-4 z-[55] mx-auto max-w-sm rounded-2xl border border-line bg-surface p-4 shadow-xl sm:bottom-6 sm:left-6 sm:right-auto sm:mx-0"
+      className={`fixed bottom-[calc(var(--qp-bottom-nav,0px)+var(--audio-bar-height,0px)+1rem)] left-4 right-4 z-[55] mx-auto max-w-sm rounded-2xl border border-line bg-surface p-4 shadow-xl sm:left-6 sm:right-auto sm:mx-0 ${
+        footerInView ? '[&:not(:focus-within)]:invisible' : ''
+      }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
@@ -245,7 +261,7 @@ export function DailyAyahSlideIn() {
           type="button"
           onClick={() => setVisible(false)}
           aria-label={sub.dismiss}
-          className="rounded-full p-1 text-ink-muted hover:bg-surface-2 hover:text-ink"
+          className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-ink"
         >
           <X className="h-4 w-4" />
         </button>
@@ -259,6 +275,8 @@ export function DailyAyahSlideIn() {
       <SubscribeForm
         source="slide_in"
         compact
+        cta={sub.cta}
+        submittingLabel={sub.submitting}
         onSuccess={() => {
           window.setTimeout(() => setVisible(false), 1800);
         }}

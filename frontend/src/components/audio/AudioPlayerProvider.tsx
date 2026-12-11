@@ -2,7 +2,8 @@
 import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { useRef, useCallback, useEffect } from 'react';
-import { useAudioStore, type AudioAyahRef } from '@/stores/audioStore';
+import { useAudioStore, PLAYBACK_RATE_KEY, PLAYBACK_RATES, type AudioAyahRef } from '@/stores/audioStore';
+import { nextAfterEnded } from '@/lib/audio/repeat';
 import {
   AUDIO_KEEP_AHEAD,
   makeAudioCacheKey,
@@ -42,6 +43,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const lastSurahRef = useRef<number | null>(null);
   const loadedTrackRef = useRef<string | null>(null);
+  /** Pending "pause between repetitions" timer. */
+  const repeatTimer = useRef<number | null>(null);
 
   const {
     playlist,
@@ -81,6 +84,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         loadedTrackRef.current = null;
         setCurrentTime(0);
         setDuration(0);
+        useAudioStore.getState().setBuffered(0);
         return;
       }
 
@@ -96,6 +100,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
       setCurrentTime(0);
       setDuration(item.duration ?? 0);
+      useAudioStore.getState().setBuffered(0);
       el.src = src;
       loadedTrackRef.current = trackKey(item);
       el.playbackRate = playbackRate;
@@ -164,8 +169,38 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     const el = audioRef.current;
     if (!el) return;
+    // defaultPlaybackRate survives the src change between ayahs.
+    el.defaultPlaybackRate = playbackRate;
     el.playbackRate = playbackRate;
   }, [playbackRate]);
+
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem(PLAYBACK_RATE_KEY));
+      if ((PLAYBACK_RATES as readonly number[]).includes(saved)) useAudioStore.setState({ playbackRate: saved });
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+
+  // Pausing, skipping or closing cancels a repetition that is still waiting.
+  useEffect(
+    () => () => {
+      if (repeatTimer.current != null) window.clearTimeout(repeatTimer.current);
+      repeatTimer.current = null;
+    },
+    [isPlaying, currentIndex, playlist],
+  );
+
+  const sleepAt = useAudioStore((s) => s.sleepAt);
+  useEffect(() => {
+    if (sleepAt == null) return;
+    const timer = window.setTimeout(() => {
+      useAudioStore.getState().setSleepAt(null);
+      setPlaying(false);
+    }, Math.max(0, sleepAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [sleepAt, setPlaying]);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -177,23 +212,18 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     const onEnded = () => {
       const state = useAudioStore.getState();
       if (!state.isPlaying) return;
-      const { playlist: list, continuous, currentIndex: idx } = state;
+      const { playlist: list, currentIndex: idx } = state;
+      const step = nextAfterEnded({
+        playlist: list,
+        index: idx,
+        continuous: state.continuous,
+        loop: state.repeatLoop,
+        done: state.repeatDone,
+      });
 
-      if (continuous && list.length === 1 && el.src) {
-        el.currentTime = 0;
-        play();
-        return;
-      }
-
-      const atEnd = idx >= list.length - 1;
-      if (atEnd) {
-        if (continuous && list.length) {
-          next();
-          load(list[0]);
-          play();
-          return;
-        }
+      if (step.type === 'stop') {
         const surah = list[0]?.surahNumber;
+        useAudioStore.setState({ repeatDone: step.done });
         setPlaying(false);
         trackAudioEvent('complete', { surahNumber: surah });
         if (surah != null) temporaryAudioCache.clearSurah(surah);
@@ -201,24 +231,43 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         return;
       }
 
-      const upcoming = list[idx + 1];
-      if (upcoming) {
-        const key = cacheKeyFor(upcoming);
+      const upcoming = list[step.index];
+      if (!upcoming) return;
+      if (!step.repeated) {
         const online = typeof navigator === 'undefined' ? true : navigator.onLine;
-        if (!temporaryAudioCache.has(key) && !online) {
+        if (!temporaryAudioCache.has(cacheKeyFor(upcoming)) && !online) {
           setPlaying(false);
           setPlaybackNotice(noticeRef.current.offline);
           return;
         }
       }
 
-      next();
-      load(upcoming);
-      play();
+      const go = () => {
+        repeatTimer.current = null;
+        useAudioStore.setState({ currentIndex: step.index, repeatDone: step.done });
+        // A repeat of the same file keeps its src, so rewind it by hand.
+        if (step.index === idx) el.currentTime = 0;
+        else load(upcoming);
+        play();
+      };
+
+      if (step.repeated && state.repeatDelay > 0) {
+        repeatTimer.current = window.setTimeout(go, state.repeatDelay * 1000);
+        return;
+      }
+      go();
     };
+
+    const onProgress = () => {
+      const { buffered } = el;
+      useAudioStore.getState().setBuffered(buffered.length ? buffered.end(buffered.length - 1) : 0);
+    };
+    const onWaiting = () => useAudioStore.getState().setBuffering(true);
+    const onReady = () => useAudioStore.getState().setBuffering(false);
 
     const onError = () => {
       if (!el.error) return;
+      onReady();
       const online = typeof navigator === 'undefined' ? true : navigator.onLine;
       setCurrentTime(0);
       setDuration(0);
@@ -231,7 +280,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     el.addEventListener('loadedmetadata', onDurationChange);
     el.addEventListener('ended', onEnded);
     el.addEventListener('error', onError);
+    el.addEventListener('progress', onProgress);
+    el.addEventListener('waiting', onWaiting);
+    for (const name of ['playing', 'canplay', 'pause', 'emptied']) el.addEventListener(name, onReady);
     return () => {
+      el.removeEventListener('progress', onProgress);
+      el.removeEventListener('waiting', onWaiting);
+      for (const name of ['playing', 'canplay', 'pause', 'emptied']) el.removeEventListener(name, onReady);
       el.removeEventListener('timeupdate', onTimeUpdate);
       el.removeEventListener('durationchange', onDurationChange);
       el.removeEventListener('loadedmetadata', onDurationChange);
@@ -263,7 +318,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
   return (
     <>
-      <audio ref={audioRef} preload="auto" className="hidden" />
+      <audio ref={audioRef} data-qp-audio="" preload="auto" className="hidden" />
       {children}
     </>
   );

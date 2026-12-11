@@ -1,0 +1,140 @@
+/*
+ * Premium reader workspace. Scoped to `.qp-reader`, layered on the homepage
+ * tokens (.qp-journey.qp-home) so light, dark, kids and easy-read keep working.
+ */
+.qp-reader {
+  --qr-emerald: 6 72 61;
+  --qr-primary: 7 87 71;
+  --qr-teal: 0 139 139;
+  --qr-gold: 181 139 62;
+  --qr-gold-text: 128 96 36;
+  --qr-active: 229 240 236;
+  --qr-badge: 250 244 229;
+  --qr-top: 4rem;
+  background: rgb(var(--c-bg));
+  color: rgb(var(--c-ink));
+}
+@media (min-width: 1024px) {
+  .qp-reader { --qr-top: 68px; }
+}
+.dark .qp-reader {
+  --qr-emerald: 214 233 224;
+  --qr-primary: 69 185 179;
+  --qr-teal: 69 185 179;
+  --qr-gold: 198 163 99;
+  --qr-gold-text: 206 176 118;
+  --qr-active: 27 58 55;
+  --qr-badge: 38 52 52;
+}
+/* Sepia is a reader-only paper surface on top of the light theme. */
+html:not(.dark) .qp-reader.qp-sepia {
+  --c-bg: 241 231 208;
+  --c-surface: 249 241 222;
+  --c-surface-2: 241 231 207;
+  --c-surface-3: 232 222 195;
+  --c-surface-raised: 249 241 222;
+  --c-ink: 59 43 26;
+  --c-ink-2: 88 68 45;
+  --c-ink-3: 88 68 45;
+  --c-ink-muted: 104 84 58;
+  --c-ink-faint: 104 84 58;
+  --c-line: 216 200 165;
+  --c-line-subtle: 228 215 185;
+  --c-line-strong: 196 176 136;
+  --c-accent: 0 94 96;
+  --qp-heading: 59 43 26;
+  --qr-active: 231 227 199;
+  --qr-badge: 241 229 199;
+  --qr-gold-text: 112 82 28;
+  --header-bg: rgb(249 241 222 / 0.97);
+}
+
+.qp-reader a:focus-visible,
+.qp-reader button:focus-visible,
+.qp-reader select:focus-visible,
+.qp-reader input:focus-visible,
+.qp-reader textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Workspace grid ─────────────────────────────────────────────── */
+.qr-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: 0.75rem;
+  align-items: start;
+}
+.qr-center { min-width: 0; width: 100%; }
+.qr-aside { display: none; }
+@media (min-width: 640px) {
+  .qr-workspace { padding-inline: 1.5rem; }
+}
+@media (min-width: 1024px) {
+  .qr-workspace[data-nav='open'] { grid-template-columns: 280px minmax(0, 1fr); }
+  .qr-workspace[data-nav='closed'] .qr-center { max-width: 960px; margin-inline: auto; }
+  .qr-aside-nav { display: block; }
+}
+@media (min-width: 1280px) {
+  .qr-workspace { gap: 1.125rem; padding-inline: 2rem; }
+  .qr-workspace[data-nav='closed'] .qr-center { max-width: none; }
+  .qr-workspace[data-nav='open'][data-companion='open'] { grid-template-columns: 280px minmax(0, 1fr) 288px; }
+  .qr-workspace[data-nav='closed'][data-companion='open'] { grid-template-columns: minmax(0, 1fr) 300px; }
+  .qr-workspace[data-nav='closed'][data-companion='closed'] .qr-center { max-width: 960px; margin-inline: auto; }
+  .qr-aside-companion { display: block; }
+}
+@media (min-width: 1440px) {
+  .qr-workspace { padding-inline: 2.5rem; }
+  .qr-workspace[data-nav='open'][data-companion='open'] { grid-template-columns: 292px minmax(0, 1fr) 308px; }
+}
+
+.qr-aside > .qr-sticky {
+  position: sticky;
+  top: calc(var(--qr-top) + 0.75rem);
+  height: calc(100dvh - var(--qr-top) - 1.5rem - var(--audio-bar-height, 0px));
+  min-height: 20rem;
+}
+
+.qr-card {
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 10px;
+}
+
+/* Verse anchors clear the sticky header and toolbar. */
+.qp-reader [data-ayah-id],
+.qp-reader [id^='ayah-number-'] {
+  scroll-margin-top: calc(var(--qr-top) + 7.5rem);
+}
+@media (min-width: 768px) {
+  .qp-reader [data-ayah-id],
+  .qp-reader [id^='ayah-number-'] { scroll-margin-top: calc(var(--qr-top) + 4.75rem); }
+}
+
+.qp-reader .qr-ayah-playing { background: rgb(var(--qr-active)); }
+
+.qr-wave rect { transform-origin: center; animation: qr-wave 0.9s ease-in-out infinite; }
+.qr-wave rect:nth-child(2) { animation-delay: 0.15s; }
+.qr-wave rect:nth-child(3) { animation-delay: 0.3s; }
+.qr-wave rect:nth-child(4) { animation-delay: 0.45s; }
+@keyframes qr-wave {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qr-wave rect { animation: none; }
+}
+
+/* ── Full-screen reading ───────────────────────────────────────── */
+html[data-reader-focus] .qp-reader { --qr-top: 0px; }
+html[data-reader-focus] .qp-reader > header,
+html[data-reader-focus] .qp-reader .qr-aside,
+html[data-reader-focus] .qp-reader .qr-hide-focus {
+  display: none;
+}
+html[data-reader-focus] .qp-reader .qr-workspace { grid-template-columns: minmax(0, 1fr); }
+html[data-reader-focus] .qp-reader .qr-center { max-width: 960px; margin-inline: auto; }

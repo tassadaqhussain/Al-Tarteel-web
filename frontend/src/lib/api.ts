@@ -1,3 +1,4 @@
+import type { MotivationConfig } from '@/lib/daily-motivation/rotation';
 const IS_SERVER = typeof window === 'undefined';
 const PUBLIC_BASE = process.env.NEXT_PUBLIC_API_URL || '';
 const SERVER_BASE = process.env.API_URL || PUBLIC_BASE;
@@ -330,6 +331,18 @@ export type AdminMotivationMessage = {
   updatedAt: string;
 };
 
+export type MotivationSettings = {
+  enabled: boolean;
+  pinnedKey: string | null;
+  pinnedUntil: string | null;
+};
+
+export const motivationApi = {
+  /** Public: admin controls plus the approved, active messages for a language. */
+  daily: (language: string) =>
+    api<MotivationConfig>('/motivation', { params: { language }, cache: 'no-store' }),
+};
+
 export type AdminMailSettings = {
   configured: boolean;
   source: 'database' | 'env' | null;
@@ -436,6 +449,11 @@ export const adminApi = {
   ) =>
     api<AdminMotivationMessage>(`/admin/motivational-messages/${id}`, {
       method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  updateMotivationSettings: (body: Partial<MotivationSettings>) =>
+    api<MotivationSettings>('/admin/motivation-settings', {
+      method: 'PUT',
       body: JSON.stringify(body),
     }),
   deleteMotivationalMessage: (id: number) =>

@@ -52,6 +52,14 @@ const MobileNav = dynamic(
   () => import('@/components/MobileNav').then((m) => m.MobileNav),
   { ssr: false },
 );
+const NavigationDrawer = dynamic(
+  () => import('@/components/homepage/NavigationDrawer').then((m) => m.NavigationDrawer),
+  { ssr: false },
+);
+const HeaderThemeIcon = dynamic(
+  () => import('@/components/ThemeToggle').then((m) => m.ThemeToggle),
+  { ssr: false, loading: () => <span className="block h-11 w-11" aria-hidden /> },
+);
 
 type SpeechRecognitionCtor = new () => {
   lang: string;
@@ -59,7 +67,10 @@ type SpeechRecognitionCtor = new () => {
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
 };
 
-export function Header() {
+/** `home` is the compact homepage header; other routes keep the default one. */
+export function Header({ variant = 'default' }: { variant?: 'default' | 'home' } = {}) {
+  const home = variant === 'home';
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const pathname = usePathname();
   const router = useRouter();
   const { t, locale } = useT();
@@ -213,8 +224,176 @@ export function Header() {
     recognition.start();
   };
 
+  const accountControl = (
+    <>
+            {!authLoading && !isAuthenticated && (
+              <button
+                type="button"
+                onClick={() => router.push(loginHref(pathname))}
+                className={`${home ? 'inline-flex h-11 whitespace-nowrap rounded-full border border-[var(--accent)] px-3 font-medium sm:px-4 text-[var(--accent)] hover:bg-surface-3' : 'hidden h-10 rounded-md border border-emerald-900/30 bg-surface px-4 font-bold text-brand hover:bg-emerald-900 hover:text-white sm:inline-flex'} items-center justify-center text-sm transition`}
+              >
+                {t('signIn')}
+              </button>
+            )}
+            {!authLoading && isAuthenticated && (
+              <div className={cn('relative', !home && 'hidden sm:block')}>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setAgeOpen(false);
+                    setAccountOpen((v) => !v);
+                  }}
+                  className="flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-1.5 pr-2.5 text-sm font-semibold text-ink transition hover:border-[var(--accent)]"
+                  aria-label={t('accountMenu')}
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-bold text-brand-contrast">
+                    {initials}
+                  </span>
+                  <span className="hidden max-w-[6rem] truncate xl:inline">{user?.name || t('account')}</span>
+                </button>
+                {accountOpen && (
+                  <div
+                    className="end-0 absolute z-50 mt-2 w-56 rounded-2xl border border-line bg-surface p-2 shadow-xl"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Link
+                      href="/feedback"
+                      className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
+                      onClick={() => setAccountOpen(false)}
+                    >
+                      {t('feedback')}
+                    </Link>
+                    <Link
+                      href="/my-quran"
+                      className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
+                      onClick={() => setAccountOpen(false)}
+                    >
+                      {t('myQuran')}
+                    </Link>
+                    <Link
+                      href="/bookmarks"
+                      className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
+                      onClick={() => setAccountOpen(false)}
+                    >
+                      {t('bookmarks')}
+                    </Link>
+                    <Link
+                      href="/profile"
+                      className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
+                      onClick={() => setAccountOpen(false)}
+                    >
+                      {t('profileAndSettings')}
+                    </Link>
+                    {user?.isAdmin && (
+                      <Link
+                        href="/admin"
+                        className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        {ui.chrome.admin}
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-danger hover:bg-danger-surface"
+                      onClick={async () => {
+                        setAccountOpen(false);
+                        await logout();
+                        router.push('/');
+                      }}
+                    >
+                      {t('logOut')}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            {authLoading && (
+              <div className="hidden h-9 w-20 animate-pulse rounded-md bg-surface-3 sm:block" aria-hidden />
+            )}
+    </>
+  );
+
+  const iconButton = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-3';
+  const homeNav = [
+    { href: '/surahs', label: ui.journey.navQuran },
+    { href: '/reciters', label: ui.journey.navListen },
+    { href: '/learning-plans', label: ui.journey.navLearn },
+    { href: '/tools', label: ui.homeV2.tools },
+    { href: '/articles', label: ui.journey.menuArticles },
+  ];
+
+  const homeHeader = (
+    <header className="sticky top-0 z-50 w-full border-b border-line bg-[var(--header-bg)]">
+      <div className="qp-shell flex h-16 items-center gap-2 lg:grid lg:h-[68px] lg:grid-cols-[1fr_auto_1fr]">
+        <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setOpen(true)}
+            className={cn(iconButton, '-ms-2')}
+            aria-label={t('openMenu')}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+          >
+            <Menu className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+          </button>
+          <Link href={homeHref} className="qp-heading flex min-h-11 min-w-0 items-center gap-1.5 font-serif text-[1.0625rem] font-bold sm:gap-2 sm:text-[1.375rem]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg dark:bg-white sm:h-10 sm:w-10">
+              <SiteLogo size={40} className="h-8 w-8 sm:h-9 sm:w-9" priority alt="" />
+            </span>
+            <span className="truncate max-[359px]:sr-only">QuranPilot</span>
+          </Link>
+        </div>
+
+        <nav aria-label={ui.chrome.primaryNav} className="hidden items-center gap-1 lg:flex">
+          {homeNav.map((item) => {
+            const current =
+              item.href === '/surahs'
+                ? isQuranReaderPath(pathname) || pathname.endsWith('/surahs')
+                : pathname.endsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={current ? 'page' : undefined}
+                className={cn(
+                  'inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-base font-medium transition hover:text-[var(--accent)] xl:px-4',
+                  current ? 'border-[rgb(var(--qp-brand))] text-[rgb(var(--qp-brand))]' : 'border-transparent text-ink',
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1.5">
+          <button type="button" onClick={() => setSearchOpen(true)} className={iconButton} aria-label={t('search')}>
+            <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={() => setLanguageOpen(true)}
+            className="hidden h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-ink-2 transition hover:bg-surface-3 sm:inline-flex"
+            aria-label={`${t('language')}: ${languageLabel}`}
+          >
+            <Globe className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            <span className="hidden max-w-[5.5rem] truncate text-sm font-medium xl:inline">{languageLabel}</span>
+          </button>
+          <span className="hidden sm:block">
+            <HeaderThemeIcon className="h-11 w-11 border-0 bg-transparent" />
+          </span>
+          {accountControl}
+        </div>
+      </div>
+    </header>
+  );
+
   return (
     <>
+      {home ? homeHeader : (
       <header className={cn(
         'w-full border-b border-line bg-[var(--header-bg)] shadow-sm backdrop-blur-xl',
         'dark:shadow-none',
@@ -346,92 +525,7 @@ export function Header() {
               <span className="hidden max-w-[5.5rem] truncate text-xs font-semibold xl:inline">{languageLabel}</span>
             </button>
 
-            {!authLoading && !isAuthenticated && (
-              <button
-                type="button"
-                onClick={() => router.push(loginHref(pathname))}
-                className="hidden h-10 items-center justify-center rounded-md border border-emerald-900/30 bg-surface px-4 text-sm font-bold text-brand transition hover:bg-emerald-900 hover:text-white sm:inline-flex"
-              >
-                {t('signIn')}
-              </button>
-            )}
-            {!authLoading && isAuthenticated && (
-              <div className="relative hidden sm:block">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setAgeOpen(false);
-                    setAccountOpen((v) => !v);
-                  }}
-                  className="flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-1.5 pr-2.5 text-sm font-semibold text-ink transition hover:border-[var(--accent)]"
-                  aria-label={t('accountMenu')}
-                >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-bold text-brand-contrast">
-                    {initials}
-                  </span>
-                  <span className="hidden max-w-[6rem] truncate xl:inline">{user?.name || t('account')}</span>
-                </button>
-                {accountOpen && (
-                  <div
-                    className="end-0 absolute z-50 mt-2 w-56 rounded-2xl border border-line bg-surface p-2 shadow-xl"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <Link
-                      href="/feedback"
-                      className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
-                      onClick={() => setAccountOpen(false)}
-                    >
-                      {t('feedback')}
-                    </Link>
-                    <Link
-                      href="/my-quran"
-                      className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
-                      onClick={() => setAccountOpen(false)}
-                    >
-                      {t('myQuran')}
-                    </Link>
-                    <Link
-                      href="/bookmarks"
-                      className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
-                      onClick={() => setAccountOpen(false)}
-                    >
-                      {t('bookmarks')}
-                    </Link>
-                    <Link
-                      href="/profile"
-                      className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
-                      onClick={() => setAccountOpen(false)}
-                    >
-                      {t('profileAndSettings')}
-                    </Link>
-                    {user?.isAdmin && (
-                      <Link
-                        href="/admin"
-                        className="block rounded-xl px-3 py-2 text-sm font-medium hover:bg-surface-2"
-                        onClick={() => setAccountOpen(false)}
-                      >
-                        {ui.chrome.admin}
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-danger hover:bg-danger-surface"
-                      onClick={async () => {
-                        setAccountOpen(false);
-                        await logout();
-                        router.push('/');
-                      }}
-                    >
-                      {t('logOut')}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-            {authLoading && (
-              <div className="hidden h-9 w-20 animate-pulse rounded-md bg-surface-3 sm:block" aria-hidden />
-            )}
+            {accountControl}
 
             <button
               type="button"
@@ -444,7 +538,7 @@ export function Header() {
           </div>
         </div>
       </header>
-
+      )}
 
       {mountedDrawers.navigate && (
         <NavigateQuranDrawer open={navigateOpen} onOpenChange={setNavigateOpen} />
@@ -455,7 +549,18 @@ export function Header() {
       {mountedDrawers.search && (
         <SearchDrawer open={searchOpen} onOpenChange={setSearchOpen} />
       )}
-      {mountedDrawers.nav && (
+      {mountedDrawers.nav && home && (
+        <NavigationDrawer
+          open={open}
+          onOpenChange={setOpen}
+          onLanguageOpen={() => {
+            setOpen(false);
+            window.setTimeout(() => setLanguageOpen(true), 150);
+          }}
+          returnFocus={() => menuButtonRef.current?.focus()}
+        />
+      )}
+      {mountedDrawers.nav && !home && (
         <MobileNav
           open={open}
           onOpenChange={setOpen}

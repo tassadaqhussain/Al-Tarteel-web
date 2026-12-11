@@ -27,12 +27,12 @@ export async function SurahLearningPlans({
   return (
     <section
       aria-label={copy.heading}
-      className="mt-10 rounded-xl border border-line bg-surface p-6"
+      className="qr-card mt-6 p-6"
     >
       <div className="flex items-start gap-3">
         <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" aria-hidden />
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-bold text-ink">{copy.heading}</h2>
+          <h2 className="qp-heading font-serif text-lg font-bold">{copy.heading}</h2>
           <p className="mt-1 text-sm leading-6 text-ink-3">{copy.subtitle}</p>
           <ul className="mt-4 space-y-2">
             {plans.map((plan) => (

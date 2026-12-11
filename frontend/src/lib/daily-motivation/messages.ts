@@ -156,7 +156,7 @@ export const DAILY_GOAL_OPTIONS: {
   { type: 'listen', value: 1, label: { en: 'Listen to Quran', ur: 'قرآن سنیں', ar: 'استمع إلى القرآن' } },
 ];
 
-/** Deterministic day-of-year index into the message pool (stable within a calendar day). */
+/** Hash of a date key into a list (stable within a calendar day). Used for the Tajweed rule of the day. */
 export function selectDailyMotivationIndex(dateKey: string, poolSize: number): number {
   if (poolSize <= 0) return 0;
   let hash = 0;
@@ -164,22 +164,6 @@ export function selectDailyMotivationIndex(dateKey: string, poolSize: number): n
     hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
   }
   return hash % poolSize;
-}
-
-export function getDailyMotivationMessage(
-  dateKey: string,
-  locale: MotivationLocale = 'en',
-  preferredCategory?: MotivationCategory,
-): DailyMotivationMessage & { displayText: string } {
-  let pool = DAILY_MOTIVATION_POOL;
-  if (preferredCategory) {
-    const filtered = DAILY_MOTIVATION_POOL.filter((m) => m.category === preferredCategory);
-    if (filtered.length) pool = filtered;
-  }
-  const index = selectDailyMotivationIndex(dateKey, pool.length);
-  const msg = pool[index]!;
-  const displayText = msg.text[locale] || msg.text.en;
-  return { ...msg, displayText };
 }
 
 export function localDateKey(timeZone?: string): string {

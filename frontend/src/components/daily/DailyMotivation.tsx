@@ -3,7 +3,7 @@ import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
 import Link from '@/components/i18n/LocaleLink';
 import { useEffect, useMemo, useState } from 'react';
-import { quranApi } from '@/lib/api';
+import { motivationApi, quranApi } from '@/lib/api';
 import { cleanTranslationText } from '@/lib/clean-translation';
 import { getSurahPath, getSurahMeta } from '@/lib/surah-meta';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -20,12 +20,16 @@ import {
 import {
   ayahOfTheDayRef,
   DAILY_GOAL_OPTIONS,
-  getDailyMotivationMessage,
   localDateKey,
   tajweedOfTheDaySlug,
-  type MotivationCategory,
   type MotivationLocale,
 } from '@/lib/daily-motivation/messages';
+import { buildDailyPool } from '@/lib/daily-motivation/pool';
+import {
+  AUTOMATIC_MOTIVATION,
+  pickDailyEntry,
+  type MotivationConfig,
+} from '@/lib/daily-motivation/rotation';
 import { SOFT_DAILY_GOAL } from '@/stores/dailyMotivationStore';
 import { cn } from '@/lib/utils';
 import { useT } from '@/lib/i18n';
@@ -43,8 +47,8 @@ type Props = {
 
 /**
  * Peaceful Daily Motivation card.
- * Priority for logged-in users:
- * unfinished reading → daily goal → tajweed in progress → general message
+ * The message changes by itself each day (admins can pin or hide it).
+ * The call to action below it follows: unfinished reading → tajweed in progress → daily goal.
  */
 export function DailyMotivation({
   variant = 'full',
@@ -82,6 +86,24 @@ export function DailyMotivation({
     translation?: string;
     surahName: string;
   } | null>(null);
+
+  // undefined while loading, so a hidden or pinned message never flashes the wrong text.
+  const [config, setConfig] = useState<MotivationConfig | undefined>(undefined);
+
+  useEffect(() => {
+    if (variant === 'reader') return;
+    let cancelled = false;
+    motivationApi
+      .daily(appLocale)
+      // API unreachable: keep rotating the built-in messages.
+      .catch(() => AUTOMATIC_MOTIVATION)
+      .then((next) => {
+        if (!cancelled) setConfig(next);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [appLocale, variant]);
 
   useEffect(() => {
     ensureToday();
@@ -146,32 +168,15 @@ export function DailyMotivation({
     return m === 'learning' || m === 'practicing';
   });
 
-  type Priority =
-    | { kind: 'continue_reading' }
-    | { kind: 'daily_goal' }
-    | { kind: 'tajweed' }
-    | { kind: 'general'; category?: MotivationCategory };
+  const priority: 'continue_reading' | 'tajweed' | 'goal' = lastRead
+    ? 'continue_reading'
+    : !(goal && !progress.goalCompleted) && isAuthenticated && tajweedInProgress
+      ? 'tajweed'
+      : 'goal';
 
-  const priority: Priority = (() => {
-    if (lastRead) return { kind: 'continue_reading' };
-    if (goal && !progress.goalCompleted) return { kind: 'daily_goal' };
-    if (isAuthenticated && tajweedInProgress) return { kind: 'tajweed' };
-    if (isAuthenticated) return { kind: 'general', category: 'RETURNING_USER' };
-    return { kind: 'general' };
-  })();
-
-  const motivation = getDailyMotivationMessage(
-    dateKey,
-    locale,
-    priority.kind === 'general' ? priority.category : priority.kind === 'tajweed' ? 'TAJWEED' : 'READING',
-  );
-
-  const primaryMessage =
-    priority.kind === 'continue_reading'
-      ? t('continueJourneyMsg')
-      : priority.kind === 'tajweed'
-        ? t('oneFocusedRuleMsg')
-        : (locale === 'en' && daily.messages[motivation.id]) || motivation.displayText;
+  const motivation = config
+    ? pickDailyEntry(buildDailyPool(locale, daily.messages, config.messages), dateKey, config)
+    : null;
 
   const tjSlug = tajweedOfTheDaySlug(dateKey);
   const tjLesson = TAJWEED_LESSONS.find((l) => l.slug === (tajweedInProgress ? continueTajweed : tjSlug));
@@ -236,17 +241,21 @@ export function DailyMotivation({
           variant === 'compact' ? 'px-4 py-4' : 'px-5 py-6 sm:px-7 sm:py-7',
         )}
       >
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-          {t('todaysMotivation')}
-        </p>
-        <p className="mt-2 text-base leading-relaxed text-ink-2 sm:text-lg">
-          “{primaryMessage}”
-        </p>
-        <p className="mt-1 text-[11px] text-ink-faint">{t('motivationDisclaimer')}</p>
+        {config?.enabled !== false && (
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+              {t('todaysMotivation')}
+            </p>
+            <p className="mt-2 min-h-7 text-base leading-relaxed text-ink-2 sm:text-lg" dir="auto">
+              {motivation ? `“${motivation.entry.text}”` : null}
+            </p>
+            <p className="mt-1 text-[11px] text-ink-faint">{t('motivationDisclaimer')}</p>
+          </div>
+        )}
 
         {/* Primary CTA */}
         <div className="mt-5 rounded-xl bg-surface-2 px-4 py-4">
-          {priority.kind === 'continue_reading' || lastRead ? (
+          {priority === 'continue_reading' ? (
             <>
               <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
                 {t('continueReading')}
@@ -259,7 +268,7 @@ export function DailyMotivation({
                 {t('continueReading')}
               </Link>
             </>
-          ) : priority.kind === 'tajweed' && tjLesson ? (
+          ) : priority === 'tajweed' && tjLesson ? (
             <>
               <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
                 {t('continueTajweed')}

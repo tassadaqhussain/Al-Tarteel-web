@@ -1,4 +1,8 @@
 import { create } from 'zustand';
+import type { RepeatLoop } from '@/lib/audio/repeat';
+
+export const PLAYBACK_RATE_KEY = 'qp-player-rate';
+export const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 
 export interface AudioAyahRef {
   ayahId: number;
@@ -25,6 +29,21 @@ export interface AudioState {
   duration: number;
   playbackRate: number;
   continuous: boolean;
+  /** Ayah / range / counted surah repeat; null leaves `continuous` in charge. */
+  repeatLoop: RepeatLoop | null;
+  repeatDone: number;
+  /** Seconds of silence before each repetition. */
+  repeatDelay: number;
+  /** Seconds buffered of the current file. */
+  buffered: number;
+  isBuffering: boolean;
+  /** Epoch ms when playback should pause (sleep timer). */
+  sleepAt: number | null;
+  setRepeatLoop: (loop: RepeatLoop | null) => void;
+  setRepeatDelay: (seconds: number) => void;
+  setBuffered: (seconds: number) => void;
+  setBuffering: (v: boolean) => void;
+  setSleepAt: (at: number | null) => void;
   lastAyahKey: string | null;
   wordTimingsByAyah: Record<number, WordTiming[]> | null;
   timingsSurahNumber: number | null;
@@ -61,6 +80,12 @@ export const useAudioStore = create<AudioState>((set, get) => ({
   duration: 0,
   playbackRate: 1,
   continuous: false,
+  repeatLoop: null,
+  repeatDone: 0,
+  repeatDelay: 0,
+  buffered: 0,
+  isBuffering: false,
+  sleepAt: null,
   lastAyahKey: null,
   wordTimingsByAyah: null,
   timingsSurahNumber: null,
@@ -72,9 +97,9 @@ export const useAudioStore = create<AudioState>((set, get) => ({
       playlist.length === 0
         ? 0
         : Math.min(Math.max(0, startIndex), playlist.length - 1);
-    set({ playlist, currentIndex: idx, playbackNotice: null });
+    set({ playlist, currentIndex: idx, playbackNotice: null, repeatDone: 0 });
   },
-  setCurrentIndex: (currentIndex) => set({ currentIndex }),
+  setCurrentIndex: (currentIndex) => set({ currentIndex, repeatDone: 0 }),
   setPlaying: (isPlaying) =>
     set((s) => ({
       isPlaying,
@@ -83,7 +108,19 @@ export const useAudioStore = create<AudioState>((set, get) => ({
     })),
   setCurrentTime: (currentTime) => set({ currentTime }),
   setDuration: (duration) => set({ duration }),
-  setPlaybackRate: (playbackRate) => set({ playbackRate }),
+  setPlaybackRate: (playbackRate) => {
+    set({ playbackRate });
+    try {
+      localStorage.setItem(PLAYBACK_RATE_KEY, String(playbackRate));
+    } catch {
+      /* storage unavailable */
+    }
+  },
+  setRepeatLoop: (repeatLoop) => set({ repeatLoop, repeatDone: 0 }),
+  setRepeatDelay: (repeatDelay) => set({ repeatDelay }),
+  setBuffered: (buffered) => set({ buffered }),
+  setBuffering: (isBuffering) => set({ isBuffering }),
+  setSleepAt: (sleepAt) => set({ sleepAt }),
   setContinuous: (continuous) => set({ continuous }),
   setLastAyah: (surahNumber, ayahNumber) =>
     set({ lastAyahKey: `${surahNumber}:${ayahNumber}` }),
@@ -97,16 +134,16 @@ export const useAudioStore = create<AudioState>((set, get) => ({
   next: () => {
     const { playlist, currentIndex, continuous } = get();
     if (currentIndex < playlist.length - 1) {
-      set({ currentIndex: currentIndex + 1 });
+      set({ currentIndex: currentIndex + 1, repeatDone: 0 });
     } else if (continuous && playlist.length) {
-      set({ currentIndex: 0 });
+      set({ currentIndex: 0, repeatDone: 0 });
     } else {
       set({ isPlaying: false });
     }
   },
   prev: () => {
     const { currentIndex } = get();
-    if (currentIndex > 0) set({ currentIndex: currentIndex - 1 });
+    if (currentIndex > 0) set({ currentIndex: currentIndex - 1, repeatDone: 0 });
   },
   reset: () =>
     set({
@@ -115,6 +152,11 @@ export const useAudioStore = create<AudioState>((set, get) => ({
       isPlaying: false,
       currentTime: 0,
       duration: 0,
+      repeatLoop: null,
+      repeatDone: 0,
+      buffered: 0,
+      isBuffering: false,
+      sleepAt: null,
       wordTimingsByAyah: null,
       timingsSurahNumber: null,
       timingsReciterSlug: null,
