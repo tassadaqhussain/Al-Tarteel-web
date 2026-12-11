@@ -91,8 +91,13 @@ export function VerseOfTheDay({
 
   const togglePlay = () => {
     if (!ref) return;
-    if (isThisVerse) return setPlaying(!isPlaying);
-    void startSurahPlayback({ surahNumber: ref.surah, startAyah: ref.ayah, playing: true });
+    if (playing) return setPlaying(false);
+    const { playlist, currentIndex, currentTime, duration } = useAudioStore.getState();
+    // Resume only a paused queue holding this verse alone; a surah queue would carry on past it.
+    const alone = isThisVerse && playlist.every((t) => t.surahNumber === ref.surah && t.ayahNumber === ref.ayah);
+    const finished = currentIndex === playlist.length - 1 && duration > 0 && currentTime >= duration - 0.3;
+    if (alone && !finished) return setPlaying(true);
+    void startSurahPlayback({ surahNumber: ref.surah, startAyah: ref.ayah, verseOnly: true, playing: true });
   };
 
   const toggleBookmark = useCallback(() => {
