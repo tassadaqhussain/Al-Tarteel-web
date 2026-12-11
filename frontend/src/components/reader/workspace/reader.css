@@ -64,8 +64,6 @@ html:not(.dark) .qp-reader.qp-sepia {
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   width: 100%;
-  max-width: 1600px;
-  margin-inline: auto;
   padding-inline: 0.75rem;
   align-items: start;
 }
@@ -90,6 +88,10 @@ html:not(.dark) .qp-reader.qp-sepia {
 @media (min-width: 1440px) {
   .qr-workspace { padding-inline: 2.5rem; }
   .qr-workspace[data-nav='open'][data-companion='open'] { grid-template-columns: 292px minmax(0, 1fr) 308px; }
+}
+/* Very wide screens: the workspace stays edge to edge and the side panels grow with it. */
+@media (min-width: 1800px) {
+  .qr-workspace[data-nav='open'][data-companion='open'] { grid-template-columns: 320px minmax(0, 1fr) 360px; }
 }
 
 .qr-aside > .qr-sticky {
