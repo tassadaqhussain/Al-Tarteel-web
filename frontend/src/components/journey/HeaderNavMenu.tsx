@@ -81,10 +81,10 @@ export function HeaderNavMenu() {
 
   const isActive = (e: Entry) => e.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
   const trigger =
-    'inline-flex min-h-10 items-center gap-1 rounded-md px-3 text-sm font-semibold transition focus-visible:outline-2';
+    'inline-flex min-h-10 items-center gap-1 whitespace-nowrap rounded-md px-3 text-sm font-semibold transition focus-visible:outline-2';
 
   return (
-    <nav aria-label={ui.chrome.primaryNav} className="hidden items-center gap-0.5 lg:flex">
+    <nav aria-label={ui.chrome.primaryNav} className="hidden items-center gap-0.5 xl:flex">
       {entries.map((e) =>
         e.items ? (
           <DropdownMenu.Root key={e.id} modal={false}>

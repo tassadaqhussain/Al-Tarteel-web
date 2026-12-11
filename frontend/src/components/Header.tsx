@@ -425,7 +425,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
 
           <form
             onSubmit={onSearch}
-            className="hidden h-10 max-w-xs flex-1 items-center gap-1.5 rounded-md border border-line bg-surface-2 pl-3 pr-1.5 transition focus-within:border-[var(--accent)] focus-within:bg-surface md:flex"
+            className="hidden h-10 max-w-xs flex-1 items-center gap-1.5 rounded-md border border-line bg-surface-2 pl-3 pr-1.5 transition focus-within:border-[var(--accent)] focus-within:bg-surface md:flex xl:hidden 2xl:flex"
             role="search"
           >
             <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
@@ -445,7 +445,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-3 md:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-3 md:hidden xl:flex 2xl:hidden"
               aria-label={t('search')}
             >
               <Search className="h-5 w-5" strokeWidth={1.75} />
@@ -530,7 +530,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-3 lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-3 xl:hidden"
               aria-label={t('openMenu')}
             >
               <Menu className="h-6 w-6" strokeWidth={1.75} />
