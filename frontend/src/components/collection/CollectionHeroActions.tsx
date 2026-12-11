@@ -1,13 +1,13 @@
 'use client';
 
-import { Bookmark, BookmarkCheck, BookOpen, Brain, Pause, Play } from 'lucide-react';
+import { Bookmark, BookmarkCheck, BookOpen, Brain, Loader2, Pause, Play } from 'lucide-react';
 import { useMounted } from '@/components/journey/useJourney';
 import { useAudioStore } from '@/stores/audioStore';
-import { useCollectionStore } from '@/stores/collectionStore';
+import { useCollectionStore, useCollectionView } from '@/stores/collectionStore';
 import type { UiDict } from '@/lib/i18n/ui/en';
 import { cn } from '@/lib/utils';
 import { goToSection } from './navigation';
-import { useCollectionAudio, useCollectionPlaying } from './useCollectionAudio';
+import { useAllPlaying, useCollectionAudio } from './useCollectionAudio';
 
 export function CollectionHeroActions({
   slug,
@@ -20,7 +20,8 @@ export function CollectionHeroActions({
 }) {
   const mounted = useMounted();
   const audio = useCollectionAudio(labels.audioError);
-  const playing = useCollectionPlaying();
+  const playing = useAllPlaying();
+  const preparing = useCollectionView((s) => s.preparing);
   const mode = useCollectionStore((s) => s.mode);
   const setMode = useCollectionStore((s) => s.setMode);
   const saved = useCollectionStore((s) => s.saved.includes(slug));
@@ -37,9 +38,16 @@ export function CollectionHeroActions({
       <button
         type="button"
         onClick={() => (showPause ? useAudioStore.getState().setPlaying(false) : void audio.playAll())}
+        aria-busy={preparing}
         className={cn(btn, 'bg-[rgb(var(--qc-play-gold))] text-[#10283F] hover:brightness-105')}
       >
-        {showPause ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
+        {preparing ? (
+          <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />
+        ) : showPause ? (
+          <Pause className="h-4 w-4" aria-hidden />
+        ) : (
+          <Play className="h-4 w-4" aria-hidden />
+        )}
         {showPause ? labels.pauseSurah : labels.playAll}
       </button>
       <button

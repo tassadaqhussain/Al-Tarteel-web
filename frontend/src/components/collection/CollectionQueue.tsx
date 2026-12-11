@@ -1,15 +1,16 @@
 'use client';
 
-import { Pause, Play, Repeat } from 'lucide-react';
+import { Pause, Play, Repeat, Loader2 } from 'lucide-react';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { useMounted } from '@/components/journey/useJourney';
 import { SurahNumberBadge } from '@/components/reader/workspace/ornaments';
 import { cn } from '@/lib/utils';
 import { useAudioStore } from '@/stores/audioStore';
+import { useCollectionView } from '@/stores/collectionStore';
 import { useCollection } from './CollectionProvider';
 import { useRepeatMode } from './CollectionReadingSettings';
 import { countLabel } from './SurahSelectionCard';
-import { useCollectionAudio, useCurrentSurah } from './useCollectionAudio';
+import { useCollectionAudio, useCurrentSurah, useAllPlaying } from './useCollectionAudio';
 
 export function Wave() {
   return (
@@ -31,6 +32,8 @@ export function CollectionQueue({ titled = true }: { titled?: boolean }) {
   const isPlaying = useAudioStore((s) => s.isPlaying);
   const repeat = useRepeatMode();
   const current = mounted ? surah : null;
+  const allPlaying = useAllPlaying() && mounted;
+  const preparing = useCollectionView((s) => s.preparing);
 
   const toggle = (on: boolean) =>
     cn(
@@ -43,11 +46,18 @@ export function CollectionQueue({ titled = true }: { titled?: boolean }) {
       {titled && <h2 className="font-serif text-base font-bold text-ink">{c.queue}</h2>}
       <button
         type="button"
-        onClick={() => (current && isPlaying ? useAudioStore.getState().setPlaying(false) : void audio.playAll())}
+        onClick={() => (allPlaying ? useAudioStore.getState().setPlaying(false) : void audio.playAll())}
+        aria-busy={preparing}
         className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-sm font-semibold text-[var(--accent-contrast)]"
       >
-        {current && isPlaying ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
-        {current && isPlaying ? c.pauseSurah : c.playAll}
+        {preparing ? (
+          <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />
+        ) : allPlaying ? (
+          <Pause className="h-4 w-4" aria-hidden />
+        ) : (
+          <Play className="h-4 w-4" aria-hidden />
+        )}
+        {allPlaying ? c.pauseSurah : c.playAll}
       </button>
       <ol className="mt-2 space-y-1">
         {sections.map((s) => {

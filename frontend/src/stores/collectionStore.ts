@@ -73,6 +73,9 @@ export type TranslationText = { text: string; translator: string };
 type ViewState = {
   activeSection: string | null;
   repeat: CollectionRepeat;
+  /** True while Play All is fetching the queue. */
+  preparing: boolean;
+  setPreparing: (v: boolean) => void;
   /** Repetitions for the chosen repeat mode; 0 repeats until stopped. */
   repeatCount: number;
   /** Alternative translations fetched on demand: slug -> "surah:ayah" -> text. */
@@ -86,6 +89,8 @@ type ViewState = {
 export const useCollectionView = create<ViewState>((set) => ({
   activeSection: null,
   repeat: 'off',
+  preparing: false,
+  setPreparing: (preparing) => set({ preparing }),
   repeatCount: 0,
   texts: {},
   setActiveSection: (activeSection) => set({ activeSection }),
