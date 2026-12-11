@@ -8,9 +8,10 @@ import { AdminBootstrapService } from './admin.bootstrap.service';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
 import { AdminGuard } from './guards/admin.guard';
+import { MotivationModule } from '../motivation/motivation.module';
 
 @Module({
-  imports: [AuthModule, AnalyticsModule, CampaignsModule],
+  imports: [AuthModule, AnalyticsModule, CampaignsModule, MotivationModule],
   controllers: [AdminController, DashboardController],
   providers: [AdminService, DashboardService, AdminBootstrapService, AdminGuard],
 })

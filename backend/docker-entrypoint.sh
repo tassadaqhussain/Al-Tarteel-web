@@ -79,6 +79,9 @@ npx prisma db execute --schema prisma/schema.prisma \
 npx prisma db execute --schema prisma/schema.prisma \
   --file prisma/migrations/20261210150000_email_studio/migration.sql \
   || echo "Warning: could not apply the Email Studio tables."
+npx prisma db execute --schema prisma/schema.prisma \
+  --file prisma/migrations/20261210180000_motivation_settings/migration.sql \
+  || echo "Warning: could not create motivation_settings."
 echo "Database ready."
 
 if [ -f prisma/sql/setup-pgvector.sql ]; then

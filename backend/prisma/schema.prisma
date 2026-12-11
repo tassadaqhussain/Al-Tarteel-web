@@ -567,6 +567,19 @@ model MotivationalMessage {
   @@map("motivational_messages")
 }
 
+/// Singleton (id = 1): admin controls over the automatic daily message.
+model MotivationSetting {
+  id          Int      @id
+  enabled     Boolean  @default(true)
+  /// Built-in message id (e.g. reading-1) or db:<MotivationalMessage.id>. Null = automatic.
+  pinnedKey   String?  @map("pinned_key") @db.VarChar(60)
+  /// YYYY-MM-DD, last day the pin applies. Null = until unpinned.
+  pinnedUntil String?  @map("pinned_until") @db.VarChar(10)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("motivation_settings")
+}
+
 /// Public site feedback submissions.
 model Feedback {
   id        Int      @id @default(autoincrement())

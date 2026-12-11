@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Put,
   Query,
   Req,
   UseGuards,
@@ -20,6 +21,8 @@ import { UpsertMotivationDto } from './dto/upsert-motivation.dto';
 import { PublishCampaignDto, UpsertCampaignDto } from '../campaigns/dto/upsert-campaign.dto';
 import { UpsertSiteSettingsDto } from '../site-settings/dto/upsert-site-settings.dto';
 import { isAdminEmail } from './admin.util';
+import { MotivationService } from '../motivation/motivation.service';
+import { UpdateMotivationSettingsDto } from '../motivation/dto/update-motivation-settings.dto';
 
 type AuthedRequest = { user?: { userId: number; email?: string | null; name?: string | null } };
 
@@ -31,6 +34,7 @@ export class AdminController {
   constructor(
     private readonly admin: AdminService,
     private readonly campaigns: CampaignsService,
+    private readonly motivation: MotivationService,
   ) {}
 
   @Get('me')
@@ -95,6 +99,12 @@ export class AdminController {
   @ApiOperation({ summary: 'Delete a motivational message' })
   deleteMotivationalMessage(@Param('id', ParseIntPipe) id: number) {
     return this.admin.deleteMotivationalMessage(id);
+  }
+
+  @Put('motivation-settings')
+  @ApiOperation({ summary: 'Show/hide the daily message, or pin one over the rotation' })
+  updateMotivationSettings(@Body() dto: UpdateMotivationSettingsDto) {
+    return this.motivation.updateSettings(dto);
   }
 
   @Get('campaigns')
