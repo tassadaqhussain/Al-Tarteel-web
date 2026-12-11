@@ -5,6 +5,7 @@ import { useAudioStore, type AudioAyahRef } from '@/stores/audioStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { translationVerseUrl, translationGranularity } from '@/lib/audio/translation-reciters';
 import { isRukuEnd } from '@/lib/audio/ruku-map';
+import type { RepeatLoop } from '@/lib/audio/repeat';
 
 let playbackRequest = 0;
 
@@ -211,6 +212,12 @@ export async function startCollectionPlayback(opts: {
   loop?: boolean;
   /** Play each ayah this many times before moving on (memorization). */
   repeatEach?: number;
+  /** Shared player repeat loop; counted and delayed repeats go through the engine. */
+  repeatLoop?: RepeatLoop | null;
+  /** Seconds of silence before each repetition. */
+  repeatDelay?: number;
+  /** False rebuilds the queue without starting it (a setting changed while paused). */
+  playing?: boolean;
 }): Promise<boolean> {
   const request = ++playbackRequest;
   const audio = useAudioStore.getState();
@@ -261,10 +268,11 @@ export async function startCollectionPlayback(opts: {
 
   audio.setReciter(arabicSlug);
   settings.setReciterSlug(arabicSlug);
-  audio.setRepeatLoop(null);
   audio.setContinuous(Boolean(opts.loop));
   audio.setPlaylist(tracks, idx);
-  audio.setPlaying(true);
+  audio.setRepeatLoop(opts.repeatLoop ?? null);
+  audio.setRepeatDelay(opts.repeatDelay ?? 0);
+  audio.setPlaying(opts.playing ?? true);
   void loadWordTimings(tracks[idx].surahNumber, arabicSlug);
   return true;
 }

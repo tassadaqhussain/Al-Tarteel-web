@@ -12,6 +12,7 @@ export const TOPIC_LOCALES: readonly TopicLocale[] = ['en', 'ur'];
 
 export type TopicSlug =
   | '4-quls'
+  | '5-surahs'
   | 'surahs-to-read-on-friday'
   | 'surahs-before-sleeping'
   | 'manzil'
@@ -83,6 +84,35 @@ export const TOPICS: readonly Topic[] = [
         intro: [
           'چار قل قرآن مجید کی وہ چار مختصر سورتیں ہیں جن کی پہلی آیت لفظ «قُل» سے شروع ہوتی ہے: سورہ الکافرون (109)، سورہ الاخلاص (112)، سورہ الفلق (113) اور سورہ الناس (114)۔',
           'مختصر ہونے کی وجہ سے یہ ان پہلی سورتوں میں سے ہیں جو بہت سے مسلمان یاد کرتے ہیں، اور نماز اور روزمرہ اذکار میں عام طور پر پڑھی جاتی ہیں۔ نیچے چاروں سورتیں مکمل اردو ترجمہ کے ساتھ دی گئی ہیں؛ تلاوت اور مزید تفصیل کے لیے کسی بھی سورت کا مکمل صفحہ کھولیں۔',
+        ],
+      },
+    },
+  },
+  {
+    slug: '5-surahs',
+    surahs: [36, 55, 56, 67, 73],
+    inline: [36, 55, 56, 67, 73].map((surah) => ({ surah })),
+    copy: {
+      en: {
+        title: '5 Surahs – Yaseen, Ar-Rahman, Al-Waqiah, Al-Mulk & Al-Muzzammil',
+        h1: 'The 5 Surahs: Yaseen, Ar-Rahman, Al-Waqiah, Al-Mulk and Al-Muzzammil',
+        label: '5 Surahs',
+        description:
+          'Read Surah Yaseen, Ar-Rahman, Al-Waqiah, Al-Mulk and Al-Muzzammil together with Arabic text, English translation and verse-by-verse audio on QuranPilot.',
+        intro: [
+          'This collection brings five surahs together on one page: Surah Yaseen (36), Surah Ar-Rahman (55), Surah Al-Waqiah (56), Surah Al-Mulk (67) and Surah Al-Muzzammil (73).',
+          'Each surah is shown in full with translation. Read them one at a time or continuously, listen to them in order, or open any surah for word meanings and more.',
+        ],
+      },
+      ur: {
+        title: 'پانچ سورتیں – یٰس، الرحمٰن، الواقعہ، الملک اور المزمل اردو ترجمہ کے ساتھ',
+        h1: 'پانچ سورتیں: سورہ یٰس، الرحمٰن، الواقعہ، الملک اور المزمل',
+        label: 'پانچ سورتیں',
+        description:
+          'سورہ یٰس، الرحمٰن، الواقعہ، الملک اور المزمل عربی متن، اردو ترجمہ اور آیت بہ آیت تلاوت کے ساتھ QuranPilot پر پڑھیں۔',
+        intro: [
+          'اس مجموعے میں پانچ سورتیں ایک صفحے پر جمع ہیں: سورہ یٰس (36)، سورہ الرحمٰن (55)، سورہ الواقعہ (56)، سورہ الملک (67) اور سورہ المزمل (73)۔',
+          'ہر سورت مکمل ترجمہ کے ساتھ دی گئی ہے۔ انہیں ایک ایک کر کے یا مسلسل پڑھیں، ترتیب سے تلاوت سنیں، یا لفظی معنی اور مزید کے لیے کسی بھی سورت کا صفحہ کھولیں۔',
         ],
       },
     },

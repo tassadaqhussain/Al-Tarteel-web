@@ -5,6 +5,8 @@ import { persist } from 'zustand/middleware';
 
 export type CollectionReadingMode = 'translation' | 'mushaf' | 'wbw' | 'memorize';
 export type CollectionRepeat = 'off' | 'ayah' | 'surah' | 'collection';
+export type CollectionView = 'focus' | 'all';
+export type TranslationChoice = { slug: string; language: string };
 
 type PersistedState = {
   mode: CollectionReadingMode;
@@ -15,6 +17,16 @@ type PersistedState = {
   memoRepeatCount: number;
   memoHideArabic: boolean;
   memoHideTranslation: boolean;
+  /** Focused single-surah or continuous reading, per collection. */
+  view: Record<string, CollectionView>;
+  /** Chosen translation per page language; absent means the page's own. */
+  translation: Record<string, TranslationChoice>;
+  leftOpen: boolean;
+  rightOpen: boolean;
+  setView: (slug: string, view: CollectionView) => void;
+  setTranslation: (locale: string, choice: TranslationChoice) => void;
+  setLeftOpen: (v: boolean) => void;
+  setRightOpen: (v: boolean) => void;
   setMode: (mode: CollectionReadingMode) => void;
   toggleSaved: (slug: string) => void;
   completeMemoSession: (key: string) => void;
@@ -32,6 +44,14 @@ export const useCollectionStore = create<PersistedState>()(
       memoRepeatCount: 3,
       memoHideArabic: false,
       memoHideTranslation: false,
+      view: {},
+      translation: {},
+      leftOpen: true,
+      rightOpen: true,
+      setView: (slug, view) => set((s) => ({ view: { ...s.view, [slug]: view } })),
+      setTranslation: (locale, choice) => set((s) => ({ translation: { ...s.translation, [locale]: choice } })),
+      setLeftOpen: (leftOpen) => set({ leftOpen }),
+      setRightOpen: (rightOpen) => set({ rightOpen }),
       setMode: (mode) => set({ mode }),
       toggleSaved: (slug) =>
         set((s) => ({
@@ -47,17 +67,29 @@ export const useCollectionStore = create<PersistedState>()(
   ),
 );
 
-/** Non-persisted view state shared by the scroll-spy, tabs, cards and sidebar. */
+export type TranslationText = { text: string; translator: string };
+
+/** Non-persisted view state shared by the navigation, rows, queue and settings. */
 type ViewState = {
   activeSection: string | null;
   repeat: CollectionRepeat;
+  /** Repetitions for the chosen repeat mode; 0 repeats until stopped. */
+  repeatCount: number;
+  /** Alternative translations fetched on demand: slug -> "surah:ayah" -> text. */
+  texts: Record<string, Record<string, TranslationText>>;
   setActiveSection: (id: string | null) => void;
   setRepeat: (r: CollectionRepeat) => void;
+  setRepeatCount: (n: number) => void;
+  addTexts: (slug: string, texts: Record<string, TranslationText>) => void;
 };
 
 export const useCollectionView = create<ViewState>((set) => ({
   activeSection: null,
   repeat: 'off',
+  repeatCount: 0,
+  texts: {},
   setActiveSection: (activeSection) => set({ activeSection }),
   setRepeat: (repeat) => set({ repeat }),
+  setRepeatCount: (repeatCount) => set({ repeatCount }),
+  addTexts: (slug, texts) => set((s) => ({ texts: { ...s.texts, [slug]: { ...s.texts[slug], ...texts } } })),
 }));

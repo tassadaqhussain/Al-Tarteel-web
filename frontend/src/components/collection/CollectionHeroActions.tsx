@@ -6,9 +6,8 @@ import { useAudioStore } from '@/stores/audioStore';
 import { useCollectionStore } from '@/stores/collectionStore';
 import type { UiDict } from '@/lib/i18n/ui/en';
 import { cn } from '@/lib/utils';
-import { useCollection } from './CollectionProvider';
-import { useCollectionAudio } from './useCollectionAudio';
-import { scrollToSection } from './CollectionScrollSpy';
+import { goToSection } from './navigation';
+import { useCollectionAudio, useCollectionPlaying } from './useCollectionAudio';
 
 export function CollectionHeroActions({
   slug,
@@ -20,63 +19,54 @@ export function CollectionHeroActions({
   labels: UiDict['collection'];
 }) {
   const mounted = useMounted();
-  const { sections } = useCollection();
-  const { playAll } = useCollectionAudio();
-  const playing = useAudioStore((s) => s.isPlaying);
-  const inCollection = useAudioStore((s) => {
-    const cur = s.playlist[s.currentIndex];
-    return !!cur && sections.some((x) => x.surah === cur.surahNumber);
-  });
+  const audio = useCollectionAudio(labels.audioError);
+  const playing = useCollectionPlaying();
+  const mode = useCollectionStore((s) => s.mode);
   const setMode = useCollectionStore((s) => s.setMode);
   const saved = useCollectionStore((s) => s.saved.includes(slug));
   const toggleSaved = useCollectionStore((s) => s.toggleSaved);
   const isSaved = mounted && saved;
-  const showPause = mounted && playing && inCollection;
+  const showPause = mounted && playing;
 
   const btn =
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--qp-gold-muted))]';
+    'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold leading-tight transition-colors sm:gap-2 sm:px-4 sm:text-sm';
+  const ghost = 'border border-[#FAF7F1]/40 bg-[rgb(var(--qc-hero)/0.7)] text-[#FAF7F1] hover:bg-white/10';
 
   return (
-    <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-6">
+    <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
       <button
         type="button"
-        onClick={() => (showPause ? useAudioStore.getState().setPlaying(false) : void playAll())}
-        className={cn(btn, 'bg-[rgb(var(--qp-gold-muted))] text-[#172620] hover:bg-[#E3D3AE]')}
+        onClick={() => (showPause ? useAudioStore.getState().setPlaying(false) : void audio.playAll())}
+        className={cn(btn, 'bg-[rgb(var(--qc-play-gold))] text-[#10283F] hover:brightness-105')}
       >
         {showPause ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
         {showPause ? labels.pauseSurah : labels.playAll}
       </button>
-      <a
-        href={`#${firstSectionId}`}
-        onClick={(e) => {
-          e.preventDefault();
-          scrollToSection(firstSectionId);
+      <button
+        type="button"
+        onClick={() => {
+          if (mode === 'memorize') setMode('translation');
+          goToSection(firstSectionId);
         }}
-        className={cn(btn, 'border border-white/35 text-white hover:bg-white/10')}
+        className={cn(btn, ghost)}
       >
         <BookOpen className="h-4 w-4" aria-hidden />
         {labels.startReading}
-      </a>
+      </button>
       <button
         type="button"
         onClick={() => {
           setMode('memorize');
-          scrollToSection(firstSectionId);
+          goToSection('collection-reader');
         }}
-        className={cn(btn, 'border border-white/35 text-white hover:bg-white/10')}
+        className={cn(btn, ghost)}
       >
         <Brain className="h-4 w-4" aria-hidden />
-        {labels.startMemorizing}
+        {labels.modeMemorize}
       </button>
-      <button
-        type="button"
-        aria-pressed={isSaved}
-        aria-label={isSaved ? labels.saved : labels.save}
-        onClick={() => toggleSaved(slug)}
-        className={cn(btn, 'border border-white/35 text-white hover:bg-white/10 max-sm:w-11 max-sm:px-0')}
-      >
+      <button type="button" aria-pressed={isSaved} onClick={() => toggleSaved(slug)} className={cn(btn, ghost)}>
         {isSaved ? <BookmarkCheck className="h-4 w-4" aria-hidden /> : <Bookmark className="h-4 w-4" aria-hidden />}
-        <span className="max-sm:sr-only">{isSaved ? labels.saved : labels.save}</span>
+        {isSaved ? labels.saved : labels.save}
       </button>
     </div>
   );

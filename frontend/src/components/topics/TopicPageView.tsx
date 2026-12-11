@@ -119,6 +119,9 @@ export async function renderTopicPage(locale: TopicLocale, { params }: Props) {
   );
 
   const col = dict.collection;
+  const revelation = new Map(
+    (await quranApi.surahs().catch(() => [])).map((s) => [s.number, s.revelationPlace] as const),
+  );
   const dupes = new Set<number>();
   const seen = new Set<number>();
   for (const e of topic.inline) (seen.has(e.surah) ? dupes : seen).add(e.surah);
@@ -136,6 +139,7 @@ export async function renderTopicPage(locale: TopicLocale, { params }: Props) {
       arabicName: getSurahArabicName(sec.surah),
       meaning: locale === 'en' ? getSurahMeta(sec.surah).meaning : '',
       caption: topic.slug === 'manzil' ? `${ui.manzilLabel(i + 1)} — ${ui.openingVerse}` : undefined,
+      revelation: revelation.get(sec.surah),
       href: localePath(locale, getSurahPath(sec.surah)),
       ayahs: sec.ayahs,
       ayahHrefs,
@@ -149,12 +153,17 @@ export async function renderTopicPage(locale: TopicLocale, { params }: Props) {
     hreflang: localeConfig(l).hreflang,
   }));
 
-  const related: CollectionRelated[] = TOPICS.filter((t) => t.slug !== topic.slug).map((t) => ({
-    slug: t.slug,
-    label: t.copy[locale].label,
-    href: topicPath(locale, t.slug),
-    surahs: t.surahs,
-  }));
+  const related: CollectionRelated[] = TOPICS.filter((t) => t.slug !== topic.slug).map((t) => {
+    const whole = t.inline.every((e) => e.from === undefined && e.to === undefined);
+    return {
+      slug: t.slug,
+      label: t.copy[locale].label,
+      href: topicPath(locale, t.slug),
+      badge: t.surahs[0] ?? t.inline.length,
+      surahCount: t.surahs.length,
+      ayahCount: whole ? t.inline.reduce((n, e) => n + getSurahAyahCount(e.surah), 0) : 0,
+    };
+  });
 
   const manzilIndex =
     topic.slug === 'manzil' ? (
@@ -203,6 +212,7 @@ export async function renderTopicPage(locale: TopicLocale, { params }: Props) {
             { name: ui.home, href: localePath(locale, '/') },
             { name: copy.label, href: path },
           ]}
+          label={copy.label}
           title={copy.h1}
           description={copy.description}
           sections={collectionSections}

@@ -184,7 +184,7 @@ export default async function RootLayout({
               "var loc=pre.indexOf(seg[0])>-1?seg[0]:'en';if(loc!=='en'){seg=seg.slice(1);p='/'+seg.join('/');}" +
               "var known=['search','surahs','bookmarks','settings','profile','my-quran','donate','admin'," +
               "'feedback','about','contact','sources','privacy','terms','reciters','articles','hifz','tajweed'," +
-              "'learning-plans','quran-in-year','reading-goal','tools','4-quls','manzil','short-surahs-for-prayer'," +
+              "'learning-plans','quran-in-year','reading-goal','tools','4-quls','5-surahs','manzil','short-surahs-for-prayer'," +
               "'surahs-before-sleeping','surahs-to-read-on-friday'," +
               "'quran-english-translation','quran-urdu-translation','quran-pashto-translation','quran-persian-translation','quran-transliteration'," +
               "'login','register','forgot-password','reset-password','admin','ur','ps','fa'];" +
