@@ -1,0 +1,84 @@
+/*
+ * Learning Plans. Colours come from the shared collection tokens
+ * (`.qp-collection`, see collection.css); this file only holds layout and
+ * language typography for the module.
+ */
+.ql-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) { .ql-shell { padding-inline: 1.5rem; } }
+@media (min-width: 1280px) { .ql-shell { padding-inline: 2rem; } }
+
+.ql-scroll {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+.ql-scroll::-webkit-scrollbar { display: none; }
+.ql-scroll > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+.ql-bar { height: 6px; border-radius: 999px; background: rgb(var(--qr-active)); overflow: hidden; }
+.ql-bar > span { display: block; height: 100%; border-radius: inherit; background: rgb(var(--c-accent)); }
+
+.ql-card { background: rgb(var(--c-surface)); border: 1px solid rgb(var(--c-line)); border-radius: 14px; }
+.ql-card-link:hover { border-color: rgb(var(--qr-gold)); }
+.ql-card-link:hover .ql-go { background: rgb(var(--qr-gold)); }
+
+.ql-go {
+  display: inline-flex; height: 36px; width: 36px; flex: none; align-items: center; justify-content: center;
+  border-radius: 999px; background: rgb(var(--qr-gold) / 0.55); color: #06483D; transition: background-color .15s;
+}
+
+.ql-chip {
+  display: inline-flex; min-height: 44px; align-items: center; white-space: nowrap; border-radius: 999px;
+  border: 1px solid rgb(var(--c-line)); background: rgb(var(--c-surface)); padding: 0 1rem; font-size: 14px; font-weight: 500;
+  color: rgb(var(--c-ink-2)); transition: background-color .15s, border-color .15s;
+}
+.ql-chip:hover { border-color: rgb(var(--qr-gold)); }
+.ql-chip[aria-pressed='true'] { background: #06483D; border-color: #06483D; color: #FAF7F1; }
+.dark .ql-chip[aria-pressed='true'] { background: rgb(var(--qr-active)); border-color: rgb(var(--c-accent)); color: rgb(var(--c-ink)); }
+
+:where(.ql-field) {
+  min-height: 44px; border-radius: 10px; border: 1px solid rgb(var(--c-line)); background: rgb(var(--c-surface));
+  padding-inline: 0.75rem; font-size: 14px; color: rgb(var(--c-ink));
+}
+
+/* Lesson reading width */
+.ql-prose { max-width: 68ch; line-height: 1.8; font-size: 17px; }
+
+/*
+ * Urdu: Noto Nastaliq needs generous leading or its stacked marks clip. Quranic
+ * Arabic (lang="ar" / .font-arabic) is never touched here.
+ */
+.qp-learning:lang(ur) :where(h1, h2, h3, h4, p, li, span, a, button, label, legend, summary, input, select, textarea, dt, dd, time):not(:lang(ar)):not(.font-arabic):not(.qc-arabic):not(.qc-urdu) {
+  font-family: var(--font-noto-nastaliq), var(--font-noto-naskh), serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+  font-synthesis: none;
+  line-height: 2.2;
+}
+.qp-learning:lang(ur) :where(h1, h2, h3) { line-height: 2.1; padding-block: 0.1em; }
+.qp-learning:lang(ur) .ql-prose, .qp-learning:lang(ur) .ql-body { font-size: 22px; line-height: 2.4; }
+.qp-learning:lang(ur) .ql-ui { font-size: 15px; line-height: 2; }
+@media (max-width: 639px) {
+  .qp-learning:lang(ur) .ql-prose, .qp-learning:lang(ur) .ql-body { font-size: 20px; }
+}
+.qp-learning:lang(ur) .ql-title { overflow: visible; }
+.qp-learning:lang(ur) .ql-chip { padding-block: 0.25rem; }
+
+/* Persian, Arabic and Pashto interface text: Naskh covers all three scripts. */
+.qp-learning:is(:lang(ar), :lang(fa), :lang(ps)) :where(h1, h2, h3, h4, p, li, span, a, button, label, legend, input, select, textarea):not(.font-arabic):not(.qc-arabic) {
+  font-family: var(--font-noto-naskh), var(--font-inter), serif;
+  letter-spacing: normal;
+}
+.qp-learning:is(:lang(ar), :lang(fa), :lang(ps)) .ql-body { line-height: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qp-learning * { transition: none !important; scroll-behavior: auto !important; }
+}

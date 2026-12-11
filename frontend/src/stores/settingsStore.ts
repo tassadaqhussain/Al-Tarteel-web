@@ -131,6 +131,12 @@ export interface SettingsState {
 
   // Learning plans progress: planSlug -> completed day numbers
   learningProgress: Record<string, number[]>;
+  /** planSlug -> the lesson the learner last opened (position only; never completes a day). */
+  learningLast: Record<string, number>;
+  /** Plans the learner saved for later. */
+  learningSaved: string[];
+  /** `${planSlug}:${day}` -> private lesson note, kept on this device. */
+  learningNotes: Record<string, string>;
 
   // Quran in a Year progress tracking
   quranYearTracking: boolean;
@@ -169,6 +175,9 @@ export interface SettingsState {
   setUiLocale: (locale: UiLocale) => void;
   setExperienceMode: (mode: ExperienceMode) => void;
   toggleLearningDay: (planSlug: string, day: number) => void;
+  setLearningLast: (planSlug: string, day: number) => void;
+  toggleLearningSaved: (planSlug: string) => void;
+  setLearningNote: (planSlug: string, day: number, text: string) => void;
   setQuranYearTracking: (v: boolean) => void;
   toggleQuranYearWeek: (week: number) => void;
 }
@@ -207,6 +216,9 @@ export const useSettingsStore = create<SettingsState>()(
       uiLocale: 'en',
       experienceMode: 'default',
       learningProgress: {},
+      learningLast: {},
+      learningSaved: [],
+      learningNotes: {},
       quranYearTracking: false,
       quranYearCompletedWeeks: [],
 
@@ -272,6 +284,23 @@ export const useSettingsStore = create<SettingsState>()(
             [planSlug]: next,
           },
         });
+      },
+      setLearningLast: (planSlug, day) => {
+        if (get().learningLast[planSlug] === day) return;
+        set({ learningLast: { ...get().learningLast, [planSlug]: day } });
+      },
+      toggleLearningSaved: (planSlug) => {
+        const saved = get().learningSaved;
+        set({
+          learningSaved: saved.includes(planSlug) ? saved.filter((s) => s !== planSlug) : [...saved, planSlug],
+        });
+      },
+      setLearningNote: (planSlug, day, text) => {
+        const key = `${planSlug}:${day}`;
+        const next = { ...get().learningNotes };
+        if (text) next[key] = text;
+        else delete next[key];
+        set({ learningNotes: next });
       },
       setQuranYearTracking: (quranYearTracking) => set({ quranYearTracking }),
       toggleQuranYearWeek: (week) => {

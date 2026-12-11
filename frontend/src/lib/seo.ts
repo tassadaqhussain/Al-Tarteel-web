@@ -664,7 +664,6 @@ export function learningPlanJsonLd(input: {
     '@type': 'Course',
     name: input.title,
     description: input.summary,
-    educationalLevel: 'Beginner to Intermediate',
     isAccessibleForFree: true,
     inLanguage: 'en',
     url,

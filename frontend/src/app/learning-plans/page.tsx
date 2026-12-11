@@ -1,80 +1,100 @@
-import { planText } from '@/lib/i18n/ui/plan-text';
-import { fmt } from '@/lib/i18n/format';
-import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
-import Link from '@/components/i18n/LocaleLink';
+import { Suspense } from 'react';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
-import { LEARNING_PLANS } from '@/lib/learning-plans';
-import { BookOpen } from 'lucide-react';
-import { buildPageMetadata } from '@/lib/seo';
+import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigation';
+import { ContinueLearning } from '@/components/learning/ContinueLearning';
+import { LearningHero } from '@/components/learning/LearningHero';
+import { LearningPlansBrowser } from '@/components/learning/LearningPlansBrowser';
+import { LearningPlanCard } from '@/components/learning/LearningPlanCard';
+import { LearningSurface } from '@/components/learning/LearningSurface';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { hasListingFilters, parsePlanQuery, planQueryString, runPlanQuery } from '@/lib/learning/catalog';
+import { LEARNING_PLANS } from '@/lib/learning-plans';
+import { getUi } from '@/lib/i18n/ui/server';
+import { planText } from '@/lib/i18n/ui/plan-text';
+import { absoluteUrl, buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'Quran Learning Plans | QuranPilot',
-  description:
-    'Free guided Quran learning plans — short daily lessons to understand surahs, deepen reflection, and stay consistent with the Holy Quran.',
-  path: '/learning-plans',
-  keywords: ['Quran learning', 'Quran study plan', 'learn Al-Fatihah', 'Islamic education'],
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+const toParams = (sp: Record<string, string | string[] | undefined>) => ({
+  get: (name: string) => {
+    const v = sp[name];
+    return Array.isArray(v) ? (v[0] ?? null) : (v ?? null);
+  },
 });
 
-export default async function LearningPlansPage() {
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const query = parsePlanQuery(toParams(await searchParams));
+  const base = buildPageMetadata({
+    title: 'Quran Learning Plans | QuranPilot',
+    description:
+      'Free guided Quran learning plans — short daily lessons to understand surahs, deepen reflection, and stay consistent with the Holy Quran.',
+    // Filtered or sorted views are the same plans in another order: canonical stays the main page.
+    path: hasListingFilters(query) || query.page === 1 ? '/learning-plans' : `/learning-plans${planQueryString({ ...query })}`,
+    keywords: ['Quran learning', 'Quran study plan', 'learn Al-Fatihah', 'Islamic education'],
+    noIndex: hasListingFilters(query),
+  });
+  return base;
+}
+
+export default async function LearningPlansPage({ searchParams }: Props) {
+  const query = parsePlanQuery(toParams(await searchParams));
   const { ui } = await getUi();
   const lp = ui.learningPlans;
+  // Server-side render of the requested page so every plan link is in the HTML.
+  const initial = runPlanQuery(LEARNING_PLANS, query, { titleOf: (plan) => planText(ui, plan) });
+
+  const itemList = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: lp.title,
+    numberOfItems: LEARNING_PLANS.length,
+    itemListElement: LEARNING_PLANS.map((plan, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: absoluteUrl(`/learning-plans/${plan.slug}`),
+      name: plan.title,
+    })),
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-surface-app text-ink">
       <Header />
-
-      <main className="mx-auto w-full max-w-none flex-1 px-4 py-10 sm:px-6 md:px-8 lg:px-12 lg:py-14 xl:px-16 2xl:px-20">
-        <Breadcrumbs
-          items={[
-            { name: ui.common.home, path: '/' },
-            { name: lp.breadcrumb, path: '/learning-plans' },
-          ]}
-        />
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)]">
-            <BookOpen className="h-6 w-6" />
+      <JsonLd data={itemList} />
+      <LearningSurface className="flex-1">
+        <main className="pb-[calc(var(--qp-bottom-nav,0px)+var(--audio-bar-height,0px)+2rem)]">
+          <div className="ql-shell pt-4">
+            <Breadcrumbs
+              items={[
+                { name: ui.common.home, path: '/' },
+                { name: lp.breadcrumb, path: '/learning-plans' },
+              ]}
+              className="mb-0"
+            />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            {lp.title}
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted sm:text-lg">
-            {lp.intro}
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {LEARNING_PLANS.map((plan) => (
-            <Link
-              key={plan.slug}
-              href={`/learning-plans/${plan.slug}`}
-              className="group overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)]/50 hover:shadow-md"
-            >
-              <div
-                className={`relative flex h-36 items-end bg-slate-800 bg-gradient-to-br ${plan.imageTone} p-4`}
-              >
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.22),transparent_45%)]" />
-                {plan.featured && (
-                  <span className="absolute right-3 top-3 rounded-md bg-sky-200 px-2 py-0.5 text-[11px] font-semibold text-sky-900">
-                    {lp.featured}
-                  </span>
-                )}
-                <p className="relative line-clamp-3 text-sm font-semibold leading-snug text-white">
-                  {planText(ui, plan).title}
-                </p>
+          <LearningHero label={ui.journey.navLearn} title={lp.title} intro={lp.intro} />
+          <ContinueLearning />
+          <Suspense
+            fallback={
+              <div className="ql-shell pt-5">
+                <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                  {initial.items.map((plan) => (
+                    <li key={plan.slug}>
+                      <LearningPlanCard plan={plan} />
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="p-4">
-                <p className="line-clamp-2 text-sm text-ink-muted">{planText(ui, plan).summary}</p>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-                  {fmt(ui.common.dayPlan, { n: plan.days })}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </main>
+            }
+          >
+            <LearningPlansBrowser />
+          </Suspense>
+        </main>
+      </LearningSurface>
       <SiteFooter />
+      <MobileBottomNavigation />
     </div>
   );
 }

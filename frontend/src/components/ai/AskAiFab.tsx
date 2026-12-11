@@ -27,6 +27,8 @@ export function AskAiFab() {
   const hasPlaylist = useAudioStore((s) => s.playlist.length > 0);
   const onReader = isQuranReaderPath(pathname);
   const onAdmin = (pathname || '').startsWith('/admin');
+  // Lessons are distraction-free and keep Previous / Next pinned at the bottom edge.
+  const onLesson = /^\/(?:[a-z]{2}\/)?learning-plans\/[^/]+\/\d+\/?$/.test(pathname || '');
 
   useEffect(() => {
     if (open) setLoaded(true);
@@ -53,7 +55,7 @@ export function AskAiFab() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  if (onAdmin || (onReader && hasPlaylist)) return null;
+  if (onAdmin || onLesson || (onReader && hasPlaylist)) return null;
 
   return (
     <>
