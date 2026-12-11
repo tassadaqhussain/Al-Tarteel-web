@@ -1,18 +1,18 @@
 'use client';
 
-import { SurahMedallion } from '@/components/journey/SurahMedallion';
+import { SurahNumberBadge } from '@/components/reader/workspace/ornaments';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { cn } from '@/lib/utils';
 import { useCollectionView } from '@/stores/collectionStore';
 import type { CollectionSectionLite } from './CollectionProvider';
-import { scrollToSection } from './CollectionScrollSpy';
+import { goToSection } from './navigation';
 
 export function countLabel(c: ReturnType<typeof useUi>['collection'], s: CollectionSectionLite) {
-  if (s.partial) return c.verseRange.replace('{from}', String(s.from)).replace('{to}', String(s.to));
-  return s.count === 1 ? c.ayahCountOne : c.ayahCount.replace('{n}', String(s.count));
+  if (s.partial && s.from !== s.to) return c.verseRange.replace('{from}', String(s.from)).replace('{to}', String(s.to));
+  return s.partial || s.count === 1 ? c.ayahCountOne : c.ayahCount.replace('{n}', String(s.count));
 }
 
-/** Jump card for one surah; highlights when its section is the one in view. */
+/** Jump card for one surah; selected when it is the surah being read. */
 export function SurahSelectionCard({ section }: { section: CollectionSectionLite }) {
   const c = useUi().collection;
   const active = useCollectionView((s) => s.activeSection === section.id);
@@ -20,25 +20,26 @@ export function SurahSelectionCard({ section }: { section: CollectionSectionLite
     <a
       href={`#${section.id}`}
       aria-current={active ? 'true' : undefined}
-      aria-label={c.jumpTo.replace('{name}', section.name)}
       onClick={(e) => {
         e.preventDefault();
-        scrollToSection(section.id);
+        goToSection(section.id);
       }}
       className={cn(
-        'group flex min-h-[76px] items-center gap-3 rounded-lg border bg-surface px-3.5 py-3 transition',
-        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]',
+        'flex h-full min-h-[68px] items-center gap-3 rounded-[10px] border px-3 py-2 transition-colors',
         active
-          ? 'border-[var(--accent)] bg-surface-3'
-          : 'border-line hover:border-[rgb(var(--c-gold))] hover:bg-surface-2/60',
+          ? 'border-[var(--accent)] bg-[rgb(var(--qr-active))]'
+          : 'border-line bg-surface hover:border-[rgb(var(--qr-gold))]',
       )}
     >
-      <SurahMedallion number={section.surah} size={42} />
+      <SurahNumberBadge number={section.surah} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-ink">{section.name}</span>
-        <span className="block text-xs text-ink-muted">{countLabel(c, section)}</span>
+        <span className="qc-name block truncate text-sm font-semibold text-ink">{section.name}</span>
+        <span className="block truncate text-xs text-ink-muted">
+          {section.meaning && section.meaning !== section.name ? `${section.meaning} · ` : ''}
+          {countLabel(c, section)}
+        </span>
       </span>
-      <span lang="ar" dir="rtl" translate="no" className="font-arabic shrink-0 text-xl leading-none text-ink">
+      <span lang="ar" dir="rtl" translate="no" className="font-arabic hidden shrink-0 text-xl leading-none text-ink 2xl:block">
         {section.arabicName}
       </span>
     </a>

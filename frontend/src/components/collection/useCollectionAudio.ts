@@ -1,87 +1,136 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useMemo } from 'react';
 import { startCollectionPlayback, type CollectionPart } from '@/lib/audio/playback';
-import { useAudioStore } from '@/stores/audioStore';
+import { useAudioStore, type AudioState } from '@/stores/audioStore';
 import { useCollectionView, type CollectionRepeat } from '@/stores/collectionStore';
 import { useCollection, type CollectionSectionLite } from './CollectionProvider';
 
+type Options = Parameters<typeof startCollectionPlayback>[0];
+
+const currentTrack = (s: AudioState) => s.playlist[s.currentIndex] ?? null;
+
+async function run(opts: Options, errorText: string) {
+  try {
+    const ok = await startCollectionPlayback(opts);
+    if (!ok) useAudioStore.getState().setPlaybackNotice(errorText);
+    return ok;
+  } catch (error) {
+    useAudioStore.getState().setPlaybackNotice(error instanceof Error ? error.message : errorText);
+    return false;
+  }
+}
+
 /**
- * Collection playback on top of the single global audio element: play all,
- * play a surah, play an ayah. Repeat modes map onto looping queues:
- * ayah = loop one verse, surah = loop that surah, collection = loop everything.
+ * Collection playback on top of the single global audio element. Returns only
+ * actions: it subscribes to nothing, so ayah rows that use it never re-render
+ * on audio progress. Repeat maps onto the shared player's own repeat loop.
  */
-export function useCollectionAudio() {
+export function useCollectionAudio(errorText: string) {
   const { sections } = useCollection();
-  const repeat = useCollectionView((s) => s.repeat);
-  const current = useAudioStore((s) => (s.playlist.length ? s.playlist[s.currentIndex] : null));
-  const isPlaying = useAudioStore((s) => s.isPlaying);
 
-  const allParts: CollectionPart[] = sections.map((s) => ({ surah: s.surah, from: s.from, to: s.to }));
+  return useMemo(() => {
+    const part = (s: CollectionSectionLite): CollectionPart => ({ surah: s.surah, from: s.from, to: s.to });
+    const all = sections.map(part);
 
-  const run = useCallback(async (opts: Parameters<typeof startCollectionPlayback>[0]) => {
-    try {
-      const ok = await startCollectionPlayback(opts);
-      if (!ok) useAudioStore.getState().setPlaybackNotice('Audio is not available right now.');
-      return ok;
-    } catch (error) {
-      useAudioStore.getState().setPlaybackNotice(error instanceof Error ? error.message : 'Audio failed to start.');
-      return false;
-    }
-  }, []);
+    const start = (
+      section: CollectionSectionLite | null,
+      ayah: number | undefined,
+      mode: CollectionRepeat,
+      onlySection = false,
+      playing = true,
+    ) => {
+      const count = useCollectionView.getState().repeatCount;
+      const single = mode === 'surah' || onlySection;
+      return run(
+        {
+          parts: single && section ? [part(section)] : all,
+          startSurah: section?.surah,
+          startAyah: ayah,
+          playing,
+          repeatLoop:
+            mode === 'off'
+              ? null
+              : mode === 'ayah'
+                ? { mode: 'ayah', count }
+                : { mode: 'surah', count },
+        },
+        errorText,
+      );
+    };
 
-  /** Core: start (or restart) a queue for a surah/ayah under a given repeat mode. */
-  const start = useCallback(
-    (s: CollectionSectionLite | null, ayah: number | undefined, mode: CollectionRepeat) => {
-      if (!s) return run({ parts: allParts, loop: mode === 'collection' });
-      if (mode === 'ayah' && ayah) return run({ parts: [{ surah: s.surah, from: ayah, to: ayah }], loop: true });
-      if (mode === 'surah') {
-        return run({ parts: [{ surah: s.surah, from: s.from, to: s.to }], startSurah: s.surah, startAyah: ayah, loop: true });
-      }
-      return run({ parts: allParts, startSurah: s.surah, startAyah: ayah, loop: mode === 'collection' });
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [run, sections],
-  );
-
-  const togglePlaying = (surah: number, ayah?: number) => {
-    const st = useAudioStore.getState();
-    const cur = st.playlist[st.currentIndex];
-    if (!cur || cur.surahNumber !== surah) return false;
-    if (ayah != null && cur.ayahNumber !== ayah) return false;
-    st.setPlaying(!st.isPlaying);
-    return true;
-  };
-
-  const playAll = useCallback(() => start(null, undefined, repeat), [start, repeat]);
-
-  const playSection = useCallback(
-    (s: CollectionSectionLite) => {
-      if (togglePlaying(s.surah)) return;
-      return start(s, undefined, repeat);
-    },
-    [start, repeat],
-  );
-
-  const playAyah = useCallback(
-    (s: CollectionSectionLite, ayah: number) => {
-      if (togglePlaying(s.surah, ayah)) return;
-      return start(s, ayah, repeat);
-    },
-    [start, repeat],
-  );
-
-  /** Change repeat mode; if audio from this collection is active, rebuild its queue. */
-  const changeRepeat = useCallback(
-    (mode: CollectionRepeat) => {
-      useCollectionView.getState().setRepeat(mode);
+    /** Toggle pause/resume when the requested surah (or ayah) is already loaded. */
+    const toggle = (surah: number, ayah?: number) => {
       const st = useAudioStore.getState();
-      const cur = st.playlist[st.currentIndex];
-      const section = cur ? sections.find((x) => x.surah === cur.surahNumber) : undefined;
-      if (cur && section && st.playlist.length) void start(section, cur.ayahNumber || undefined, mode);
-    },
-    [sections, start],
-  );
+      const cur = currentTrack(st);
+      if (!cur || cur.surahNumber !== surah) return false;
+      if (ayah != null && cur.ayahNumber !== ayah) return false;
+      st.setPlaying(!st.isPlaying);
+      return true;
+    };
 
-  return { playAll, playSection, playAyah, changeRepeat, run, current, isPlaying, repeat, allParts };
+    const repeat = () => useCollectionView.getState().repeat;
+
+    /** Same place, new queue; stays paused if it was paused. */
+    const rebuild = (mode: CollectionRepeat) => {
+      const st = useAudioStore.getState();
+      const cur = currentTrack(st);
+      const section = cur ? sections.find((x) => x.surah === cur.surahNumber) : undefined;
+      if (cur && section) void start(section, cur.ayahNumber || undefined, mode, false, st.isPlaying);
+    };
+
+    return {
+      playAll: () => start(null, undefined, repeat()),
+      /** Surah header: this surah only. */
+      playSurah: (s: CollectionSectionLite) => {
+        if (toggle(s.surah)) return;
+        return start(s, undefined, repeat() === 'collection' ? 'surah' : repeat(), true);
+      },
+      /** Queue entry: from this surah onwards, in collection order. */
+      playFrom: (s: CollectionSectionLite) => {
+        if (toggle(s.surah)) return;
+        return start(s, undefined, repeat());
+      },
+      playAyah: (s: CollectionSectionLite, ayah: number) => {
+        if (toggle(s.surah, ayah)) return;
+        return start(s, ayah, repeat());
+      },
+      repeatAyah: (s: CollectionSectionLite, ayah: number) =>
+        run(
+          {
+            parts: [{ surah: s.surah, from: ayah, to: ayah }],
+            startSurah: s.surah,
+            startAyah: ayah,
+            repeatLoop: { mode: 'ayah', count: useCollectionView.getState().repeatCount },
+          },
+          errorText,
+        ),
+      /** Apply a new repeat setting to whatever of this collection is loaded. */
+      setRepeat: (mode: CollectionRepeat, count?: number) => {
+        const view = useCollectionView.getState();
+        view.setRepeat(mode);
+        if (count != null) view.setRepeatCount(count);
+        rebuild(mode);
+      },
+      /** Rebuild the queue, e.g. after the reciter changed. */
+      restart: () => rebuild(repeat()),
+      run: (opts: Options) => run(opts, errorText),
+    };
+  }, [sections, errorText]);
+}
+
+/** Surah number of the loaded track when it belongs to this collection. */
+export function useCurrentSurah(): number | null {
+  const { sections } = useCollection();
+  return useAudioStore((s) => {
+    const cur = currentTrack(s);
+    return cur && sections.some((x) => x.surah === cur.surahNumber) ? cur.surahNumber : null;
+  });
+}
+
+/** True while the audio engine is playing something from this collection. */
+export function useCollectionPlaying(): boolean {
+  const surah = useCurrentSurah();
+  const playing = useAudioStore((s) => s.isPlaying);
+  return playing && surah != null;
 }

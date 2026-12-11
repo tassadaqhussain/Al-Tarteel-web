@@ -1,0 +1,271 @@
+/*
+ * Quran Collection Reader. Every colour the collection pages use is declared
+ * here, scoped to `.qp-collection`, so the shared utilities (bg-surface,
+ * text-ink, border-line…) and the reader ornaments (--qr-*) pick them up.
+ */
+.qp-collection {
+  --qr-emerald: 6 72 61;
+  --qr-primary: 7 87 71;
+  --qr-teal: 0 139 139;
+  --qr-gold: 181 139 62;
+  --qr-gold-text: 128 96 36;
+  --qr-active: 229 240 236;
+  --qr-badge: 243 235 221;
+  --qc-play-gold: 232 196 106;
+  --qc-soft-gold: 243 235 221;
+  --qc-hero: 6 72 61;
+  --qr-top: 4rem;
+  --qc-strip: 0px;
+}
+@media (min-width: 1024px) {
+  .qp-collection { --qr-top: 68px; --qc-strip: 84px; }
+}
+
+/* Light. Kids and easy-read keep their own palettes. */
+.experience-default .qp-journey.qp-collection {
+  --c-bg: 250 247 241;
+  --c-surface: 255 253 250;
+  --c-surface-2: 245 240 231;
+  --c-surface-3: 229 240 236;
+  --c-surface-raised: 255 253 250;
+  --c-line: 222 216 205;
+  --c-line-subtle: 234 229 219;
+  --c-line-strong: 200 192 176;
+  --c-ink: 23 45 61;
+  --c-ink-2: 23 45 61;
+  --c-ink-3: 82 97 107;
+  --c-ink-muted: 82 97 107;
+  --c-ink-faint: 89 103 113;
+  --c-accent: 7 87 71;
+  --c-accent-contrast: 255 253 250;
+  --qp-heading: 16 40 63;
+}
+
+.dark .qp-collection {
+  --qr-emerald: 214 233 224;
+  --qr-primary: 69 185 179;
+  --qr-teal: 69 185 179;
+  --qr-gold: 198 163 99;
+  --qr-gold-text: 206 176 118;
+  --qr-active: 27 58 55;
+  --qr-badge: 38 52 52;
+  --qc-soft-gold: 43 50 45;
+  --qc-hero: 8 54 46;
+}
+.dark.experience-default .qp-journey.qp-collection {
+  --c-bg: 16 27 32;
+  --c-surface: 24 39 44;
+  --c-surface-2: 30 47 53;
+  --c-surface-3: 27 58 55;
+  --c-surface-raised: 30 47 53;
+  --c-line: 48 67 74;
+  --c-line-subtle: 39 56 62;
+  --c-line-strong: 70 94 102;
+  --c-ink: 242 240 233;
+  --c-ink-2: 232 231 224;
+  --c-ink-3: 168 182 184;
+  --c-ink-muted: 168 182 184;
+  --c-ink-faint: 154 169 172;
+  --c-accent: 69 185 179;
+  --c-accent-contrast: 8 30 28;
+  --qp-heading: 242 240 233;
+}
+
+/* Sepia is a reading surface on top of the light theme. */
+html:not(.dark).experience-default .qp-journey.qp-collection.qp-sepia {
+  --c-bg: 244 237 222;
+  --c-surface: 250 244 232;
+  --c-surface-2: 239 230 211;
+  --c-surface-3: 231 229 207;
+  --c-surface-raised: 250 244 232;
+  --c-line: 220 208 186;
+  --c-line-subtle: 231 221 202;
+  --c-line-strong: 197 182 155;
+  --c-ink: 53 46 36;
+  --c-ink-2: 53 46 36;
+  --c-ink-3: 94 81 62;
+  --c-ink-muted: 94 81 62;
+  --c-ink-faint: 100 87 68;
+  --c-accent: 0 94 84;
+  --qp-heading: 53 46 36;
+  --qr-active: 232 229 204;
+  --qr-badge: 241 229 199;
+  --qr-gold-text: 112 82 28;
+}
+
+/* Aliases are resolved where they are declared, so re-declare them here. */
+.qp-collection {
+  --bg: rgb(var(--c-bg));
+  --fg: rgb(var(--c-ink));
+  --muted: rgb(var(--c-ink-muted));
+  --border: rgb(var(--c-line));
+  --surface: rgb(var(--c-surface));
+  --accent: rgb(var(--c-accent));
+  --accent-contrast: rgb(var(--c-accent-contrast));
+  background: rgb(var(--c-bg));
+  color: rgb(var(--c-ink));
+}
+
+.qp-collection a:focus-visible,
+.qp-collection button:focus-visible,
+.qp-collection select:focus-visible,
+.qp-collection input:focus-visible,
+.qp-collection textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.qp-collection .qc-hero a:focus-visible,
+.qp-collection .qc-hero button:focus-visible {
+  outline-color: rgb(var(--qc-play-gold));
+}
+
+/* ── Layout ─────────────────────────────────────────────────────── */
+.qc-shell {
+  width: 100%;
+  max-width: 1920px;
+  margin-inline: auto;
+  padding-inline: 0.75rem;
+}
+@media (min-width: 640px) { .qc-shell { padding-inline: 1.5rem; } }
+@media (min-width: 1280px) { .qc-shell { padding-inline: 2rem; } }
+@media (min-width: 1440px) { .qc-shell { padding-inline: 2.5rem; } }
+
+.qc-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.qc-aside { display: none; }
+.qc-center { min-width: 0; }
+@media (min-width: 768px) {
+  .qc-workspace[data-left='open'] { grid-template-columns: 240px minmax(0, 1fr); }
+  .qc-workspace[data-left='open'] > .qc-left { display: block; }
+}
+@media (min-width: 1280px) {
+  .qc-workspace { gap: 1.25rem; }
+  .qc-workspace[data-left='open'][data-right='open'] { grid-template-columns: 250px minmax(0, 1fr) 270px; }
+  .qc-workspace[data-left='closed'][data-right='open'] { grid-template-columns: minmax(0, 1fr) 270px; }
+  .qc-workspace[data-right='open'] > .qc-right { display: block; }
+}
+@media (min-width: 1800px) {
+  .qc-workspace[data-left='open'][data-right='open'] { grid-template-columns: 290px minmax(0, 1fr) 330px; }
+  .qc-workspace[data-left='closed'][data-right='open'] { grid-template-columns: minmax(0, 1fr) 330px; }
+}
+
+.qc-aside > .qc-sticky {
+  position: sticky;
+  top: calc(var(--qr-top) + var(--qc-strip) + 0.5rem);
+  max-height: calc(100dvh - var(--qr-top) - var(--qc-strip) - 1rem - var(--audio-bar-height, 0px));
+  min-height: 16rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.qc-card {
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 10px;
+}
+
+/* Surah strip: scrolls on small screens, equal columns when it fits. */
+.qc-strip {
+  display: flex;
+  gap: 0.625rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.qc-strip::-webkit-scrollbar { display: none; }
+.qc-strip > li { flex: 0 0 11.5rem; scroll-snap-align: start; }
+@media (min-width: 1024px) {
+  .qc-strip[data-fit='true'] > li { flex: 1 1 0; min-width: 0; }
+  .qc-strip-bar {
+    position: sticky;
+    top: var(--qr-top);
+    z-index: 30;
+    background: rgb(var(--c-bg));
+  }
+}
+
+.qc-anchor { scroll-margin-top: calc(var(--qr-top) + var(--qc-strip) + 0.5rem); }
+.qp-collection [data-ayah-number] { scroll-margin-top: calc(var(--qr-top) + var(--qc-strip) + 4rem); }
+@media (max-width: 767px) {
+  .qc-anchor { scroll-margin-top: calc(var(--qr-top) + 4rem); }
+  .qp-collection [data-ayah-number] { scroll-margin-top: calc(var(--qr-top) + 4.5rem); }
+}
+
+/* ── Text ───────────────────────────────────────────────────────── */
+.qc-arabic {
+  line-height: 2.2;
+  overflow-wrap: break-word;
+  font-size: 30px;
+}
+.qc-arabic[data-size='sm'] { font-size: 28px; }
+.qc-arabic[data-size='lg'] { font-size: 34px; }
+.qc-arabic[data-size='xl'] { font-size: 38px; }
+@media (min-width: 640px) {
+  .qc-arabic { font-size: 38px; }
+  .qc-arabic[data-size='sm'] { font-size: 36px; }
+  .qc-arabic[data-size='lg'] { font-size: 42px; }
+  .qc-arabic[data-size='xl'] { font-size: 48px; }
+}
+
+.qc-translation { font-size: 17px; line-height: 1.75; overflow-wrap: break-word; }
+.qc-translation[data-size='sm'] { font-size: 16px; }
+.qc-translation[data-size='lg'] { font-size: 18px; }
+.qc-translation[data-size='xl'] { font-size: 20px; }
+
+/* Urdu translations only; never applied to Quranic Arabic. */
+.qp-collection .qc-urdu {
+  font-family: var(--font-noto-nastaliq), serif;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 2.5;
+  letter-spacing: normal;
+  word-spacing: normal;
+  font-synthesis: none;
+  overflow-wrap: break-word;
+  text-align: right;
+}
+.qp-collection .qc-urdu[data-size='sm'] { font-size: 21px; }
+.qp-collection .qc-urdu[data-size='lg'] { font-size: 26px; }
+.qp-collection .qc-urdu[data-size='xl'] { font-size: 29px; }
+@media (max-width: 639px) {
+  .qp-collection .qc-urdu { font-size: 20px; }
+  .qp-collection .qc-urdu[data-size='sm'] { font-size: 19px; }
+  .qp-collection .qc-urdu[data-size='lg'] { font-size: 22px; }
+  .qp-collection .qc-urdu[data-size='xl'] { font-size: 25px; }
+}
+.qp-collection .qc-naskh {
+  font-family: var(--font-noto-naskh), serif;
+  line-height: 2.1;
+  letter-spacing: normal;
+  font-synthesis: none;
+}
+
+/* ── Playback indicator ─────────────────────────────────────────── */
+.qc-wave rect { transform-origin: center; animation: qc-wave 0.9s ease-in-out infinite; }
+.qc-wave rect:nth-child(2) { animation-delay: 0.15s; }
+.qc-wave rect:nth-child(3) { animation-delay: 0.3s; }
+@keyframes qc-wave {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qc-wave rect { animation: none; }
+  .qp-collection * { transition: none !important; }
+}
+
+/* Nastaliq descends far below the baseline and measures wider than its box. */
+.qp-collection:lang(ur) .qc-title > span,
+:lang(ur) .qp-collection .qc-title > span {
+  line-height: 2.1;
+}
+.qp-collection:lang(ur) .qc-name,
+:lang(ur) .qp-collection .qc-name {
+  line-height: 2.1;
+  overflow: visible;
+  text-overflow: clip;
+}

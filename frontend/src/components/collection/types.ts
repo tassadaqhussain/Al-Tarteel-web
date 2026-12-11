@@ -16,19 +16,24 @@ export type CollectionSection = {
   meaning: string;
   /** Optional sub-label, e.g. "Manzil 3 — Opening verse". */
   caption?: string;
+  /** 'makkah' | 'madinah' from the surah table, when it loaded. */
+  revelation?: string;
   /** Link to the full surah page (locale-prefixed). */
   href: string;
   ayahs: AyahWithRelations[];
   /** Ayah page href by ayah number. */
   ayahHrefs: Record<number, string>;
-  translationName?: string;
 };
 
 export type CollectionRelated = {
   slug: string;
   label: string;
   href: string;
-  surahs: number[];
+  /** Number shown in the card's badge. */
+  badge: number;
+  surahCount: number;
+  /** 0 when the collection shows excerpts. */
+  ayahCount: number;
 };
 
 export type CollectionLanguageLink = { code: string; label: string; href: string; hreflang: string };
