@@ -7,6 +7,8 @@ export type LearningPlan = {
   days: number;
   surahNumber?: number;
   searchQuery?: string;
+  /** Day N of the plan covers verse N of its surah. */
+  versePerDay?: boolean;
   imageTone: string; // tailwind gradient
   featured?: boolean;
 };
@@ -19,6 +21,7 @@ export const LEARNING_PLANS: LearningPlan[] = [
     summary: 'Walk through each verse of Al-Fatihah over seven days — reflect, understand, and live the opening of the Quran.',
     days: 7,
     surahNumber: 1,
+    versePerDay: true,
     imageTone: 'from-emerald-900 via-emerald-800 to-teal-700',
     featured: true,
   },

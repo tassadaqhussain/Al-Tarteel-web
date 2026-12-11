@@ -76,7 +76,7 @@ export default async function LearningPlanDetailPage({ params }: Props) {
 
       <main className="flex-1">
       <div className={`bg-slate-800 bg-gradient-to-br ${plan.imageTone}`}>
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="w-full px-4 py-8 sm:px-8 sm:py-12 lg:px-12 2xl:px-20">
           <Link
             href="/learning-plans"
             className="mb-6 inline-flex items-center gap-2 rounded-md bg-white/15 px-3 py-1.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/25"
@@ -93,7 +93,7 @@ export default async function LearningPlanDetailPage({ params }: Props) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-8 lg:px-12 2xl:px-20">
         <Breadcrumbs
           items={[
             { name: ui.common.home, path: '/' },

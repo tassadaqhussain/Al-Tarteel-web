@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, Circle } from 'lucide-react';
 import type { LearningPlan } from '@/lib/learning-plans';
 import { registerHref } from '@/lib/auth-redirect';
+import { getSurahHref } from '@/lib/surah-meta';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useAuthStore } from '@/stores/authStore';
 import { trackSelectContent, trackStartPlan } from '@/lib/analytics';
@@ -63,7 +64,7 @@ export function LearningPlanTracker({
       {/* Daily Lessons List */}
       <div className="mt-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-ink">{lp.dailyLessons}</h2>
+          <h2 className="text-lg font-bold text-white">{lp.dailyLessons}</h2>
           {authStatus !== 'loading' && !isAuthenticated && (
             <button
               type="button"
@@ -77,40 +78,48 @@ export function LearningPlanTracker({
             </button>
           )}
         </div>
-        <div className="space-y-2">
+        <div className="grid gap-2 lg:grid-cols-2 2xl:grid-cols-3">
           {days.map((day) => {
             const done = completed.includes(day);
             return (
-              <button
+              <div
                 key={day}
-                type="button"
-                onClick={() => handleToggleDay(day)}
                 className={cn(
-                  'flex w-full items-center gap-4 rounded-2xl border bg-surface px-4 py-4 text-left transition',
+                  'flex items-stretch rounded-2xl border bg-surface transition',
                   done ? 'border-[var(--accent)]/40' : 'border-line hover:border-[var(--accent)]/40'
                 )}
               >
-                {done ? (
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--accent)]" />
-                ) : (
-                  <Circle className="h-5 w-5 shrink-0 text-ink-faint" />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-ink">{fmt(lp.dayN, { n: day })}</p>
-                  <p className="text-sm text-ink-muted">
-                    {plan.surahNumber
-                      ? fmt(lp.reflectLesson, { surah: plan.surahNumber, day, total: plan.days })
-                      : fmt(lp.studyLesson, { day, total: plan.days })}
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  aria-pressed={done}
+                  onClick={() => handleToggleDay(day)}
+                  className="flex min-w-0 flex-1 items-center gap-4 rounded-s-2xl px-4 py-4 text-start"
+                >
+                  {done ? (
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--accent)]" aria-hidden />
+                  ) : (
+                    <Circle className="h-5 w-5 shrink-0 text-ink-faint" aria-hidden />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-ink">{fmt(lp.dayN, { n: day })}</span>
+                    <span className="block text-sm text-ink-muted">
+                      {plan.surahNumber
+                        ? fmt(lp.reflectLesson, { surah: plan.surahNumber, day, total: plan.days })
+                        : fmt(lp.studyLesson, { day, total: plan.days })}
+                    </span>
+                  </span>
+                </button>
                 <Link
-                  href={readerHref}
-                  onClick={(e) => e.stopPropagation()}
-                  className="shrink-0 text-sm font-medium text-[var(--accent)] hover:underline"
+                  href={
+                    plan.versePerDay && plan.surahNumber
+                      ? getSurahHref(plan.surahNumber, { ayahNumber: day })
+                      : readerHref
+                  }
+                  className="flex min-w-11 shrink-0 items-center rounded-e-2xl px-4 text-sm font-medium text-[var(--accent)] hover:underline"
                 >
                   {lp.read}
                 </Link>
-              </button>
+              </div>
             );
           })}
         </div>
