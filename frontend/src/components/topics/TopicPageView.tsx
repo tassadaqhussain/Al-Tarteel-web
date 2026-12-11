@@ -138,7 +138,7 @@ export async function renderTopicPage(locale: TopicLocale, { params }: Props) {
       name: surahName(sec.surah),
       arabicName: getSurahArabicName(sec.surah),
       meaning: locale === 'en' ? getSurahMeta(sec.surah).meaning : '',
-      caption: topic.slug === 'manzil' ? `${ui.manzilLabel(i + 1)} — ${ui.openingVerse}` : undefined,
+      caption: topic.slug === 'manzil' ? `${ui.manzilLabel(i + 1)} — ${ui.openingVerse}` : topic.inline[i]?.note?.[locale],
       revelation: revelation.get(sec.surah),
       href: localePath(locale, getSurahPath(sec.surah)),
       ayahs: sec.ayahs,

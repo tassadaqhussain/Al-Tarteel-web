@@ -185,7 +185,7 @@ export default async function RootLayout({
               "var known=['search','surahs','bookmarks','settings','profile','my-quran','donate','admin'," +
               "'feedback','about','contact','sources','privacy','terms','reciters','articles','hifz','tajweed'," +
               "'learning-plans','quran-in-year','reading-goal','tools','4-quls','5-surahs','manzil','short-surahs-for-prayer'," +
-              "'surahs-before-sleeping','surahs-to-read-on-friday'," +
+              "'surahs-before-sleeping','surahs-to-read-on-friday','surahs-of-virtue'," +
               "'quran-english-translation','quran-urdu-translation','quran-pashto-translation','quran-persian-translation','quran-transliteration'," +
               "'login','register','forgot-password','reset-password','admin','ur','ps','fa'];" +
               "if(p.indexOf('/surah/')===0||p.indexOf('/juz/')===0||" +

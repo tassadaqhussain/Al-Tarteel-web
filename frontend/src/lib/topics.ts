@@ -16,10 +16,17 @@ export type TopicSlug =
   | 'surahs-to-read-on-friday'
   | 'surahs-before-sleeping'
   | 'manzil'
+  | 'surahs-of-virtue'
   | 'short-surahs-for-prayer';
 
 /** Ayahs shown inline. Omit `from`/`to` for the whole surah. */
-export type TopicInline = { surah: number; from?: number; to?: number };
+export type TopicInline = {
+  surah: number;
+  from?: number;
+  to?: number;
+  /** When and why this part is recited; shown as the section caption. */
+  note?: Partial<Record<TopicLocale, string>>;
+};
 
 type TopicCopy = {
   /** Meta title, without the brand suffix. */
@@ -174,6 +181,44 @@ export const TOPICS: readonly Topic[] = [
         intro: [
           'بہت سے مسلمان رات کے معمول کے طور پر سونے سے پہلے سورہ الملک (سورت نمبر 67) اور سورہ السجدہ (سورت نمبر 32) پڑھتے ہیں۔ یہ معمول سنت سے منقول روایات پر مبنی ہے؛ کسی خاص روایت کی تفصیل کے لیے کسی مستند عالم سے رجوع کریں۔',
           'ہر سورت کی 30 آیات ہیں۔ نیچے دونوں سورتوں کی ابتدائی دس دس آیات اردو ترجمہ کے ساتھ دی گئی ہیں؛ تمام 30 آیات اور تلاوت کے لیے مکمل سورت کھولیں۔',
+        ],
+      },
+    },
+  },
+  {
+    slug: 'surahs-of-virtue',
+    surahs: [18, 67, 55, 56, 59, 36, 73, 2],
+    inline: [
+      { surah: 18, note: { en: 'Recited especially on Friday — for protection from the trial of the Dajjal and for light through the week.', ur: 'خاص طور پر جمعہ کے دن — فتنہ دجال سے حفاظت اور پورے ہفتے کے نور کے لیے' } },
+      { surah: 67, note: { en: 'At night before sleep — for salvation from the punishment of the grave and for intercession.', ur: 'رات کو سونے سے پہلے — عذابِ قبر سے نجات اور شفاعت کے لیے' } },
+      { surah: 55, note: { en: "In gratitude for Allah's blessings and for peace of heart.", ur: 'اللہ کی نعمتوں کے شکر اور سکونِ قلب کے لیے' } },
+      { surah: 56, note: { en: 'At Maghrib or at night — for blessing in provision and protection from hardship.', ur: 'مغرب یا رات کے وقت — رزق میں برکت اور تنگدستی سے بچاؤ کے لیے' } },
+      { surah: 59, from: 22, to: 24, note: { en: 'Especially its last three verses, morning and evening — for the prayers and protection of the angels.', ur: 'خاص طور پر اس کی آخری تین آیات — صبح و شام پڑھنے سے فرشتوں کی دعا اور حفاظت کے لیے' } },
+      { surah: 36, note: { en: 'In the morning, or in a time of difficulty or need — for ease in the day\'s tasks.', ur: 'صبح کے وقت یا کسی مشکل اور حاجت کے وقت — دن بھر کے کاموں میں آسانی کے لیے' } },
+      { surah: 73, note: { en: 'For the resolution of difficulties, acceptance of dua and expansion in provision.', ur: 'مشکلات کے حل، دعا کی قبولیت اور رزق میں کشادگی کے لیے' } },
+      { surah: 2, from: 285, to: 286, note: { en: 'Especially its last two verses at night — for blessing in the home and protection from the devils.', ur: 'گھر میں برکت اور شیاطین سے حفاظت کے لیے — خاص طور پر اس کی آخری دو آیات رات کو پڑھنے کے لیے' } },
+    ],
+    copy: {
+      en: {
+        title: '8 Surahs to Recite Daily – Al-Kahf, Al-Mulk, Ar-Rahman, Al-Waqiah, Al-Hashr, Yaseen, Al-Muzzammil & Al-Baqarah',
+        h1: 'Eight Surahs of Virtue: A Daily Recitation Reminder',
+        label: '8 surahs of virtue',
+        description:
+          'Eight surahs many Muslims recite at set times — Al-Kahf, Al-Mulk, Ar-Rahman, Al-Waqiah, Al-Hashr, Yaseen, Al-Muzzammil and Al-Baqarah — each with its time of recitation, Arabic text, translation and audio.',
+        intro: [
+          'Many Muslims keep a regular recitation of these eight surahs, each at its own time: Al-Kahf (18) on Friday, Al-Mulk (67) before sleep, Ar-Rahman (55), Al-Waqiah (56) at Maghrib or at night, the end of Al-Hashr (59) morning and evening, Yaseen (36) in the morning, Al-Muzzammil (73), and the end of Al-Baqarah (2) at night.',
+          'The note on each surah gives the time it is commonly recited and the benefit it is recited for, as commonly reported; please consult a qualified scholar for the details of a specific narration. Verses are shown with translation, and you can open any surah for the full text with audio.',
+        ],
+      },
+      ur: {
+        title: 'روزانہ پڑھی جانے والی آٹھ سورتیں – الکہف، الملک، الرحمٰن، الواقعہ، الحشر، یٰس، المزمل اور البقرہ',
+        h1: 'فضیلت والی آٹھ سورتیں: روزانہ تلاوت کی یاد دہانی',
+        label: 'فضیلت والی آٹھ سورتیں',
+        description:
+          'آٹھ سورتیں جنہیں بہت سے مسلمان مخصوص اوقات میں پڑھتے ہیں — الکہف، الملک، الرحمٰن، الواقعہ، الحشر، یٰس، المزمل اور البقرہ — ہر ایک کے وقت، عربی متن، اردو ترجمہ اور تلاوت کے ساتھ۔',
+        intro: [
+          'بہت سے مسلمان ان آٹھ سورتوں کو ان کے اپنے اوقات میں پڑھنے کا معمول رکھتے ہیں: جمعہ کو الکہف (18)، سونے سے پہلے الملک (67)، الرحمٰن (55)، مغرب یا رات کو الواقعہ (56)، صبح و شام الحشر (59) کی آخری آیات، صبح یٰس (36)، المزمل (73) اور رات کو البقرہ (2) کی آخری آیات۔',
+          'ہر سورت کے ساتھ دیا گیا نوٹ اس کے عام طور پر پڑھے جانے کا وقت اور فضیلت بتاتا ہے جیسا کہ عام طور پر بیان کیا جاتا ہے؛ کسی خاص روایت کی تفصیل کے لیے کسی مستند عالم سے رجوع کریں۔ آیات ترجمہ کے ساتھ دی گئی ہیں اور تلاوت کے ساتھ مکمل متن کے لیے کوئی بھی سورت کھولیں۔',
         ],
       },
     },
