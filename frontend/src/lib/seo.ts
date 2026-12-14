@@ -11,6 +11,7 @@ import {
   isFeaturedAyah,
   languageIndexesAllAyahs,
 } from '@/lib/seo/ayah-policy';
+import { LOCALE_LANDING } from '@/lib/i18n/locale-landing';
 import { getSurahLocalizedName } from '@/lib/i18n/surah-localized-names';
 import { popularSurahSeoOverride } from '@/lib/i18n/surah-seo-overrides';
 import {
@@ -498,13 +499,21 @@ export function ayahJsonLd(input: {
   ];
 }
 
-export function websiteJsonLd() {
+/** Site-wide description in the page's UI locale (hub copy for ur/ps/fa; English otherwise). */
+function siteDescription(locale?: string): string {
+  if (locale === 'ur' || locale === 'ps' || locale === 'fa') {
+    return LOCALE_LANDING[locale].metaDescription;
+  }
+  return DEFAULT_DESCRIPTION;
+}
+
+export function websiteJsonLd(locale?: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_NAME,
     url: SITE_URL,
-    description: DEFAULT_DESCRIPTION,
+    description: siteDescription(locale),
     inLanguage: ['en', 'ar', 'ur', 'ps', 'fa'],
     potentialAction: {
       '@type': 'SearchAction',
@@ -517,7 +526,7 @@ export function websiteJsonLd() {
   };
 }
 
-export function organizationJsonLd() {
+export function organizationJsonLd(locale?: string) {
   const sameAs = (process.env.NEXT_PUBLIC_SOCIAL_PROFILES || '')
     .split(',')
     .map((u) => u.trim())
@@ -529,7 +538,10 @@ export function organizationJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     logo: absoluteUrl('/images/logo.png'),
-    description: 'Free online Quran reader with translations and audio.',
+    description:
+      locale === 'ur' || locale === 'ps' || locale === 'fa'
+        ? LOCALE_LANDING[locale].metaDescription
+        : 'Free online Quran reader with translations and audio.',
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
@@ -709,14 +721,14 @@ export function tajweedLessonJsonLd(input: {
   };
 }
 
-export function softwareApplicationJsonLd() {
+export function softwareApplicationJsonLd(locale?: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: SITE_NAME,
     operatingSystem: 'All',
     applicationCategory: 'EducationalApplication',
-    description: DEFAULT_DESCRIPTION,
+    description: siteDescription(locale),
     url: SITE_URL,
     offers: {
       '@type': 'Offer',

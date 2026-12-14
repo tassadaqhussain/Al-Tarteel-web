@@ -200,7 +200,7 @@ export default async function RootLayout({
         />
       </head>
       <body className={`${amiri.variable} ${amiriQuran.variable} ${figtree.variable} ${fredoka.variable} antialiased min-h-screen font-sans bg-[var(--bg)] text-[var(--fg)]`}>
-        <JsonLd data={[websiteJsonLd(), organizationJsonLd(), softwareApplicationJsonLd()]} />
+        <JsonLd data={[websiteJsonLd(ssrLocale), organizationJsonLd(ssrLocale), softwareApplicationJsonLd(ssrLocale)]} />
         <LocaleProvider locale={ssrLocale} ui={getUiDict(ssrLocale)}>
         <ThemeProvider>
           <AuthProvider>
