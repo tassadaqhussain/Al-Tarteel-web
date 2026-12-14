@@ -143,7 +143,7 @@ export default async function RecitersPage() {
                     ))}
                   </ul>
 
-                  <p className="mt-4 text-sm leading-6 text-ink-2">{r.shortBio}</p>
+                  <p dir="ltr" lang="en" className="mt-4 text-sm leading-6 text-ink-2 rtl:text-right">{r.shortBio}</p>
                 </div>
 
                 <div className="relative z-10 border-t border-line-subtle bg-surface-2/50 px-5 py-4 sm:px-6">
