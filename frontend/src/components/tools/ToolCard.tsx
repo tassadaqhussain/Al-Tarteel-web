@@ -20,25 +20,29 @@ export function ToolCard({ tool, t }: { tool: (typeof TOOLS)[number]; t: UiDict[
   const cover = COVERS[tool.cover % COVERS.length];
   const Icon = ICONS[tool.id];
   return (
-    <article className="qp-card group relative flex overflow-hidden transition hover:border-[rgb(var(--c-gold))]/60">
-      <div className={cn('relative flex w-28 shrink-0 flex-col items-center justify-center gap-2 overflow-hidden sm:w-32', cover.bg)}>
-        <IslamicPattern className={cn('opacity-25', cover.pattern)} size={40} />
-        <Icon className={cn('relative h-5 w-5', cover.ink)} strokeWidth={1.5} aria-hidden />
-        <span className={cn('relative font-arabic text-2xl leading-none', cover.ink)} dir="rtl" lang="ar">
-          {copy.arabic}
-        </span>
+    <article className="qp-card group relative flex flex-col overflow-hidden shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[rgb(var(--c-gold))]/60 hover:shadow-md">
+      <div className={cn('relative flex h-40 items-center justify-center overflow-hidden sm:h-48', cover.bg)}>
+        <IslamicPattern className={cn('opacity-25', cover.pattern)} size={56} />
+        <div className="relative flex flex-col items-center gap-3">
+          <span className={cn('flex h-11 w-11 items-center justify-center rounded-full border border-current/30 bg-white/10', cover.ink)}>
+            <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
+          </span>
+          <span className={cn('font-arabic text-4xl leading-none sm:text-5xl', cover.ink)} dir="rtl" lang="ar">
+            {copy.arabic}
+          </span>
+        </div>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+      <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
         <p className="qp-eyebrow">{copy.meta}</p>
-        <h3 className="mt-1 font-serif text-base font-bold leading-snug text-ink sm:text-lg">
+        <h3 className="mt-1.5 font-serif text-xl font-bold leading-snug text-ink sm:text-2xl">
           <Link href={tool.path} className="after:absolute after:inset-0 group-hover:text-[var(--accent)]">
             {copy.title}
           </Link>
         </h3>
-        <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-ink-muted sm:text-sm">{copy.summary}</p>
-        <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-bold text-[var(--accent)]">
+        <p className="mt-2 text-sm leading-6 text-ink-2">{copy.summary}</p>
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-bold text-[var(--accent)]">
           {copy.cta}
-          <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
         </span>
       </div>
     </article>
