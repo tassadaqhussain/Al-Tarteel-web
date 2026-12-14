@@ -2,7 +2,9 @@ import { fmt } from '@/lib/i18n/format';
 import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/LocaleLink';
-import { ArrowRight, Headphones, Mic, Play, Radio } from 'lucide-react';
+import { ArrowRight, Mic, Play, Radio } from 'lucide-react';
+import { IslamicPattern } from '@/components/journey/IslamicPattern';
+import { ToolHero } from '@/components/tools/ToolHero';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
@@ -74,7 +76,9 @@ export default async function RecitersPage() {
       <Header />
       <JsonLd data={structuredData} />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
+      <ToolHero eyebrow={rc.eyebrow} title={rc.title} lead={rc.intro} />
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-14 pt-6 sm:px-6 lg:pb-16">
         <Breadcrumbs
           items={[
             { name: ui.common.home, path: '/' },
@@ -82,139 +86,105 @@ export default async function RecitersPage() {
           ]}
         />
 
-        <header className="mt-6 border-b border-line pb-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)]">
-              <Headphones className="h-6 w-6" aria-hidden />
-            </span>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-                {rc.eyebrow}
-              </p>
-              <h1 className="mt-1 font-serif text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                {rc.title}
-              </h1>
+        {/* Recitation styles */}
+        <section aria-labelledby="styles-heading" className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {[
+            { id: 'styles-heading', Icon: Mic, title: rc.murattalTitle, body: rc.murattalBody },
+            { id: undefined, Icon: Radio, title: rc.mujawwadTitle, body: rc.mujawwadBody },
+          ].map(({ id, Icon, title, body }) => (
+            <div key={title} className="qp-parchment flex gap-4 p-5 sm:p-6">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">
+                <Icon className="h-5 w-5" aria-hidden />
+              </span>
+              <div>
+                <h2 id={id} className="font-serif text-lg font-bold text-ink">
+                  {title}
+                </h2>
+                <p className="mt-1.5 text-sm leading-6 text-ink-2">{body}</p>
+              </div>
             </div>
-          </div>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-2">
-            {rc.intro}
-          </p>
-        </header>
-
-        {/* Recitation Styles Context Block */}
-        <section
-          aria-labelledby="styles-heading"
-          className="mt-8 grid grid-cols-1 gap-6 rounded-2xl border border-line bg-surface p-6 sm:p-7 md:grid-cols-2"
-        >
-          <div>
-            <h2 id="styles-heading" className="flex items-center gap-2 text-lg font-bold text-ink">
-              <Mic className="h-5 w-5 text-[var(--accent)]" aria-hidden />
-              {rc.murattalTitle}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              {rc.murattalBody}
-            </p>
-          </div>
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
-              <Radio className="h-5 w-5 text-[var(--accent)]" aria-hidden />
-              {rc.mujawwadTitle}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              {rc.mujawwadBody}
-            </p>
-          </div>
+          ))}
         </section>
 
-        {/* Reciter Profiles */}
+        {/* Reciter profiles */}
         <section aria-labelledby="reciters-list-heading" className="mt-10">
           <h2 id="reciters-list-heading" className="sr-only">
             {rc.listHeading}
           </h2>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
             {RECITERS_DIRECTORY.map((r) => (
               <article
                 key={r.slug}
-                className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-sm transition hover:border-[var(--accent)] hover:shadow-md"
+                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[rgb(var(--c-gold))]/60 hover:shadow-md"
               >
-                <div>
-                  <div className="flex items-center gap-3.5">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)]/10 font-serif text-lg font-bold text-[var(--accent)]">
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#064536] font-serif text-lg font-bold text-[#E9D9B0] ring-4 ring-[#064536]/10">
                       {r.initials}
                     </span>
-                    <div>
-                      <h3 className="font-serif text-xl font-bold text-ink">
-                        <Link href={`/reciters/${r.slug}`} className="hover:text-[var(--accent)]">
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-xl font-bold leading-snug text-ink">
+                        <Link href={`/reciters/${r.slug}`} className="after:absolute after:inset-0 group-hover:text-[var(--accent)]">
                           {r.name}
                         </Link>
                       </h3>
-                      <p className="font-arabic text-base text-[var(--accent)]" dir="rtl" lang="ar">
+                      <p className="font-arabic text-xl leading-snug text-[rgb(var(--qp-gold-text))]" dir="rtl" lang="ar">
                         {r.nameArabic}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-                    <span className="rounded-md bg-surface-2 px-2.5 py-1 text-ink-2">
-                      {r.origin}
-                    </span>
-                    <span className="rounded-md bg-surface-2 px-2.5 py-1 text-ink-2">
-                      {r.style}
-                    </span>
-                    <span className="rounded-md bg-surface-2 px-2.5 py-1 text-ink-2">
-                      {r.riwayah}
-                    </span>
-                  </div>
+                  <ul className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+                    {[r.origin, r.style, r.riwayah].map((tag) => (
+                      <li key={tag} className="rounded-full bg-surface-2 px-3 py-1 text-ink-2 ring-1 ring-inset ring-line">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
 
-                  <p className="mt-3.5 text-sm leading-relaxed text-ink-2">{r.shortBio}</p>
+                  <p className="mt-4 text-sm leading-6 text-ink-2">{r.shortBio}</p>
                 </div>
 
-                <div className="mt-6 border-t border-line-subtle pt-4">
-                  <div className="flex flex-wrap gap-1.5">
+                <div className="relative z-10 border-t border-line-subtle bg-surface-2/50 px-5 py-4 sm:px-6">
+                  <div className="flex flex-wrap gap-2">
                     {r.featuredSurahs.slice(0, 4).map((s) => (
                       <Link
                         key={s.number}
                         href={getSurahPath(s.number)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-app px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                        className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
                       >
-                        <Play className="h-3 w-3 fill-current" aria-hidden />
+                        <Play className="h-3 w-3 fill-current rtl:-scale-x-100" aria-hidden />
                         {s.name}
                       </Link>
                     ))}
                   </div>
-                  <Link
-                    href={`/reciters/${r.slug}`}
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)] hover:underline"
-                  >
-                    <span>{fmt(rc.viewProfile, { name: r.name })}</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                  </Link>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--accent)]">
+                    {fmt(rc.viewProfile, { name: r.name })}
+                    <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden />
+                  </span>
                 </div>
               </article>
             ))}
           </div>
         </section>
 
-        {/* Audio Player Integration CTA */}
-        <section className="mt-12 rounded-3xl border border-white/10 bg-[#064E3B] p-8 text-white sm:p-10">
+        {/* Audio player CTA */}
+        <section className="qp-emerald relative isolate mt-14 overflow-hidden rounded-3xl p-8 sm:p-12">
+          <IslamicPattern className="-z-10 text-[rgb(var(--qp-gold-muted))] opacity-[0.08]" />
           <div className="max-w-2xl">
-            <h2 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
-              {rc.switchTitle}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-emerald-100 sm:text-base">
-              {rc.switchBody}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
+            <h2 className="font-serif text-2xl font-bold tracking-tight text-white sm:text-3xl">{rc.switchTitle}</h2>
+            <p className="mt-3 text-sm leading-7 text-[#D9E3DC] sm:text-base">{rc.switchBody}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/surahs"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#064E3B] shadow-sm transition hover:bg-emerald-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#064536] shadow-sm transition hover:bg-[#F4F0E7]"
               >
                 {rc.browseSurahs}
               </Link>
               <Link
                 href="/tajweed"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
               >
                 {rc.studyTajweed}
               </Link>
