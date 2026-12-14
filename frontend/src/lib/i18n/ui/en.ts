@@ -497,6 +497,8 @@ const enSource = {
     goalMet: 'Goal met',
     activeToday: 'Active today',
     startStreak: 'Start your streak today',
+    streakDays: '{n}-day streak',
+    streakBest: 'Best: {n} days',
     goalComplete: 'Today’s goal complete',
     readMinutesHabit: 'Read {n} minutes today to build your habit',
     readAyahsHabit: 'Read {n} ayahs today to build your habit',
