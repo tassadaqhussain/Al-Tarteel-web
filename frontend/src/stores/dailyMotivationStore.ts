@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { DailyGoalType } from '@/lib/daily-motivation/messages';
 import { localDateKey } from '@/lib/daily-motivation/messages';
+import { addActiveDay } from '@/lib/daily-motivation/streak';
 import { usersApi } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -30,6 +31,8 @@ type State = {
   timezone: string;
   goal: DailyGoalLocal;
   progress: DailyProgressLocal;
+  /** Local dates (`YYYY-MM-DD`) with any reading activity; drives the streak. */
+  activeDays: string[];
   /** Opt-in reminder (local until synced). Default false. */
   reminderEnabled: boolean;
   reminderSlot: 'morning' | 'afternoon' | 'evening' | 'custom' | null;
@@ -80,6 +83,7 @@ export const useDailyMotivationStore = create<State>()(
       timezone: typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC',
       goal: null,
       progress: emptyProgress(localDateKey()),
+      activeDays: [],
       reminderEnabled: false,
       reminderSlot: null,
 
@@ -122,7 +126,7 @@ export const useDailyMotivationStore = create<State>()(
           countedAyahKeys: [...p.countedAyahKeys, key].slice(-200),
         };
         next.goalCompleted = evaluateGoal(get().goal, next);
-        set({ progress: next });
+        set({ progress: next, activeDays: addActiveDay(get().activeDays, next.date) });
         if (canSyncToServer()) {
           void usersApi
             .upsertDailyProgress({
@@ -138,7 +142,10 @@ export const useDailyMotivationStore = create<State>()(
         const p = get().progress;
         const next = { ...p, minutesRead: p.minutesRead + Math.max(0, minutes) };
         next.goalCompleted = evaluateGoal(get().goal, next);
-        set({ progress: next });
+        set({
+          progress: next,
+          activeDays: minutes > 0 ? addActiveDay(get().activeDays, next.date) : get().activeDays,
+        });
         if (canSyncToServer()) {
           void usersApi
             .upsertDailyProgress({
@@ -153,7 +160,7 @@ export const useDailyMotivationStore = create<State>()(
         get().ensureToday();
         const p = { ...get().progress, tajweedPracticed: true };
         p.goalCompleted = evaluateGoal(get().goal, p);
-        set({ progress: p });
+        set({ progress: p, activeDays: addActiveDay(get().activeDays, p.date) });
         if (canSyncToServer()) {
           void usersApi
             .upsertDailyProgress({
