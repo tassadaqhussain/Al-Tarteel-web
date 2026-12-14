@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/i18n/LocaleLink';
 import { ArrowRight, Mic, Play, Radio } from 'lucide-react';
 import { IslamicPattern } from '@/components/journey/IslamicPattern';
+import { journeyFontVars } from '@/components/journey/fonts';
 import { ToolHero } from '@/components/tools/ToolHero';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -72,7 +73,7 @@ export default async function RecitersPage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface-app text-ink">
+    <div className={`qp-journey qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-surface-app text-ink`}>
       <Header />
       <JsonLd data={structuredData} />
 
