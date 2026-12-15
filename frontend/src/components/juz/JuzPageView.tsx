@@ -142,6 +142,11 @@ export async function renderJuzPage({ params, searchParams, locale }: JuzPagePro
             : `Read Juz ${juzNumber} (${juzMeta.name}) of the Holy Quran from ${juzMeta.startRef} to ${juzMeta.endRef} with Uthmani Arabic text, English translation, and audio.`,
           url: absoluteUrl(currentPath),
           inLanguage: cfg.hreflang,
+          about: {
+            '@type': 'Book',
+            name: 'The Holy Quran',
+            inLanguage: 'ar',
+          },
           isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl('/') },
         }}
       />

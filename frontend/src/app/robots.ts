@@ -6,6 +6,19 @@ export default function robots(): MetadataRoute.Robots {
   const commonDisallow = [
     '/admin',
     '/api/',
+    // Personal progress, account and authentication screens are not public
+    // resources and should not consume crawl budget.
+    '/my-quran',
+    '/bookmarks',
+    '/settings',
+    '/profile',
+    '/hifz',
+    '/reading-goal',
+    '/feedback',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/reset-password',
     ...(DONATE_ENABLED ? ['/donate/checkout'] : ['/donate']),
     '/*?returnUrl=',
   ];

@@ -571,6 +571,11 @@ export function surahJsonLd(input: {
       description: desc,
       url,
       inLanguage: localeConfig(locale).hreflang,
+      about: {
+        '@type': 'Book',
+        name: 'The Holy Quran',
+        inLanguage: 'ar',
+      },
       isPartOf: {
         '@type': 'WebSite',
         name: SITE_NAME,
@@ -584,6 +589,11 @@ export function surahJsonLd(input: {
       alternateName: [input.arabic, input.meaning, localizedName].filter(Boolean),
       description: desc,
       inLanguage: localeConfig(locale).hreflang,
+      about: {
+        '@type': 'Book',
+        name: 'The Holy Quran',
+        inLanguage: 'ar',
+      },
       isPartOf: {
         '@type': 'Book',
         name: 'The Holy Quran',
