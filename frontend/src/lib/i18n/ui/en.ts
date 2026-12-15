@@ -254,8 +254,8 @@ const enSource = {
 
   /** Homepage layout: hero, verse of the day, activity row, content workspace. */
   homeV2: {
-    heroTitle1: "Read, listen and",
-    heroTitle2: "understand the Quran",
+    heroTitle1: "Read Quran online",
+    heroTitle2: "with translation and audio",
     heroBody: "A simple and reliable companion for your daily Quran journey.",
     searchPlaceholder: "Search Surah, Ayah, word or topic...",
     verseOfDay: "Verse of the Day",

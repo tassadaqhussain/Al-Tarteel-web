@@ -18,19 +18,14 @@ import { QuranSectionHeading } from '@/components/journey/QuranSectionHeading';
 import { YearlyReadingProgress } from '@/components/journey/YearlyReadingProgress';
 import { quranApi } from '@/lib/api';
 import { getDailyFeaturedArticles } from '@/lib/articles';
-import { fmt } from '@/lib/i18n/format';
 import { getUi } from '@/lib/i18n/ui/server';
 import { getFeaturedLearningPlans } from '@/lib/learning-plans';
 import { getCurrentProgramWeek } from '@/lib/quranic-calendar';
 import { getReciterBySlug } from '@/lib/reciters-data';
 import { buildPageMetadata, DEFAULT_DESCRIPTION } from '@/lib/seo';
-import { getAyahPath, getSurahPath, SURAH_SIMPLE_NAMES } from '@/lib/surah-meta';
 import { TOPICS, topicPath } from '@/lib/topics';
 
 export const revalidate = 3600;
-
-/** Widely recited references; only links are shown, verse text lives on the ayah page. */
-const POPULAR_VERSES: Array<[number, number]> = [[18, 1], [36, 1], [55, 1], [59, 22], [67, 1], [112, 1], [113, 1]];
 
 export const metadata = buildPageMetadata({
   title: 'QuranPilot – Read Quran Online with Translation & Audio',
@@ -157,77 +152,22 @@ export default async function HomePage() {
               </ul>
             </nav>
 
-            <div className="grid gap-4 pt-2 sm:grid-cols-2">
-              <details className="rounded-xl border border-line bg-surface p-4">
-                <summary className="cursor-pointer text-sm font-bold text-ink">
-                  {h.allSurahsSummary}
-                </summary>
-                <nav aria-label={h.allSurahsAria} className="mt-3 flex flex-wrap gap-1.5 text-xs">
-                  {Array.from({ length: 114 }, (_, i) => {
-                    const num = i + 1;
-                    return (
-                      <Link
-                        key={num}
-                        href={getSurahPath(num)}
-                        prefetch={false}
-                        className="rounded-md border border-line px-2 py-1 text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                      >
-                        {num}. {SURAH_SIMPLE_NAMES[num]}
-                      </Link>
-                    );
-                  })}
-                </nav>
-              </details>
-
-              <details className="rounded-xl border border-line bg-surface p-4">
-                <summary className="cursor-pointer text-sm font-bold text-ink">
-                  {h.allJuzSummary}
-                </summary>
-                <nav aria-label={h.allJuzAria} className="mt-3 flex flex-wrap gap-1.5 text-xs">
-                  {Array.from({ length: 30 }, (_, i) => {
-                    const juz = i + 1;
-                    return (
-                      <Link
-                        key={juz}
-                        href={`/juz/${juz}`}
-                        prefetch={false}
-                        className="rounded-md border border-line px-2.5 py-1 text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                      >
-                        {fmt(ui.common.juzN, { n: juz })}
-                      </Link>
-                    );
-                  })}
-                  <Link
-                    href="/al-baqarah/255"
-                    className="rounded-md border border-[var(--accent)]/40 px-2.5 py-1 font-medium text-[var(--accent)] hover:border-[var(--accent)]"
-                  >
-                    {h.ayatulKursi}
-                  </Link>
-                  <Link
-                    href="/al-baqarah/285"
-                    className="rounded-md border border-[var(--accent)]/40 px-2.5 py-1 font-medium text-[var(--accent)] hover:border-[var(--accent)]"
-                  >
-                    Al-Baqarah 2:285
-                  </Link>
-                  <Link
-                    href="/al-baqarah/286"
-                    className="rounded-md border border-[var(--accent)]/40 px-2.5 py-1 font-medium text-[var(--accent)] hover:border-[var(--accent)]"
-                  >
-                    Al-Baqarah 2:286
-                  </Link>
-                  {POPULAR_VERSES.map(([surah, ayah]) => (
-                    <Link
-                      key={`${surah}:${ayah}`}
-                      href={getAyahPath(surah, ayah)}
-                      prefetch={false}
-                      className="rounded-md border border-[var(--accent)]/40 px-2.5 py-1 font-medium text-[var(--accent)] hover:border-[var(--accent)]"
-                    >
-                      <span lang="en">{SURAH_SIMPLE_NAMES[surah]}</span> {surah}:{ayah}
-                    </Link>
-                  ))}
-                </nav>
-              </details>
-            </div>
+            <nav aria-label="Quran directories" className="grid gap-3 pt-2 sm:grid-cols-2">
+              <Link
+                href="/surahs"
+                className="rounded-xl border border-line bg-surface p-4 transition hover:border-[var(--accent)] hover:bg-surface-2"
+              >
+                <span className="block text-sm font-bold text-ink">{h.allSurahsSummary}</span>
+                <span className="mt-1 block text-xs leading-5 text-ink-muted">Browse every chapter, Arabic text, translation, and audio.</span>
+              </Link>
+              <Link
+                href="/juz"
+                className="rounded-xl border border-line bg-surface p-4 transition hover:border-[var(--accent)] hover:bg-surface-2"
+              >
+                <span className="block text-sm font-bold text-ink">{h.allJuzSummary}</span>
+                <span className="mt-1 block text-xs leading-5 text-ink-muted">Read the Quran through its 30 traditional parts.</span>
+              </Link>
+            </nav>
           </div>
         </section>
       </main>

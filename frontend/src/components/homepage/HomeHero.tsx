@@ -1,4 +1,5 @@
 import { SmartSearchBox } from '@/components/search/SmartSearchBox';
+import Link from '@/components/i18n/LocaleLink';
 import { IslamicPattern } from '@/components/journey/IslamicPattern';
 import { getUi } from '@/lib/i18n/ui/server';
 import { PopularSurahLinks } from './PopularSurahLinks';
@@ -26,6 +27,20 @@ export async function HomeHero() {
           <p className="mt-4 max-w-md text-[15px] max-lg:max-w-none leading-relaxed text-ink-2 sm:text-base">{h.heroBody}</p>
           <div role="search" aria-label={ui.journey.searchAria} className="mt-5 lg:max-w-xl">
             <SmartSearchBox variant="pill" placeholder={h.searchPlaceholder} searchButtonLabel={ui.journey.searchButton} />
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              href="/al-fatihah"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-contrast)] transition hover:bg-[rgb(var(--qp-brand))]"
+            >
+              {ui.journey.startReading} Al-Fatihah
+            </Link>
+            <Link
+              href="/surahs"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-sm font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              {h.viewAllSurahs}
+            </Link>
           </div>
           <PopularSurahLinks label={ui.journey.popularSurahs} />
         </div>
