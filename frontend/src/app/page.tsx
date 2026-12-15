@@ -3,25 +3,19 @@ import Link from '@/components/i18n/LocaleLink';
 import { RichText } from '@/components/i18n/RichText';
 import { ContinueReadingPanel } from '@/components/homepage/ContinueReadingPanel';
 import { DailyReadingGoal } from '@/components/homepage/DailyReadingGoal';
-import { FeaturedReciters } from '@/components/homepage/FeaturedReciters';
+import { DeferredReciters, HomeDeferredSections } from '@/components/homepage/HomeDeferredSections';
 import { HomeFooter } from '@/components/homepage/HomeFooter';
 import { HomeHero } from '@/components/homepage/HomeHero';
 import { IslamicToolsBar } from '@/components/homepage/IslamicToolsBar';
 import { LearningPlansPreview } from '@/components/homepage/LearningPlansPreview';
 import { QuickActions } from '@/components/homepage/QuickActions';
 import { QuranExplorer, type RevelationEntry } from '@/components/homepage/QuranExplorer';
-import { FeaturedArticleLayout } from '@/components/journey/FeaturedArticleLayout';
 import { journeyFontVars } from '@/components/journey/fonts';
 import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigation';
-import { QuranJourneyTimeline } from '@/components/journey/QuranJourneyTimeline';
-import { QuranSectionHeading } from '@/components/journey/QuranSectionHeading';
-import { YearlyReadingProgress } from '@/components/journey/YearlyReadingProgress';
 import { quranApi } from '@/lib/api';
-import { getDailyFeaturedArticles } from '@/lib/articles';
 import { getUi } from '@/lib/i18n/ui/server';
 import { getFeaturedLearningPlans } from '@/lib/learning-plans';
 import { getCurrentProgramWeek } from '@/lib/quranic-calendar';
-import { getReciterBySlug } from '@/lib/reciters-data';
 import { buildPageMetadata, DEFAULT_DESCRIPTION } from '@/lib/seo';
 import { TOPICS, topicPath } from '@/lib/topics';
 
@@ -54,12 +48,7 @@ async function revelationPreview(): Promise<RevelationEntry[]> {
 export default async function HomePage() {
   const [{ ui }, revelation] = await Promise.all([getUi(), revelationPreview()]);
   const h = ui.home;
-  const j = ui.journey;
   const plans = getFeaturedLearningPlans(3);
-  const reciters = ['mishary-rashid-alafasy', 'abdul-rahman-al-sudais', 'abdul-basit-abdul-samad']
-    .map((slug) => getReciterBySlug(slug))
-    .filter((r): r is NonNullable<typeof r> => Boolean(r));
-  const articles = getDailyFeaturedArticles(3);
   const linkCls = 'font-medium text-[var(--accent)] hover:underline';
   return (
     <div className={`qp-journey qp-home qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-surface-app text-ink`}>
@@ -68,40 +57,23 @@ export default async function HomePage() {
       <main className="w-full flex-1">
         <HomeHero />
 
-        <div className="qp-shell grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,34fr)_minmax(0,26fr)_minmax(0,40fr)]">
+        <div className="qp-shell grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 min-[1200px]:grid-cols-[minmax(0,34fr)_minmax(0,26fr)_minmax(0,40fr)]">
           <ContinueReadingPanel />
           <DailyReadingGoal />
-          <QuickActions className="md:col-span-2 lg:col-span-1" />
+          <QuickActions className="md:col-span-2 min-[1200px]:col-span-1" />
         </div>
 
-        <div className="qp-shell grid grid-cols-[minmax(0,1fr)] gap-5 pt-8 md:grid-cols-2 lg:grid-cols-[minmax(0,46fr)_minmax(0,27fr)_minmax(0,27fr)]">
-          <QuranExplorer revelation={revelation} className="md:col-span-2 lg:col-span-1" />
+        <div className="qp-shell grid grid-cols-[minmax(0,1fr)] gap-5 pt-8 md:grid-cols-2 min-[1200px]:grid-cols-[minmax(0,46fr)_minmax(0,27fr)_minmax(0,27fr)]">
+          <QuranExplorer revelation={revelation} className="md:col-span-2 min-[1200px]:col-span-1" />
           <LearningPlansPreview plans={plans} />
-          <FeaturedReciters reciters={reciters} />
+          <DeferredReciters />
         </div>
 
         <div className="qp-shell pt-6">
           <IslamicToolsBar t={ui.tools} />
         </div>
 
-        <section aria-label={j.timelineTitle} className="qp-shell grid grid-cols-[minmax(0,1fr)] gap-5 pt-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <QuranJourneyTimeline />
-          <YearlyReadingProgress serverWeek={getCurrentProgramWeek()} />
-        </section>
-
-        <section aria-labelledby="articles-title" className="qp-shell pt-8">
-          <QuranSectionHeading
-            id="articles-title"
-            eyebrow={j.articlesEyebrow}
-            title={j.articlesTitle}
-            href="/articles"
-            hrefLabel={j.viewAllArticles}
-          />
-          <FeaturedArticleLayout
-            articles={articles}
-            labels={{ featured: j.featured, minRead: j.minRead, readArticle: j.readArticle }}
-          />
-        </section>
+        <HomeDeferredSections serverWeek={getCurrentProgramWeek()} />
 
         <section
           aria-labelledby="about-quranpilot-heading"
@@ -143,7 +115,7 @@ export default async function HomePage() {
                   <li key={t.slug}>
                     <Link
                       href={topicPath('en', t.slug)}
-                      className="rounded-lg border border-line bg-surface px-3 py-1.5 text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                      className="inline-flex min-h-8 items-center rounded-lg border border-line bg-surface px-3 py-1.5 text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
                     >
                       {ui.topicLabels[t.slug] || t.copy.en.label}
                     </Link>

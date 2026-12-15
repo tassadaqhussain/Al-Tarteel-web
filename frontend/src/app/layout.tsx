@@ -72,7 +72,7 @@ export const metadata: Metadata = {
   },
   description: DEFAULT_DESCRIPTION,
   keywords: DEFAULT_KEYWORDS,
-  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  authors: [{ name: SITE_NAME, url: absoluteUrl('/') }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
   applicationName: SITE_NAME,
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: SITE_URL,
+    url: absoluteUrl('/'),
     siteName: SITE_NAME,
     title: `${SITE_NAME} – Read Quran Online with Translation & Audio`,
     description: DEFAULT_DESCRIPTION,

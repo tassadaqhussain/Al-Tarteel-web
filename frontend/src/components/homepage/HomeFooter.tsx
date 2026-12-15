@@ -6,7 +6,6 @@ import { useUi } from '@/components/i18n/LocaleProvider';
 import { useT } from '@/lib/i18n';
 import { CONTENT_LOCALES, isPrefixedLocale, localeConfig, localePath, type ContentLocale } from '@/lib/i18n/content-locales';
 import { DONATE_ENABLED } from '@/lib/features';
-import { useAudioStore } from '@/stores/audioStore';
 import { cn } from '@/lib/utils';
 
 /** Compact homepage footer. Keeps every resource link the previous footer had. */
@@ -15,7 +14,6 @@ export function HomeFooter() {
   const ui = useUi();
   const j = ui.journey;
   const c = ui.chrome;
-  const hasAudioBar = useAudioStore((s) => s.playlist.length > 0);
   const content: ContentLocale = isPrefixedLocale(locale) ? locale : 'en';
 
   const primary: Array<[string, string]> = [
@@ -48,7 +46,9 @@ export function HomeFooter() {
       data-site-footer
       className={cn(
         'w-full border-t border-line bg-surface-2',
-        hasAudioBar ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24' : 'pb-[env(safe-area-inset-bottom,0px)]',
+        // The global Ask AI control remains visible above the footer. Reserve
+        // its height plus a gap so its tap target cannot cover Help or legal links.
+        'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24',
       )}
     >
       <div className="qp-shell py-6">

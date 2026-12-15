@@ -1,4 +1,4 @@
-import { Inter, Libre_Baskerville, Noto_Naskh_Arabic, Noto_Nastaliq_Urdu } from 'next/font/google';
+import { Libre_Baskerville, Noto_Naskh_Arabic, Noto_Nastaliq_Urdu } from 'next/font/google';
 
 /**
  * Fonts for "The Quran Journey" homepage. They live in their own module so only
@@ -9,13 +9,6 @@ export const baskerville = Libre_Baskerville({
   weight: ['400', '700'],
   subsets: ['latin'],
   variable: '--font-baskerville',
-  display: 'swap',
-  preload: true,
-});
-
-export const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
   display: 'swap',
   preload: true,
 });
@@ -38,4 +31,4 @@ export const notoNastaliq = Noto_Nastaliq_Urdu({
   preload: false,
 });
 
-export const journeyFontVars = `${baskerville.variable} ${inter.variable} ${notoNaskh.variable} ${notoNastaliq.variable}`;
+export const journeyFontVars = `${baskerville.variable} ${notoNaskh.variable} ${notoNastaliq.variable}`;

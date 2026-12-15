@@ -28,14 +28,14 @@ export function DailyReadingGoal({ className }: { className?: string }) {
         : fmt(h.goalVerses, { current: p.current, target: p.target });
 
   return (
-    <section aria-labelledby="goal-title" className={cn('qp-panel flex flex-col p-4 sm:p-5 md:min-h-[184px]', className)}>
+    <section aria-label={label} className={cn('qp-panel flex flex-col p-4 sm:p-5 md:min-h-[184px]', className)}>
       <div className="flex items-center gap-2.5">
         <span className="qp-icon-coral">
           <Target className="h-[18px] w-[18px]" aria-hidden />
         </span>
-        <h2 id="goal-title" className="text-sm font-semibold text-ink-2">
+        <p className="text-sm font-semibold text-ink-2">
           {label}
-        </h2>
+        </p>
         {p.mounted && streak > 0 ? (
           <span className="ms-auto inline-flex items-center gap-1 rounded-md bg-surface-2 px-2.5 py-1 text-xs font-semibold text-ink-2">
             <Flame className="h-3.5 w-3.5 text-[#8A5E14] dark:text-amber-300" aria-hidden />

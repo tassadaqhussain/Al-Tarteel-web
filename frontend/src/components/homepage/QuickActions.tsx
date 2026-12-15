@@ -22,7 +22,7 @@ export function QuickActions({ className }: { className?: string }) {
             <Link href={it.href} className="qp-row flex h-full min-h-28 flex-col items-center justify-center px-1.5 py-3 text-center">
               <it.icon className="h-7 w-7 text-[rgb(var(--qp-teal))]" strokeWidth={1.5} aria-hidden />
               <span className="qp-heading mt-2 text-sm font-semibold">{it.title}</span>
-              <span className="text-xs leading-snug text-ink-muted">{it.sub}</span>
+              <span className="line-clamp-2 text-xs leading-snug text-ink-muted">{it.sub}</span>
             </Link>
           </li>
         ))}

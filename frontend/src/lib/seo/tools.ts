@@ -13,7 +13,6 @@
 import type { Metadata } from 'next';
 import {
   SITE_NAME,
-  SITE_URL,
   absoluteUrl,
   breadcrumbJsonLd,
   buildPageMetadata,
@@ -170,7 +169,7 @@ function webPageJsonLd(page: ToolPage, type: string = 'WebPage') {
     description: page.description,
     url,
     inLanguage: IN_LANGUAGE,
-    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl('/') },
   };
 }
 
@@ -193,7 +192,7 @@ export function webApplicationJsonLd(page: ToolPage) {
     inLanguage: IN_LANGUAGE,
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
   };
 }
 
@@ -210,11 +209,11 @@ function toolArticleJsonLd(page: ToolPage) {
     dateModified: TOOLS_MODIFIED,
     inLanguage: IN_LANGUAGE,
     isAccessibleForFree: true,
-    author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+    author: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
-      url: SITE_URL,
+      url: absoluteUrl('/'),
       logo: absoluteUrl('/images/logo.png'),
     },
   };
@@ -231,7 +230,7 @@ function hubJsonLd(page: ToolPage) {
     description: page.description,
     url,
     inLanguage: IN_LANGUAGE,
-    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl('/') },
     mainEntity: {
       '@type': 'ItemList',
       itemListElement: items.map((p, i) => ({

@@ -46,7 +46,9 @@ export function BackToTopButton() {
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       className={cn(
         'fixed right-4 z-[54] flex h-11 w-11 items-center justify-center rounded-full border-2 border-white/85 bg-emerald-800 text-white shadow-xl backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 active:scale-95 sm:right-6',
-        'bottom-[calc(var(--audio-bar-height,0px)+5rem)] sm:bottom-[calc(var(--audio-bar-height,0px)+6rem)]',
+        hasPlaylist
+          ? 'bottom-[calc(var(--audio-bar-height,0px)+5rem)]'
+          : 'bottom-[calc(var(--qp-bottom-nav,0px)+max(5.5rem,env(safe-area-inset-bottom,0px)+5rem))] sm:bottom-[calc(var(--qp-bottom-nav,0px)+5.75rem)]',
         show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0',
       )}
       aria-label={misc.backToTop}

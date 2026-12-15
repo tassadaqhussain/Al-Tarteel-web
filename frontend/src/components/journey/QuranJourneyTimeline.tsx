@@ -66,11 +66,11 @@ export function QuranJourneyTimeline({ className }: { className?: string }) {
   const empty = p.mounted && !steps.some((s) => s.state === 'completed' || s.state === 'in_progress');
 
   return (
-    <section aria-labelledby="journey-timeline-title" className={cn('qp-card p-6', className)}>
+    <section aria-label={j.timelineTitle} className={cn('qp-card p-6', className)}>
       <p className="qp-eyebrow">{j.timelineSubtitle}</p>
-      <h3 id="journey-timeline-title" className="mt-1 font-serif text-xl font-bold text-ink">
+      <p className="mt-1 font-serif text-xl font-bold text-ink">
         {j.timelineTitle}
-      </h3>
+      </p>
 
       {!p.mounted ? (
         <div className="mt-5 space-y-5" aria-busy="true">
@@ -115,7 +115,7 @@ export function QuranJourneyTimeline({ className }: { className?: string }) {
                   <span className="text-sm font-semibold text-ink group-hover:text-[var(--accent)]">{s.title}</span>
                   <span
                     className={cn(
-                      'shrink-0 text-[11px] font-semibold',
+                      'shrink-0 text-xs font-semibold',
                       s.state === 'completed' ? 'text-[var(--accent)]' : 'text-ink-muted',
                     )}
                   >

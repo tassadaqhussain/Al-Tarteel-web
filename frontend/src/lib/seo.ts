@@ -52,7 +52,7 @@ export const DEFAULT_KEYWORDS = [
 export const DEFAULT_OG_IMAGE_PATH = '/opengraph-image';
 
 export function absoluteUrl(path = '/'): string {
-  if (!path || path === '/') return SITE_URL;
+  if (!path || path === '/') return `${SITE_URL}/`;
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
@@ -474,7 +474,7 @@ export function ayahJsonLd(input: {
         `Verse ${input.ayahNumber} of Surah ${input.surahName} in the Holy Quran.`,
       url,
       inLanguage: lang,
-      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl('/') },
     },
     {
       '@context': 'https://schema.org',
@@ -493,7 +493,7 @@ export function ayahJsonLd(input: {
       publisher: {
         '@type': 'Organization',
         name: SITE_NAME,
-        url: SITE_URL,
+        url: absoluteUrl('/'),
       },
     },
   ];
@@ -512,9 +512,9 @@ export function websiteJsonLd(locale?: string) {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_NAME,
-    url: SITE_URL,
+    url: absoluteUrl('/'),
     description: siteDescription(locale),
-    inLanguage: ['en', 'ar', 'ur', 'ps', 'fa'],
+    inLanguage: ['en', 'ur', 'ps', 'fa'],
     potentialAction: {
       '@type': 'SearchAction',
       target: {
@@ -536,7 +536,7 @@ export function organizationJsonLd(locale?: string) {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_NAME,
-    url: SITE_URL,
+    url: absoluteUrl('/'),
     logo: absoluteUrl('/images/logo.png'),
     description:
       locale === 'ur' || locale === 'ps' || locale === 'fa'
@@ -579,7 +579,7 @@ export function surahJsonLd(input: {
       isPartOf: {
         '@type': 'WebSite',
         name: SITE_NAME,
-        url: SITE_URL,
+        url: absoluteUrl('/'),
       },
     },
     {
@@ -605,7 +605,7 @@ export function surahJsonLd(input: {
       publisher: {
         '@type': 'Organization',
         name: SITE_NAME,
-        url: SITE_URL,
+        url: absoluteUrl('/'),
       },
     },
   ];
@@ -659,11 +659,11 @@ export function articleJsonLd(input: {
     description: input.description,
     datePublished: input.publishedAt,
     image: input.image ? absoluteUrl(input.image) : absoluteUrl(DEFAULT_OG_IMAGE_PATH),
-    author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+    author: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
-      url: SITE_URL,
+      url: absoluteUrl('/'),
       logo: absoluteUrl('/images/logo.png'),
     },
     inLanguage: 'en',
@@ -693,7 +693,7 @@ export function learningPlanJsonLd(input: {
     provider: {
       '@type': 'Organization',
       name: SITE_NAME,
-      url: SITE_URL,
+      url: absoluteUrl('/'),
     },
     hasCourseInstance: {
       '@type': 'CourseInstance',
@@ -725,7 +725,7 @@ export function tajweedLessonJsonLd(input: {
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
-      url: SITE_URL,
+      url: absoluteUrl('/'),
       logo: absoluteUrl('/images/logo.png'),
     },
   };
@@ -739,13 +739,13 @@ export function softwareApplicationJsonLd(locale?: string) {
     operatingSystem: 'All',
     applicationCategory: 'EducationalApplication',
     description: siteDescription(locale),
-    url: SITE_URL,
+    url: absoluteUrl('/'),
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
     },
-    inLanguage: ['en', 'ar', 'ur', 'ps', 'fa'],
+    inLanguage: ['en', 'ur', 'ps', 'fa'],
   };
 }
 

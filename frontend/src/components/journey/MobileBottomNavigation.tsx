@@ -64,7 +64,7 @@ export function MobileBottomNavigation() {
               href={it.href}
               aria-current={it.active ? 'page' : undefined}
               className={cn(
-                'relative flex min-h-[56px] flex-col items-center justify-end gap-0.5 pb-1.5 text-[11px] font-medium transition-colors',
+                'relative flex min-h-[56px] flex-col items-center justify-end gap-0.5 pb-1.5 text-xs font-medium transition-colors',
                 it.active ? 'text-[#F8F5EE]' : 'text-[#F8F5EE]/70 hover:text-[#F8F5EE]',
               )}
             >

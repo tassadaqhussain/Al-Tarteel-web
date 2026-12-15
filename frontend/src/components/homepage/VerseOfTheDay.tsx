@@ -156,15 +156,14 @@ export function VerseOfTheDay({
     'flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-[var(--accent)] transition hover:border-[var(--accent)] disabled:opacity-50';
 
   return (
-    <section aria-labelledby="verse-of-day-title" className={cn('min-w-0', className)}>
+    <section aria-label={h.verseOfDay} className={cn('min-w-0', className)}>
       <IslamicOrnamentalFrame className="h-full">
         <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-          <h2
-            id="verse-of-day-title"
+          <p
             className="rounded-full bg-[rgb(var(--qp-coral-soft))] px-3 py-1 text-xs font-semibold text-[rgb(var(--qp-coral-text))]"
           >
             {h.verseOfDay}
-          </h2>
+          </p>
           {ref ? (
             <Link
               href={getAyahPath(ref.surah, ref.ayah)}

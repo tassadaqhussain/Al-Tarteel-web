@@ -16,12 +16,12 @@ export function FeaturedArticleLayout({ articles, labels }: { articles: Article[
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-3">
           <Image
             src={lead.image}
-            alt=""
+            alt={lead.title}
             fill
             sizes="(min-width: 1440px) 780px, (min-width: 1024px) 58vw, 100vw"
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
-          <span className="absolute start-4 top-4 rounded bg-[#064536] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F8F5EE]">
+          <span className="absolute start-4 top-4 rounded bg-[#064536] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[#F8F5EE]">
             {labels.featured}
           </span>
         </div>
@@ -50,9 +50,9 @@ export function FeaturedArticleLayout({ articles, labels }: { articles: Article[
             <div className="relative w-32 shrink-0 bg-surface-3 sm:w-44">
               <Image
                 src={a.image}
-                alt=""
+                alt={a.title}
                 fill
-                sizes="176px"
+                sizes="(min-width: 1024px) 330px, (min-width: 640px) 44vw, 34vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
               />
             </div>

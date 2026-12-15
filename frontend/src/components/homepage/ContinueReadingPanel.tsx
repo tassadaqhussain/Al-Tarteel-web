@@ -31,15 +31,15 @@ export function ContinueReadingPanel({ className }: { className?: string }) {
   const href = lastRead ? `${getSurahPath(surahNumber)}#ayah-number-${ayah}` : getSurahPath(1);
 
   return (
-    <section aria-labelledby="continue-title" className={cn('qp-panel relative flex min-h-[184px] overflow-hidden', className)}>
+    <section aria-label={mounted && !lastRead ? j.startReading : j.continueReading} className={cn('qp-panel relative flex min-h-[184px] overflow-hidden', className)}>
       <div className="relative z-10 flex min-w-0 flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-center gap-2.5">
           <span className="qp-icon-coral">
             <BookOpen className="h-[18px] w-[18px]" aria-hidden />
           </span>
-          <h2 id="continue-title" className="text-sm font-semibold text-ink-2">
+          <p className="text-sm font-semibold text-ink-2">
             {mounted && !lastRead ? j.startReading : j.continueReading}
-          </h2>
+          </p>
         </div>
 
         {!mounted ? (
@@ -82,7 +82,7 @@ export function ContinueReadingPanel({ className }: { className?: string }) {
           src="/images/quran-hero-v2.png"
           alt=""
           fill
-          sizes="(min-width: 1024px) 420px, 90vw"
+          sizes="(min-width: 1200px) 190px, (min-width: 768px) 34vw, 40vw"
           className="origin-[82%_68%] scale-[1.35] object-cover object-[86%_68%]"
         />
       </div>

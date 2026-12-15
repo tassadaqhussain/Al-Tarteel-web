@@ -7,7 +7,6 @@ import { useEffect, useState } from 'react';
 import Link from '@/components/i18n/LocaleLink';
 import { usePathname } from 'next/navigation';
 import { Globe, X } from 'lucide-react';
-import { useSettingsStore } from '@/stores/settingsStore';
 import {
   isPrefixedLocale,
   localeConfig,
@@ -15,7 +14,7 @@ import {
 } from '@/lib/i18n/content-locales';
 import { pathForUiLocale } from '@/lib/i18n/locale-routing';
 
-const DISMISS_KEY = 'qp-locale-banner-dismissed';
+const DISMISS_KEY = 'qp-locale-banner-dismissed-v2';
 
 const BANNER_COPY: Record<PrefixedLocale, { prompt: string; cta: string }> = {
   ur: {
@@ -44,7 +43,7 @@ function detectBrowserPrefixedLocale(): PrefixedLocale | null {
 
 /**
  * Non-intrusive, dismissible banner suggesting a localized URL (/ur, /ps, /fa)
- * when a visitor on an English canonical route has a stored or browser preference
+ * when a visitor on an English canonical route has a browser language preference
  * for one of our published localized trees. Never auto-redirects and never swaps
  * the canonical URL's content.
  */
@@ -52,7 +51,6 @@ export function LocaleSuggestionBanner() {
   const miscUi = useUi().misc;
   const appLocale = useAppLocale();
   const pathname = usePathname() || '/';
-  const storedUiLocale = useSettingsStore((s) => s.uiLocale);
   const [suggested, setSuggested] = useState<PrefixedLocale | null>(null);
   const [dismissed, setDismissed] = useState(true);
 
@@ -65,7 +63,7 @@ export function LocaleSuggestionBanner() {
     }
 
     try {
-      if (sessionStorage.getItem(DISMISS_KEY) === '1') {
+      if (localStorage.getItem(DISMISS_KEY) === '1') {
         setDismissed(true);
         return;
       }
@@ -73,9 +71,10 @@ export function LocaleSuggestionBanner() {
       // sessionStorage unavailable
     }
 
-    const candidate: PrefixedLocale | null = isPrefixedLocale(storedUiLocale)
-      ? storedUiLocale
-      : detectBrowserPrefixedLocale();
+    // A language selector is an explicit UI choice, not evidence of the
+    // visitor's browser preference. Only navigator.languages may trigger this
+    // suggestion, in the browser's own priority order.
+    const candidate = detectBrowserPrefixedLocale();
 
     if (!candidate) {
       setDismissed(true);
@@ -90,7 +89,7 @@ export function LocaleSuggestionBanner() {
 
     setSuggested(candidate);
     setDismissed(false);
-  }, [appLocale, pathname, storedUiLocale]);
+  }, [appLocale, pathname]);
 
   if (dismissed || !suggested) return null;
 
@@ -107,24 +106,19 @@ export function LocaleSuggestionBanner() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Globe className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden />
-          <span dir={cfg.dir} lang={cfg.hreflang}>
-            {copy.prompt}
+          <span className="flex flex-wrap items-center gap-2" dir={cfg.dir} lang={cfg.hreflang}>
+            <span>{copy.prompt}</span>
+            <Link href={targetHref} className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline">
+              {copy.cta}
+            </Link>
           </span>
-          <Link
-            href={targetHref}
-            dir={cfg.dir}
-            lang={cfg.hreflang}
-            className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline"
-          >
-            {copy.cta}
-          </Link>
         </div>
         <button
           type="button"
           onClick={() => {
             setDismissed(true);
             try {
-              sessionStorage.setItem(DISMISS_KEY, '1');
+              localStorage.setItem(DISMISS_KEY, '1');
             } catch {
               // ignore
             }
