@@ -35,11 +35,11 @@ console.log('--- Checking Hreflang Alternates & Sitemap Integrity ---');
 // 1. Homepage Alternates
 const homeAlternates = seo.hreflangAlternates('/');
 assert.ok(homeAlternates, 'Home alternates must exist');
-assert.equal(homeAlternates['en'], `${seo.SITE_URL}`);
+assert.equal(homeAlternates['en'], `${seo.SITE_URL}/`);
 assert.equal(homeAlternates['ur'], `${seo.SITE_URL}/ur`);
 assert.equal(homeAlternates['ps'], `${seo.SITE_URL}/ps`);
 assert.equal(homeAlternates['fa'], `${seo.SITE_URL}/fa`);
-assert.equal(homeAlternates['x-default'], `${seo.SITE_URL}`);
+assert.equal(homeAlternates['x-default'], `${seo.SITE_URL}/`);
 console.log('✓ Home hreflang alternates verified (en, ur, ps, fa, x-default)');
 
 // 2. Surah Alternates across all locales (e.g. Al-Fatihah, Al-Baqarah, Al-Kahf, Yasin)
