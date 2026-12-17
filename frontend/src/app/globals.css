@@ -1411,3 +1411,19 @@ html[data-reader-focus] .qp-bottom-nav {
 @media (max-width: 1023.98px) {
   .qp-home.qp-journey-page { padding-bottom: var(--qp-bottom-nav, calc(4.5rem + env(safe-area-inset-bottom, 0px))); }
 }
+
+/* Arabic-script translations. Never applied to Quranic Arabic, which keeps Amiri Quran.
+   Nastaliq stacks letters diagonally and needs much more leading than Naskh. */
+p.tr-urdu {
+  font-family: var(--font-noto-nastaliq), var(--font-noto-naskh), serif;
+  line-height: 2.5;
+  letter-spacing: normal;
+  word-spacing: normal;
+  font-synthesis: none;
+}
+p.tr-naskh {
+  font-family: var(--font-noto-naskh), serif;
+  line-height: 2.1;
+  letter-spacing: normal;
+  font-synthesis: none;
+}
