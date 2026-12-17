@@ -1,4 +1,5 @@
 'use client';
+import { rtlTranslationFont } from '@/components/reader/translation-font';
 import { fmt } from '@/lib/i18n/format';
 import { useUi } from '@/components/i18n/LocaleProvider';
 
@@ -316,10 +317,11 @@ export function CompareVerseModal() {
                 </div>
                 {verse.translations?.length ? (
                   verse.translations.map((t) => {
-                    const rtl = /^(ur|fa|ar|ps|sd)-/.test(t.translatorSlug);
+                    const rtlFont = rtlTranslationFont(t.translatorSlug);
+                    const rtl = rtlFont !== null;
                     return (
                       <div key={t.translatorId} dir={rtl ? 'rtl' : 'ltr'} className={rtl ? 'text-right' : ''}>
-                        <p className="text-[15px] leading-7 text-ink-2">{t.text}</p>
+                        <p lang={rtlFont?.lang} className={cn('text-[15px] leading-7 text-ink-2', rtlFont?.className)}>{t.text}</p>
                         <p className="mt-1 text-[10px] text-ink-faint">
                           — {t.translatorName || t.translatorSlug.replaceAll('-', ' ')}
                         </p>

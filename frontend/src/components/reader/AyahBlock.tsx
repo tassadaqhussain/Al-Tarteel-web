@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useAudioStore } from '@/stores/audioStore';
 import { cleanTranslationText } from '@/lib/clean-translation';
+import { rtlTranslationFont } from '@/components/reader/translation-font';
 import { useSettingsStore, WORD_BY_WORD_LOCALES } from '@/stores/settingsStore';
 import { useBookmarksStore } from '@/stores/bookmarksStore';
 import { useComparePinStore } from '@/stores/comparePinStore';
@@ -559,6 +560,8 @@ function AyahBlockView({ ayah: initialAyah, surahNumber, surahName = '', locale 
       : { sm: 'text-2xl', md: 'text-3xl', lg: 'text-4xl', xl: 'text-5xl' }
   )[fontSize];
   const translationSizeClass = { sm: 'text-[15px] sm:text-base', md: 'text-base sm:text-[17px]', lg: 'text-lg sm:text-xl', xl: 'text-xl sm:text-2xl' }[translationFontSize];
+  // Nastaliq letterforms are much smaller than Latin or Naskh at the same font size.
+  const urduSizeClass = { sm: 'text-lg', md: 'text-xl', lg: 'text-[22px] sm:text-2xl', xl: 'text-2xl sm:text-[28px]' }[translationFontSize];
   const wordSizeClass = { sm: 'text-[10px]', md: 'text-xs', lg: 'text-sm', xl: 'text-base' }[wordByWordFontSize];
   const verseProgress = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
@@ -830,7 +833,8 @@ function AyahBlockView({ ayah: initialAyah, surahNumber, surahName = '', locale 
   const translationBody = ayah.translations && ayah.translations.length > 0 ? (
     <div className={cn('space-y-4', readerViewMode === 'verse' && 'space-y-6')}>
       {ayah.translations.map((t) => {
-        const rtl = /^(ur|fa|ar|ps|sd)-/.test(t.translatorSlug) || t.translatorSlug.includes('bayan-ul-quran') || t.translatorSlug.includes('urdu');
+        const rtlFont = rtlTranslationFont(t.translatorSlug);
+        const rtl = rtlFont !== null;
         return (
           <div
             key={t.translatorId}
@@ -841,10 +845,11 @@ function AyahBlockView({ ayah: initialAyah, surahNumber, surahName = '', locale 
             dir={rtl ? 'rtl' : 'ltr'}
           >
             <p
+              lang={rtlFont?.lang}
               className={cn(
                 'max-w-[68ch] break-words not-italic leading-relaxed text-ink [overflow-wrap:anywhere]',
-                rtl ? 'font-arabic text-lg sm:text-xl leading-loose' : 'font-sans',
-                translationSizeClass,
+                rtlFont ? cn(rtlFont.className, 'text-lg sm:text-xl') : 'font-sans',
+                rtlFont?.lang === 'ur' ? urduSizeClass : translationSizeClass,
               )}
             >
               {readerViewMode === 'translation' && (
