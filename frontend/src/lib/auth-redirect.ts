@@ -43,3 +43,13 @@ export function registerHref(returnUrl?: string | null): string {
   if (safe === '/') return '/register';
   return `/register?returnUrl=${encodeURIComponent(safe)}`;
 }
+
+const AUTH_ENTRY_PATH = /^(?:(?:https:\/\/(?:www\.)?quranpilot\.com)?(?:\/[a-z]{2})?)\/(?:login|register)\/?(?:[?#]|$)/i;
+
+/** `rel` for a link: sign-in and sign-up targets get `nofollow` so crawlers don't collect `?returnUrl=` variants. */
+export function relForHref(href: string | null | undefined, rel?: string): string | undefined {
+  if (!href || !AUTH_ENTRY_PATH.test(href)) return rel;
+  const tokens = new Set((rel ?? '').split(/\s+/).filter(Boolean));
+  tokens.add('nofollow');
+  return [...tokens].join(' ');
+}

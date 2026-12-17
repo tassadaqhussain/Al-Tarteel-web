@@ -25,6 +25,24 @@ const PRIVATE_ROUTE_ROOTS = new Set([
   'settings',
 ]);
 
+/** Utility and personal pages that send `X-Robots-Tag` on top of their meta robots tag. */
+const NOINDEX_ROUTES = new Set([
+  'login',
+  'register',
+  'search',
+  'bookmarks',
+  'settings',
+  'my-quran',
+  'reading-goal',
+  'feedback',
+]);
+
+function isNoindexRoute(pathname: string): boolean {
+  const segments = pathname.split('/').filter(Boolean);
+  if (isUrlPrefixLocale(segments[0])) segments.shift();
+  return segments.length === 1 && NOINDEX_ROUTES.has(segments[0]);
+}
+
 function isCacheablePublicPage(pathname: string): boolean {
   const segments = pathname.split('/').filter(Boolean);
   const root = isUrlPrefixLocale(segments[0]) ? segments[1] : segments[0];
@@ -149,7 +167,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  const { pathname, searchParams } = request.nextUrl;
+  const { pathname } = request.nextUrl;
 
   if (request.method === 'GET' || request.method === 'HEAD') {
     // 1. Single-hop canonical host + HTTPS enforcement (www → apex, http → https).
@@ -188,17 +206,10 @@ export function proxy(request: NextRequest) {
         request: { headers: requestHeaders },
       });
 
-  if (rewriteTarget) {
-    // Interface-only translations of an English page: keep them out of the
-    // index until each locale has its own metadata, hreflang and sitemap entries.
+  // Rewrites are interface-only translations of an English page: keep them out of the
+  // index until each locale has its own metadata, hreflang and sitemap entries.
+  if (rewriteTarget || isNoindexRoute(pathname)) {
     response.headers.set('X-Robots-Tag', 'noindex, follow');
-  }
-
-  if (pathname === '/search' || /^\/[a-z]{2}\/search$/.test(pathname)) {
-    const q = searchParams.get('q')?.trim();
-    if (q) {
-      response.headers.set('X-Robots-Tag', 'noindex, follow');
-    }
   }
 
   if ((request.method === 'GET' || request.method === 'HEAD') && isCacheablePublicPage(pathname)) {
