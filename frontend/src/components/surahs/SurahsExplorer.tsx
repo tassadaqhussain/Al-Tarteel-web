@@ -17,7 +17,7 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { SurahCard } from './SurahCard';
 import type { CollectionLite, SurahLite } from './types';
 
-type Tab = 'all' | 'juz' | CollectionLite['id'];
+type Tab = 'all' | 'juz' | 'featured' | CollectionLite['id'];
 type Revelation = 'all' | 'makkah' | 'madinah';
 type Sort = 'quran' | 'alpha' | 'revelation';
 type View = 'grid' | 'list';
@@ -32,9 +32,12 @@ const VIEW_KEY = 'qp-surah-view';
 export function SurahsExplorer({
   surahs,
   collections,
+  featured,
 }: {
   surahs: SurahLite[];
   collections: CollectionLite[];
+  /** Server-rendered content of the Featured Verses tab. */
+  featured: React.ReactNode;
 }) {
   const ui = useUi();
   const p = ui.surahsPage;
@@ -55,7 +58,8 @@ export function SurahsExplorer({
     if (saved === 'grid' || saved === 'list') setView(saved);
     const fromHash = () => {
       const h = window.location.hash.replace('#', '');
-      if (h === 'juz' || h === 'all' || collections.some((c) => c.id === h)) setTab(h as Tab);
+      if (h === 'featured-verses') return setTab('featured');
+      if (h === 'juz' || h === 'all' || h === 'featured' || collections.some((c) => c.id === h)) setTab(h as Tab);
     };
     fromHash();
     window.addEventListener('hashchange', fromHash);
@@ -67,7 +71,7 @@ export function SurahsExplorer({
     window.localStorage.setItem(VIEW_KEY, v);
   };
 
-  const tabs: { id: Tab | 'featured'; label: string }[] = [
+  const tabs: { id: Tab; label: string }[] = [
     { id: 'all', label: p.tabAll },
     { id: 'juz', label: p.tabJuz },
     { id: 'popular', label: p.tabPopular },
@@ -184,13 +188,6 @@ export function SurahsExplorer({
                 ? 'border-[var(--accent)] text-[var(--accent)]'
                 : 'border-transparent text-ink-2 hover:border-[rgb(var(--c-gold))] hover:text-ink',
             );
-            if (t.id === 'featured') {
-              return (
-                <a key={t.id} href="#featured-verses" className={cls}>
-                  {t.label}
-                </a>
-              );
-            }
             return (
               <button
                 key={t.id}
@@ -199,7 +196,7 @@ export function SurahsExplorer({
                 aria-selected={on}
                 aria-controls="surah-panel"
                 onClick={() => {
-                  setTab(t.id as Tab);
+                  setTab(t.id);
                   window.history.replaceState(null, '', `#${t.id}`);
                 }}
                 className={cls}
@@ -212,7 +209,7 @@ export function SurahsExplorer({
       </nav>
 
       {/* Search and filter toolbar */}
-      <div className={cn('mt-4 flex flex-wrap items-center gap-2.5', tab === 'juz' && 'hidden')}>
+      <div className={cn('mt-4 flex flex-wrap items-center gap-2.5', (tab === 'juz' || tab === 'featured') && 'hidden')}>
         <div className="relative min-w-0 flex-1 basis-64">
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
           <input
@@ -256,7 +253,7 @@ export function SurahsExplorer({
 
       <div id="surah-panel" role="tabpanel" className="mt-4">
         {/* Surah list (All + collection tabs) */}
-        <div hidden={tab === 'juz'}>
+        <div hidden={tab === 'juz' || tab === 'featured'}>
           {activeCollection && (
             <p className="mb-3 text-sm text-ink-3">
               <span className="font-semibold text-ink">{fmt(p.collectionNote, { name: activeCollection.title })}</span>{' '}
@@ -288,6 +285,8 @@ export function SurahsExplorer({
             </ul>
           )}
         </div>
+
+        <div hidden={tab !== 'featured'}>{featured}</div>
 
         {/* Juz panel */}
         <div hidden={tab !== 'juz'}>

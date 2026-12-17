@@ -32,7 +32,7 @@ export async function FeaturedVerses({ ui }: { ui: UiDict }) {
   );
 
   return (
-    <section id="featured-verses" aria-labelledby="featured-verses-title" className="mt-14 scroll-mt-24">
+    <section id="featured-verses" aria-labelledby="featured-verses-title" className="pt-2">
       <p className="qp-eyebrow">{p.featuredEyebrow}</p>
       <h2 id="featured-verses-title" className="mt-1 font-serif text-2xl font-bold text-ink sm:text-[1.75rem]">
         {d.featuredTitle}
