@@ -211,3 +211,17 @@ assert.equal(proxy(new NextRequest('https://quranpilot.com/surah/02', {
   method: 'POST', headers: { 'next-action': 'invalid' },
 })).status, 400);
 console.log('All 301 canonical host, www/http, and legacy/numeric surah+ayah redirects passed.');
+
+// A loading.tsx above these routes streams a 200 before notFound() can run (soft 404).
+{
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const app = path.join(__dirname, '..', 'src', 'app');
+  for (const dir of ['', 'learning-plans', 'learning-plans/[slug]', 'learning-plans/[slug]/[day]']) {
+    assert.ok(
+      !fs.existsSync(path.join(app, dir, 'loading.tsx')),
+      `app/${dir}/loading.tsx would make unknown learning plan URLs return 200; keep it inside a route group`,
+    );
+  }
+  console.log('Learning plan soft-404 guard passed.');
+}

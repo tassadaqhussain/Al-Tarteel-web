@@ -30,7 +30,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const plan = getLearningPlan(slug);
-  if (!plan) return { title: 'Learning Plan | QuranPilot' };
+  if (!plan) notFound();
   return buildPageMetadata({
     title: `${plan.title} – Quran Learning Plan | QuranPilot`,
     description: plan.summary,
