@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getAyahPath, getSurahPath } from '@/lib/surah-meta';
 import { parseAyahNumber } from '@/lib/surah-pagination';
+import { SESSION_COOKIES, SESSION_HINT_COOKIE } from '@/lib/session-hint';
 import {
   DEDICATED_ROUTE_LOCALES,
   isUrlPrefixLocale,
@@ -159,6 +160,24 @@ function localizedRewriteTarget(locale: AppLocale, pathname: string): string | n
   return rest;
 }
 
+/** Keeps the readable signed-in flag in step with the HttpOnly session cookies. */
+function syncSessionHint(request: NextRequest, response: NextResponse) {
+  const signedIn = SESSION_COOKIES.some((name) => request.cookies.has(name));
+  if (signedIn === request.cookies.has(SESSION_HINT_COOKIE)) return;
+  if (signedIn) {
+    response.cookies.set(SESSION_HINT_COOKIE, '1', {
+      path: '/',
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 24 * 30,
+    });
+  } else {
+    response.cookies.delete(SESSION_HINT_COOKIE);
+  }
+  // A response that sets a per-visitor cookie must not be reused for anyone else.
+  response.headers.set('Cache-Control', 'private, no-store');
+}
+
 export function proxy(request: NextRequest) {
   if (request.method === 'POST') {
     const actionId = request.headers.get('next-action');
@@ -218,6 +237,8 @@ export function proxy(request: NextRequest) {
       'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
     );
   }
+
+  syncSessionHint(request, response);
 
   return response;
 }

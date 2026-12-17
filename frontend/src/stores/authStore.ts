@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { ApiError, authApi, type AuthUser } from '@/lib/api';
+import { hasSessionHint } from '@/lib/session-hint';
 
 type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
 
@@ -44,6 +45,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   bootstrap: async () => {
     if (bootstrapped) return;
     if (bootstrapPromise) return bootstrapPromise;
+    if (!hasSessionHint()) {
+      // No session cookie: /auth/me and /auth/refresh could only answer 401.
+      bootstrapped = true;
+      set(applyUser(null));
+      return;
+    }
 
     bootstrapPromise = (async () => {
       try {
