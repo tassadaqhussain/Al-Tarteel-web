@@ -4,6 +4,7 @@ import { forwardRef, type ComponentProps } from 'react';
 import NextLink from 'next/link';
 import { useAppLocale } from '@/components/i18n/LocaleProvider';
 import { localizeHref } from '@/lib/i18n/localize-href';
+import { relForHref } from '@/lib/auth-redirect';
 
 type Props = ComponentProps<typeof NextLink>;
 
@@ -24,7 +25,8 @@ const LocaleLink = forwardRef<HTMLAnchorElement, Props>(function LocaleLink({ hr
         : href.pathname
           ? { ...href, pathname: localizeHref(locale, href.pathname) }
           : href;
-  return <NextLink ref={ref} href={localized} {...props} />;
+  const rel = relForHref(typeof href === 'string' ? href : href.pathname, props.rel);
+  return <NextLink ref={ref} href={localized} {...props} rel={rel} />;
 });
 
 export default LocaleLink;
