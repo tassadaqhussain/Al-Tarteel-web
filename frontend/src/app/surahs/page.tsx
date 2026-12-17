@@ -77,8 +77,9 @@ export default async function SurahsPage() {
         <Breadcrumbs items={[{ name: ui.common.home, path: '/' }, { name: s.breadcrumb, path: '/surahs' }]} />
         <SurahsHero ui={ui} translationCount={translationCount} />
         <SurahsContinueReading />
-        <SurahsExplorer surahs={list} collections={collections} featured={<FeaturedVerses ui={ui} />} />
-        <SurahCollections ui={ui} collections={collections} />
+        <SurahsExplorer surahs={list} collections={collections} featured={<FeaturedVerses ui={ui} />}
+          allExtra={<SurahCollections ui={ui} collections={collections} />}
+        />
         <TranslationHubs ui={ui} />
 
         <section aria-labelledby="surahs-guide-heading" className="mx-auto mt-14 max-w-3xl">

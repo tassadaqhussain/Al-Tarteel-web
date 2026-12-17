@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from '@/components/i18n/LocaleLink';
 import { LayoutGrid, List, Languages, Search, SlidersHorizontal, X } from 'lucide-react';
 import { SurahMedallion } from '@/components/journey/SurahMedallion';
@@ -33,12 +33,16 @@ export function SurahsExplorer({
   surahs,
   collections,
   featured,
+  allExtra,
 }: {
   surahs: SurahLite[];
   collections: CollectionLite[];
   /** Server-rendered content of the Featured Verses tab. */
   featured: React.ReactNode;
+  /** Server-rendered content shown under the list on the All Surahs tab only. */
+  allExtra: React.ReactNode;
 }) {
+  const sectionRef = useRef<HTMLElement>(null);
   const ui = useUi();
   const p = ui.surahsPage;
   const mounted = useMounted();
@@ -62,8 +66,13 @@ export function SurahsExplorer({
       if (h === 'juz' || h === 'all' || h === 'featured' || collections.some((c) => c.id === h)) setTab(h as Tab);
     };
     fromHash();
-    window.addEventListener('hashchange', fromHash);
-    return () => window.removeEventListener('hashchange', fromHash);
+    // In-page links to a tab can sit far below it, so bring the tabs into view.
+    const onHashChange = () => {
+      fromHash();
+      sectionRef.current?.scrollIntoView();
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, [collections]);
 
   const changeView = (v: View) => {
@@ -172,7 +181,7 @@ export function SurahsExplorer({
   );
 
   return (
-    <section aria-labelledby="surah-directory-title" className="mt-8">
+    <section ref={sectionRef} aria-labelledby="surah-directory-title" className="mt-8 scroll-mt-20">
       <h2 id="surah-directory-title" className="sr-only">
         {p.directoryTitle}
       </h2>
@@ -285,6 +294,8 @@ export function SurahsExplorer({
             </ul>
           )}
         </div>
+
+        <div hidden={tab !== 'all'}>{allExtra}</div>
 
         <div hidden={tab !== 'featured'}>{featured}</div>
 

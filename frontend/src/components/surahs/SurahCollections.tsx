@@ -40,7 +40,7 @@ export function SurahCollections({
     short: topicPath('en', 'short-surahs-for-prayer'),
   };
   const cards: Card[] = [
-    { key: 'popular', ...pick(byId.popular), cover: 1, coverSurah: 1, href: '/surahs#popular' },
+    { key: 'popular', ...pick(byId.popular), cover: 1, coverSurah: 1, href: '#popular' },
     { key: 'friday', ...pick(byId.friday), cover: 0, coverSurah: 18, href: topicHref.friday },
     { key: 'night', ...pick(byId.night), cover: 2, coverSurah: 67, href: topicHref.night },
     { key: 'short', ...pick(byId.short), cover: 1, coverSurah: 112, href: topicHref.short },
@@ -93,13 +93,10 @@ export function SurahCollections({
                     ))}
                     {rest > 0 && <li className="inline-flex min-h-8 items-center px-1 text-xs text-ink-muted">+{rest}</li>}
                   </ul>
-                  <Link
-                    href={c.href}
-                    className="mt-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-[var(--accent)] hover:underline"
-                  >
+                  <ExploreLink href={c.href}>
                     {p.exploreCollection}
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
-                  </Link>
+                  </ExploreLink>
                 </div>
               </article>
             </li>
@@ -108,6 +105,13 @@ export function SurahCollections({
       </ul>
     </section>
   );
+}
+
+function ExploreLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const className = 'mt-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-[var(--accent)] hover:underline';
+  // A tab on this page: a native anchor fires `hashchange`, which next/link does not.
+  if (href.startsWith('#')) return <a href={href} className={className}>{children}</a>;
+  return <Link href={href} className={className}>{children}</Link>;
 }
 
 function pick(c: CollectionLite | undefined) {
