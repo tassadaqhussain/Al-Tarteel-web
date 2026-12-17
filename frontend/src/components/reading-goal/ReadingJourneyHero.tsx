@@ -31,7 +31,7 @@ export function ReadingJourneyHero({ rj }: { rj: UiDict['readingJourney'] }) {
                 fill
                 priority
                 quality={75}
-                sizes="155px"
+                sizes="340px"
                 className="object-cover object-[78%_62%]"
               />
             </div>

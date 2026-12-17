@@ -74,7 +74,7 @@ export function SurahsHero({
                 fill
                 priority
                 quality={75}
-                sizes="200px"
+                sizes="450px"
                 className="object-cover object-[78%_62%]"
               />
             </div>
