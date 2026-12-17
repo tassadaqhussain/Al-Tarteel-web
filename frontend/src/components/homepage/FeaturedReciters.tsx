@@ -16,7 +16,9 @@ import { cn } from '@/lib/utils';
 import { ColumnHeading } from './ColumnHeading';
 
 /** No licensed portraits are held, so reciters show their initials. */
-function ReciterListItem({ reciter }: { reciter: ReciterDirectoryEntry }) {
+export type ReciterPreview = Pick<ReciterDirectoryEntry, 'slug' | 'audioSlug' | 'name' | 'initials' | 'origin' | 'style'>;
+
+function ReciterListItem({ reciter }: { reciter: ReciterPreview }) {
   const j = useUi().journey;
   const mounted = useMounted();
   const activeSlug = useAudioStore((s) => s.reciterSlug);
@@ -88,7 +90,7 @@ function ReciterListItem({ reciter }: { reciter: ReciterDirectoryEntry }) {
   );
 }
 
-export function FeaturedReciters({ reciters, className }: { reciters: ReciterDirectoryEntry[]; className?: string }) {
+export function FeaturedReciters({ reciters, className }: { reciters: ReciterPreview[]; className?: string }) {
   const ui = useUi();
   return (
     <section aria-labelledby="reciters-title" className={cn('qp-panel flex min-w-0 flex-col overflow-hidden', className)}>

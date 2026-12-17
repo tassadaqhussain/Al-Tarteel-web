@@ -25,7 +25,7 @@ export function LegalPageHero({
     <section
       aria-labelledby="legal-hero-heading"
       data-legal-no-print
-      className="relative overflow-hidden rounded-xl border border-[#D8C49A]/30 bg-[#064536] px-6 py-7 text-[#F8F5EE] dark:border-[#C7AB72]/25 dark:bg-[#0A3E31] sm:px-8 sm:py-8 lg:min-h-[216px] lg:px-10"
+      className="relative overflow-hidden rounded-xl border border-[#D8C49A]/30 bg-[rgb(var(--qp-forest))] px-6 py-7 text-[#F8F5EE] dark:border-[#C7AB72]/25 sm:px-8 sm:py-8 lg:min-h-[216px] lg:px-10"
     >
       <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
         <div className="max-w-2xl">

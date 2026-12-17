@@ -1271,11 +1271,14 @@ html[data-reader-focus] .qp-bottom-nav {
   }
 }
 
-/* ── Homepage design tokens (.qp-home) ─────────────────────────────────
-   Layered on top of .qp-journey. Brand palette: green #075747, teal #008B8B,
+/* ── Site design tokens ────────────────────────────────────────────────
+   Introduced with the homepage redesign (.qp-home) and applied to the whole
+   default theme, so every page shares one palette. Kids and easy-read modes
+   keep their own. Layered on top of .qp-journey. Brand palette: green #075747, teal #008B8B,
    gold #B58B3E, coral #D96145, ivory #FAF7F1, navy #10283F.
    Small text and filled buttons use the darker hover teal (#006D70) and a
    darker muted grey so they keep WCAG AA contrast on ivory. */
+html:not(.experience-kids):not(.experience-elderly),
 .qp-home {
   --qp-brand: 7 87 71;
   --qp-teal: 0 139 139;
@@ -1286,6 +1289,9 @@ html[data-reader-focus] .qp-bottom-nav {
   --qp-heading: 16 40 63;
   --qp-input: 255 255 255;
 }
+html:not(.experience-kids):not(.experience-elderly):not(.dark),
+.experience-default .qp-journey,
+.qp-legal,
 .experience-default .qp-home {
   --c-bg: 250 247 241;
   --c-surface: 255 253 250;
@@ -1320,6 +1326,7 @@ html[data-reader-focus] .qp-bottom-nav {
   --qp-heading: var(--c-ink);
   --qp-input: var(--c-surface);
 }
+html:not(.experience-kids):not(.experience-elderly).dark,
 .dark .qp-home {
   --qp-brand: 69 185 179;
   --qp-teal: 69 185 179;
@@ -1330,6 +1337,9 @@ html[data-reader-focus] .qp-bottom-nav {
   --qp-heading: 242 240 233;
   --qp-input: 32 50 56;
 }
+html:not(.experience-kids):not(.experience-elderly).dark,
+.dark.experience-default .qp-journey,
+.dark .qp-legal,
 .dark.experience-default .qp-home {
   color-scheme: dark;
   --c-bg: 16 27 32;
@@ -1350,7 +1360,13 @@ html[data-reader-focus] .qp-bottom-nav {
   --c-gold: 198 163 99;
   --qp-gold-muted: 198 163 99;
   --qp-gold-text: 206 176 118;
+  --c-gold-contrast: 16 27 32;
+  --c-tooltip: 32 50 56;
+  --c-tooltip-ink: 242 240 233;
+  --qp-forest: 22 51 56;
+  --qp-forest-deep: 15 38 43;
   --header-bg: rgb(16 27 32 / 0.97);
+  --page-glow: rgb(16 27 32);
 }
 
 .qp-shell {

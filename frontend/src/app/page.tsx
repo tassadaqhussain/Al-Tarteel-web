@@ -3,7 +3,8 @@ import Link from '@/components/i18n/LocaleLink';
 import { RichText } from '@/components/i18n/RichText';
 import { ContinueReadingPanel } from '@/components/homepage/ContinueReadingPanel';
 import { DailyReadingGoal } from '@/components/homepage/DailyReadingGoal';
-import { DeferredReciters, HomeDeferredSections } from '@/components/homepage/HomeDeferredSections';
+import { FeaturedReciters } from '@/components/homepage/FeaturedReciters';
+import { HomeDeferredSections } from '@/components/homepage/HomeDeferredSections';
 import { HomeFooter } from '@/components/homepage/HomeFooter';
 import { HomeHero } from '@/components/homepage/HomeHero';
 import { IslamicToolsBar } from '@/components/homepage/IslamicToolsBar';
@@ -13,6 +14,8 @@ import { QuranExplorer, type RevelationEntry } from '@/components/homepage/Quran
 import { journeyFontVars } from '@/components/journey/fonts';
 import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigation';
 import { quranApi } from '@/lib/api';
+import { getDailyFeaturedArticles } from '@/lib/articles';
+import { getReciterBySlug } from '@/lib/reciters-data';
 import { getUi } from '@/lib/i18n/ui/server';
 import { getFeaturedLearningPlans } from '@/lib/learning-plans';
 import { getCurrentProgramWeek } from '@/lib/quranic-calendar';
@@ -49,6 +52,13 @@ export default async function HomePage() {
   const [{ ui }, revelation] = await Promise.all([getUi(), revelationPreview()]);
   const h = ui.home;
   const plans = getFeaturedLearningPlans(3);
+  // Only the fields the cards render, so full bios and article bodies stay out of the page payload.
+  const reciters = ['mishary-rashid-alafasy', 'abdul-rahman-al-sudais', 'abdul-basit-abdul-samad']
+    .map((slug) => getReciterBySlug(slug))
+    .filter((r): r is NonNullable<typeof r> => Boolean(r))
+    .map(({ slug, audioSlug, name, initials, origin, style }) => ({ slug, audioSlug, name, initials, origin, style }));
+  const articles = getDailyFeaturedArticles(3)
+    .map(({ slug, title, description, durationMinutes, category, image }) => ({ slug, title, description, durationMinutes, category, image }));
   const linkCls = 'font-medium text-[var(--accent)] hover:underline';
   return (
     <div className={`qp-journey qp-home qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-surface-app text-ink`}>
@@ -66,14 +76,14 @@ export default async function HomePage() {
         <div className="qp-shell grid grid-cols-[minmax(0,1fr)] gap-5 pt-8 md:grid-cols-2 min-[1200px]:grid-cols-[minmax(0,46fr)_minmax(0,27fr)_minmax(0,27fr)]">
           <QuranExplorer revelation={revelation} className="md:col-span-2 min-[1200px]:col-span-1" />
           <LearningPlansPreview plans={plans} />
-          <DeferredReciters />
+          <FeaturedReciters reciters={reciters} />
         </div>
 
         <div className="qp-shell pt-6">
           <IslamicToolsBar t={ui.tools} />
         </div>
 
-        <HomeDeferredSections serverWeek={getCurrentProgramWeek()} />
+        <HomeDeferredSections serverWeek={getCurrentProgramWeek()} articles={articles} />
 
         <section
           aria-labelledby="about-quranpilot-heading"

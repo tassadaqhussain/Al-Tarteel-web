@@ -70,36 +70,36 @@ export function SiteFooter() {
   return (
     <footer
       data-site-footer
-      className={`relative isolate w-full overflow-hidden border-t border-[#D8C49A]/25 bg-[#064536] text-[#F8F5EE] dark:bg-[#0C2C24] ${
+      className={`relative isolate w-full overflow-hidden border-t border-line bg-surface-2 text-ink ${
         hasAudioBar ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24' : 'pb-[env(safe-area-inset-bottom,0px)]'
       }`}
     >
       <IslamicPattern
-        className="-z-10 text-[#D8C49A] opacity-[0.08] [mask-image:linear-gradient(to_left,black,transparent_60%)] rtl:[mask-image:linear-gradient(to_right,black,transparent_60%)]"
+        className="-z-10 text-[rgb(var(--c-gold))] opacity-[0.08] [mask-image:linear-gradient(to_left,black,transparent_60%)] rtl:[mask-image:linear-gradient(to_right,black,transparent_60%)]"
         size={56}
       />
       <div className="mx-auto w-full max-w-none px-4 sm:px-8 lg:px-12 2xl:px-20">
         <div className="grid gap-10 py-10 lg:grid-cols-12 lg:py-14">
           <div className="lg:col-span-4">
             <Link href={localePath(contentLocale, '/')} className="inline-flex items-center gap-3 font-serif text-xl font-bold">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#D8C49A]/40 bg-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white">
                 <SiteLogo size={30} className="h-7 w-7" alt={c.logoAlt} />
               </span>
               <span>QuranPilot</span>
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#F8F5EE]/80">{j.footerTagline}</p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-2">{j.footerTagline}</p>
           </div>
 
           <nav aria-label={c.footerNav} className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-8 lg:grid-cols-5">
             {columns.map((col) => (
               <div key={col.title}>
-                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#D8C49A]">{col.title}</h2>
+                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[rgb(var(--qp-gold-text))]">{col.title}</h2>
                 <ul className="mt-3 space-y-1">
                   {col.links.map((l) => (
                     <li key={l.href}>
                       <Link
                         href={l.href}
-                        className="inline-flex min-h-9 items-center text-sm text-[#F8F5EE]/85 transition hover:text-white hover:underline"
+                        className="inline-flex min-h-9 items-center text-sm text-ink-2 transition hover:text-[var(--accent)] hover:underline"
                       >
                         {l.label}
                       </Link>
@@ -111,7 +111,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-[#D8C49A]/20 py-5 md:flex-row md:items-center md:justify-between md:pe-14">
+        <div className="flex flex-col gap-4 border-t border-line py-5 md:flex-row md:items-center md:justify-between md:pe-14">
           <nav aria-label={c.translationLanguages}>
             <h2 className="sr-only">{j.footerLanguages}</h2>
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm">
@@ -121,7 +121,7 @@ export function SiteFooter() {
                     href={localePath(loc, '/')}
                     hrefLang={loc}
                     lang={loc}
-                    className="inline-flex min-h-8 items-center text-[#F8F5EE]/75 transition hover:text-white"
+                    className="inline-flex min-h-8 items-center text-ink-2 transition hover:text-[var(--accent)]"
                   >
                     {localeConfig(loc).nativeName}
                   </Link>
@@ -129,7 +129,7 @@ export function SiteFooter() {
               ))}
             </ul>
           </nav>
-          <p className="text-xs text-[#F8F5EE]/70">
+          <p className="text-xs text-ink-muted">
             © {new Date().getFullYear()} QuranPilot. {t('footerRights')}
           </p>
         </div>

@@ -6,14 +6,13 @@ import { usePathname } from 'next/navigation';
 import { BookOpen, GraduationCap, Headphones, Home, UserRound } from 'lucide-react';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { URL_PREFIX_LOCALES } from '@/lib/i18n/app-locales';
-import { ARCH_PATH } from './IslamicPattern';
 import { cn } from '@/lib/utils';
 
 const PREFIX_RE = new RegExp(`^/(${URL_PREFIX_LOCALES.join('|')})(?=/|$)`);
 
 /**
- * Five-tab bottom navigation for phones, deep forest green with an arch behind the
- * active tab. Safe-area aware. Publishes its height as --qp-bottom-nav so the
+ * Five-tab bottom navigation for phones, deep forest green with a highlight behind the
+ * active tab's icon and label. Safe-area aware. Publishes its height as --qp-bottom-nav so the
  * mini-player and floating buttons sit above it.
  */
 export function MobileBottomNavigation() {
@@ -68,15 +67,16 @@ export function MobileBottomNavigation() {
                 it.active ? 'text-[#F8F5EE]' : 'text-[#F8F5EE]/70 hover:text-[#F8F5EE]',
               )}
             >
-              <span className="relative flex h-8 w-9 items-center justify-center">
-                {it.active ? (
-                  <svg viewBox="0 0 100 120" className="absolute inset-0 h-full w-full" aria-hidden focusable="false">
-                    <path d={ARCH_PATH} fill="rgb(255 255 255 / 0.1)" stroke="rgb(var(--qp-gold-muted))" strokeWidth="5" />
-                  </svg>
-                ) : null}
-                <it.icon className="relative h-5 w-5" strokeWidth={1.75} aria-hidden />
+              {it.active ? (
+                <span
+                  aria-hidden
+                  className="absolute inset-1 rounded-xl border border-[rgb(var(--qp-gold-muted))]/60 bg-white/10"
+                />
+              ) : null}
+              <span className="relative flex h-7 items-center justify-center">
+                <it.icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
               </span>
-              <span>{it.label}</span>
+              <span className="relative max-w-full truncate px-1.5 pb-0.5">{it.label}</span>
             </Link>
           </li>
         ))}
