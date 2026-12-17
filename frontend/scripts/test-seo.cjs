@@ -225,3 +225,31 @@ console.log('All 301 canonical host, www/http, and legacy/numeric surah+ayah red
   }
   console.log('Learning plan soft-404 guard passed.');
 }
+
+// Utility and personal pages: X-Robots-Tag header, nofollow on auth links, absent from sitemaps.
+{
+  const noindexPaths = ['/login', '/register', '/search', '/bookmarks', '/settings', '/my-quran', '/reading-goal', '/feedback'];
+  for (const p of noindexPaths) {
+    for (const prefix of ['', '/ur', '/ps', '/fa']) {
+      for (const query of ['', '?returnUrl=%2Fal-mulk', '?q=test']) {
+        for (const method of ['GET', 'HEAD']) {
+          const url = `https://quranpilot.com${prefix}${p}${query}`;
+          assert.equal(proxy(new NextRequest(url, { method })).headers.get('x-robots-tag'), 'noindex, follow', `${method} ${url}`);
+        }
+      }
+      assert.ok(!entries.some((e) => new URL(e.url).pathname === `${prefix}${p}`), `${prefix}${p} must not be in a sitemap`);
+    }
+  }
+  for (const p of ['/', '/al-mulk', '/ur/ya-sin', '/al-baqarah/255', '/surahs']) {
+    assert.equal(proxy(new NextRequest(`https://quranpilot.com${p}`)).headers.get('x-robots-tag'), null, `${p} must stay indexable`);
+  }
+  const { relForHref } = load('lib/auth-redirect');
+  for (const href of ['/login', '/register', '/login?returnUrl=%2Fal-mulk', '/ur/register', '/register#top', 'https://quranpilot.com/login', 'https://www.quranpilot.com/register?x=1']) {
+    assert.equal(relForHref(href), 'nofollow', href);
+  }
+  assert.equal(relForHref('/login', 'noopener nofollow'), 'noopener nofollow');
+  for (const href of ['/', '/al-mulk', '/articles/login', '/login-help', 'https://example.com/login', '//example.com/login']) {
+    assert.equal(relForHref(href), undefined, href);
+  }
+  console.log('Noindex headers, auth link nofollow and sitemap exclusion checks passed.');
+}
