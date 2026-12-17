@@ -6,8 +6,10 @@ import { fmt } from '@/lib/i18n/format';
 
 type Labels = { featured: string; minRead: string; readArticle: string };
 
+export type ArticlePreview = Pick<Article, 'slug' | 'title' | 'description' | 'durationMinutes' | 'category' | 'image'>;
+
 /** Magazine layout: one large featured article, two stacked secondary articles. */
-export function FeaturedArticleLayout({ articles, labels }: { articles: Article[]; labels: Labels }) {
+export function FeaturedArticleLayout({ articles, labels }: { articles: ArticlePreview[]; labels: Labels }) {
   const [lead, ...rest] = articles;
   if (!lead) return null;
   return (
