@@ -121,7 +121,7 @@ export default async function RecitersPage() {
               >
                 <div className="flex flex-1 flex-col p-5 sm:p-6">
                   <div className="flex items-center gap-4">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#064536] font-serif text-lg font-bold text-[#E9D9B0] ring-4 ring-[#064536]/10">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--qp-forest))] font-serif text-lg font-bold text-[#E9D9B0] ring-4 ring-[rgb(var(--qp-forest))]/10">
                       {r.initials}
                     </span>
                     <div className="min-w-0">
@@ -179,7 +179,7 @@ export default async function RecitersPage() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/surahs"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#064536] shadow-sm transition hover:bg-[#F4F0E7]"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[rgb(var(--qp-forest))] shadow-sm transition hover:bg-[#F4F0E7]"
               >
                 {rc.browseSurahs}
               </Link>

@@ -45,7 +45,7 @@ export function BackToTopButton() {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       className={cn(
-        'fixed right-4 z-[54] flex h-11 w-11 items-center justify-center rounded-full border-2 border-white/85 bg-emerald-800 text-white shadow-xl backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 active:scale-95 sm:right-6',
+        'fixed right-4 z-[54] flex h-11 w-11 items-center justify-center rounded-full border-2 border-white/85 bg-[var(--accent)] text-[var(--accent-contrast)] shadow-xl backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:opacity-90 active:scale-95 sm:right-6',
         hasPlaylist
           ? 'bottom-[calc(var(--audio-bar-height,0px)+5rem)]'
           : 'bottom-[calc(var(--qp-bottom-nav,0px)+max(5.5rem,env(safe-area-inset-bottom,0px)+5rem))] sm:bottom-[calc(var(--qp-bottom-nav,0px)+5.75rem)]',

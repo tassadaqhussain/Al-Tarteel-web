@@ -23,7 +23,7 @@ export function FeaturedArticleLayout({ articles, labels }: { articles: ArticleP
             sizes="(min-width: 1440px) 780px, (min-width: 1024px) 58vw, 100vw"
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
-          <span className="absolute start-4 top-4 rounded bg-[#064536] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[#F8F5EE]">
+          <span className="absolute start-4 top-4 rounded bg-[rgb(var(--qp-forest))] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[#F8F5EE]">
             {labels.featured}
           </span>
         </div>
