@@ -72,6 +72,8 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
   const home = variant === 'home';
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const pathname = usePathname();
+  // The search page has its own search box; a second one in the header only confuses.
+  const onSearchPage = /^(\/[a-z]{2})?\/search\/?$/.test(pathname || '');
   const router = useRouter();
   const { t, locale } = useT();
   const ui = useUi();
@@ -370,9 +372,11 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
         </nav>
 
         <div className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1.5">
-          <button type="button" onClick={() => setSearchOpen(true)} className={iconButton} aria-label={t('search')}>
-            <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-          </button>
+          {!onSearchPage && (
+            <button type="button" onClick={() => setSearchOpen(true)} className={iconButton} aria-label={t('search')}>
+              <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setLanguageOpen(true)}
@@ -423,33 +427,37 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
             <HeaderNavMenu />
           </div>
 
-          <form
-            onSubmit={onSearch}
-            className="hidden h-10 max-w-xs flex-1 items-center gap-1.5 rounded-md border border-line bg-surface-2 pl-3 pr-1.5 transition focus-within:border-[var(--accent)] focus-within:bg-surface md:flex xl:hidden 2xl:flex"
-            role="search"
-          >
-            <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('search')}
-              aria-label={t('search')}
-              className="min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
-            />
-            <VoiceSearchButton className="h-8 w-8 shrink-0" />
-          </form>
+          {!onSearchPage && (
+            <form
+              onSubmit={onSearch}
+              className="hidden h-10 max-w-xs flex-1 items-center gap-1.5 rounded-md border border-line bg-surface-2 pl-3 pr-1.5 transition focus-within:border-[var(--accent)] focus-within:bg-surface md:flex xl:hidden 2xl:flex"
+              role="search"
+            >
+              <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('search')}
+                aria-label={t('search')}
+                className="min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
+              />
+              <VoiceSearchButton className="h-8 w-8 shrink-0" />
+            </form>
+          )}
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {/* Mobile search icon */}
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-3 md:hidden xl:flex 2xl:hidden"
-              aria-label={t('search')}
-            >
-              <Search className="h-5 w-5" strokeWidth={1.75} />
-            </button>
+            {!onSearchPage && (
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="flex h-11 w-11 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-3 md:hidden xl:flex 2xl:hidden"
+                aria-label={t('search')}
+              >
+                <Search className="h-5 w-5" strokeWidth={1.75} />
+              </button>
+            )}
 
             {/* Unified Display dropdown: Theme + Age/Look Style + Arabic font size */}
             <div className="relative">
