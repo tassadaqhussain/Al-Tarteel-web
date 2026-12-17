@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, day } = await params;
   const plan = getLearningPlan(slug);
   const n = plan ? parseDay(day, plan.days) : null;
-  if (!plan || !n) return { title: 'Learning plan | QuranPilot', robots: { index: false, follow: false } };
+  if (!plan || !n) notFound();
   // Lessons are a personal study surface (position, completion, private notes): kept out of the index.
   return {
     ...buildPageMetadata({
