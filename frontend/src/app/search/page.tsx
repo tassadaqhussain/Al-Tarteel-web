@@ -561,6 +561,7 @@ function SearchPageContent() {
               placeholder={t('searchPlaceholder')}
               className="min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-faint focus:outline-none"
               aria-label={copy.title}
+              role="combobox"
               aria-autocomplete="list"
               aria-expanded={suggestOpen}
               autoComplete="off"
@@ -606,7 +607,7 @@ function SearchPageContent() {
                 onClick={() => query.trim() && submitSearch(query)}
                 disabled={!query.trim() || loading}
                 aria-label={miscUi.searchQuran}
-                className="inline-flex h-10 items-center gap-2 rounded bg-[var(--accent)] px-3.5 text-sm font-bold text-brand-contrast transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-45 sm:px-5"
+                className="inline-flex h-10 items-center gap-2 rounded bg-[var(--accent)] px-3.5 text-sm font-bold text-brand-contrast transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:px-5"
               >
                 <span className="hidden sm:inline">{t('searchButton')}</span>
                 <Search className="h-4 w-4 sm:hidden" />
@@ -759,7 +760,7 @@ function SearchPageContent() {
                       clearRecent();
                       setRecent([]);
                     }}
-                    className="text-xs text-ink-faint hover:text-[var(--accent)]"
+                    className="inline-flex min-h-8 items-center text-xs text-ink-faint hover:text-[var(--accent)]"
                   >
                     {copy.clearAll}
                   </button>

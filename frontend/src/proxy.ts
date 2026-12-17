@@ -9,6 +9,8 @@ import {
   type AppLocale,
 } from '@/lib/i18n/app-locales';
 
+import { getTopic, TOPIC_LOCALES } from '@/lib/topics';
+
 const MIN_SERVER_ACTION_ID_LENGTH = 40;
 const CANONICAL_HOST = 'quranpilot.com';
 const WWW_HOST = 'www.quranpilot.com';
@@ -147,7 +149,11 @@ function hasDedicatedRoute(locale: AppLocale, rest: string): boolean {
   if (!(DEDICATED_ROUTE_LOCALES as readonly string[]).includes(locale)) return false;
   const first = rest.split('/').filter(Boolean)[0];
   if (!first) return true; // locale home
-  if (locale === 'ur' && first === 'juz') return true;
+  const segments = rest.split('/').filter(Boolean);
+  // Urdu has its own juz pages but no juz index; the index renders the shared route.
+  if (locale === 'ur' && first === 'juz') return segments.length > 1;
+  // Topic collections are hand-built only for TOPIC_LOCALES; other languages get the shared page.
+  if (segments.length === 1 && getTopic(first) && !(TOPIC_LOCALES as readonly string[]).includes(locale)) return false;
   return !SHARED_SECTIONS.has(first);
 }
 

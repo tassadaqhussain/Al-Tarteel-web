@@ -447,7 +447,7 @@ function ZakatInner({ t, c }: { t: ReturnType<typeof useUi>['tools']['zakat']; c
       </aside>
 
       {/* Mobile: compact result bar above the bottom navigation */}
-      <div className="fixed inset-x-0 bottom-[var(--qp-bottom-nav,0px)] z-[60] border-t border-line bg-[var(--header-bg)] px-4 py-2.5 backdrop-blur lg:hidden print:hidden">
+      <div data-mobile-action-bar className="fixed inset-x-0 bottom-[var(--qp-bottom-nav,0px)] z-[60] border-t border-line bg-[var(--header-bg)] px-4 py-2.5 backdrop-blur lg:hidden print:hidden">
         <div className="mx-auto flex max-w-lg items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11px] font-semibold text-ink-muted">

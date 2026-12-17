@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-12">
       <div className="mb-8 text-center">
         <Link href="/" className="inline-flex items-center gap-2.5 font-serif text-2xl font-bold text-ink">
-          <SiteLogo size={36} priority alt="QuranPilot" />
+          <SiteLogo size={36} priority alt="" />
           QuranPilot
         </Link>
         <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">{au.forgotTitle}</h1>

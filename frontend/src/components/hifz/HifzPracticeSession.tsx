@@ -535,7 +535,7 @@ export function HifzPracticeSession({
       )}
 
       {error && (
-        <p className="rounded border border-danger/30 bg-danger-surface px-4 py-3 text-sm text-rose-800">
+        <p className="rounded border border-danger/30 bg-danger-surface px-4 py-3 text-sm text-danger">
           {error}
         </p>
       )}

@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Mail, Sparkles, X } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { trackNewsletterSubscribe } from '@/lib/analytics';
+import { canPromptOn } from '@/lib/subscribe-prompt';
 
 const COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 const PROMPT_AT_KEY = 'quranpilot-subscribe-prompt-at';
@@ -185,13 +186,7 @@ export function DailyAyahSlideIn() {
   const [visible, setVisible] = useState(false);
   const [footerInView, setFooterInView] = useState(false);
 
-  const isExcludedPath =
-    !pathname ||
-    pathname.startsWith('/admin') ||
-    pathname.startsWith('/login') ||
-    pathname.startsWith('/register') ||
-    pathname.startsWith('/forgot-password') ||
-    pathname.startsWith('/reset-password');
+  const isExcludedPath = !pathname || !canPromptOn(pathname);
 
   useEffect(() => {
     if (authStatus === 'loading' || isAuthenticated || isExcludedPath) return;
@@ -206,7 +201,7 @@ export function DailyAyahSlideIn() {
 
     let triggered = false;
     const show = () => {
-      if (triggered) return;
+      if (triggered || document.querySelector('[data-no-subscribe-prompt]')) return;
       triggered = true;
       setVisible(true);
       try {

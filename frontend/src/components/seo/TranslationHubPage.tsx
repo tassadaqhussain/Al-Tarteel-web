@@ -17,7 +17,6 @@ import type { TranslationHubConfig } from '@/lib/i18n/translation-hubs';
 export async function TranslationHubPage({ hub }: { hub: TranslationHubConfig }) {
   const { ui } = await getUi();
   const config = localeConfig(hub.locale);
-  const dir = hub.locale === 'en' ? 'ltr' : config.dir;
   const lang = hub.locale === 'en' ? 'en' : config.hreflang;
 
   const surahHref = (number: number) =>
@@ -26,7 +25,7 @@ export async function TranslationHubPage({ hub }: { hub: TranslationHubConfig })
       : localePath(hub.locale, getSurahPath(number));
 
   return (
-    <div lang={lang} dir={dir}>
+    <div lang={lang}>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -50,28 +49,28 @@ export async function TranslationHubPage({ hub }: { hub: TranslationHubConfig })
         />
 
         <article className="mt-4">
-          <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{hub.h1}</h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-2">{hub.intro}</p>
+          <h1 dir="auto" className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{hub.h1}</h1>
+          <p dir="auto" className="mt-4 text-lg leading-relaxed text-ink-2">{hub.intro}</p>
           {hub.body.map((paragraph) => (
-            <p key={paragraph.slice(0, 48)} className="mt-4 leading-relaxed text-ink-2">
+            <p key={paragraph.slice(0, 48)} dir="auto" className="mt-4 leading-relaxed text-ink-2">
               {paragraph}
             </p>
           ))}
         </article>
 
         <section aria-labelledby="hub-features" className="mt-8 rounded-xl border border-line bg-surface p-5 sm:p-6">
-          <h2 id="hub-features" className="text-lg font-bold text-ink">
+          <h2 id="hub-features" dir="auto" className="text-lg font-bold text-ink">
             {hub.featuresHeading}
           </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-2">
+          <ul className="mt-3 list-disc space-y-2 ps-5 text-sm leading-relaxed text-ink-2">
             {hub.features.map((feature) => (
-              <li key={feature}>{feature}</li>
+              <li key={feature} dir="auto">{feature}</li>
             ))}
           </ul>
         </section>
 
         <section aria-labelledby="surah-index" className="mt-10">
-          <h2 id="surah-index" className="text-xl font-bold text-ink">
+          <h2 id="surah-index" dir="auto" className="text-xl font-bold text-ink">
             {hub.surahIndexHeading}
           </h2>
           <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -103,7 +102,7 @@ export async function TranslationHubPage({ hub }: { hub: TranslationHubConfig })
         </section>
 
         <nav aria-labelledby="related-hubs" className="mt-10 border-t border-line pt-8">
-          <h2 id="related-hubs" className="text-lg font-bold text-ink">
+          <h2 id="related-hubs" dir="auto" className="text-lg font-bold text-ink">
             {hub.relatedHeading}
           </h2>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">

@@ -37,7 +37,7 @@ export function ReportMistakeButton({
       type="button"
       onClick={() => router.push(localizeHref(appLocale, `/contact?type=mistake&ref=${encodeURIComponent(ref)}`))}
       className={cn(
-        'inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition hover:text-[var(--accent)]',
+        'inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-ink-muted transition hover:text-[var(--accent)]',
         className,
       )}
     >
