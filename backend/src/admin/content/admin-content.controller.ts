@@ -5,6 +5,7 @@ import { JwtAuthGuard } from '../../users/guards/jwt-auth.guard';
 import { AdminGuard } from '../guards/admin.guard';
 import { AdminAudioService } from './admin-audio.service';
 import { AdminContentService, type ContentQuery } from './admin-content.service';
+import { AdminInsightsService } from './admin-insights.service';
 import { AdminLearningService } from './admin-learning.service';
 
 @ApiTags('Admin Content')
@@ -17,6 +18,7 @@ export class AdminContentController {
     private readonly content: AdminContentService,
     private readonly audio: AdminAudioService,
     private readonly learning: AdminLearningService,
+    private readonly insights: AdminInsightsService,
   ) {}
 
   @Get(':resource')
@@ -24,6 +26,7 @@ export class AdminContentController {
   get(@Param('resource') resource: string, @Query() query: ContentQuery) {
     if ((AdminAudioService.RESOURCES as readonly string[]).includes(resource)) return this.audio.get(resource, query);
     if ((AdminLearningService.RESOURCES as readonly string[]).includes(resource)) return this.learning.get(resource, query);
+    if ((AdminInsightsService.RESOURCES as readonly string[]).includes(resource)) return this.insights.get(resource, query);
     return this.content.get(resource, query);
   }
 }

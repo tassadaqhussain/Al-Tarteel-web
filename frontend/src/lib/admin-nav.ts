@@ -29,6 +29,7 @@ const soon = (group: string, label: string, keywords?: string, reason?: string):
 const live = (group: string, label: string, resource: string, keywords?: string): AdminNavItem => ({ href: `/admin/${group}/${slug(label)}`, label, keywords, resource });
 const to = (href: string, label: string, extra: Partial<AdminNavItem> = {}): AdminNavItem => ({ href, label, ...extra });
 const NO_PLAYBACK = 'The platform does not record audio plays or listening sessions, so there is nothing to report. No figures are shown rather than estimates.';
+const NO_RETENTION = 'Only each user\'s last-active time is stored, not their activity history, so retention and cohorts cannot be calculated without estimating.';
 const list = (group: string, labels: string[]) => labels.map((l) => soon(group, l));
 
 /**
@@ -107,7 +108,18 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       ...list('tools', ['Zakat Calculator', 'Inheritance Calculator', 'Tasbeeh Counter']),
     ],
   },
-  { id: 'engagement', label: 'User Engagement', icon: Activity, items: list('engagement', ['Reading Sessions', 'Listening Sessions', 'Bookmarks Analytics', 'Favorites Analytics', 'Reading Goals', 'Search History Analytics', 'Popular Searches', 'Searches Without Results', 'Feature Usage', 'User Retention']) },
+  { id: 'engagement', label: 'User Engagement', icon: Activity, items: [
+    live('engagement', 'Reading Sessions', 'reading-sessions', 'reads daily'),
+    soon('engagement', 'Listening Sessions', undefined, NO_PLAYBACK),
+    live('engagement', 'Bookmarks Analytics', 'bookmarks-analytics', 'saved ayahs'),
+    soon('engagement', 'Favorites Analytics', undefined, 'The platform has no separate favorites feature; saved ayahs are bookmarks. See Bookmarks Analytics.'),
+    live('engagement', 'Reading Goals', 'learning-goals', 'daily goals'),
+    live('engagement', 'Search History Analytics', 'search-history'),
+    live('engagement', 'Popular Searches', 'popular-searches'),
+    live('engagement', 'Searches Without Results', 'searches-without-results', 'zero results'),
+    soon('engagement', 'Feature Usage', undefined, 'Feature clicks and page interactions are not tracked, so per-feature usage cannot be reported without estimating.'),
+    soon('engagement', 'User Retention', undefined, NO_RETENTION),
+  ] },
   {
     id: 'marketing', label: 'Marketing & Communication', icon: Megaphone,
     items: [
@@ -131,7 +143,26 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [...list('website', ['Homepage Management', 'Navigation Menus', 'Static Pages', 'Blog & Articles', 'Categories', 'Media Library', 'Banners', 'Footer Management', 'Privacy Policy', 'Terms & Conditions', 'About Us']), to('/admin/site-settings', 'Contact Information', { keywords: 'site settings website analytics' })],
   },
   { id: 'seo', label: 'SEO, AEO & AI Visibility', icon: SearchCheck, items: list('seo', ['SEO Dashboard', 'Page Metadata', 'Keywords', 'Structured Data', 'Open Graph Settings', 'XML Sitemap', 'Robots.txt', 'LLMs.txt', 'AI Crawler Management', 'Search Console', 'Google Analytics', 'Core Web Vitals', 'Broken Links', 'Redirect Management', 'Indexing Status', 'SEO Audit']) },
-  { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3, items: list('analytics', ['Analytics Overview', 'Real-Time Visitors', 'User Growth', 'Daily Active Users', 'Monthly Active Users', 'Geographic Analytics', 'Device Analytics', 'Traffic Sources', 'Popular Surahs', 'Popular Reciters', 'Reading Analytics', 'Listening Analytics', 'Hifz Analytics', 'Search Analytics', 'Engagement Analytics', 'Retention & Cohorts', 'Custom Reports', 'Export Reports']) },
+  { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3, items: [
+    live('analytics', 'Analytics Overview', 'analytics-overview', 'summary kpi'),
+    soon('analytics', 'Real-Time Visitors', undefined, 'Visits are stored as anonymous daily totals, not a live stream, so there is no real-time count. See Daily Active Users.'),
+    live('analytics', 'User Growth', 'user-growth', 'registrations signups'),
+    live('analytics', 'Daily Active Users', 'daily-active-users', 'dau'),
+    live('analytics', 'Monthly Active Users', 'monthly-active-users', 'mau'),
+    soon('analytics', 'Geographic Analytics', undefined, 'Visitor location is not recorded (no IP or country is stored), so no geographic figures can be shown.'),
+    soon('analytics', 'Device Analytics', undefined, 'Device and browser details are not recorded, so no device figures can be shown.'),
+    live('analytics', 'Traffic Sources', 'traffic-sources', 'referrer'),
+    live('analytics', 'Popular Surahs', 'popular-surahs', 'most read'),
+    soon('analytics', 'Popular Reciters', undefined, NO_PLAYBACK),
+    live('analytics', 'Reading Analytics', 'reading-sessions', 'reads daily'),
+    soon('analytics', 'Listening Analytics', undefined, NO_PLAYBACK),
+    live('analytics', 'Hifz Analytics', 'hifz-dashboard', 'memorization'),
+    live('analytics', 'Search Analytics', 'search-history'),
+    live('analytics', 'Engagement Analytics', 'analytics-overview'),
+    soon('analytics', 'Retention & Cohorts', undefined, NO_RETENTION),
+    soon('analytics', 'Custom Reports', undefined, 'There is no report builder yet. The live analytics pages above each export to CSV.'),
+    soon('analytics', 'Export Reports', undefined, 'There is no scheduled or bulk report export yet. Every live table has its own CSV button.'),
+  ] },
   { id: 'mobile', label: 'Mobile Applications', icon: Smartphone, items: list('mobile', ['Application Overview', 'Android Settings', 'iOS Settings', 'App Versions', 'Force Update Settings', 'App Maintenance', 'Deep Links', 'Mobile Analytics', 'Crash Reports', 'App Store Links']) },
   {
     id: 'integrations', label: 'Integrations', icon: Plug,
@@ -142,7 +173,22 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       ...list('integrations', ['Payment Integrations', 'Storage Providers', 'CDN Configuration', 'Webhooks', 'API Configuration']),
     ],
   },
-  { id: 'system', label: 'System Management', icon: Server, items: [...list('system', ['System Health', 'API Health', 'Database Status', 'Redis Cache', 'Background Jobs', 'Scheduled Tasks', 'Queue Monitoring', 'Failed Jobs', 'Synchronization Logs', 'Application Logs', 'Error Monitoring', 'Storage Usage', 'Backup Management', 'Maintenance Mode'])] },
+  { id: 'system', label: 'System Management', icon: Server, items: [
+    live('system', 'System Health', 'system-health', 'status'),
+    live('system', 'API Health', 'api-health'),
+    live('system', 'Database Status', 'database-status', 'postgres tables size'),
+    live('system', 'Redis Cache', 'redis-cache'),
+    soon('system', 'Background Jobs', undefined, 'There is no job queue. Reciter sync and email delivery run on in-process timers; sync runs are under Synchronization Logs and email delivery under Delivery Reports.'),
+    soon('system', 'Scheduled Tasks', undefined, 'Scheduled work (reciter sync, email delivery) runs on in-process timers defined in code and is not stored, so there is no task list to show.'),
+    soon('system', 'Queue Monitoring', undefined, 'There is no job queue to monitor.'),
+    live('system', 'Failed Jobs', 'failed-sync-jobs', 'errors'),
+    live('system', 'Synchronization Logs', 'content-synchronization', 'sync history'),
+    soon('system', 'Application Logs', undefined, 'Application logs go to the hosting platform, not the database, so they cannot be listed here.'),
+    soon('system', 'Error Monitoring', undefined, 'No error-tracking service is connected, so errors are not collected here.'),
+    soon('system', 'Storage Usage', undefined, 'File-storage usage is not measured by the app. Database size is under Database Status.'),
+    soon('system', 'Backup Management', undefined, 'Backups are handled by the hosting provider outside the app, so their status is not available here.'),
+    soon('system', 'Maintenance Mode', undefined, 'There is no maintenance-mode switch in the platform.'),
+  ] },
   { id: 'security', label: 'Security', icon: ShieldCheck, items: [soon('security', 'Security Dashboard'), to('/admin/users?view=admins', 'Admin Accounts', { keywords: 'staff administrators' })] },
 ];
 

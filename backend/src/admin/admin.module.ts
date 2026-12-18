@@ -6,6 +6,7 @@ import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 import { AdminBootstrapService } from './admin.bootstrap.service';
 import { AdminAudioService } from './content/admin-audio.service';
+import { AdminInsightsService } from './content/admin-insights.service';
 import { AdminLearningService } from './content/admin-learning.service';
 import { AdminContentController } from './content/admin-content.controller';
 import { AdminContentService } from './content/admin-content.service';
@@ -20,6 +21,6 @@ import { MotivationModule } from '../motivation/motivation.module';
 @Module({
   imports: [AuthModule, AnalyticsModule, CampaignsModule, MotivationModule],
   controllers: [AdminController, DashboardController, AdminUsersController, AdminContentController],
-  providers: [AdminService, DashboardService, AdminBootstrapService, AdminGuard, AdminUsersService, PermissionGuard, AdminContentService, AdminAudioService, AdminLearningService],
+  providers: [AdminService, DashboardService, AdminBootstrapService, AdminGuard, AdminUsersService, PermissionGuard, AdminContentService, AdminAudioService, AdminLearningService, AdminInsightsService],
 })
 export class AdminModule {}
