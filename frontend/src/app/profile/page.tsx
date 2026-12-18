@@ -36,7 +36,7 @@ function ProfileContent() {
       await logout();
       router.replace(localizeHref(locale, '/login'));
     } catch (err) {
-      if (err instanceof ApiError) setError((locale === 'en' && err.message) || pf.failed);
+      if (err instanceof ApiError) setError((locale === 'en' && err.status < 500 && err.message) || pf.failed);
       else setError(pf.failed);
     } finally {
       setSubmitting(false);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import { Amiri, Amiri_Quran, Figtree, Fredoka } from 'next/font/google';
 import './globals.css';
+import { SkipLink } from '@/components/SkipLink';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
 import { ScrollToCurrentAyah } from '@/components/audio/ScrollToCurrentAyah';
@@ -202,6 +203,7 @@ export default async function RootLayout({
       <body className={`${amiri.variable} ${amiriQuran.variable} ${figtree.variable} ${fredoka.variable} antialiased min-h-screen font-sans bg-[var(--bg)] text-[var(--fg)]`}>
         <JsonLd data={[websiteJsonLd(ssrLocale), organizationJsonLd(ssrLocale), softwareApplicationJsonLd(ssrLocale)]} />
         <LocaleProvider locale={ssrLocale} ui={getUiDict(ssrLocale)}>
+        <SkipLink />
         <ThemeProvider>
           <AuthProvider>
             <AudioPlayerProvider>

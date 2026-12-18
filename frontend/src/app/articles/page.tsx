@@ -51,6 +51,7 @@ export default async function ArticlesPage() {
           </p>
         </div>
 
+        <h2 className="sr-only">{a.crumb}</h2>
         <div lang="en" className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((article, index) => (
             <ArticleCard

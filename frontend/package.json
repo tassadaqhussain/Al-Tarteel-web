@@ -19,6 +19,8 @@
     "test:daily-motivation": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-daily-motivation.mjs",
     "test:tools": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-tools.mjs",
     "test:content-integrity": "node scripts/test-content-integrity.cjs",
+    "test:ui": "node scripts/test-ui-regressions.cjs",
+    "test:quran-text": "node scripts/check-quran-text.mjs",
     "check:hreflang": "node scripts/check-hreflang.cjs",
     "indexnow:submit": "node scripts/submit-indexnow.mjs"
   },

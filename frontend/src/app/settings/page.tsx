@@ -60,12 +60,13 @@ function Row({ label, description, children }: { label: string; description?: st
 }
 
 // ── Toggle ─────────────────────────────────────────────────────────────────────
-function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
+      aria-label={label}
       onClick={() => onChange(!checked)}
       className={cn(
         'relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2',
@@ -75,7 +76,7 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
       <span
         className={cn(
           'inline-block h-4 w-4 transform rounded-full bg-surface shadow-sm transition-transform',
-          checked ? 'translate-x-6' : 'translate-x-1'
+          checked ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'
         )}
       />
     </button>
@@ -301,15 +302,15 @@ export default function SettingsPage() {
           </Row>
 
           <Row label={st.showTranslation} description={st.showTranslationHint}>
-            <Toggle checked={showTranslation} onChange={setShowTranslation} />
+            <Toggle label={st.showTranslation} checked={showTranslation} onChange={setShowTranslation} />
           </Row>
 
           <Row label={st.showTransliteration} description={st.showTransliterationHint}>
-            <Toggle checked={showTransliteration} onChange={setShowTransliteration} />
+            <Toggle label={st.showTransliteration} checked={showTransliteration} onChange={setShowTransliteration} />
           </Row>
 
           <Row label={st.wordByWord} description={st.wordByWordHint}>
-            <Toggle checked={showWordByWord} onChange={setShowWordByWord} />
+            <Toggle label={st.wordByWord} checked={showWordByWord} onChange={setShowWordByWord} />
           </Row>
         </Section>
 

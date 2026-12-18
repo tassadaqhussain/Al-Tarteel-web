@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function NotFound() {
   const er = (await getUi()).ui.errors;
   return (
-    <div className="flex min-h-screen flex-col bg-surface-app">
+    <div data-no-subscribe-prompt className="flex min-h-screen flex-col bg-surface-app">
       <Header />
       <main className="mx-auto flex max-w-lg flex-1 flex-col items-center justify-center px-6 py-24 text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-brand">404</p>
@@ -23,19 +23,19 @@ export default async function NotFound() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="rounded-md bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-950"
+            className="rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-contrast)] hover:opacity-90"
           >
             {er.home}
           </Link>
           <Link
             href="/surahs"
-            className="rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 hover:border-emerald-800/40"
+            className="rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 hover:border-[var(--accent)]/40"
           >
             {er.allSurahs}
           </Link>
           <Link
             href="/search"
-            className="rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 hover:border-emerald-800/40"
+            className="rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 hover:border-[var(--accent)]/40"
           >
             {er.search}
           </Link>

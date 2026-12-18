@@ -290,7 +290,7 @@ function WizardInner() {
       </div>
 
       {step < 5 && (
-        <div className="fixed inset-x-0 bottom-[var(--qp-bottom-nav,0px)] z-[60] border-t border-line bg-[var(--header-bg)] px-4 py-2.5 backdrop-blur lg:static lg:z-auto lg:mt-4 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none print:hidden">
+        <div data-mobile-action-bar className="fixed inset-x-0 bottom-[var(--qp-bottom-nav,0px)] z-[60] border-t border-line bg-[var(--header-bg)] px-4 py-2.5 backdrop-blur lg:static lg:z-auto lg:mt-4 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none print:hidden">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
             <button
               type="button"

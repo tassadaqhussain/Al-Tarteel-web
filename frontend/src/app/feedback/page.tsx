@@ -65,7 +65,7 @@ export default function FeedbackPage() {
       if (err instanceof ApiError && err.status === 429) {
         setError(fb.tooMany);
       } else if (err instanceof ApiError) {
-        setError((english && err.message) || fb.sendFailed);
+        setError((english && err.status < 500 && err.message) || fb.sendFailed);
       } else {
         setError(fb.apiDown);
       }
@@ -213,7 +213,7 @@ export default function FeedbackPage() {
             </div>
 
             {error && (
-              <p role="alert" className="rounded-xl bg-danger-surface px-3 py-2 text-sm text-rose-800">
+              <p role="alert" className="rounded-xl bg-danger-surface px-3 py-2 text-sm text-danger">
                 {error}
               </p>
             )}

@@ -13,7 +13,7 @@ export function MobileGoalActionBar({
   onClick: () => void;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-30 border-t border-line bg-[var(--header-bg)] px-4 py-2.5 backdrop-blur lg:hidden">
+    <div data-mobile-action-bar className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-30 border-t border-line bg-[var(--header-bg)] px-4 py-2.5 backdrop-blur lg:hidden">
       <div className="flex items-center gap-3">
         <p className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-2">{summary}</p>
         <button

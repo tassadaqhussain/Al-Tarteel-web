@@ -1301,8 +1301,8 @@ html:not(.experience-kids):not(.experience-elderly):not(.dark),
   --c-ink: 23 45 61;
   --c-ink-2: 82 97 107;
   --c-ink-3: 82 97 107;
-  --c-ink-muted: 100 111 119;
-  --c-ink-faint: 100 111 119;
+  --c-ink-muted: 93 104 112;
+  --c-ink-faint: 93 104 112;
   --c-line: 222 216 205;
   --c-line-subtle: 236 231 221;
   --c-line-strong: 206 198 184;
@@ -1442,4 +1442,24 @@ p.tr-naskh {
   line-height: 2.1;
   letter-spacing: normal;
   font-synthesis: none;
+}
+
+/* Pages with a fixed primary-action bar on small screens: lift Ask AI clear of it. */
+@media (max-width: 1023px) {
+  body:has([data-mobile-action-bar]) .qp-ask-ai-fab {
+    bottom: calc(var(--qp-bottom-nav, 0px) + 5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Arabic-script text is cursive: tracking breaks letter joining. This overrides
+   Latin-oriented `tracking-*` utilities wherever the content language is RTL script. */
+:is(:lang(ar), :lang(ur), :lang(fa), :lang(ps)) {
+  letter-spacing: normal !important;
+}
+
+/* Nastaliq glyphs extend well above and below the line box. Keep the ellipsis on
+   truncated Urdu labels without clipping the glyphs vertically. */
+.truncate:lang(ur) {
+  overflow-x: clip;
+  overflow-y: visible;
 }
