@@ -28,6 +28,7 @@ const soon = (group: string, label: string, keywords?: string, reason?: string):
 /** A module served by `/admin/[section]/[page]` from the read-only content API. */
 const live = (group: string, label: string, resource: string, keywords?: string): AdminNavItem => ({ href: `/admin/${group}/${slug(label)}`, label, keywords, resource });
 const to = (href: string, label: string, extra: Partial<AdminNavItem> = {}): AdminNavItem => ({ href, label, ...extra });
+const NO_PLAYBACK = 'The platform does not record audio plays or listening sessions, so there is nothing to report. No figures are shown rather than estimates.';
 const list = (group: string, labels: string[]) => labels.map((l) => soon(group, l));
 
 /**
@@ -73,17 +74,29 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     id: 'audio', label: 'Reciters & Audio', icon: Mic2,
     items: [
       to('/admin/reciters', 'All Reciters', { keywords: 'sync quran foundation recitation' }),
-      ...list('audio', ['Recitation Styles', 'Surah Audio', 'Ayah Audio', 'Audio Availability', 'Popular Reciters', 'Listening Analytics', 'Download Analytics']),
+      live('audio', 'Recitation Styles', 'recitation-styles', 'murattal mujawwad'),
+      live('audio', 'Surah Audio', 'surah-audio', 'chapter recordings'),
+      live('audio', 'Ayah Audio', 'ayah-audio', 'verse recordings'),
+      live('audio', 'Audio Availability', 'audio-availability', 'coverage'),
+      soon('audio', 'Popular Reciters', undefined, NO_PLAYBACK),
+      soon('audio', 'Listening Analytics', undefined, NO_PLAYBACK),
+      soon('audio', 'Download Analytics', undefined, 'The platform does not record audio downloads, so there is nothing to report. No figures are shown rather than estimates.'),
       to('/admin/reciters', 'Audio Synchronization', { keywords: 'sync jobs' }),
-      soon('audio', 'Failed Sync Jobs'),
+      live('audio', 'Failed Sync Jobs', 'failed-sync-jobs', 'errors retry'),
     ],
   },
   {
     id: 'learning', label: 'Learning & Memorization', icon: GraduationCap,
     items: [
-      soon('learning', 'Hifz Dashboard'),
+      live('learning', 'Hifz Dashboard', 'hifz-dashboard', 'memorization daily'),
       to('/admin/users?view=hifz', 'Hifz Learners', { count: 'hifz', keywords: 'memorization' }),
-      ...list('learning', ['Memorization Progress', 'Recitation Attempts', 'Mistakes & Accuracy', 'Revision History', 'Learning Goals', 'Reading Streaks', 'Prayer Learning']),
+      live('learning', 'Memorization Progress', 'memorization-progress'),
+      live('learning', 'Recitation Attempts', 'recitation-attempts'),
+      live('learning', 'Mistakes & Accuracy', 'mistakes-accuracy', 'errors'),
+      soon('learning', 'Revision History', undefined, 'Hifz attempts are stored, but revisions are not tracked as a separate record, so there is no revision history to list. See Recitation Attempts for every practice attempt.'),
+      live('learning', 'Learning Goals', 'learning-goals', 'daily goals'),
+      live('learning', 'Reading Streaks', 'reading-streaks', 'daily progress'),
+      soon('learning', 'Prayer Learning', undefined, 'The platform has no prayer-learning feature, so no data is stored for it.'),
     ],
   },
   {

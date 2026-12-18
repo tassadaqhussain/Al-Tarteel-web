@@ -3,7 +3,9 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../../users/guards/jwt-auth.guard';
 import { AdminGuard } from '../guards/admin.guard';
+import { AdminAudioService } from './admin-audio.service';
 import { AdminContentService, type ContentQuery } from './admin-content.service';
+import { AdminLearningService } from './admin-learning.service';
 
 @ApiTags('Admin Content')
 @Controller('admin/content')
@@ -11,11 +13,17 @@ import { AdminContentService, type ContentQuery } from './admin-content.service'
 @Throttle({ default: { limit: 60, ttl: 60_000 } })
 @ApiBearerAuth()
 export class AdminContentController {
-  constructor(private readonly content: AdminContentService) {}
+  constructor(
+    private readonly content: AdminContentService,
+    private readonly audio: AdminAudioService,
+    private readonly learning: AdminLearningService,
+  ) {}
 
   @Get(':resource')
   @ApiOperation({ summary: 'Read-only, paginated view of stored content for an admin module (surahs, ayahs, translations …)' })
   get(@Param('resource') resource: string, @Query() query: ContentQuery) {
+    if ((AdminAudioService.RESOURCES as readonly string[]).includes(resource)) return this.audio.get(resource, query);
+    if ((AdminLearningService.RESOURCES as readonly string[]).includes(resource)) return this.learning.get(resource, query);
     return this.content.get(resource, query);
   }
 }

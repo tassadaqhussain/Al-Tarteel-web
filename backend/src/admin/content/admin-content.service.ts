@@ -8,7 +8,7 @@ export type ModuleColumn = {
   kind?: 'text' | 'number' | 'arabic' | 'date' | 'status';
   align?: 'right';
 };
-type Cell = string | number | null;
+export type Cell = string | number | null;
 export type ModuleResult = {
   columns: ModuleColumn[];
   rows: Record<string, Cell>[];
@@ -19,14 +19,14 @@ export type ModuleResult = {
   note?: string;
 };
 export type ContentQuery = { page?: string; pageSize?: string; q?: string };
-type Paging = { page: number; pageSize: number; skip: number; q: string };
+export type Paging = { page: number; pageSize: number; skip: number; q: string };
 
 /** Standard Hafs count; used only to show how many ayahs the database is missing. */
 const AYAHS_IN_QURAN = 6236;
 
-const fmt = (n: number) => n.toLocaleString('en-US');
-const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 1000) / 10}%` : '–');
-const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
+export const fmt = (n: number) => n.toLocaleString('en-US');
+export const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 1000) / 10}%` : '–');
+export const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
 function languageName(code: string): string {
   try {
@@ -550,4 +550,11 @@ export class AdminContentService {
       note: 'Covers reciter and audio synchronization. Quran text and translations are imported by scripts, which do not write sync logs.',
     };
   }
+}
+
+/** Shared by the module services: clamp paging input the same way everywhere. */
+export function toPaging(query: ContentQuery): Paging {
+  const pageSize = Math.min(100, Math.max(1, Number(query.pageSize) || 25));
+  const page = Math.max(1, Number(query.page) || 1);
+  return { page, pageSize, skip: (page - 1) * pageSize, q: (query.q ?? '').trim().slice(0, 100) };
 }
