@@ -30,6 +30,9 @@ const live = (group: string, label: string, resource: string, keywords?: string)
 const to = (href: string, label: string, extra: Partial<AdminNavItem> = {}): AdminNavItem => ({ href, label, ...extra });
 const NO_PLAYBACK = 'The platform does not record audio plays or listening sessions, so there is nothing to report. No figures are shown rather than estimates.';
 const NO_RETENTION = 'Only each user\'s last-active time is stored, not their activity history, so retention and cohorts cannot be calculated without estimating.';
+const NO_PUSH = 'The platform has no push-notification service (no device tokens or provider are stored), so there is nothing to manage or report.';
+/** Several placeholders that share one honest reason. */
+const why = (group: string, labels: string[], reason: string) => labels.map((l) => soon(group, l, undefined, reason));
 const list = (group: string, labels: string[]) => labels.map((l) => soon(group, l));
 
 /**
@@ -46,11 +49,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       to('/admin/users?view=new', 'New Registrations', { count: 'new', keywords: 'signups recent' }),
       to('/admin/users?view=inactive', 'Inactive Users', { count: 'inactive' }),
       to('/admin/users?view=suspended', 'Suspended Users', { count: 'suspended', keywords: 'blocked banned' }),
-      soon('users', 'Guest Visitors', 'anonymous'),
+      live('users', 'Guest Visitors', 'daily-active-users', 'anonymous visitors'),
       to('/admin/users?view=admins', 'Admin Users', { keywords: 'staff administrators' }),
       to('/admin/users/roles', 'Roles & Permissions', { keywords: 'access rbac' }),
       to('/admin/users/activity', 'User Activity', { keywords: 'audit log admin actions' }),
-      soon('users', 'Login History', 'sessions sign in'),
+      soon('users', 'Login History', 'sessions sign in', 'Only each user\'s last-active time and their current sessions are kept, not a history of sign-ins, so there is no login history to list. Admin actions are under User Activity.'),
     ],
   },
   {
@@ -103,9 +106,9 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     id: 'tools', label: 'Islamic Tools', icon: Wrench,
     items: [
-      ...list('tools', ['Prayer Times', 'Qibla Direction', 'Islamic Calendar', 'Ramadan', 'Duas & Adhkar', 'Daily Ayah']),
+      ...why('tools', ['Prayer Times', 'Qibla Direction', 'Islamic Calendar', 'Ramadan', 'Duas & Adhkar', 'Daily Ayah'], 'Nothing from this tool is stored in the database, so there is no data to list or manage here.'),
       to('/admin/messages', 'Daily Motivation', { keywords: 'messages motivational' }),
-      ...list('tools', ['Zakat Calculator', 'Inheritance Calculator', 'Tasbeeh Counter']),
+      ...why('tools', ['Zakat Calculator', 'Inheritance Calculator', 'Tasbeeh Counter'], 'Nothing from this tool is stored in the database, so there is no data to list or manage here.'),
     ],
   },
   { id: 'engagement', label: 'User Engagement', icon: Activity, items: [
@@ -123,26 +126,40 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     id: 'marketing', label: 'Marketing & Communication', icon: Megaphone,
     items: [
-      soon('marketing', 'Campaign Dashboard'),
+      live('marketing', 'Campaign Dashboard', 'campaign-dashboard', 'overview status'),
       to('/admin/campaigns', 'All Campaigns', { keywords: 'marketing publish' }),
-      soon('marketing', 'Create Campaign'),
+      to('/admin/campaigns', 'Create Campaign', { keywords: 'new campaign builder' }),
       to('/admin/email', 'Email Studio', { keywords: 'templates smtp send' }),
       to('/admin/email/templates', 'Email Templates'),
       to('/admin/email/audience', 'Email Subscribers', { keywords: 'audience' }),
-      ...list('marketing', ['Push Notifications', 'Notification Templates', 'Scheduled Notifications', 'In-App Announcements', 'Marketing Banners']),
+      soon('marketing', 'Push Notifications', undefined, NO_PUSH),
+      soon('marketing', 'Notification Templates', undefined, NO_PUSH),
+      soon('marketing', 'Scheduled Notifications', undefined, NO_PUSH),
+      live('marketing', 'In-App Announcements', 'in-app-announcements', 'placements'),
+      soon('marketing', 'Marketing Banners', undefined, 'Banners are created as campaigns (headline, image and call to action) and placed in the app. See All Campaigns and In-App Announcements.'),
       to('/admin/email/history', 'Delivery Reports', { keywords: 'email history' }),
     ],
   },
   {
     id: 'community', label: 'Community & Support', icon: LifeBuoy,
-    items: [to('/admin/feedback', 'All Feedback', { keywords: 'reports bugs ideas' }), ...list('community', ['Feature Requests', 'Bug Reports', 'Translation Corrections', 'Content Reports', 'Contact Messages', 'Support Tickets', 'Testimonials', 'FAQs'])],
+    items: [to('/admin/feedback', 'All Feedback', { keywords: 'reports bugs ideas' }), live('community', 'Feature Requests', 'feature-requests', 'ideas'),
+      live('community', 'Bug Reports', 'bug-reports'),
+      live('community', 'Translation Corrections', 'translation-corrections'),
+      soon('community', 'Content Reports', undefined, 'The feedback form has no content-report category, so nothing can be separated out as a content report. See All Feedback.'),
+      live('community', 'Contact Messages', 'contact-messages', 'other'),
+      soon('community', 'Support Tickets', undefined, 'There is no ticketing system; messages arrive as feedback. See All Feedback.'),
+      soon('community', 'Testimonials', undefined, 'The platform does not collect or store testimonials.'),
+      soon('community', 'FAQs', undefined, 'FAQs are written into the site pages, not stored in the database, so there is nothing to manage here.')],
   },
-  { id: 'finance', label: 'Donations & Finance', icon: HandCoins, items: list('finance', ['Donation Dashboard', 'All Donations', 'Recurring Donations', 'Donors', 'Transactions', 'Refunds', 'Payment Gateways', 'Financial Reports']) },
+  { id: 'finance', label: 'Donations & Finance', icon: HandCoins, items: why('finance', ['Donation Dashboard', 'All Donations', 'Recurring Donations', 'Donors', 'Transactions', 'Refunds', 'Payment Gateways', 'Financial Reports'], 'Donations are processed by Stripe and the platform stores no donation, donor or transaction records, so they can only be viewed in the Stripe dashboard. No figures are shown rather than estimates.') },
   {
     id: 'website', label: 'Website Management', icon: PanelsTopLeft,
-    items: [...list('website', ['Homepage Management', 'Navigation Menus', 'Static Pages', 'Blog & Articles', 'Categories', 'Media Library', 'Banners', 'Footer Management', 'Privacy Policy', 'Terms & Conditions', 'About Us']), to('/admin/site-settings', 'Contact Information', { keywords: 'site settings website analytics' })],
+    items: [...why('website', ['Homepage Management', 'Navigation Menus', 'Static Pages', 'Blog & Articles', 'Categories', 'Media Library', 'Banners', 'Footer Management', 'Privacy Policy', 'Terms & Conditions', 'About Us'], 'Website content (pages, menus, articles, footer and legal text) is part of the site code, not the database, so it cannot be edited from here. Campaign banners are managed under Marketing.'), to('/admin/site-settings', 'Contact Information', { keywords: 'site settings website analytics' })],
   },
-  { id: 'seo', label: 'SEO, AEO & AI Visibility', icon: SearchCheck, items: list('seo', ['SEO Dashboard', 'Page Metadata', 'Keywords', 'Structured Data', 'Open Graph Settings', 'XML Sitemap', 'Robots.txt', 'LLMs.txt', 'AI Crawler Management', 'Search Console', 'Google Analytics', 'Core Web Vitals', 'Broken Links', 'Redirect Management', 'Indexing Status', 'SEO Audit']) },
+  { id: 'seo', label: 'SEO, AEO & AI Visibility', icon: SearchCheck, items: [
+    ...why('seo', ['SEO Dashboard', 'Page Metadata', 'Keywords', 'Structured Data', 'Open Graph Settings', 'XML Sitemap', 'Robots.txt', 'LLMs.txt', 'AI Crawler Management', 'Redirect Management'], 'Metadata, sitemap, robots.txt and llms.txt are generated by the site code, not stored in the database, so there is nothing to edit here.'),
+    ...why('seo', ['Search Console', 'Google Analytics', 'Core Web Vitals', 'Broken Links', 'Indexing Status', 'SEO Audit'], 'This needs data from an external service (Google Search Console, analytics or a crawler) that is not connected to this console, so no figures are shown.'),
+  ] },
   { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3, items: [
     live('analytics', 'Analytics Overview', 'analytics-overview', 'summary kpi'),
     soon('analytics', 'Real-Time Visitors', undefined, 'Visits are stored as anonymous daily totals, not a live stream, so there is no real-time count. See Daily Active Users.'),
@@ -163,14 +180,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     soon('analytics', 'Custom Reports', undefined, 'There is no report builder yet. The live analytics pages above each export to CSV.'),
     soon('analytics', 'Export Reports', undefined, 'There is no scheduled or bulk report export yet. Every live table has its own CSV button.'),
   ] },
-  { id: 'mobile', label: 'Mobile Applications', icon: Smartphone, items: list('mobile', ['Application Overview', 'Android Settings', 'iOS Settings', 'App Versions', 'Force Update Settings', 'App Maintenance', 'Deep Links', 'Mobile Analytics', 'Crash Reports', 'App Store Links']) },
+  { id: 'mobile', label: 'Mobile Applications', icon: Smartphone, items: why('mobile', ['Application Overview', 'Android Settings', 'iOS Settings', 'App Versions', 'Force Update Settings', 'App Maintenance', 'Deep Links', 'Mobile Analytics', 'Crash Reports', 'App Store Links'], 'This repository has no mobile app or mobile backend, so no app settings, versions or crash data are stored.') },
   {
     id: 'integrations', label: 'Integrations', icon: Plug,
     items: [
       to('/admin/reciters', 'Quran Foundation API', { keywords: 'qf sync' }),
-      ...list('integrations', ['External Content Providers', 'Google Analytics', 'Google Search Console', 'Firebase']),
+      ...why('integrations', ['External Content Providers', 'Google Analytics', 'Google Search Console', 'Firebase'], 'This integration is configured through server environment variables or an external dashboard, not stored in the database, so its settings and status cannot be shown here.'),
       to('/admin/email/settings', 'SMTP Configuration', { keywords: 'mail email' }),
-      ...list('integrations', ['Payment Integrations', 'Storage Providers', 'CDN Configuration', 'Webhooks', 'API Configuration']),
+      ...why('integrations', ['Payment Integrations', 'Storage Providers', 'CDN Configuration', 'Webhooks', 'API Configuration'], 'This is configured through server environment variables or the hosting provider, not stored in the database, so its settings cannot be shown here.'),
     ],
   },
   { id: 'system', label: 'System Management', icon: Server, items: [
@@ -189,7 +206,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     soon('system', 'Backup Management', undefined, 'Backups are handled by the hosting provider outside the app, so their status is not available here.'),
     soon('system', 'Maintenance Mode', undefined, 'There is no maintenance-mode switch in the platform.'),
   ] },
-  { id: 'security', label: 'Security', icon: ShieldCheck, items: [soon('security', 'Security Dashboard'), to('/admin/users?view=admins', 'Admin Accounts', { keywords: 'staff administrators' })] },
+  { id: 'security', label: 'Security', icon: ShieldCheck, items: [soon('security', 'Security Dashboard', undefined, 'There is no security-event log (sign-in attempts, blocked requests) stored yet, so nothing can be shown without estimating. Staff accounts are under Admin Accounts.'), to('/admin/users?view=admins', 'Admin Accounts', { keywords: 'staff administrators' })] },
 ];
 
 export const ADMIN_NAV_FLAT: (AdminNavItem & { group: string })[] = ADMIN_NAV.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label })));
