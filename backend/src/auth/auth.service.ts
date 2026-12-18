@@ -92,6 +92,16 @@ export class AuthService {
     user: { id: number; email: string | null; name: string | null },
     meta?: { userAgent?: string; ip?: string },
   ) {
+    const current = await this.prisma.user.findUnique({
+      where: { id: user.id },
+      select: { status: true, deletedAt: true, emailVerifiedAt: true },
+    });
+    if (!current || current.deletedAt || current.status === 'SUSPENDED' || current.status === 'BLOCKED') {
+      throw new UnauthorizedException(
+        current?.status === 'SUSPENDED' ? 'This account is suspended. Please contact support.' : 'This account cannot sign in.',
+      );
+    }
+    await this.prisma.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } });
     const accessToken = this.signAccessToken(user);
     const refreshToken = await this.issueRefreshToken(user.id, meta);
     return {
@@ -180,10 +190,10 @@ export class AuthService {
   async me(userId: number): Promise<AuthUserView> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, name: true, isAdmin: true },
+      select: { id: true, email: true, name: true, isAdmin: true, role: true },
     });
     if (!user) throw new UnauthorizedException();
-    return this.toView(user);
+    return this.toView({ ...user, isAdmin: user.isAdmin || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN' });
   }
 
   async forgotPassword(dto: ForgotPasswordDto) {
@@ -238,8 +248,10 @@ export class AuthService {
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: stored.userId },
-        data: { passwordHash },
+        // The link was delivered to the account's address, which confirms it; invited accounts become Active.
+        data: { passwordHash, emailVerifiedAt: new Date() },
       }),
+      this.prisma.user.updateMany({ where: { id: stored.userId, status: 'PENDING' }, data: { status: 'ACTIVE', statusChangedAt: new Date() } }),
       this.prisma.passwordResetToken.update({
         where: { id: stored.id },
         data: { usedAt: new Date() },

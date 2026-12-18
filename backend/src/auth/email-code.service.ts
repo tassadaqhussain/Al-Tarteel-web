@@ -171,6 +171,10 @@ export class EmailCodeService {
     const user =
       (await this.prisma.user.findUnique({ where: { email } })) ??
       (await this.prisma.user.create({ data: { email, name: email.split('@')[0].slice(0, 100) } }));
+    const confirmed = { emailVerifiedAt: new Date(), ...(user.status === 'PENDING' ? { status: 'ACTIVE' as const, statusChangedAt: new Date() } : {}) };
+    if (!user.emailVerifiedAt || user.status === 'PENDING') {
+      await this.prisma.user.update({ where: { id: user.id }, data: confirmed });
+    }
     return this.auth.issueSession(user, meta);
   }
 }

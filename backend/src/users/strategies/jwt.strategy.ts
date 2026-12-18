@@ -2,6 +2,7 @@ import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import type { Request } from 'express';
+import type { UserRole } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CRYPTO_PROVIDER, type CryptoProvider } from '../../crypto/crypto-provider';
 import { ACCESS_COOKIE } from '../../auth/auth-cookies';
@@ -37,9 +38,19 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   async validate(payload: { sub: number }) {
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, name: true, isAdmin: true },
+      select: { id: true, email: true, name: true, isAdmin: true, role: true, status: true, deletedAt: true },
     });
-    if (!user) throw new UnauthorizedException();
-    return { userId: user.id, email: user.email, name: user.name, isAdmin: user.isAdmin || isAdminEmail(user.email) };
+    // Suspension, blocking and deletion take effect on the very next request, not at token expiry.
+    if (!user || user.deletedAt || user.status === 'SUSPENDED' || user.status === 'BLOCKED') throw new UnauthorizedException();
+    const legacyAdmin = user.isAdmin || isAdminEmail(user.email);
+    const role: UserRole = legacyAdmin ? 'SUPER_ADMIN' : user.role;
+    return {
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      role,
+      // Full console access: legacy admins plus the Admin and Super Admin roles.
+      isAdmin: legacyAdmin || role === 'SUPER_ADMIN' || role === 'ADMIN',
+    };
   }
 }

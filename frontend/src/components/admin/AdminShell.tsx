@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Bell,
   ChevronDown,
@@ -17,14 +17,15 @@ import {
   X,
 } from 'lucide-react';
 import { adminApi, type AdminHealth } from '@/lib/api';
-import { ADMIN_NAV, ADMIN_NAV_FLAT, isNavActive } from '@/lib/admin-nav';
+import { ADMIN_NAV, ADMIN_NAV_FLAT, isNavActive, type CountKey } from '@/lib/admin-nav';
+import { usersApi } from '@/lib/admin-users-api';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/components/ThemeProvider';
 import { StatusIndicator } from './ui';
 
 const COLLAPSE_KEY = 'qp-admin-sidebar-collapsed';
-const GROUPS_KEY = 'qp-admin-sidebar-groups';
+const GROUPS_KEY = 'qp-admin-sidebar-groups-v2';
 
 /** Full page load after sign-out so no admin data stays in memory. */
 function useAdminLogout() {
@@ -49,6 +50,9 @@ function Brand({ collapsed }: { collapsed?: boolean }) {
   );
 }
 
+
+type NavCounts = Partial<Record<CountKey, number>>;
+
 function Sidebar({
   pathname,
   collapsed,
@@ -56,7 +60,9 @@ function Sidebar({
   toggleGroup,
   onNavigate,
   admin,
+  counts,
 }: {
+  counts: NavCounts;
   pathname: string;
   collapsed: boolean;
   closedGroups: Set<string>;
@@ -66,53 +72,60 @@ function Sidebar({
 }) {
   const initials = (admin.name || admin.email || 'A').split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
   const logOut = useAdminLogout();
+  const view = useSearchParams().get('view');
   return (
     <div className="flex h-full flex-col bg-[rgb(var(--ad-sidebar))] text-slate-300">
       <Brand collapsed={collapsed} />
       <nav className="flex-1 overflow-y-auto px-2 py-3" aria-label="Admin navigation">
         {ADMIN_NAV.map((group) => {
-          const open = collapsed || !closedGroups.has(group.id);
+          const GroupIcon = group.icon;
+          const groupActive = group.items.some((i) => isNavActive(i, pathname, view));
+          const open = !closedGroups.has(group.id) || groupActive;
+          if (collapsed) {
+            const first = group.items[0];
+            return (
+              <Link key={group.id} href={first.href} onClick={onNavigate} title={group.label} aria-label={group.label} aria-current={groupActive ? 'page' : undefined}
+                className={cn('group relative mb-1 flex h-9 items-center justify-center rounded-lg transition-colors', groupActive ? 'bg-[rgb(var(--ad-sidebar-active))] text-white' : 'hover:bg-white/5 hover:text-white')}>
+                <GroupIcon className={cn('h-4 w-4', groupActive ? 'text-emerald-300' : 'text-slate-500 group-hover:text-slate-300')} aria-hidden />
+              </Link>
+            );
+          }
           return (
-            <div key={group.id} className="mb-2">
-              {!collapsed && (
-                <button
-                  type="button"
-                  onClick={() => toggleGroup(group.id)}
-                  aria-expanded={open}
-                  className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-300"
-                >
-                  {group.label}
-                  <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', !open && '-rotate-90')} aria-hidden />
-                </button>
+            <div key={group.id} className="mb-1">
+              {group.items.length === 1 ? (
+                <Link href={group.items[0].href} onClick={onNavigate} aria-current={groupActive ? 'page' : undefined}
+                  className={cn('flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] font-medium', groupActive ? 'bg-[rgb(var(--ad-sidebar-active))] text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white')}>
+                  <GroupIcon className={cn('h-4 w-4 shrink-0', groupActive ? 'text-emerald-300' : 'text-slate-500')} aria-hidden />
+                  <span className="truncate">{group.items[0].label}</span>
+                </Link>
+              ) : (
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.id)}
+                aria-expanded={open}
+                aria-controls={`nav-${group.id}`}
+                className={cn('flex h-9 w-full items-center gap-3 rounded-lg px-3 text-left text-[13px] font-medium hover:bg-white/5 hover:text-white', groupActive ? 'text-white' : 'text-slate-300')}
+              >
+                <GroupIcon className={cn('h-4 w-4 shrink-0', groupActive ? 'text-emerald-300' : 'text-slate-500')} aria-hidden />
+                <span className="flex-1 truncate">{group.label}</span>
+                <ChevronDown className={cn('h-3.5 w-3.5 text-slate-500 transition-transform', !open && '-rotate-90')} aria-hidden />
+              </button>
               )}
-              {collapsed && <div className="mx-3 my-2 border-t border-white/10" />}
-              {open && (
-                <ul className="mt-0.5 space-y-0.5">
+              {open && group.items.length > 1 && (
+                <ul id={`nav-${group.id}`} className="ml-[18px] mt-0.5 space-y-0.5 border-l border-white/10 pl-2">
                   {group.items.map((item) => {
-                    const active = isNavActive(item, pathname);
-                    const Icon = item.icon;
+                    const active = isNavActive(item, pathname, view);
+                    const n = item.count ? counts[item.count] : undefined;
                     return (
                       <li key={item.href + item.label}>
                         <Link
                           href={item.href}
                           onClick={onNavigate}
-                          title={collapsed ? item.label : undefined}
-                          aria-label={collapsed ? item.label : undefined}
                           aria-current={active ? 'page' : undefined}
-                          className={cn(
-                            'group relative flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors',
-                            collapsed && 'justify-center px-0',
-                            active ? 'bg-[rgb(var(--ad-sidebar-active))] text-white' : 'hover:bg-white/5 hover:text-white',
-                          )}
+                          className={cn('flex h-8 items-center justify-between gap-2 rounded-md px-2.5 text-[13px] transition-colors', active ? 'bg-[rgb(var(--ad-sidebar-active))] font-medium text-white' : 'text-slate-400 hover:bg-white/5 hover:text-white')}
                         >
-                          {active && <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-[rgb(var(--ad-gold))]" aria-hidden />}
-                          <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-emerald-300' : 'text-slate-500 group-hover:text-slate-300')} aria-hidden />
-                          {!collapsed && <span className="truncate">{item.label}</span>}
-                          {collapsed && (
-                            <span className="pointer-events-none absolute left-full ml-2 hidden whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white shadow-lg group-hover:block group-focus-visible:block">
-                              {item.label}
-                            </span>
-                          )}
+                          <span className="truncate">{item.label}</span>
+                          {n !== undefined && <span className={cn('rounded-full px-1.5 text-[11px] tabular-nums', active ? 'bg-white/15 text-white' : 'bg-white/5 text-slate-400')} aria-label={`${n} users`}>{n.toLocaleString()}</span>}
                         </Link>
                       </li>
                     );
@@ -195,7 +208,7 @@ function GlobalSearch() {
             results.map((r) => (
               <li key={r.href + r.label} role="option" aria-selected={false}>
                 <Link href={r.href} onClick={() => setQ('')} className="flex items-center gap-2 px-3 py-2 text-sm text-ink-2 hover:bg-surface-3">
-                  <r.icon className="h-4 w-4 text-ink-3" aria-hidden /> {r.label}
+                  <span className="min-w-0 flex-1 truncate">{r.label}</span><span className="truncate text-xs text-ink-3">{r.group}</span>
                 </Link>
               </li>
             ))
@@ -285,7 +298,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const { resolved, setTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [closedGroups, setClosedGroups] = useState<Set<string>>(new Set());
+  const [closedGroups, setClosedGroups] = useState<Set<string>>(new Set(ADMIN_NAV.filter((g) => !g.defaultOpen).map((g) => g.id)));
   const [admin, setAdmin] = useState<{ name: string | null; email: string | null }>({ name: null, email: null });
 
   useEffect(() => {
@@ -298,6 +311,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
+
+  // Live user counts for the Users section. Fails silently (e.g. role without users.view) and refreshes after user-area navigation.
+  const [counts, setCounts] = useState<NavCounts>({});
+  const inUsers = pathname.startsWith('/admin/users');
+  useEffect(() => {
+    let off = false;
+    usersApi.stats().then((s) => { if (!off) setCounts({ total: s.total.value, active: s.active.value, new: s.new.value, inactive: s.inactive, suspended: s.suspended.value, hifz: s.hifzLearners }); }).catch(() => {});
+    return () => { off = true; };
+  }, [inUsers, pathname]);
   useEffect(() => {
     if (!mobileOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false);
@@ -325,7 +347,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <aside className={cn('fixed inset-y-0 left-0 z-40 hidden border-r border-white/5 transition-[width] duration-200 lg:block', collapsed ? 'w-[72px]' : 'w-[248px]')}>
-        <Sidebar pathname={pathname} collapsed={collapsed} closedGroups={closedGroups} toggleGroup={toggleGroup} admin={admin} />
+        <Sidebar pathname={pathname} collapsed={collapsed} closedGroups={closedGroups} toggleGroup={toggleGroup} admin={admin} counts={counts} />
       </aside>
 
       {mobileOpen && <button type="button" className="fixed inset-0 z-40 bg-black/50 lg:hidden" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
@@ -333,7 +355,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <button type="button" onClick={() => setMobileOpen(false)} className="absolute right-2 top-3 z-10 rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Close menu">
           <X className="h-5 w-5" />
         </button>
-        <Sidebar pathname={pathname} collapsed={false} closedGroups={closedGroups} toggleGroup={toggleGroup} onNavigate={() => setMobileOpen(false)} admin={admin} />
+        <Sidebar pathname={pathname} collapsed={false} closedGroups={closedGroups} toggleGroup={toggleGroup} onNavigate={() => setMobileOpen(false)} admin={admin} counts={counts} />
       </aside>
 
       <div className={cn('transition-[padding] duration-200', collapsed ? 'lg:pl-[72px]' : 'lg:pl-[248px]')}>

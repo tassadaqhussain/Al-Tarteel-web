@@ -8,7 +8,7 @@ type Row = { id: number; email: string; codeHash: string; expiresAt: Date; attem
 function setup() {
   const rows: Row[] = [];
   let id = 1;
-  const users: { id: number; email: string; name: string }[] = [];
+  const users: { id: number; email: string; name: string; emailVerifiedAt?: Date | null; status?: string }[] = [];
   const sent: { to: string; text: string }[] = [];
   const prisma = {
     emailLoginCode: {
@@ -35,6 +35,7 @@ function setup() {
         users.push(u);
         return u;
       },
+      update: async ({ where, data }: any) => Object.assign(users.find((u) => u.id === where.id)!, data),
     },
   };
   const mail = { sendMailResult: async (o: any) => (sent.push(o), { ok: true as const }) };
@@ -53,6 +54,8 @@ describe('EmailCodeService', () => {
     const session = await svc.verify('amina@example.com', codeOf(), {});
     expect(session.user.email).toBe('amina@example.com');
     expect(users).toHaveLength(1);
+    // Entering the emailed code proves the address, so the account becomes verified.
+    expect(users[0].emailVerifiedAt).toBeInstanceOf(Date);
     await expect(svc.verify('amina@example.com', codeOf(), {})).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
