@@ -14,13 +14,19 @@ export type AdminNavItem = {
   count?: CountKey;
   /** True when the route renders an honest "not available yet" page instead of a working module. */
   placeholder?: boolean;
+  /** Backend resource key (`GET /admin/content/:resource`) for a module that shows live data. */
+  resource?: string;
+  /** Why a placeholder shows no data (shown instead of the generic text). */
+  reason?: string;
 };
 export type AdminNavGroup = { id: string; label: string; icon: LucideIcon; items: AdminNavItem[]; defaultOpen?: boolean };
 
 const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** An entry whose module is not built (or whose data is not collected): it keeps its route and says so. */
-const soon = (group: string, label: string, keywords?: string): AdminNavItem => ({ href: `/admin/${group}/${slug(label)}`, label, keywords, placeholder: true });
+const soon = (group: string, label: string, keywords?: string, reason?: string): AdminNavItem => ({ href: `/admin/${group}/${slug(label)}`, label, keywords, placeholder: true, reason });
+/** A module served by `/admin/[section]/[page]` from the read-only content API. */
+const live = (group: string, label: string, resource: string, keywords?: string): AdminNavItem => ({ href: `/admin/${group}/${slug(label)}`, label, keywords, resource });
 const to = (href: string, label: string, extra: Partial<AdminNavItem> = {}): AdminNavItem => ({ href, label, ...extra });
 const list = (group: string, labels: string[]) => labels.map((l) => soon(group, l));
 
@@ -45,7 +51,24 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       soon('users', 'Login History', 'sessions sign in'),
     ],
   },
-  { id: 'quran', label: 'Quran Management', icon: BookOpen, items: list('quran', ['Surahs', 'Ayahs', 'Juz & Pages', 'Translations', 'Tafsir', 'Word-by-Word', 'Transliteration', 'Tajweed', 'Languages', 'Quran Collections', 'Featured Surahs', 'Content Sources', 'Content Synchronization']) },
+  {
+    id: 'quran', label: 'Quran Management', icon: BookOpen,
+    items: [
+      live('quran', 'Surahs', 'surahs', 'chapters'),
+      live('quran', 'Ayahs', 'ayahs', 'verses'),
+      live('quran', 'Juz & Pages', 'juz-and-pages', 'para mushaf'),
+      live('quran', 'Translations', 'translations', 'translators'),
+      live('quran', 'Tafsir', 'tafsir', 'commentary'),
+      live('quran', 'Word-by-Word', 'word-by-word', 'meanings words'),
+      live('quran', 'Transliteration', 'transliteration', 'roots word audio'),
+      live('quran', 'Tajweed', 'tajweed', 'rules coloured text'),
+      live('quran', 'Languages', 'languages'),
+      soon('quran', 'Quran Collections', undefined, 'The platform has no collections feature, so there is no collection data to show.'),
+      soon('quran', 'Featured Surahs', undefined, 'Featured surahs are fixed in the homepage code (not stored in the database), so there is nothing to manage or list here.'),
+      live('quran', 'Content Sources', 'content-sources', 'knowledge provenance'),
+      live('quran', 'Content Synchronization', 'content-synchronization', 'sync log reciter audio'),
+    ],
+  },
   {
     id: 'audio', label: 'Reciters & Audio', icon: Mic2,
     items: [
@@ -112,11 +135,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
 
 export const ADMIN_NAV_FLAT: (AdminNavItem & { group: string })[] = ADMIN_NAV.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label })));
 
-/** Route lookup for placeholder pages: /admin/<group>/<slug>. */
-export function findPlaceholder(groupSlug: string, pageSlug: string) {
+/** Route lookup for module pages (live data or placeholder): /admin/<group>/<slug>. */
+export function findModule(groupSlug: string, pageSlug: string) {
   const href = `/admin/${groupSlug}/${pageSlug}`;
   for (const g of ADMIN_NAV) {
-    const item = g.items.find((i) => i.placeholder && i.href === href);
+    const item = g.items.find((i) => (i.placeholder || i.resource) && i.href === href);
     if (item) return { group: g, item };
   }
   return null;

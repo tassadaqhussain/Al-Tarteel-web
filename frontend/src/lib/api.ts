@@ -410,6 +410,8 @@ export const adminApi = {
   dashboardOverview: (days: number, signal?: AbortSignal) =>
     api<AdminDashboardOverview>('/admin/dashboard/overview', { params: { days }, signal }),
   dashboardHealth: (signal?: AbortSignal) => api<AdminHealth>('/admin/dashboard/health', { signal }),
+  content: (resource: string, params: { page?: number; pageSize?: number; q?: string }, signal?: AbortSignal) =>
+    api<AdminModuleData>(`/admin/content/${encodeURIComponent(resource)}`, { params, signal }),
   dashboardContentSync: (signal?: AbortSignal) =>
     api<AdminContentSync>('/admin/dashboard/content-sync', { signal }),
   listFeedback: (params?: { page?: number; limit?: number; category?: string }) =>
@@ -1029,6 +1031,23 @@ export type AdminHealth = {
     detail?: string;
     checkedAt: string;
   }[];
+};
+
+/** Generic read-only admin module payload (`GET /admin/content/:resource`). */
+export type AdminModuleColumn = {
+  key: string;
+  label: string;
+  kind?: 'text' | 'number' | 'arabic' | 'date' | 'status';
+  align?: 'right';
+};
+export type AdminModuleData = {
+  columns: AdminModuleColumn[];
+  rows: Record<string, string | number | null>[];
+  total: number;
+  page: number;
+  pageSize: number;
+  summary: { label: string; value: string }[];
+  note?: string;
 };
 
 export type AdminContentSync = {
