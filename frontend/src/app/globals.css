@@ -1261,6 +1261,15 @@ html[data-reader-focus] .qp-bottom-nav {
   --c-surface-2: 14 22 27;
   --c-surface-3: 24 37 44;
   --c-line: 33 48 55;
+  --c-line-strong: 43 61 68;
+  /* .admin-root (above) re-declares the ink and status tokens with light-mode values, and it sits on a
+     descendant of <html class="dark">, so it wins over the .dark values. Without these, text-ink was
+     1.1:1 on the dark surface (invisible). Values match the site's .dark palette. */
+  --c-ink: 232 238 240;
+  --c-ink-2: 203 214 218;
+  --c-ink-3: 179 193 198;
+  --c-success: 74 222 128;
+  --c-danger: 248 113 113;
   --c-accent: 52 168 134;
   --accent: rgb(52 168 134);
 }
