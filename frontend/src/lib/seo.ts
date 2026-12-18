@@ -515,14 +515,6 @@ export function websiteJsonLd(locale?: string) {
     url: absoluteUrl('/'),
     description: siteDescription(locale),
     inLanguage: ['en', 'ur', 'ps', 'fa'],
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   };
 }
 
