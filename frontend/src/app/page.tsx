@@ -16,6 +16,7 @@ import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigat
 import { quranApi } from '@/lib/api';
 import { getDailyFeaturedArticles } from '@/lib/articles';
 import { getReciterBySlug } from '@/lib/reciters-data';
+import { TranslationHubs } from '@/components/surahs/TranslationHubs';
 import { getUi } from '@/lib/i18n/ui/server';
 import { getFeaturedLearningPlans } from '@/lib/learning-plans';
 import { getCurrentProgramWeek } from '@/lib/quranic-calendar';
@@ -133,6 +134,8 @@ export default async function HomePage() {
                 ))}
               </ul>
             </nav>
+
+            <TranslationHubs ui={ui} />
 
             <nav aria-label="Quran directories" className="grid gap-3 pt-2 sm:grid-cols-2">
               <Link
