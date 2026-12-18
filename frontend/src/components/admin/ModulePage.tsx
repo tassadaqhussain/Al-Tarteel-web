@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { adminApi, type AdminModuleColumn, type AdminModuleData } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { DataTable, type Column } from './DataTable';
@@ -32,7 +32,15 @@ function toColumn(c: AdminModuleColumn): Column<Row> {
         ),
       };
     case 'date':
-      return { ...base, cell: (r) => (r[c.key] ? new Date(String(r[c.key])).toLocaleString() : '–') };
+      return {
+        ...base,
+        cell: (r) => {
+          const raw = r[c.key];
+          if (!raw) return '–';
+          const d = new Date(String(raw));
+          return Number.isNaN(d.getTime()) ? String(raw) : <time dateTime={d.toISOString()}>{d.toLocaleString()}</time>;
+        },
+      };
     case 'status':
       return {
         ...base,
@@ -57,7 +65,7 @@ export function ModulePage({ resource, label }: { resource: string; label: strin
   const columns = (data?.columns ?? []).map(toColumn);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" aria-busy={loading}>
       {data && data.summary.length > 0 && (
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {data.summary.map((s) => (
@@ -90,29 +98,42 @@ export function ModulePage({ resource, label }: { resource: string; label: strin
               onChange={(e) => setQInput(e.target.value)}
               placeholder={`Search ${label.toLowerCase()}…`}
               aria-label={`Search ${label}`}
-              className="h-9 w-full rounded-lg border border-line bg-surface-2 pl-9 pr-3 text-sm"
+              className="h-10 w-full rounded-lg border border-line bg-surface-2 pl-9 pr-9 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             />
+            {(qInput || q) && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => { setQInput(''); setQ(''); setPage(1); }}
+                className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-3 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            )}
           </form>
         }
       />
 
       {data && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-3">
-          <span>{data.total.toLocaleString('en-US')} {data.total === 1 ? 'row' : 'rows'}</span>
+          <span>
+            {data.total.toLocaleString('en-US')} {data.total === 1 ? 'row' : 'rows'}
+            {q && <> matching “{q}”</>}
+          </span>
           {pages > 1 && (
             <div className="flex items-center gap-2">
-              <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label="Previous page" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface disabled:opacity-40">
+              <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label="Previous page" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:w-9">
                 <ChevronLeft className="h-4 w-4" aria-hidden />
               </button>
-              <span>Page {page} of {pages}</span>
-              <button type="button" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} aria-label="Next page" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface disabled:opacity-40">
+              <span role="status" aria-live="polite">Page {page} of {pages}</span>
+              <button type="button" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} aria-label="Next page" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:w-9">
                 <ChevronRight className="h-4 w-4" aria-hidden />
               </button>
             </div>
           )}
         </div>
       )}
-      {data?.note && <p className="text-xs text-ink-3">{data.note}</p>}
+      {data?.note && <p className="text-sm text-ink-3">{data.note}</p>}
     </div>
   );
 }

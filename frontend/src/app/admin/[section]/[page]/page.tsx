@@ -23,12 +23,12 @@ export default async function AdminModuleRoute({ params }: { params: Promise<{ s
       {item.resource ? (
         <ModulePage resource={item.resource} label={item.label} />
       ) : (
-        <section className="flex gap-3 rounded-xl border border-dashed border-line bg-surface p-5">
+        <section aria-label={`${item.label} status`} className="flex gap-3 rounded-xl border border-dashed border-line bg-surface p-5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" aria-hidden />
           <div className="text-sm">
-            <p className="font-medium text-ink">Not available yet</p>
+            <h2 className="font-medium text-ink">Not available yet</h2>
             <p className="mt-1 text-ink-3">{item.reason ?? 'This module has not been built, or the platform does not collect the data it would need. No figures are shown here rather than showing placeholders or estimates.'}</p>
-            <p className="mt-3"><Link href="/admin" className="text-brand hover:underline">Back to the dashboard</Link></p>
+            <p className="mt-3"><Link href="/admin" className="text-brand underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Back to the dashboard</Link></p>
           </div>
         </section>
       )}
