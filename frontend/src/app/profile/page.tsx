@@ -5,7 +5,7 @@ import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 import { FormEvent, Suspense, useState } from 'react';
 import Link from '@/components/i18n/LocaleLink';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { Bookmark, BookOpen, KeyRound, Loader2, LogOut, Mail, ShieldCheck } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { useAuthStore } from '@/stores/authStore';
@@ -50,80 +50,112 @@ function ProfileContent() {
     .slice(0, 2)
     .toUpperCase();
 
+  const input =
+    'mt-1.5 w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none transition focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]';
+  const tile =
+    'group flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-sm font-semibold text-ink transition hover:border-[var(--accent)] hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]';
+  const tileIcon = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-3 text-[var(--accent)]';
+
   return (
     <div className="min-h-screen bg-[var(--bg)] pb-16">
       <Header />
-      <main className="mx-auto max-w-lg px-4 py-10">
-        <div className="mb-8 flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-lg font-bold text-brand-contrast">
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+        <section className="flex flex-wrap items-center gap-5 rounded-3xl border border-line bg-surface p-6 sm:p-8">
+          <div
+            aria-hidden
+            className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-2xl font-bold text-brand-contrast"
+          >
             {initials}
           </div>
-          <div>
-            <h1 className="text-xl font-bold text-ink">{user?.name || pf.account}</h1>
-            <p className="text-sm text-ink-3">{user?.email}</p>
-          </div>
-        </div>
-
-        <section className="rounded-2xl border border-line bg-surface p-6">
-          <h2 className="text-sm font-semibold text-ink">{pf.changePassword}</h2>
-          <form onSubmit={onChangePassword} className="mt-4 space-y-3">
-            <input
-              type="password"
-              required
-              autoComplete="current-password"
-              placeholder={pf.currentPassword}
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full rounded-xl border border-line px-3 py-2.5 text-sm outline-none ring-[var(--accent)] focus:ring-2"
-            />
-            <input
-              type="password"
-              required
-              autoComplete="new-password"
-              placeholder={pf.newPassword}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full rounded-xl border border-line px-3 py-2.5 text-sm outline-none ring-[var(--accent)] focus:ring-2"
-            />
-            {message && <p className="text-sm text-brand">{message}</p>}
-            {error && <p className="text-sm text-danger">{error}</p>}
-            <button
-              type="submit"
-              disabled={submitting}
-              className={cn(
-                'inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-brand-contrast',
-                submitting && 'opacity-70',
+          <div className="min-w-0 flex-1 basis-48">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="truncate text-2xl font-bold text-ink">{user?.name || pf.account}</h1>
+              {user?.isAdmin && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface-3 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+                  {pf.admin}
+                </span>
               )}
-            >
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {pf.updatePassword}
-            </button>
-          </form>
-        </section>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/bookmarks" className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:border-[var(--accent)]">
-            {pf.bookmarks}
-          </Link>
-          <Link href="/my-quran" className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:border-[var(--accent)]">
-            {pf.myQuran}
-          </Link>
-          {user?.isAdmin && (
-            <Link href="/admin" className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:border-[var(--accent)]">
-              {pf.admin}
-            </Link>
-          )}
+            </div>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-3">
+              <Mail className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="truncate">{user?.email}</span>
+            </p>
+          </div>
           <button
             type="button"
             onClick={async () => {
               await logout();
               router.push(localizeHref(locale, '/'));
             }}
-            className="rounded-md border border-danger/30 px-4 py-2 text-sm font-medium text-danger hover:bg-danger-surface"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-danger/30 px-4 py-2.5 sm:w-auto text-sm font-medium text-danger transition hover:bg-danger-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
           >
+            <LogOut className="h-4 w-4" aria-hidden />
             {pf.logOut}
           </button>
-        </div>
+        </section>
+
+        <nav aria-label={pf.account} className={cn('mt-5 grid gap-3', user?.isAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
+          <Link href="/bookmarks" className={tile}>
+            <span className={tileIcon}><Bookmark className="h-5 w-5" aria-hidden /></span>
+            {pf.bookmarks}
+          </Link>
+          <Link href="/my-quran" className={tile}>
+            <span className={tileIcon}><BookOpen className="h-5 w-5" aria-hidden /></span>
+            {pf.myQuran}
+          </Link>
+          {user?.isAdmin && (
+            <Link href="/admin" className={tile}>
+              <span className={tileIcon}><ShieldCheck className="h-5 w-5" aria-hidden /></span>
+              {pf.admin}
+            </Link>
+          )}
+        </nav>
+
+        <section aria-labelledby="password-heading" className="mt-5 rounded-3xl border border-line bg-surface p-6 sm:p-8">
+          <h2 id="password-heading" className="flex items-center gap-2 text-base font-semibold text-ink">
+            <KeyRound className="h-4 w-4 text-[var(--accent)]" aria-hidden />
+            {pf.changePassword}
+          </h2>
+          <form onSubmit={onChangePassword} className="mt-5 grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium text-ink-2">
+              {pf.currentPassword}
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className={input}
+              />
+            </label>
+            <label className="block text-sm font-medium text-ink-2">
+              {pf.newPassword}
+              <input
+                type="password"
+                required
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className={input}
+              />
+            </label>
+            <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-brand-contrast transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 disabled:opacity-70"
+              >
+                {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+                {pf.updatePassword}
+              </button>
+              <div aria-live="polite" className="text-sm">
+                {message && <p className="text-brand">{message}</p>}
+                {error && <p role="alert" className="text-danger">{error}</p>}
+              </div>
+            </div>
+          </form>
+        </section>
       </main>
     </div>
   );

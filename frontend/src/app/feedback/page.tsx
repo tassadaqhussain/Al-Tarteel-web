@@ -122,18 +122,21 @@ export default function FeedbackPage() {
             className="space-y-7 rounded border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-9"
           >
             <div>
-              <p className="mb-3 text-sm font-semibold">{fb.topic}</p>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                {CATEGORIES.map((c) => (
+              <p id="fb-topic" className="mb-3 text-sm font-semibold">{fb.topic}</p>
+              <div role="radiogroup" aria-labelledby="fb-topic" className="grid grid-cols-2 gap-2.5 sm:grid-cols-6">
+                {CATEGORIES.map((c, i) => (
                   <button
                     key={c.id}
                     type="button"
+                    role="radio"
+                    aria-checked={category === c.id}
                     onClick={() => setCategory(c.id)}
                     className={cn(
-                      'min-h-[77px] rounded-2xl border px-4 py-3 text-left transition',
+                      'min-h-[77px] rounded-2xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
+                      i < 3 ? 'sm:col-span-2' : 'sm:col-span-3',
                       category === c.id
-                        ? 'border-[var(--accent)] bg-[var(--accent)]/10'
-                        : 'border-[var(--border)] hover:border-[var(--accent)]/50',
+                        ? 'border-[var(--accent)] bg-surface-3 ring-1 ring-[var(--accent)]'
+                        : 'border-[var(--border)] hover:border-[var(--accent)]/50 hover:bg-surface-2',
                     )}
                   >
                     <span className="block text-sm font-semibold">{fb.categories[c.id].label}</span>
@@ -151,7 +154,8 @@ export default function FeedbackPage() {
                     key={n}
                     type="button"
                     onClick={() => setRating(rating === n ? null : n)}
-                    className="rounded-lg p-1 transition hover:bg-surface-3"
+                    aria-pressed={rating === n}
+                    className="rounded-lg p-1 transition hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     aria-label={fmt(fb.stars, { n })}
                   >
                     <Star
