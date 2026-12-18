@@ -1,57 +1,134 @@
 import {
-  Globe,
-  LayoutDashboard,
-  Mail,
-  Megaphone,
-  MessageSquare,
-  Mic2,
-  Sparkles,
+  BarChart3, BookOpen, GraduationCap, HandCoins, LayoutDashboard, LifeBuoy, Megaphone, Mic2, PanelsTopLeft,
+  Plug, SearchCheck, Server, ShieldCheck, Smartphone, Users, Wrench, Activity,
   type LucideIcon,
 } from 'lucide-react';
 
-export type AdminNavItem = { href: string; label: string; icon: LucideIcon; exact?: boolean; keywords?: string };
-export type AdminNavGroup = { id: string; label: string; items: AdminNavItem[] };
+export type CountKey = 'total' | 'active' | 'new' | 'inactive' | 'suspended' | 'hifz';
+export type AdminNavItem = {
+  href: string;
+  label: string;
+  exact?: boolean;
+  keywords?: string;
+  /** Live number shown beside the label (from /admin/users/stats). */
+  count?: CountKey;
+  /** True when the route renders an honest "not available yet" page instead of a working module. */
+  placeholder?: boolean;
+};
+export type AdminNavGroup = { id: string; label: string; icon: LucideIcon; items: AdminNavItem[]; defaultOpen?: boolean };
+
+const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** An entry whose module is not built (or whose data is not collected): it keeps its route and says so. */
+const soon = (group: string, label: string, keywords?: string): AdminNavItem => ({ href: `/admin/${group}/${slug(label)}`, label, keywords, placeholder: true });
+const to = (href: string, label: string, extra: Partial<AdminNavItem> = {}): AdminNavItem => ({ href, label, ...extra });
+const list = (group: string, labels: string[]) => labels.map((l) => soon(group, l));
 
 /**
- * Only routes that exist and work are listed. Authorization is enforced by
- * the backend (JwtAuthGuard + AdminGuard); this list is navigation only.
- * Add a module here once its page is implemented.
+ * Authorization is enforced by the backend (JwtAuthGuard + AdminGuard / PermissionGuard); this list is
+ * navigation only. Entries flagged `placeholder` are served by `/admin/[section]/[page]`.
  */
 export const ADMIN_NAV: AdminNavGroup[] = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard, defaultOpen: true, items: [to('/admin', 'Dashboard', { exact: true, keywords: 'overview analytics stats' })] },
   {
-    id: 'overview',
-    label: 'Overview',
+    id: 'users', label: 'User Management', icon: Users, defaultOpen: true,
     items: [
-      { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true, keywords: 'overview analytics stats' },
+      to('/admin/users', 'All Users', { count: 'total', keywords: 'accounts members people' }),
+      to('/admin/users?view=active', 'Active Users', { count: 'active', keywords: 'engaged' }),
+      to('/admin/users?view=new', 'New Registrations', { count: 'new', keywords: 'signups recent' }),
+      to('/admin/users?view=inactive', 'Inactive Users', { count: 'inactive' }),
+      to('/admin/users?view=suspended', 'Suspended Users', { count: 'suspended', keywords: 'blocked banned' }),
+      soon('users', 'Guest Visitors', 'anonymous'),
+      to('/admin/users?view=admins', 'Admin Users', { keywords: 'staff administrators' }),
+      to('/admin/users/roles', 'Roles & Permissions', { keywords: 'access rbac' }),
+      to('/admin/users/activity', 'User Activity', { keywords: 'audit log admin actions' }),
+      soon('users', 'Login History', 'sessions sign in'),
+    ],
+  },
+  { id: 'quran', label: 'Quran Management', icon: BookOpen, items: list('quran', ['Surahs', 'Ayahs', 'Juz & Pages', 'Translations', 'Tafsir', 'Word-by-Word', 'Transliteration', 'Tajweed', 'Languages', 'Quran Collections', 'Featured Surahs', 'Content Sources', 'Content Synchronization']) },
+  {
+    id: 'audio', label: 'Reciters & Audio', icon: Mic2,
+    items: [
+      to('/admin/reciters', 'All Reciters', { keywords: 'sync quran foundation recitation' }),
+      ...list('audio', ['Recitation Styles', 'Surah Audio', 'Ayah Audio', 'Audio Availability', 'Popular Reciters', 'Listening Analytics', 'Download Analytics']),
+      to('/admin/reciters', 'Audio Synchronization', { keywords: 'sync jobs' }),
+      soon('audio', 'Failed Sync Jobs'),
     ],
   },
   {
-    id: 'content',
-    label: 'Quran & Content',
+    id: 'learning', label: 'Learning & Memorization', icon: GraduationCap,
     items: [
-      { href: '/admin/reciters', label: 'Reciters & Audio', icon: Mic2, keywords: 'sync quran foundation recitation' },
+      soon('learning', 'Hifz Dashboard'),
+      to('/admin/users?view=hifz', 'Hifz Learners', { count: 'hifz', keywords: 'memorization' }),
+      ...list('learning', ['Memorization Progress', 'Recitation Attempts', 'Mistakes & Accuracy', 'Revision History', 'Learning Goals', 'Reading Streaks', 'Prayer Learning']),
     ],
   },
   {
-    id: 'growth',
-    label: 'Community & Growth',
+    id: 'tools', label: 'Islamic Tools', icon: Wrench,
     items: [
-      { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone, keywords: 'marketing publish' },
-      { href: '/admin/email', label: 'Email Studio', icon: Mail, keywords: 'users accounts templates smtp send' },
-      { href: '/admin/feedback', label: 'Feedback', icon: MessageSquare, keywords: 'reports bugs ideas' },
-      { href: '/admin/messages', label: 'Daily Motivation', icon: Sparkles, keywords: 'messages motivational' },
+      ...list('tools', ['Prayer Times', 'Qibla Direction', 'Islamic Calendar', 'Ramadan', 'Duas & Adhkar', 'Daily Ayah']),
+      to('/admin/messages', 'Daily Motivation', { keywords: 'messages motivational' }),
+      ...list('tools', ['Zakat Calculator', 'Inheritance Calculator', 'Tasbeeh Counter']),
+    ],
+  },
+  { id: 'engagement', label: 'User Engagement', icon: Activity, items: list('engagement', ['Reading Sessions', 'Listening Sessions', 'Bookmarks Analytics', 'Favorites Analytics', 'Reading Goals', 'Search History Analytics', 'Popular Searches', 'Searches Without Results', 'Feature Usage', 'User Retention']) },
+  {
+    id: 'marketing', label: 'Marketing & Communication', icon: Megaphone,
+    items: [
+      soon('marketing', 'Campaign Dashboard'),
+      to('/admin/campaigns', 'All Campaigns', { keywords: 'marketing publish' }),
+      soon('marketing', 'Create Campaign'),
+      to('/admin/email', 'Email Studio', { keywords: 'templates smtp send' }),
+      to('/admin/email/templates', 'Email Templates'),
+      to('/admin/email/audience', 'Email Subscribers', { keywords: 'audience' }),
+      ...list('marketing', ['Push Notifications', 'Notification Templates', 'Scheduled Notifications', 'In-App Announcements', 'Marketing Banners']),
+      to('/admin/email/history', 'Delivery Reports', { keywords: 'email history' }),
     ],
   },
   {
-    id: 'system',
-    label: 'System',
-    items: [{ href: '/admin/site-settings', label: 'Site Settings', icon: Globe, keywords: 'analytics settings website' }],
+    id: 'community', label: 'Community & Support', icon: LifeBuoy,
+    items: [to('/admin/feedback', 'All Feedback', { keywords: 'reports bugs ideas' }), ...list('community', ['Feature Requests', 'Bug Reports', 'Translation Corrections', 'Content Reports', 'Contact Messages', 'Support Tickets', 'Testimonials', 'FAQs'])],
   },
+  { id: 'finance', label: 'Donations & Finance', icon: HandCoins, items: list('finance', ['Donation Dashboard', 'All Donations', 'Recurring Donations', 'Donors', 'Transactions', 'Refunds', 'Payment Gateways', 'Financial Reports']) },
+  {
+    id: 'website', label: 'Website Management', icon: PanelsTopLeft,
+    items: [...list('website', ['Homepage Management', 'Navigation Menus', 'Static Pages', 'Blog & Articles', 'Categories', 'Media Library', 'Banners', 'Footer Management', 'Privacy Policy', 'Terms & Conditions', 'About Us']), to('/admin/site-settings', 'Contact Information', { keywords: 'site settings website analytics' })],
+  },
+  { id: 'seo', label: 'SEO, AEO & AI Visibility', icon: SearchCheck, items: list('seo', ['SEO Dashboard', 'Page Metadata', 'Keywords', 'Structured Data', 'Open Graph Settings', 'XML Sitemap', 'Robots.txt', 'LLMs.txt', 'AI Crawler Management', 'Search Console', 'Google Analytics', 'Core Web Vitals', 'Broken Links', 'Redirect Management', 'Indexing Status', 'SEO Audit']) },
+  { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3, items: list('analytics', ['Analytics Overview', 'Real-Time Visitors', 'User Growth', 'Daily Active Users', 'Monthly Active Users', 'Geographic Analytics', 'Device Analytics', 'Traffic Sources', 'Popular Surahs', 'Popular Reciters', 'Reading Analytics', 'Listening Analytics', 'Hifz Analytics', 'Search Analytics', 'Engagement Analytics', 'Retention & Cohorts', 'Custom Reports', 'Export Reports']) },
+  { id: 'mobile', label: 'Mobile Applications', icon: Smartphone, items: list('mobile', ['Application Overview', 'Android Settings', 'iOS Settings', 'App Versions', 'Force Update Settings', 'App Maintenance', 'Deep Links', 'Mobile Analytics', 'Crash Reports', 'App Store Links']) },
+  {
+    id: 'integrations', label: 'Integrations', icon: Plug,
+    items: [
+      to('/admin/reciters', 'Quran Foundation API', { keywords: 'qf sync' }),
+      ...list('integrations', ['External Content Providers', 'Google Analytics', 'Google Search Console', 'Firebase']),
+      to('/admin/email/settings', 'SMTP Configuration', { keywords: 'mail email' }),
+      ...list('integrations', ['Payment Integrations', 'Storage Providers', 'CDN Configuration', 'Webhooks', 'API Configuration']),
+    ],
+  },
+  { id: 'system', label: 'System Management', icon: Server, items: [...list('system', ['System Health', 'API Health', 'Database Status', 'Redis Cache', 'Background Jobs', 'Scheduled Tasks', 'Queue Monitoring', 'Failed Jobs', 'Synchronization Logs', 'Application Logs', 'Error Monitoring', 'Storage Usage', 'Backup Management', 'Maintenance Mode'])] },
+  { id: 'security', label: 'Security', icon: ShieldCheck, items: [soon('security', 'Security Dashboard'), to('/admin/users?view=admins', 'Admin Accounts', { keywords: 'staff administrators' })] },
 ];
 
-export const ADMIN_NAV_FLAT: AdminNavItem[] = ADMIN_NAV.flatMap((g) => g.items);
+export const ADMIN_NAV_FLAT: (AdminNavItem & { group: string })[] = ADMIN_NAV.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label })));
 
-export function isNavActive(item: AdminNavItem, pathname: string) {
-  return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
+/** Route lookup for placeholder pages: /admin/<group>/<slug>. */
+export function findPlaceholder(groupSlug: string, pageSlug: string) {
+  const href = `/admin/${groupSlug}/${pageSlug}`;
+  for (const g of ADMIN_NAV) {
+    const item = g.items.find((i) => i.placeholder && i.href === href);
+    if (item) return { group: g, item };
+  }
+  return null;
 }
 
+/** Active on its own path; user-list shortcuts also compare their `view` preset. */
+export function isNavActive(item: AdminNavItem, pathname: string, view: string | null = null) {
+  const [path, query] = item.href.split('?');
+  if (path === '/admin/users') {
+    if (pathname !== path) return false;
+    return (new URLSearchParams(query).get('view') ?? null) === view;
+  }
+  if (item.exact) return pathname === path;
+  return pathname === path || pathname.startsWith(`${path}/`);
+}

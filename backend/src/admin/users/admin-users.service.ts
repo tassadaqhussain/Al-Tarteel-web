@@ -147,8 +147,9 @@ export class AdminUsersService {
     }
     const status = query.status?.toUpperCase();
     if (status && ['PENDING', 'ACTIVE', 'SUSPENDED', 'BLOCKED'].includes(status)) and.push({ status: status as UserStatus });
-    const role = query.role?.toUpperCase();
-    if (role && (ROLES as string[]).includes(role)) and.push({ role: role as UserRole });
+    // `role` may hold several comma-separated roles (used by the "Admin Users" shortcut).
+    const roles = (query.role?.toUpperCase().split(',') ?? []).filter((r) => (ROLES as string[]).includes(r)) as UserRole[];
+    if (roles.length) and.push({ role: { in: roles } });
     const since = new Date(Date.now() - ACTIVE_WINDOW_DAYS * DAY);
     if (query.engagement === 'active') and.push({ status: 'ACTIVE', lastActiveAt: { gte: since } });
     if (query.engagement === 'inactive') and.push({ status: 'ACTIVE', OR: [{ lastActiveAt: null }, { lastActiveAt: { lt: since } }] });
@@ -252,11 +253,12 @@ export class AdminUsersService {
     const d60 = new Date(now - 60 * DAY);
     const dActive = new Date(now - ACTIVE_WINDOW_DAYS * DAY);
     const live = { deletedAt: null };
-    const [total, totalAtPeriodStart, byStatus, active, newCur, newPrev, verified, hifzLearners, suspendedRecent, signupRows] = await Promise.all([
+    const [total, totalAtPeriodStart, byStatus, active, inactive, newCur, newPrev, verified, hifzLearners, suspendedRecent, signupRows] = await Promise.all([
       this.prisma.user.count({ where: live }),
       this.prisma.user.count({ where: { ...live, createdAt: { lt: d30 } } }),
       this.prisma.user.groupBy({ by: ['status'], where: live, _count: { _all: true } }),
       this.prisma.user.count({ where: { ...live, status: 'ACTIVE', lastActiveAt: { gte: dActive } } }),
+      this.prisma.user.count({ where: { ...live, status: 'ACTIVE', OR: [{ lastActiveAt: null }, { lastActiveAt: { lt: dActive } }] } }),
       this.prisma.user.count({ where: { ...live, createdAt: { gte: d30 } } }),
       this.prisma.user.count({ where: { ...live, createdAt: { gte: d60, lt: d30 } } }),
       this.prisma.user.count({ where: { ...live, emailVerifiedAt: { not: null } } }),
@@ -284,6 +286,7 @@ export class AdminUsersService {
       active: { value: active, previous: null, spark: null, note: 'No historical activity snapshots exist, so no period comparison is shown.' },
       new: { value: newCur, previous: newPrev, spark: signups },
       suspended: { value: status.SUSPENDED ?? 0, blocked: status.BLOCKED ?? 0, changedLast30Days: suspendedRecent },
+      inactive,
       pending: status.PENDING ?? 0,
       unverified: total - verified,
       hifzLearners: Number(hifzLearners[0]?.n ?? 0),
