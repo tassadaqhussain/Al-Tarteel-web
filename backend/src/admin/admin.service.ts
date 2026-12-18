@@ -195,13 +195,4 @@ export class AdminService {
   saveSiteSettings(dto: UpsertSiteSettingsDto) {
     return this.siteSettings.upsertSettings(dto);
   }
-
-  async listRegisteredUsers() {
-    return this.prisma.user.findMany({
-      where: { passwordHash: { not: null }, email: { not: null } },
-      orderBy: { createdAt: 'desc' },
-      take: 500,
-      select: { id: true, email: true, name: true, createdAt: true },
-    });
-  }
 }

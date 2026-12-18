@@ -20,11 +20,10 @@ import { CampaignsService } from '../campaigns/campaigns.service';
 import { UpsertMotivationDto } from './dto/upsert-motivation.dto';
 import { PublishCampaignDto, UpsertCampaignDto } from '../campaigns/dto/upsert-campaign.dto';
 import { UpsertSiteSettingsDto } from '../site-settings/dto/upsert-site-settings.dto';
-import { isAdminEmail } from './admin.util';
 import { MotivationService } from '../motivation/motivation.service';
 import { UpdateMotivationSettingsDto } from '../motivation/dto/update-motivation-settings.dto';
 
-type AuthedRequest = { user?: { userId: number; email?: string | null; name?: string | null } };
+type AuthedRequest = { user?: { userId: number; email?: string | null; name?: string | null; role?: string } };
 
 @ApiTags('Admin')
 @Controller('admin')
@@ -42,7 +41,9 @@ export class AdminController {
   me(@Req() req: AuthedRequest) {
     const email = req.user?.email ?? null;
     return {
-      isAdmin: isAdminEmail(email),
+      // AdminGuard has already accepted this request, so the caller is an administrator.
+      isAdmin: true,
+      role: req.user?.role ?? null,
       email,
       name: req.user?.name ?? null,
     };
@@ -164,12 +165,6 @@ export class AdminController {
   @ApiOperation({ summary: 'Delete a campaign' })
   deleteCampaign(@Param('id', ParseIntPipe) id: number) {
     return this.campaigns.remove(id);
-  }
-
-  @Get('users')
-  @ApiOperation({ summary: 'List registered users' })
-  listUsers() {
-    return this.admin.listRegisteredUsers();
   }
 
   @Get('site-settings')

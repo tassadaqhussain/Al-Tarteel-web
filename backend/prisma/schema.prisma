@@ -357,6 +357,18 @@ model User {
   lastReadAyahNumber Int? @map("last_read_ayah_number")
   lastReadPage Int?  @map("last_read_page")
   isAdmin   Boolean  @default(false) @map("is_admin")
+  /// Admin-console role. Legacy admins (isAdmin / ADMIN_EMAILS) are treated as SUPER_ADMIN regardless.
+  role      UserRole @default(USER)
+  /// Account state controlled by administrators. Engagement ("active/inactive") is derived, not stored.
+  status    UserStatus @default(ACTIVE)
+  statusReason    String?   @map("status_reason") @db.VarChar(500)
+  statusChangedAt DateTime? @map("status_changed_at")
+  emailVerifiedAt DateTime? @map("email_verified_at")
+  preferredLanguage String? @map("preferred_language") @db.VarChar(10)
+  /// Bumped when a session is issued or refreshed. Null = never signed in (or before tracking began).
+  lastActiveAt DateTime? @map("last_active_at")
+  /// Soft delete: the row is kept for referential integrity but PII is scrubbed.
+  deletedAt DateTime? @map("deleted_at")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -371,7 +383,46 @@ model User {
   hifzDailyStats  HifzDailyStat[]
   lastReadSurah   Surah? @relation("UserLastRead", fields: [lastReadSurahId], references: [id])
 
+  @@index([status])
+  @@index([role])
+  @@index([createdAt(sort: Desc)])
+  @@index([lastActiveAt(sort: Desc)])
+  @@index([deletedAt])
   @@map("users")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  CONTENT_MANAGER
+  SUPPORT_AGENT
+  ANALYST
+  USER
+}
+
+enum UserStatus {
+  /// Invited by an admin, has not set a password / confirmed the address yet.
+  PENDING
+  ACTIVE
+  SUSPENDED
+  BLOCKED
+}
+
+/// Append-only record of administrative actions on user accounts.
+model AdminAuditLog {
+  id           Int      @id @default(autoincrement())
+  actorId      Int?     @map("actor_id")
+  actorEmail   String?  @map("actor_email") @db.VarChar(255)
+  action       String   @db.VarChar(60)
+  targetUserId Int?     @map("target_user_id")
+  reason       String?  @db.VarChar(500)
+  detail       Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([targetUserId, createdAt(sort: Desc)])
+  @@index([actorId])
+  @@index([createdAt(sort: Desc)])
+  @@map("admin_audit_logs")
 }
 
 /// Single hifz recite attempt (speech or typed) for one ayah.
