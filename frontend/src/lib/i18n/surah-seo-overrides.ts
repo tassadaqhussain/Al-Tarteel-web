@@ -6,11 +6,6 @@ const OVERRIDES: Partial<
   Record<number, Partial<Record<ContentLocale, { title: string; description: string }>>>
 > = {
   1: {
-    en: {
-      title: 'Surah Al-Fatihah – Translation & Audio',
-      description:
-        'Read Surah Al-Fatihah (The Opener) with Arabic Uthmani text, English translation, transliteration, and verse-by-verse Quran audio on QuranPilot.',
-    },
     ur: {
       title: 'سورہ الفاتحہ – اردو ترجمہ، تلاوت اور آڈیو',
       description:
@@ -24,9 +19,9 @@ const OVERRIDES: Partial<
   },
   18: {
     en: {
-      title: 'Surah Al-Kahf – Read with English Translation & Audio',
+      title: 'Surah Al-Kahf (الكهف) – Read Full Surah & Translation',
       description:
-        'Read Surah Al-Kahf (The Cave) with Arabic Uthmani text, English translation, transliteration, and verse-by-verse Quran audio on QuranPilot.',
+        'Read Surah Al-Kahf (الكهف, “The Cave”) in full – 110 verses – with the Arabic Uthmani text, English translation, transliteration and verse-by-verse audio. Also spelled Kahf, Kahaf.',
     },
     ur: {
       title: 'سورہ الکہف اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
@@ -46,9 +41,9 @@ const OVERRIDES: Partial<
   },
   36: {
     en: {
-      title: 'Surah Yaseen (Yasin, Ya-Sin) – Read with Translation & Audio',
+      title: 'Surah Yaseen (يس) – Read Full Arabic & Translation',
       description:
-        'Read Surah Yaseen (also spelled Yasin or Ya-Sin) with Arabic Uthmani text, English translation, transliteration, and verse-by-verse Quran audio on QuranPilot.',
+        'Read Surah Yaseen (Ya-Sin, يس) in full – 83 verses – with the Arabic Uthmani text, English translation, transliteration and verse-by-verse audio. Also spelled Yasin, Ya Sin.',
     },
     ur: {
       title: 'سورہ یٰسین اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
@@ -68,9 +63,9 @@ const OVERRIDES: Partial<
   },
   55: {
     en: {
-      title: 'Surah Ar-Rahman (Rehman) – Read with Translation & Audio',
+      title: 'Surah Rahman (الرحمن) – Arabic, Audio & Translation',
       description:
-        'Read Surah Ar-Rahman, also spelled Rehman (The Most Merciful), with Arabic Uthmani text, English translation, transliteration, and verse-by-verse audio on QuranPilot.',
+        'Read Surah Ar-Rahman (الرحمن, “The Beneficent”) – 78 verses – with the Arabic Uthmani text, English translation, transliteration and verse-by-verse audio. Also spelled Rahman, Rehman.',
     },
     ur: {
       title: 'سورہ الرحمٰن اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
@@ -89,11 +84,6 @@ const OVERRIDES: Partial<
     },
   },
   56: {
-    en: {
-      title: "Surah Al-Waqiah (Al-Waqi'ah) – Read with Translation & Audio",
-      description:
-        "Read Surah Al-Waqiah (The Inevitable) with Arabic Uthmani text, English translation, transliteration, and verse-by-verse audio on QuranPilot.",
-    },
     ur: {
       title: 'سورہ الواقعہ اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
       description:
@@ -112,9 +102,9 @@ const OVERRIDES: Partial<
   },
   67: {
     en: {
-      title: 'Surah Al-Mulk – Read with Translation & Audio',
+      title: 'Surah Al-Mulk (الملك) – Read Arabic, Listen & Translation',
       description:
-        'Read Surah Al-Mulk (The Sovereignty) with Arabic Uthmani text, English translation, transliteration, and verse-by-verse Quran audio on QuranPilot.',
+        'Read Surah Al-Mulk (الملك, “The Sovereignty”) – 30 verses – with the Arabic Uthmani text, English translation, transliteration and verse-by-verse audio. Also spelled Mulk, Tabarak.',
     },
     ur: {
       title: 'سورہ الملک اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
@@ -133,11 +123,6 @@ const OVERRIDES: Partial<
     },
   },
   78: {
-    en: {
-      title: 'Surah An-Naba – Translation & Audio',
-      description:
-        'Read Surah An-Naba (The Tidings) with Arabic Uthmani text, English translation, transliteration, and verse-by-verse Quran audio on QuranPilot.',
-    },
     ur: {
       title: 'سورہ النبأ – اردو ترجمہ، تلاوت اور آڈیو',
       description:
@@ -150,11 +135,6 @@ const OVERRIDES: Partial<
     },
   },
   112: {
-    en: {
-      title: 'Surah Al-Ikhlas – Translation & Audio',
-      description:
-        'Read Surah Al-Ikhlas (The Sincerity) with Arabic Uthmani text, English translation, transliteration, and verse-by-verse Quran audio on QuranPilot.',
-    },
     ur: {
       title: 'سورہ الاخلاص – اردو ترجمہ، تلاوت اور آڈیو',
       description:

@@ -442,6 +442,154 @@ export function getSurahHref(number: number, opts?: { ayahId?: number | string; 
  * Accepts canonical slugs (`al-baqarah`), common short forms (`baqarah`),
  * and bare numbers (`2`).
  */
+
+/**
+ * Common alternative Latin spellings people type when searching for a surah.
+ * These are transliteration variants only (no religious claims). They are used
+ *   - in the English meta description and on-page "also spelled" line,
+ *   - as permanent-redirect aliases (see `surahAliasSlugs`),
+ *   - in docs/seo/surah-keyword-map.csv.
+ * Do not add unrelated keywords here; a spelling must be a real variant of the name.
+ */
+export const SURAH_ALT_SPELLINGS: Record<number, string[]> = {
+  1: ['Fatiha', 'Fateha', 'Al-Fatiha'],
+  2: ['Baqara', 'Al-Baqara', 'Al Baqarah'],
+  3: ['Al-Imran', 'Aal-e-Imran', 'Ale Imran'],
+  4: ['Nisa', 'An-Nisaa', 'Al Nisa'],
+  5: ['Maidah', 'Al-Maaidah', 'Al Maida'],
+  6: ['Anam', 'Al-Anaam', 'Al Anam'],
+  7: ['Araf', 'Al-Araaf', 'Al Araf'],
+  8: ['Anfal', 'Al Anfal'],
+  9: ['Tawbah', 'Tauba', 'At-Taubah', 'Bara\u2019at'],
+  10: ['Yunus', 'Younus', 'Yoonus'],
+  11: ['Hud', 'Hood'],
+  12: ['Yusuf', 'Yousuf', 'Yousaf'],
+  13: ['Rad', 'Ar-Raad', 'Ar Rad'],
+  14: ['Ibrahim', 'Ebrahim'],
+  15: ['Hijr', 'Al Hijr'],
+  16: ['Nahl', 'An Nahl'],
+  17: ['Isra', 'Bani Israil', 'Al Isra'],
+  18: ['Kahf', 'Kahaf', 'Al Kahf'],
+  19: ['Maryam', 'Mariam', 'Maryum'],
+  20: ['Taha', 'Ta Ha'],
+  21: ['Anbiya', 'Al-Anbiyaa', 'Al Anbiya'],
+  22: ['Hajj', 'Al Hajj'],
+  23: ['Muminun', 'Al-Mu\u2019minoon', 'Al Muminoon'],
+  24: ['Nur', 'Noor', 'An Nur'],
+  25: ['Furqan', 'Al Furqan'],
+  26: ['Shuara', 'Ash-Shu\u2019araa', 'Ash Shuara'],
+  27: ['Naml', 'An Naml'],
+  28: ['Qasas', 'Al Qasas'],
+  29: ['Ankabut', 'Al-Ankaboot', 'Al Ankabut'],
+  30: ['Rum', 'Room', 'Ar Rum'],
+  31: ['Luqman', 'Luqmaan'],
+  32: ['Sajdah', 'Sajda', 'Al-Sajdah', 'Alif Lam Meem Sajdah'],
+  33: ['Ahzab', 'Al Ahzab'],
+  34: ['Saba', 'Sabaa', 'Saba\u2019'],
+  35: ['Fatir', 'Faatir', 'Al-Malaikah'],
+  36: ['Yaseen', 'Yasin', 'Ya Sin', 'Yaaseen'],
+  37: ['Saffat', 'As-Saaffaat', 'As Saffat'],
+  38: ['Sad', 'Saad'],
+  39: ['Zumar', 'Az Zumar'],
+  40: ['Ghafir', 'Mumin', 'Al-Mu\u2019min'],
+  41: ['Fussilat', 'Ha Mim Sajdah', 'Fussilat'],
+  42: ['Shura', 'Ash-Shoora', 'Ash Shura'],
+  43: ['Zukhruf', 'Az Zukhruf'],
+  44: ['Dukhan', 'Ad Dukhan', 'Dukhaan'],
+  45: ['Jathiyah', 'Al-Jaathiyah', 'Al Jathiya'],
+  46: ['Ahqaf', 'Al Ahqaf'],
+  47: ['Muhammad', 'Qital'],
+  48: ['Fath', 'Al Fath'],
+  49: ['Hujurat', 'Al-Hujuraat', 'Al Hujurat'],
+  50: ['Qaf', 'Qaaf'],
+  51: ['Dhariyat', 'Adh-Dhaariyaat', 'Az Zariyat'],
+  52: ['Tur', 'At Tur'],
+  53: ['Najm', 'An Najm'],
+  54: ['Qamar', 'Al Qamar'],
+  55: ['Rahman', 'Rehman', 'Ar Rahman', 'Ar-Rehman'],
+  56: ['Waqiah', 'Waqia', 'Al-Waqi\u2019ah', 'Al Waqia'],
+  57: ['Hadid', 'Al Hadeed', 'Al Hadid'],
+  58: ['Mujadila', 'Al-Mujadilah', 'Al Mujadala'],
+  59: ['Hashr', 'Al Hashr'],
+  60: ['Mumtahanah', 'Al-Mumtahina', 'Al Mumtahana'],
+  61: ['Saff', 'As Saff', 'As-Saf'],
+  62: ['Jumuah', 'Al-Jumu\u2019ah', 'Al Jumua', 'Juma'],
+  63: ['Munafiqun', 'Al-Munaafiqoon', 'Al Munafiqoon'],
+  64: ['Taghabun', 'At-Taghaabun', 'At Taghabun'],
+  65: ['Talaq', 'At-Talaaq', 'At Talaq'],
+  66: ['Tahrim', 'At-Tahreem', 'At Tahrim'],
+  67: ['Mulk', 'Al Mulk', 'Tabarak', 'Tabarakallazi'],
+  68: ['Qalam', 'Al Qalam', 'Nun'],
+  69: ['Haqqah', 'Al-Haaqqah', 'Al Haqqa'],
+  70: ['Maarij', 'Al-Ma\u2019aarij', 'Al Maarij'],
+  71: ['Nuh', 'Noah', 'Nooh'],
+  72: ['Jinn', 'Al Jinn'],
+  73: ['Muzzammil', 'Al-Muzzammil', 'Al Muzammil'],
+  74: ['Muddaththir', 'Al-Muddaththir', 'Al Muddassir'],
+  75: ['Qiyamah', 'Al-Qiyaamah', 'Al Qiyama'],
+  76: ['Insan', 'Dahr', 'Al Insan'],
+  77: ['Mursalat', 'Al-Mursalaat', 'Al Mursalat'],
+  78: ['Naba', 'An-Nabaa', 'An Naba'],
+  79: ['Naziat', 'An-Naazi\u2019aat', 'An Naziat'],
+  80: ['Abasa', 'Abasa Wa Tawalla'],
+  81: ['Takwir', 'At-Takweer', 'At Takwir'],
+  82: ['Infitar', 'Al-Infitaar', 'Al Infitar'],
+  83: ['Mutaffifin', 'Al-Mutaffifeen', 'Al Mutaffifin'],
+  84: ['Inshiqaq', 'Al-Inshiqaaq', 'Al Inshiqaq'],
+  85: ['Buruj', 'Al-Burooj', 'Al Buruj'],
+  86: ['Tariq', 'At-Taariq', 'At Tariq'],
+  87: ['Ala', 'Al-A\u2019laa', 'Al Ala'],
+  88: ['Ghashiyah', 'Al-Ghaashiyah', 'Al Ghashiya'],
+  89: ['Fajr', 'Al Fajr'],
+  90: ['Balad', 'Al Balad'],
+  91: ['Shams', 'Ash Shams'],
+  92: ['Layl', 'Lail', 'Al Layl'],
+  93: ['Duha', 'Dhuha', 'Ad-Dhuha', 'Ad Duha'],
+  94: ['Sharh', 'Inshirah', 'Alam Nashrah', 'Ash Sharh'],
+  95: ['Tin', 'Teen', 'At Tin'],
+  96: ['Alaq', 'Iqra', 'Al Alaq'],
+  97: ['Qadr', 'Al Qadr'],
+  98: ['Bayyinah', 'Al-Bayyina', 'Al Bayyinah'],
+  99: ['Zalzalah', 'Zilzal', 'Az-Zalzala', 'Az Zalzalah'],
+  100: ['Adiyat', 'Al-\u2019Aadiyaat', 'Al Adiyat'],
+  101: ['Qariah', 'Al-Qaari\u2019ah', 'Al Qaria'],
+  102: ['Takathur', 'At-Takaathur', 'At Takathur'],
+  103: ['Asr', 'Al-\u2019Asr', 'Al Asr'],
+  104: ['Humazah', 'Al-Humazah', 'Al Humaza'],
+  105: ['Fil', 'Al-Feel', 'Al Fil'],
+  106: ['Quraish', 'Quraysh', 'Quraysh'],
+  107: ['Maun', 'Al-Maa\u2019oon', 'Al Maun'],
+  108: ['Kausar', 'Kawthar', 'Al-Kauthar', 'Al Kawsar'],
+  109: ['Kafirun', 'Al-Kaafiroon', 'Al Kafiroon'],
+  110: ['Nasr', 'An-Nasr', 'An Nasr'],
+  111: ['Masad', 'Lahab', 'Al-Masad', 'Al Lahab'],
+  112: ['Ikhlas', 'Ikhlaas', 'Al Ikhlas', 'Qul Huwa Allahu Ahad'],
+  113: ['Falaq', 'Al-Falaq', 'Al Falak'],
+  114: ['Nas', 'Naas', 'An Nas'],
+};
+
+/** compact alt-spelling key -> surah number; ambiguous keys (shared by two surahs) are dropped. */
+const ALT_SPELLING_INDEX: Record<string, number> = (() => {
+  const index: Record<string, number> = {};
+  const dead = new Set<string>();
+  const canonical = new Set<string>();
+  for (let n = 1; n <= 114; n += 1) {
+    const slug = getSurahSlug(n);
+    canonical.add(slug.replace(/[^a-z0-9]/g, ''));
+    canonical.add(stripSlugArticle(slug).replace(/[^a-z0-9]/g, ''));
+  }
+  for (const [num, names] of Object.entries(SURAH_ALT_SPELLINGS)) {
+    for (const name of names) {
+      const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!key || canonical.has(key) || SURAH_SLUG_ALIASES[key]) continue;
+      if (index[key] && index[key] !== Number(num)) dead.add(key);
+      index[key] = Number(num);
+    }
+  }
+  for (const key of dead) delete index[key];
+  return index;
+})();
+
 export function getSurahNumberFromSlug(slug: string): number | null {
   const normalized = decodeURIComponent(slug).trim().toLowerCase();
   if (!normalized) return null;
@@ -463,6 +611,9 @@ export function getSurahNumberFromSlug(slug: string): number | null {
   const aliasKey = normalized.replace(/[^a-z0-9]/g, '');
   if (aliasKey && SURAH_SLUG_ALIASES[aliasKey]) {
     return SURAH_SLUG_ALIASES[aliasKey];
+  }
+  if (aliasKey && ALT_SPELLING_INDEX[aliasKey]) {
+    return ALT_SPELLING_INDEX[aliasKey];
   }
 
   const needle = stripSlugArticle(normalized);

@@ -16,6 +16,8 @@ type SurahCopyInput = {
   /** Arabic name. May be empty. */
   arabic: string;
   ayahCount: number;
+  /** Common alternative Latin spellings (English copy only). */
+  alts?: string[];
 };
 
 type PageRange = { start: number; end: number } | null;
@@ -25,22 +27,32 @@ export type SurahCopy = { title: string; description: string };
 type SurahCopyBuilder = (input: SurahCopyInput, range: PageRange) => SurahCopy;
 
 const BUILDERS: Record<ContentLocale, SurahCopyBuilder> = {
-  en: ({ name, meaning, ayahCount }, range) =>
-    range
-      ? {
-          title: `Surah ${name} (${range.start}–${range.end}) – Audio & Translation`,
-          description: `Read Surah ${name} verses ${range.start}–${range.end} with Arabic Uthmani text, English translation, and verse-by-verse Quran audio on QuranPilot.`,
-        }
-      : {
-          title: `Surah ${name} – Translation & Audio`,
-          description: [
-            `Read Surah ${name}${meaning ? ` (${meaning})` : ''}`,
-            ayahCount ? `— ${ayahCount} verses` : '',
-            'with Arabic Uthmani text, English translation, and verse-by-verse audio on QuranPilot.',
-          ]
-            .filter(Boolean)
-            .join(' '),
-        },
+  en: ({ name, meaning, arabic, ayahCount, alts }, range) => {
+    if (range) {
+      return {
+        title: `Surah ${name} (${range.start}–${range.end}) – Audio & Translation`,
+        description: `Read Surah ${name} verses ${range.start}–${range.end} with Arabic Uthmani text, English translation, and verse-by-verse Quran audio on QuranPilot.`,
+      };
+    }
+    // Keep the whole "<title> | QuranPilot" within ~72 characters; drop the Arabic name if it would not fit.
+    const withArabic = arabic ? `Surah ${name} (${arabic}) – Arabic, Translation & Audio` : '';
+    const title =
+      withArabic && withArabic.length + ' | QuranPilot'.length <= 72
+        ? withArabic
+        : `Surah ${name} – Arabic, Translation & Audio`;
+    const spellings = (alts ?? []).slice(0, 3);
+    return {
+      title,
+      description: [
+        `Read Surah ${name}${arabic ? ` (${arabic})` : ''}${meaning ? `, “${meaning}”` : ''}`,
+        ayahCount ? `– ${ayahCount} verses –` : '–',
+        'with the Arabic Uthmani text, English translation, transliteration and verse-by-verse audio.',
+        spellings.length ? `Also spelled ${spellings.join(', ')}.` : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    };
+  },
 
   ur: ({ name, ayahCount }, range) =>
     range

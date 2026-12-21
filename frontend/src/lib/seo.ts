@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { getSurahPath, SURAH_MEANINGS, SURAH_SIMPLE_NAMES, getAyahPath } from '@/lib/surah-meta';
+import { getSurahPath, SURAH_ARABIC, SURAH_MEANINGS, SURAH_SIMPLE_NAMES, getAyahPath } from '@/lib/surah-meta';
+import { getSurahAltSpellings } from '@/lib/surah-search-names';
 import { SURAH_PAGE_SIZE } from '@/lib/surah-pagination';
 import { surahCopy } from '@/lib/i18n/seo-strings';
 import { getJuzMeta } from '@/lib/juz-meta';
@@ -184,7 +185,10 @@ export function surahSeo(
   const englishName = SURAH_SIMPLE_NAMES[number] || `Surah ${number}`;
   const name = locale === 'en' ? englishName : getSurahLocalizedName(number, locale);
   const meaning = SURAH_MEANINGS[number];
-  const arabic = opts?.arabicName || '';
+  // Search titles use the plain spelling people type (no tashkeel); stored names are untouched.
+  const arabic = (opts?.arabicName || SURAH_ARABIC[number] || '')
+    .replace(/[\u0640\u064B-\u065F\u0670]/g, '')
+    .replace(/\u0671/g, '\u0627');
   const ayahs = opts?.ayahCount ?? 0;
   const path = getSurahPath(number);
   const page = opts?.page && opts.page > 1 ? opts.page : 1;
@@ -198,7 +202,11 @@ export function surahSeo(
 
   const copy =
     popularSurahSeoOverride(number, locale, range) ??
-    surahCopy(locale, { name, meaning: meaning || '', arabic, ayahCount: ayahs }, range);
+    surahCopy(
+      locale,
+      { name, meaning: meaning || '', arabic, ayahCount: ayahs, alts: locale === 'en' ? getSurahAltSpellings(number, englishName) : [] },
+      range,
+    );
   const title = `${copy.title} | ${SITE_NAME}`;
   const description = copy.description;
 

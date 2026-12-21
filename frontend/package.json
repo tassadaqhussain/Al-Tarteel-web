@@ -32,7 +32,9 @@
     "seo:lighthouse": "node scripts/seo-lighthouse.mjs",
     "seo:audit": "npm run seo:test && npm run seo:crawl",
     "seo:full": "npm run seo:audit && npm run seo:sitemap && npm run seo:lighthouse",
-    "seo:links": "SEO_FAIL_ON=\"status|redirects|hreflang\" node scripts/seo-crawl.mjs"
+    "seo:links": "SEO_FAIL_ON=\"status|redirects|hreflang\" node scripts/seo-crawl.mjs",
+    "seo:surah-audit": "node scripts/seo-surah-audit.mjs",
+    "seo:keyword-map": "node scripts/generate-surah-keyword-map.cjs"
   },
   "dependencies": {
     "@floating-ui/react-dom": "^2.1.9",
