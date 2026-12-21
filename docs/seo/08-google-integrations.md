@@ -1,0 +1,2 @@
+# 08 – Google/Bing integrations
+**Not implemented in code.** Search Console data in this session came from the OpenSEO MCP tools (project "QuranPilot"), not from the application. Building PSI/CrUX/GA4/GSC/Bing sync, with credentials kept server-side and a "connection required" state, is listed in 11. Do not use the Indexing API for Quran pages. IndexNow support already exists (`/api/indexnow`, `npm run indexnow:submit`).

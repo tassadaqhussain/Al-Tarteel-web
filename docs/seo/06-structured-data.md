@@ -1,0 +1,2 @@
+# 06 – Structured data
+Crawl of 312 URLs: every audited page has ≥1 JSON-LD block and 0 parse errors. Schemas are generated centrally in `src/lib/seo.ts` / `src/lib/seo/*` and only from page data (no ratings, reviews or invented authors/dates). FAQ rich results are not used (Google restricted them). Not done: validation against schema.org validator / Rich Results Test (needs network tools not run here); no VideoObject/AudioObject added because no verifiable per-audio metadata was audited.

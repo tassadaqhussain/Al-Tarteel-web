@@ -651,7 +651,7 @@ const enSource = {
     startsWith: 'Starts {name}',
     translationsTitle: 'Quran translations',
     translationsBody:
-      'Read the Quran in English, Urdu, Pashto, or Persian — each language has a dedicated hub with all 114 surah pages server-rendered in that translation.',
+      'Read the Quran in English, Urdu, Pashto, or Persian — each language has its own hub linking to all 114 surahs with that translation.',
     englishHub: 'English (Saheeh International)',
     urduHub: 'Urdu translation',
     pashtoHub: 'Pashto translation',

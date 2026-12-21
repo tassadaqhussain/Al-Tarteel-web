@@ -22,7 +22,17 @@
     "test:ui": "node scripts/test-ui-regressions.cjs",
     "test:quran-text": "node scripts/check-quran-text.mjs",
     "check:hreflang": "node scripts/check-hreflang.cjs",
-    "indexnow:submit": "node scripts/submit-indexnow.mjs"
+    "indexnow:submit": "node scripts/submit-indexnow.mjs",
+    "seo:crawl": "node scripts/seo-crawl.mjs",
+    "seo:test": "npm run test:seo-unit && npm run test:seo-tools && npm run test:content-integrity && npm run test:ui",
+    "seo:metadata": "SEO_FAIL_ON=\"title|description|canonical|Open Graph|duplicate\" node scripts/seo-crawl.mjs",
+    "seo:sitemap": "node scripts/seo-sitemap-check.mjs",
+    "seo:hreflang": "npm run check:hreflang",
+    "seo:schema": "SEO_FAIL_ON=\"JSON-LD\" node scripts/seo-crawl.mjs",
+    "seo:lighthouse": "node scripts/seo-lighthouse.mjs",
+    "seo:audit": "npm run seo:test && npm run seo:crawl",
+    "seo:full": "npm run seo:audit && npm run seo:sitemap && npm run seo:lighthouse",
+    "seo:links": "SEO_FAIL_ON=\"status|redirects|hreflang\" node scripts/seo-crawl.mjs"
   },
   "dependencies": {
     "@floating-ui/react-dom": "^2.1.9",

@@ -94,9 +94,19 @@ export async function renderJuzPage({ params, searchParams, locale }: JuzPagePro
     ...(isUr ? { defaultSlug: cfg.translationSlug } : {}),
   });
 
+  let apiFailed = false;
   const rawAyahs = await quranApi
     .ayahsByJuz(juzNumber, { page, limit, translations: effectiveTranslations, words: true })
-    .catch(() => [] as AyahWithRelations[]);
+    .catch(() => {
+      apiFailed = true;
+      return [] as AyahWithRelations[];
+    });
+  // A backend outage must not turn a valid Juz into a cached 404 (search engines would
+  // drop it). Surface a 5xx at request time so ISR keeps serving the last good page.
+  // During `next build` the API may legitimately be unreachable, so fall through.
+  if (apiFailed && process.env.NEXT_PHASE !== 'phase-production-build') {
+    throw new Error(`Juz ${juzNumber} data is temporarily unavailable`);
+  }
 
   const ayahs: AyahWithRelations[] = Array.isArray(rawAyahs) ? rawAyahs : [];
 
