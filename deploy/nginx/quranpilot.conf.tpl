@@ -90,6 +90,22 @@ server {
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_read_timeout 120s;
+
+        # Anonymous public GET pages only (conditions in conf.d/10-quranpilot-page-cache.conf).
+        # Nginx gzips on the way out, so ask the app for the uncompressed body to keep one cache entry per URL.
+        proxy_cache qp_pages;
+        proxy_cache_key "$scheme$host$request_uri";
+        proxy_cache_bypass $qp_skip_cache;
+        proxy_no_cache $qp_skip_cache;
+        proxy_ignore_headers Cache-Control Expires;
+        proxy_cache_valid 200 301 308 10m;
+        proxy_cache_valid 404 1m;
+        proxy_cache_lock on;
+        proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+        proxy_cache_background_update on;
+        proxy_set_header Accept-Encoding "";
+        add_header X-Cache-Status $upstream_cache_status always;
+
         proxy_pass http://quranpilot_web;
     }
 }
