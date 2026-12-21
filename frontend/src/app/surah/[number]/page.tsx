@@ -19,6 +19,7 @@ import { SurahAyahFeed } from '@/components/reader/SurahAyahFeed';
 import { SurahPaginationNav } from '@/components/reader/SurahPaginationNav';
 import { SurahLearningPlans } from '@/components/learning/SurahLearningPlans';
 import { SurahAboutSection } from '@/components/surah/SurahAboutSection';
+import { SurahAyahIndex } from '@/components/surah/SurahAyahIndex';
 import { ReportMistakeButton } from '@/components/ReportMistakeButton';
 import { DailyAyahSubscribeCard } from '@/components/lead/DailyAyahSubscribe';
 import { PinnedVersesBar } from '@/components/reader/PinnedVersesBar';
@@ -460,6 +461,13 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
         <div className="qr-hide-focus">
         <SurahAboutSection
           surahNumber={surahNumber}
+          surahName={surah.nameSimple}
+          locale={activeLocale}
+        />
+
+        <SurahAyahIndex
+          surahNumber={surahNumber}
+          ayahCount={ayahCount}
           surahName={surah.nameSimple}
           locale={activeLocale}
         />
