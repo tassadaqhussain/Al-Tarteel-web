@@ -2,7 +2,7 @@
  * Gentle closed-loop load test for cacheable public GET pages (no external tools needed).
  * Env: LOAD_BASE_URL (default http://localhost:3107), LOAD_STAGES="5:60,10:60,20:60" (concurrency:seconds),
  *      LOAD_THINK_MS (default 500), LOAD_PATHS (comma list), LOAD_ABORT_ERR (default 0.02), LOAD_ABORT_P95_MS (default 6000)
- * Hard caps: 50 concurrent users, 10 minutes total. Aborts early when the error rate or p95 exceeds the limits.
+ * Hard caps: 100 concurrent users, 10 minutes total. Aborts early when the error rate or p95 exceeds the limits.
  * Only run against systems you are authorised to test.
  */
 const base = (process.env.LOAD_BASE_URL || 'http://localhost:3107').replace(/\/$/, '');
@@ -11,7 +11,7 @@ const think = Number(process.env.LOAD_THINK_MS ?? 500);
 const paths = (process.env.LOAD_PATHS || '/,/ya-sin,/al-mulk,/al-kahf,/ur/ya-sin,/surahs,/al-baqarah/255,/juz/1,/articles').split(',');
 const maxErr = Number(process.env.LOAD_ABORT_ERR ?? 0.02);
 const maxP95 = Number(process.env.LOAD_ABORT_P95_MS ?? 6000);
-if (stages.some(([c]) => c > 50) || stages.reduce((a, [, s]) => a + s, 0) > 600) throw new Error('exceeds hard caps (50 users / 10 min)');
+if (stages.some(([c]) => c > 100) || stages.reduce((a, [, s]) => a + s, 0) > 600) throw new Error('exceeds hard caps (100 users / 10 min)');
 const pct = (arr, p) => { if (!arr.length) return 0; const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
 
 const report = [];
