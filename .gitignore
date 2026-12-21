@@ -51,3 +51,4 @@ backend/storage/tts/
 
 # deploy-production.sh marker: word-by-word meanings already imported
 deploy/.wbw-imported
+frontend/seo-reports/

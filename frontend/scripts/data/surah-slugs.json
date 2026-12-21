@@ -1,0 +1,800 @@
+[
+ {
+  "number": 1,
+  "slug": "al-fatihah",
+  "name": "Al-Fatihah",
+  "arabic": "الْفَاتِحَةُ",
+  "meaning": "The Opener"
+ },
+ {
+  "number": 2,
+  "slug": "al-baqarah",
+  "name": "Al-Baqarah",
+  "arabic": "الْبَقَرَةُ",
+  "meaning": "The Cow"
+ },
+ {
+  "number": 3,
+  "slug": "ali-imran",
+  "name": "Ali 'Imran",
+  "arabic": "آلُ عِمْرَانَ",
+  "meaning": "Family of Imran"
+ },
+ {
+  "number": 4,
+  "slug": "an-nisa",
+  "name": "An-Nisa",
+  "arabic": "النِّسَاءُ",
+  "meaning": "The Women"
+ },
+ {
+  "number": 5,
+  "slug": "al-maidah",
+  "name": "Al-Ma'idah",
+  "arabic": "الْمَائِدَةُ",
+  "meaning": "The Table Spread"
+ },
+ {
+  "number": 6,
+  "slug": "al-anam",
+  "name": "Al-An'am",
+  "arabic": "الْأَنْعَامُ",
+  "meaning": "The Cattle"
+ },
+ {
+  "number": 7,
+  "slug": "al-araf",
+  "name": "Al-A'raf",
+  "arabic": "الْأَعْرَافُ",
+  "meaning": "The Heights"
+ },
+ {
+  "number": 8,
+  "slug": "al-anfal",
+  "name": "Al-Anfal",
+  "arabic": "الْأَنْفَالُ",
+  "meaning": "The Spoils of War"
+ },
+ {
+  "number": 9,
+  "slug": "at-tawbah",
+  "name": "At-Tawbah",
+  "arabic": "التَّوْبَةُ",
+  "meaning": "The Repentance"
+ },
+ {
+  "number": 10,
+  "slug": "yunus",
+  "name": "Yunus",
+  "arabic": "يُونُسُ",
+  "meaning": "Jonah"
+ },
+ {
+  "number": 11,
+  "slug": "hud",
+  "name": "Hud",
+  "arabic": "هُودٌ",
+  "meaning": "Hud"
+ },
+ {
+  "number": 12,
+  "slug": "yusuf",
+  "name": "Yusuf",
+  "arabic": "يُوسُفُ",
+  "meaning": "Joseph"
+ },
+ {
+  "number": 13,
+  "slug": "ar-rad",
+  "name": "Ar-Ra'd",
+  "arabic": "الرَّعْدُ",
+  "meaning": "The Thunder"
+ },
+ {
+  "number": 14,
+  "slug": "ibrahim",
+  "name": "Ibrahim",
+  "arabic": "إِبْرَاهِيمُ",
+  "meaning": "Abraham"
+ },
+ {
+  "number": 15,
+  "slug": "al-hijr",
+  "name": "Al-Hijr",
+  "arabic": "الْحِجْرُ",
+  "meaning": "The Rocky Tract"
+ },
+ {
+  "number": 16,
+  "slug": "an-nahl",
+  "name": "An-Nahl",
+  "arabic": "النَّحْلُ",
+  "meaning": "The Bee"
+ },
+ {
+  "number": 17,
+  "slug": "al-isra",
+  "name": "Al-Isra",
+  "arabic": "الْإِسْرَاءُ",
+  "meaning": "The Night Journey"
+ },
+ {
+  "number": 18,
+  "slug": "al-kahf",
+  "name": "Al-Kahf",
+  "arabic": "الْكَهْفُ",
+  "meaning": "The Cave"
+ },
+ {
+  "number": 19,
+  "slug": "maryam",
+  "name": "Maryam",
+  "arabic": "مَرْيَمُ",
+  "meaning": "Mary"
+ },
+ {
+  "number": 20,
+  "slug": "ta-ha",
+  "name": "Ta-Ha",
+  "arabic": "طه",
+  "meaning": "Ta-Ha"
+ },
+ {
+  "number": 21,
+  "slug": "al-anbya",
+  "name": "Al-Anbya",
+  "arabic": "الْأَنْبِيَاءُ",
+  "meaning": "The Prophets"
+ },
+ {
+  "number": 22,
+  "slug": "al-hajj",
+  "name": "Al-Hajj",
+  "arabic": "الْحَجُّ",
+  "meaning": "The Pilgrimage"
+ },
+ {
+  "number": 23,
+  "slug": "al-muminun",
+  "name": "Al-Mu'minun",
+  "arabic": "الْمُؤْمِنُونَ",
+  "meaning": "The Believers"
+ },
+ {
+  "number": 24,
+  "slug": "an-nur",
+  "name": "An-Nur",
+  "arabic": "النُّورُ",
+  "meaning": "The Light"
+ },
+ {
+  "number": 25,
+  "slug": "al-furqan",
+  "name": "Al-Furqan",
+  "arabic": "الْفُرْقَانُ",
+  "meaning": "The Criterion"
+ },
+ {
+  "number": 26,
+  "slug": "ash-shuara",
+  "name": "Ash-Shu'ara",
+  "arabic": "الشُّعَرَاءُ",
+  "meaning": "The Poets"
+ },
+ {
+  "number": 27,
+  "slug": "an-naml",
+  "name": "An-Naml",
+  "arabic": "النَّمْلُ",
+  "meaning": "The Ant"
+ },
+ {
+  "number": 28,
+  "slug": "al-qasas",
+  "name": "Al-Qasas",
+  "arabic": "الْقَصَصُ",
+  "meaning": "The Stories"
+ },
+ {
+  "number": 29,
+  "slug": "al-ankabut",
+  "name": "Al-Ankabut",
+  "arabic": "الْعَنْكَبُوتُ",
+  "meaning": "The Spider"
+ },
+ {
+  "number": 30,
+  "slug": "ar-rum",
+  "name": "Ar-Rum",
+  "arabic": "الرُّومُ",
+  "meaning": "The Romans"
+ },
+ {
+  "number": 31,
+  "slug": "luqman",
+  "name": "Luqman",
+  "arabic": "لُقْمَانُ",
+  "meaning": "Luqman"
+ },
+ {
+  "number": 32,
+  "slug": "as-sajdah",
+  "name": "As-Sajdah",
+  "arabic": "السَّجْدَةُ",
+  "meaning": "The Prostration"
+ },
+ {
+  "number": 33,
+  "slug": "al-ahzab",
+  "name": "Al-Ahzab",
+  "arabic": "الْأَحْزَابُ",
+  "meaning": "The Combined Forces"
+ },
+ {
+  "number": 34,
+  "slug": "saba",
+  "name": "Saba",
+  "arabic": "سَبَأٌ",
+  "meaning": "Sheba"
+ },
+ {
+  "number": 35,
+  "slug": "fatir",
+  "name": "Fatir",
+  "arabic": "فَاطِرٌ",
+  "meaning": "Originator"
+ },
+ {
+  "number": 36,
+  "slug": "ya-sin",
+  "name": "Ya-Sin",
+  "arabic": "يس",
+  "meaning": "Ya-Sin"
+ },
+ {
+  "number": 37,
+  "slug": "as-saffat",
+  "name": "As-Saffat",
+  "arabic": "الصَّافَّاتُ",
+  "meaning": "Those who set the Ranks"
+ },
+ {
+  "number": 38,
+  "slug": "sad",
+  "name": "Sad",
+  "arabic": "ص",
+  "meaning": "The Letter Sad"
+ },
+ {
+  "number": 39,
+  "slug": "az-zumar",
+  "name": "Az-Zumar",
+  "arabic": "الزُّمَرُ",
+  "meaning": "The Troops"
+ },
+ {
+  "number": 40,
+  "slug": "ghafir",
+  "name": "Ghafir",
+  "arabic": "غَافِرٌ",
+  "meaning": "The Forgiver"
+ },
+ {
+  "number": 41,
+  "slug": "fussilat",
+  "name": "Fussilat",
+  "arabic": "فُصِّلَتْ",
+  "meaning": "Explained in Detail"
+ },
+ {
+  "number": 42,
+  "slug": "ash-shuraa",
+  "name": "Ash-Shuraa",
+  "arabic": "الشُّورَىٰ",
+  "meaning": "The Consultation"
+ },
+ {
+  "number": 43,
+  "slug": "az-zukhruf",
+  "name": "Az-Zukhruf",
+  "arabic": "الزُّخْرُفُ",
+  "meaning": "The Ornaments of Gold"
+ },
+ {
+  "number": 44,
+  "slug": "ad-dukhan",
+  "name": "Ad-Dukhan",
+  "arabic": "الدُّخَانُ",
+  "meaning": "The Smoke"
+ },
+ {
+  "number": 45,
+  "slug": "al-jathiyah",
+  "name": "Al-Jathiyah",
+  "arabic": "الْجَاثِيَةُ",
+  "meaning": "The Crouching"
+ },
+ {
+  "number": 46,
+  "slug": "al-ahqaf",
+  "name": "Al-Ahqaf",
+  "arabic": "الْأَحْقَافُ",
+  "meaning": "The Wind-Curved Sandhills"
+ },
+ {
+  "number": 47,
+  "slug": "muhammad",
+  "name": "Muhammad",
+  "arabic": "مُحَمَّدٌ",
+  "meaning": "Muhammad"
+ },
+ {
+  "number": 48,
+  "slug": "al-fath",
+  "name": "Al-Fath",
+  "arabic": "الْفَتْحُ",
+  "meaning": "The Victory"
+ },
+ {
+  "number": 49,
+  "slug": "al-hujurat",
+  "name": "Al-Hujurat",
+  "arabic": "الْحُجُرَاتُ",
+  "meaning": "The Rooms"
+ },
+ {
+  "number": 50,
+  "slug": "qaf",
+  "name": "Qaf",
+  "arabic": "ق",
+  "meaning": "The Letter Qaf"
+ },
+ {
+  "number": 51,
+  "slug": "adh-dhariyat",
+  "name": "Adh-Dhariyat",
+  "arabic": "الذَّارِيَاتُ",
+  "meaning": "The Winnowing Winds"
+ },
+ {
+  "number": 52,
+  "slug": "at-tur",
+  "name": "At-Tur",
+  "arabic": "الطُّورُ",
+  "meaning": "The Mount"
+ },
+ {
+  "number": 53,
+  "slug": "an-najm",
+  "name": "An-Najm",
+  "arabic": "النَّجْمُ",
+  "meaning": "The Star"
+ },
+ {
+  "number": 54,
+  "slug": "al-qamar",
+  "name": "Al-Qamar",
+  "arabic": "الْقَمَرُ",
+  "meaning": "The Moon"
+ },
+ {
+  "number": 55,
+  "slug": "ar-rahman",
+  "name": "Ar-Rahman",
+  "arabic": "الرَّحْمَٰنُ",
+  "meaning": "The Beneficent"
+ },
+ {
+  "number": 56,
+  "slug": "al-waqiah",
+  "name": "Al-Waqi'ah",
+  "arabic": "الْوَاقِعَةُ",
+  "meaning": "The Inevitable"
+ },
+ {
+  "number": 57,
+  "slug": "al-hadid",
+  "name": "Al-Hadid",
+  "arabic": "الْحَدِيدُ",
+  "meaning": "The Iron"
+ },
+ {
+  "number": 58,
+  "slug": "al-mujadila",
+  "name": "Al-Mujadila",
+  "arabic": "الْمُجَادَلَةُ",
+  "meaning": "The Pleading Woman"
+ },
+ {
+  "number": 59,
+  "slug": "al-hashr",
+  "name": "Al-Hashr",
+  "arabic": "الْحَشْرُ",
+  "meaning": "The Exile"
+ },
+ {
+  "number": 60,
+  "slug": "al-mumtahanah",
+  "name": "Al-Mumtahanah",
+  "arabic": "الْمُمْتَحَنَةُ",
+  "meaning": "She that is to be examined"
+ },
+ {
+  "number": 61,
+  "slug": "as-saf",
+  "name": "As-Saf",
+  "arabic": "الصَّفُّ",
+  "meaning": "The Ranks"
+ },
+ {
+  "number": 62,
+  "slug": "al-jumuah",
+  "name": "Al-Jumu'ah",
+  "arabic": "الْجُمُعَةُ",
+  "meaning": "The Congregation"
+ },
+ {
+  "number": 63,
+  "slug": "al-munafiqun",
+  "name": "Al-Munafiqun",
+  "arabic": "الْمُنَافِقُونَ",
+  "meaning": "The Hypocrites"
+ },
+ {
+  "number": 64,
+  "slug": "at-taghabun",
+  "name": "At-Taghabun",
+  "arabic": "التَّغَابُنُ",
+  "meaning": "The Mutual Disillusion"
+ },
+ {
+  "number": 65,
+  "slug": "at-talaq",
+  "name": "At-Talaq",
+  "arabic": "الطَّلَاقُ",
+  "meaning": "The Divorce"
+ },
+ {
+  "number": 66,
+  "slug": "at-tahrim",
+  "name": "At-Tahrim",
+  "arabic": "التَّحْرِيمُ",
+  "meaning": "The Prohibition"
+ },
+ {
+  "number": 67,
+  "slug": "al-mulk",
+  "name": "Al-Mulk",
+  "arabic": "الْمُلْكُ",
+  "meaning": "The Sovereignty"
+ },
+ {
+  "number": 68,
+  "slug": "al-qalam",
+  "name": "Al-Qalam",
+  "arabic": "الْقَلَمُ",
+  "meaning": "The Pen"
+ },
+ {
+  "number": 69,
+  "slug": "al-haqqah",
+  "name": "Al-Haqqah",
+  "arabic": "الْحَاقَّةُ",
+  "meaning": "The Reality"
+ },
+ {
+  "number": 70,
+  "slug": "al-maarij",
+  "name": "Al-Ma'arij",
+  "arabic": "الْمَعَارِجُ",
+  "meaning": "The Ascending Stairways"
+ },
+ {
+  "number": 71,
+  "slug": "nuh",
+  "name": "Nuh",
+  "arabic": "نُوحٌ",
+  "meaning": "Noah"
+ },
+ {
+  "number": 72,
+  "slug": "al-jinn",
+  "name": "Al-Jinn",
+  "arabic": "الْجِنُّ",
+  "meaning": "The Jinn"
+ },
+ {
+  "number": 73,
+  "slug": "al-muzzammil",
+  "name": "Al-Muzzammil",
+  "arabic": "الْمُزَّمِّلُ",
+  "meaning": "The Enshrouded One"
+ },
+ {
+  "number": 74,
+  "slug": "al-muddaththir",
+  "name": "Al-Muddaththir",
+  "arabic": "الْمُدَّثِّرُ",
+  "meaning": "The Cloaked One"
+ },
+ {
+  "number": 75,
+  "slug": "al-qiyamah",
+  "name": "Al-Qiyamah",
+  "arabic": "الْقِيَامَةُ",
+  "meaning": "The Resurrection"
+ },
+ {
+  "number": 76,
+  "slug": "al-insan",
+  "name": "Al-Insan",
+  "arabic": "الْإِنْسَانُ",
+  "meaning": "The Man"
+ },
+ {
+  "number": 77,
+  "slug": "al-mursalat",
+  "name": "Al-Mursalat",
+  "arabic": "الْمُرْسَلَاتُ",
+  "meaning": "The Emissaries"
+ },
+ {
+  "number": 78,
+  "slug": "an-naba",
+  "name": "An-Naba",
+  "arabic": "النَّبَأُ",
+  "meaning": "The Tidings"
+ },
+ {
+  "number": 79,
+  "slug": "an-naziat",
+  "name": "An-Nazi'at",
+  "arabic": "النَّازِعَاتُ",
+  "meaning": "Those who drag forth"
+ },
+ {
+  "number": 80,
+  "slug": "abasa",
+  "name": "Abasa",
+  "arabic": "عَبَسَ",
+  "meaning": "He Frowned"
+ },
+ {
+  "number": 81,
+  "slug": "at-takwir",
+  "name": "At-Takwir",
+  "arabic": "التَّكْوِيرُ",
+  "meaning": "The Overthrowing"
+ },
+ {
+  "number": 82,
+  "slug": "al-infitar",
+  "name": "Al-Infitar",
+  "arabic": "الِانْفِطَارُ",
+  "meaning": "The Cleaving"
+ },
+ {
+  "number": 83,
+  "slug": "al-mutaffifin",
+  "name": "Al-Mutaffifin",
+  "arabic": "الْمُطَفِّفِينَ",
+  "meaning": "The Defrauding"
+ },
+ {
+  "number": 84,
+  "slug": "al-inshiqaq",
+  "name": "Al-Inshiqaq",
+  "arabic": "الِانْشِقَاقُ",
+  "meaning": "The Sundering"
+ },
+ {
+  "number": 85,
+  "slug": "al-buruj",
+  "name": "Al-Buruj",
+  "arabic": "الْبُرُوجُ",
+  "meaning": "The Mansions of the Stars"
+ },
+ {
+  "number": 86,
+  "slug": "at-tariq",
+  "name": "At-Tariq",
+  "arabic": "الطَّارِقُ",
+  "meaning": "The Nightcommer"
+ },
+ {
+  "number": 87,
+  "slug": "al-ala",
+  "name": "Al-A'la",
+  "arabic": "الْأَعْلَىٰ",
+  "meaning": "The Most High"
+ },
+ {
+  "number": 88,
+  "slug": "al-ghashiyah",
+  "name": "Al-Ghashiyah",
+  "arabic": "الْغَاشِيَةُ",
+  "meaning": "The Overwhelming"
+ },
+ {
+  "number": 89,
+  "slug": "al-fajr",
+  "name": "Al-Fajr",
+  "arabic": "الْفَجْرُ",
+  "meaning": "The Dawn"
+ },
+ {
+  "number": 90,
+  "slug": "al-balad",
+  "name": "Al-Balad",
+  "arabic": "الْبَلَدُ",
+  "meaning": "The City"
+ },
+ {
+  "number": 91,
+  "slug": "ash-shams",
+  "name": "Ash-Shams",
+  "arabic": "الشَّمْسُ",
+  "meaning": "The Sun"
+ },
+ {
+  "number": 92,
+  "slug": "al-layl",
+  "name": "Al-Layl",
+  "arabic": "اللَّيْلُ",
+  "meaning": "The Night"
+ },
+ {
+  "number": 93,
+  "slug": "ad-duhaa",
+  "name": "Ad-Duhaa",
+  "arabic": "الضُّحَىٰ",
+  "meaning": "The Morning Hours"
+ },
+ {
+  "number": 94,
+  "slug": "ash-sharh",
+  "name": "Ash-Sharh",
+  "arabic": "الشَّرْحُ",
+  "meaning": "The Relief"
+ },
+ {
+  "number": 95,
+  "slug": "at-tin",
+  "name": "At-Tin",
+  "arabic": "التِّينُ",
+  "meaning": "The Fig"
+ },
+ {
+  "number": 96,
+  "slug": "al-alaq",
+  "name": "Al-Alaq",
+  "arabic": "الْعَلَقُ",
+  "meaning": "The Clot"
+ },
+ {
+  "number": 97,
+  "slug": "al-qadr",
+  "name": "Al-Qadr",
+  "arabic": "الْقَدْرُ",
+  "meaning": "The Power"
+ },
+ {
+  "number": 98,
+  "slug": "al-bayyinah",
+  "name": "Al-Bayyinah",
+  "arabic": "الْبَيِّنَةُ",
+  "meaning": "The Clear Proof"
+ },
+ {
+  "number": 99,
+  "slug": "az-zalzalah",
+  "name": "Az-Zalzalah",
+  "arabic": "الزَّلْزَلَةُ",
+  "meaning": "The Earthquake"
+ },
+ {
+  "number": 100,
+  "slug": "al-adiyat",
+  "name": "Al-Adiyat",
+  "arabic": "الْعَادِيَاتُ",
+  "meaning": "The Courser"
+ },
+ {
+  "number": 101,
+  "slug": "al-qariah",
+  "name": "Al-Qari'ah",
+  "arabic": "الْقَارِعَةُ",
+  "meaning": "The Calamity"
+ },
+ {
+  "number": 102,
+  "slug": "at-takathur",
+  "name": "At-Takathur",
+  "arabic": "التَّكَاثُرُ",
+  "meaning": "The Rivalry in world increase"
+ },
+ {
+  "number": 103,
+  "slug": "al-asr",
+  "name": "Al-Asr",
+  "arabic": "الْعَصْرُ",
+  "meaning": "The Declining Day"
+ },
+ {
+  "number": 104,
+  "slug": "al-humazah",
+  "name": "Al-Humazah",
+  "arabic": "الْهُمَزَةُ",
+  "meaning": "The Traducer"
+ },
+ {
+  "number": 105,
+  "slug": "al-fil",
+  "name": "Al-Fil",
+  "arabic": "الْفِيلُ",
+  "meaning": "The Elephant"
+ },
+ {
+  "number": 106,
+  "slug": "quraysh",
+  "name": "Quraysh",
+  "arabic": "قُرَيْشٌ",
+  "meaning": "Quraysh"
+ },
+ {
+  "number": 107,
+  "slug": "al-maun",
+  "name": "Al-Ma'un",
+  "arabic": "الْمَاعُونُ",
+  "meaning": "The Small Kindnesses"
+ },
+ {
+  "number": 108,
+  "slug": "al-kawthar",
+  "name": "Al-Kawthar",
+  "arabic": "الْكَوْثَرُ",
+  "meaning": "The Abundance"
+ },
+ {
+  "number": 109,
+  "slug": "al-kafirun",
+  "name": "Al-Kafirun",
+  "arabic": "الْكَافِرُونَ",
+  "meaning": "The Disbelievers"
+ },
+ {
+  "number": 110,
+  "slug": "an-nasr",
+  "name": "An-Nasr",
+  "arabic": "النَّصْرُ",
+  "meaning": "The Divine Support"
+ },
+ {
+  "number": 111,
+  "slug": "al-masad",
+  "name": "Al-Masad",
+  "arabic": "الْمَسَدُ",
+  "meaning": "The Palm Fiber"
+ },
+ {
+  "number": 112,
+  "slug": "al-ikhlas",
+  "name": "Al-Ikhlas",
+  "arabic": "الْإِخْلَاصُ",
+  "meaning": "The Sincerity"
+ },
+ {
+  "number": 113,
+  "slug": "al-falaq",
+  "name": "Al-Falaq",
+  "arabic": "الْفَلَقُ",
+  "meaning": "The Daybreak"
+ },
+ {
+  "number": 114,
+  "slug": "an-nas",
+  "name": "An-Nas",
+  "arabic": "النَّاسُ",
+  "meaning": "Mankind"
+ }
+]

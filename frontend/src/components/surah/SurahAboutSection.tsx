@@ -6,6 +6,8 @@ import { BookOpen, HelpCircle, Sparkles } from 'lucide-react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqJsonLd } from '@/lib/seo';
 import { getSurahInfo } from '@/content/surah-info';
+import { SURAH_ARABIC, SURAH_SIMPLE_NAMES } from '@/lib/surah-meta';
+import { getSurahAltSpellings } from '@/lib/surah-search-names';
 import { localeConfig, type ContentLocale } from '@/lib/i18n/content-locales';
 
 interface Props {
@@ -79,6 +81,21 @@ export async function SurahAboutSection({ surahNumber, surahName, locale }: Prop
         <h2 id="about-surah-heading" className="mt-1.5 font-serif text-xl font-bold text-ink sm:text-2xl">
           {labels.aboutPrefix} {surahName}
         </h2>
+        {locale === 'en' && (
+          <p className="mt-1 text-sm text-ink-3">
+            {SURAH_ARABIC[surahNumber] ? (
+              <span lang="ar" dir="rtl" className="font-serif text-ink">
+                {SURAH_ARABIC[surahNumber]}
+              </span>
+            ) : null}
+            {getSurahAltSpellings(surahNumber, SURAH_SIMPLE_NAMES[surahNumber] ?? surahName).length > 0 && (
+              <>
+                {SURAH_ARABIC[surahNumber] ? ' · ' : ''}
+                Also spelled {getSurahAltSpellings(surahNumber, SURAH_SIMPLE_NAMES[surahNumber] ?? surahName).slice(0, 4).join(', ')}
+              </>
+            )}
+          </p>
+        )}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-3">
           <span className="rounded-md border border-line bg-surface-2 px-3 py-1 font-medium">
             {badges.surahBadge(info.revelationPeriod === 'Madani' ? badges.madani : badges.makki)}

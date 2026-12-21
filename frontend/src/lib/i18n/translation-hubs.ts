@@ -36,7 +36,7 @@ export const TRANSLATION_HUBS: Record<TranslationHubId, TranslationHubConfig> = 
     ],
     h1: 'Quran English Translation',
     intro:
-      'Read the complete Holy Quran online with Saheeh International English translation alongside authentic Uthmani Arabic text. Every surah page is server-rendered with full verse text — not a client-side language toggle — so search engines and readers get the same content.',
+      'Read the complete Holy Quran online with Saheeh International English translation alongside authentic Uthmani Arabic text. Every surah has its own page with the full verse text and translation, so you can open, share and bookmark any chapter directly.',
     body: [
       'Saheeh International is one of the most widely read English renderings of the Quran. On QuranPilot each of the 114 chapters opens with Arabic script, an English translation aligned to Saheeh International, and optional verse-by-verse recitation from trusted qaris.',
       'Use the index below to jump straight to any surah — from Al-Fatihah and Al-Baqarah to Ya-Sin, Al-Kahf, and the short surahs of Juz Amma. You can also browse by juz, follow a learning plan, or open the Urdu and Pashto translation hubs if you read in those languages.',
@@ -114,7 +114,7 @@ export const TRANSLATION_HUBS: Record<TranslationHubId, TranslationHubConfig> = 
     ],
     h1: 'Quran Pashto Translation',
     intro:
-      'Read the complete Holy Quran with Pashto translation on QuranPilot. Every surah has a dedicated page with Arabic Uthmani script and Pashto tarjuma in crawlable HTML — not a JavaScript-only translation switch.',
+      'Read the complete Holy Quran with Pashto translation on QuranPilot. Every surah has its own page with Arabic Uthmani script and the Pashto tarjuma, ready to open, share and bookmark.',
     body: [
       'د قرآن کریم ټولې ۱۱۴ سورتونه دلته پرانیزئ — په هر پاڼه کې عربي عثماني متن، پښتو ژباړه، او آیت په آیت غږ شامل دی. د یادولو، شپه او ورځني لوستلو لپاره لنډې سورتونه هم په بشپړ پښتو متن سره موجودې دي.',
       'For navigation in Pashto with the full locale homepage, visit /ps. English and Urdu translation hubs are also available if you read in those languages.',
