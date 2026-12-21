@@ -46,9 +46,9 @@ const OVERRIDES: Partial<
   },
   36: {
     en: {
-      title: 'Surah Yasin (Ya-Sin) – Read with Translation & Audio',
+      title: 'Surah Yaseen (Yasin, Ya-Sin) – Read with Translation & Audio',
       description:
-        'Read Surah Yasin (Ya-Sin) with Arabic Uthmani text, English translation, transliteration, and verse-by-verse Quran audio on QuranPilot.',
+        'Read Surah Yaseen (also spelled Yasin or Ya-Sin) with Arabic Uthmani text, English translation, transliteration, and verse-by-verse Quran audio on QuranPilot.',
     },
     ur: {
       title: 'سورہ یٰسین اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
@@ -68,9 +68,9 @@ const OVERRIDES: Partial<
   },
   55: {
     en: {
-      title: 'Surah Ar-Rahman – Read with Translation & Audio',
+      title: 'Surah Ar-Rahman (Rehman) – Read with Translation & Audio',
       description:
-        'Read Surah Ar-Rahman (The Most Merciful) with Arabic Uthmani text, English translation, transliteration, and verse-by-verse audio on QuranPilot.',
+        'Read Surah Ar-Rahman, also spelled Rehman (The Most Merciful), with Arabic Uthmani text, English translation, transliteration, and verse-by-verse audio on QuranPilot.',
     },
     ur: {
       title: 'سورہ الرحمٰن اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
