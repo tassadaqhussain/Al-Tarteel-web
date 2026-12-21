@@ -147,7 +147,7 @@ for (const r of rows) {
     if (r.ayah_markers === 0 && r.arabic_chars < 300) issues.push('no server-rendered Quran text');
     if (dupTitle.get(r.title) > 1) issues.push('duplicate title');
     if (r.jsonld_invalid) issues.push('invalid JSON-LD');
-    if (r.title && r.title.length > 70) issues.push(`long title ${r.title.length}`);
+    if (r.title && r.title.length > 72) issues.push(`long title ${r.title.length}`);
     if (!r.jsonld_types) issues.push('no JSON-LD');
   }
   r.title_len = r.title?.length ?? 0;

@@ -9,6 +9,11 @@ const withBundleAnalyzer = createBundleAnalyzer({
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  // Always render <title>, description and canonical inside <head> in the initial HTML.
+  // By default Next streams metadata into <body> for user agents it does not list as
+  // "HTML-limited bots" (including Googlebot) when a page is rendered on demand; crawlers and
+  // tools that read raw HTML then see no title/canonical. Seen on production ayah pages.
+  htmlLimitedBots: /.*/,
   async redirects() {
     return [
       { source: '/surah', destination: '/surahs', statusCode: 301 },

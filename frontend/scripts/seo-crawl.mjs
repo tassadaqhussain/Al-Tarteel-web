@@ -106,6 +106,11 @@ await Promise.all(Array.from({ length: concurrency }, async () => {
       const res = await get(`${base}${path}`);
       const html = res.status === 200 ? await res.text() : '';
       const r = analyse(`${base}${path}`, res.status, html, res.headers);
+      if (process.env.SEO_SAVE_FAILURES && r.issues.some((i) => /missing title/.test(i.msg))) {
+        mkdirSync('seo-reports/failures', { recursive: true });
+        writeFileSync(`seo-reports/failures/${path.replace(/\W+/g, '_')}.html`, html);
+        r.issues.push({ sev: 'info', msg: `raw HTML saved (${[...res.headers].map(([k, v]) => `${k}: ${v}`).filter((h) => /cache|age|via|x-/i.test(h)).join('; ')})` });
+      }
       if (res.status >= 300 && res.status < 400) r.issues.push({ sev: 'critical', msg: `sitemap URL redirects to ${res.headers.get('location')}` });
       r.ms = Math.round(performance.now() - t0);
       results.push(r);
