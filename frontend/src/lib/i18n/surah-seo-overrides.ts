@@ -41,9 +41,9 @@ const OVERRIDES: Partial<
   },
   36: {
     en: {
-      title: 'Surah Yaseen (يس) – Read Full Arabic & Translation',
+      title: 'Surah Yaseen (يس) – Read Online, Listen & Translation',
       description:
-        'Read Surah Yaseen (Ya-Sin, يس) in full – 83 verses – with the Arabic Uthmani text, English translation, transliteration and verse-by-verse audio. Also spelled Yasin, Ya Sin.',
+        'Read Surah Yaseen (Ya-Sin, يس) online in full – 83 verses – with the Arabic Uthmani text, English translation, transliteration, and verse-by-verse audio to listen to. Also spelled Yasin, Ya Sin.',
     },
     ur: {
       title: 'سورہ یٰسین اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',

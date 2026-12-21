@@ -79,6 +79,7 @@ export default async function LearningPlansPage({ searchParams }: Props) {
           <Suspense
             fallback={
               <div className="ql-shell pt-5">
+                <h2 className="sr-only">{lp.allPlans}</h2>
                 <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                   {initial.items.map((plan) => (
                     <li key={plan.slug}>

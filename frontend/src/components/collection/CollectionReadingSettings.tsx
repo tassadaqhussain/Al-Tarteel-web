@@ -21,7 +21,7 @@ const field = 'min-h-11 w-full rounded-lg border border-line bg-surface px-2.5 t
 export function SettingGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-line-subtle pt-3 first:border-0 first:pt-0">
-      <h3 className="mb-2 text-xs font-semibold text-[rgb(var(--qr-gold-text))]">{title}</h3>
+      <p className="mb-2 text-xs font-semibold text-[rgb(var(--qr-gold-text))]">{title}</p>
       {children}
     </section>
   );
