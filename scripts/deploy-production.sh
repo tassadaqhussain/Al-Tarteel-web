@@ -369,6 +369,12 @@ if [[ -f "${NGINX_FILTER}" ]]; then
   cp "${NGINX_FILTER}" /etc/nginx/conf.d/00-next-action-filter.conf
   ok "Installed Next-Action probe filter"
 fi
+NGINX_PAGE_CACHE="${REPO_ROOT}/deploy/nginx/page-cache.conf"
+if [[ -f "${NGINX_PAGE_CACHE}" ]]; then
+  mkdir -p /var/cache/nginx/quranpilot 2>/dev/null || true
+  cp "${NGINX_PAGE_CACHE}" /etc/nginx/conf.d/10-quranpilot-page-cache.conf
+  ok "Installed anonymous page cache"
+fi
 bash "${REPO_ROOT}/scripts/install-nginx-pqc.sh" || true
 chown -R www-data:www-data "${CERTBOT_WEBROOT}" 2>/dev/null \
   || chown -R nginx:nginx "${CERTBOT_WEBROOT}" 2>/dev/null \
