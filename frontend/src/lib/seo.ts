@@ -238,6 +238,7 @@ export function surahSeo(
       ].filter(Boolean) as string[],
       type: 'article',
       locale,
+      image: { path: `/og/surah/${number}`, alt: `Surah ${englishName} – ${SITE_NAME}` },
       noIndex: page > 1,
       // Only page 1 is indexed and carries reciprocal language alternates; ?page=N is noindex, follow.
       alternatePath: page > 1 ? undefined : path,
