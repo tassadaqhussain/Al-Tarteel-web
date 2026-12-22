@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { BookMarked, Bookmark, BookmarkCheck, Check, Copy, ExternalLink, MoreHorizontal, NotebookPen, Pause, Play, Repeat2, Share2 } from 'lucide-react';
+import { BookMarked, Copy, ExternalLink, NotebookPen, Repeat2, Share2 } from 'lucide-react';
 import Link from '@/components/i18n/LocaleLink';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { journeyFontVars } from '@/components/journey/fonts';
@@ -10,6 +10,7 @@ import { useMounted } from '@/components/journey/useJourney';
 import { ShareVerseModal } from '@/components/reader/ShareVerseModal';
 import { TafsirStudyModal } from '@/components/reader/TafsirStudyModal';
 import { useVerseBookmark } from '@/components/reader/useVerseBookmark';
+import { AyahIcon } from './AyahIcons';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
@@ -23,8 +24,8 @@ export type ToolbarAyah = {
   href: string;
 };
 
-const btn =
-  'inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink md:h-9 md:w-9';
+// Repeated on every verse, so the shared styles live in collection.css to keep the HTML small.
+const btn = 'qc-ayah-btn';
 const item =
   'flex min-h-11 cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 text-sm text-ink outline-none data-[highlighted]:bg-surface-2 md:min-h-9';
 
@@ -75,9 +76,10 @@ export function AyahActionToolbar({
         type="button"
         onClick={onPlay}
         aria-label={(playing ? c.pauseAyah : c.playAyah).replace('{n}', String(ayah.number))}
-        className={cn(btn, playing && 'bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]')}
+        data-playing={playing || undefined}
+        className={btn}
       >
-        {playing ? <Pause className="h-[18px] w-[18px]" aria-hidden /> : <Play className="h-[18px] w-[18px]" aria-hidden />}
+        <AyahIcon name={playing ? 'pause' : 'play'} />
       </button>
       <button
         type="button"
@@ -87,13 +89,13 @@ export function AyahActionToolbar({
         }}
         aria-pressed={bookmarked}
         aria-label={bookmarked ? c.bookmarked : c.bookmark}
-        className={cn(btn, bookmarked && 'text-[rgb(var(--qr-gold-text))]')}
+        className={btn}
       >
-        {bookmarked ? <BookmarkCheck className="h-[18px] w-[18px]" aria-hidden /> : <Bookmark className="h-[18px] w-[18px]" aria-hidden />}
+        <AyahIcon name={bookmarked ? 'bookmarked' : 'bookmark'} />
       </button>
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger aria-label={c.moreActions} className={btn}>
-          {copied ? <Check className="h-[18px] w-[18px]" aria-hidden /> : <MoreHorizontal className="h-[18px] w-[18px]" aria-hidden />}
+          <AyahIcon name={copied ? 'check' : 'more'} />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content

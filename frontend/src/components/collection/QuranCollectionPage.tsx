@@ -14,6 +14,7 @@ import { CollectionSurface, QuranCollectionLayout } from './QuranCollectionLayou
 import { RelatedCollections } from './RelatedCollections';
 import { SurahReadingSection } from './SurahReadingSection';
 import type { CollectionLanguageLink, CollectionRelated, CollectionSection } from './types';
+import { AyahIconSprite } from './AyahIcons';
 import './collection.css';
 
 /**
@@ -73,6 +74,7 @@ export function QuranCollectionPage({
   return (
     <CollectionProvider slug={slug} locale={locale} sections={lite} translationSlug={translationSlug}>
       <CollectionSurface className={`qp-journey qp-collection ${journeyFontVars}`}>
+        <AyahIconSprite />
         <CollectionHero
           c={c}
           slug={slug}
