@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from '@/components/i18n/LocaleLink';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { useMounted } from '@/components/journey/useJourney';
-import { SurahNumberBadge } from '@/components/reader/workspace/ornaments';
+import { AyahNumberBadge } from './AyahIcons';
 import { loadReaderWords, type ReaderWord } from '@/lib/word-data';
 import { cn } from '@/lib/utils';
 import { useAudioStore } from '@/stores/audioStore';
@@ -135,7 +135,7 @@ export function AyahReadingRow({ section, ayah, locale }: { section: CollectionS
       )}
     >
       <div className="flex items-center gap-2">
-        <SurahNumberBadge number={ayah.number} />
+        <AyahNumberBadge number={ayah.number} />
         <AyahActionToolbar
           ayah={{ ...ayah, translation: text }}
           playing={mounted && playing}
@@ -147,7 +147,7 @@ export function AyahReadingRow({ section, ayah, locale }: { section: CollectionS
           href={ayah.href}
           prefetch={false}
           aria-label={`${c.openAyah} ${ayah.surah}:${ayah.number}`}
-          className="ms-auto inline-flex min-h-9 items-center px-1 text-xs tabular-nums text-ink-faint hover:text-[var(--accent)] hover:underline"
+          className="qc-ayah-link"
         >
           <bdi dir="ltr">
             {ayah.surah}:{ayah.number}

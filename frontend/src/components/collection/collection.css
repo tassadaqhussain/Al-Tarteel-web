@@ -269,3 +269,51 @@ html:not(.dark).experience-default .qp-journey.qp-collection.qp-sepia {
   overflow: visible;
   text-overflow: clip;
 }
+
+/* ── Verse row controls (shared classes keep long collections' HTML small) ── */
+.qc-ayah-btn {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  color: rgb(var(--c-ink-muted));
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.qc-ayah-btn:hover { background-color: rgb(var(--c-surface-2)); color: rgb(var(--c-ink)); }
+.qc-ayah-btn[aria-pressed='true'] { color: rgb(var(--qr-gold-text)); }
+.qc-ayah-btn[data-playing] { background-color: var(--accent); color: var(--accent-contrast); }
+@media (min-width: 768px) {
+  .qc-ayah-btn { width: 2.25rem; height: 2.25rem; }
+}
+.qc-ayah-icon { width: 18px; height: 18px; }
+.qc-ayah-badge {
+  position: relative;
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+.qc-ayah-badge > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.qc-ayah-badge > bdi {
+  position: relative;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--c-ink));
+}
+.qc-ayah-link {
+  display: inline-flex;
+  min-height: 2.25rem;
+  margin-inline-start: auto;
+  align-items: center;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--c-ink-faint));
+}
+.qc-ayah-link:hover { color: var(--accent); text-decoration-line: underline; }
