@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Bookmark, ChevronRight } from 'lucide-react';
+import { BookOpen, Bookmark, ChevronRight } from 'lucide-react';
 import Link from '@/components/i18n/LocaleLink';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { useMounted } from '@/components/journey/useJourney';
@@ -11,6 +11,7 @@ import { TOPICS, topicPath } from '@/lib/topics';
 import { getAyahPath } from '@/lib/surah-meta';
 import { fmt } from '@/lib/i18n/format';
 import { cn } from '@/lib/utils';
+import { ColumnHeading } from './ColumnHeading';
 import { SurahListItem } from './SurahListItem';
 
 const SURAHS = [1, 2, 18, 36, 55, 67];
@@ -77,22 +78,21 @@ export function QuranExplorer({ revelation, className }: { revelation: Revelatio
   const list = 'divide-y divide-line';
 
   return (
-    <section aria-labelledby="explore-title" className={cn('flex min-w-0 flex-col', className)}>
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
-        <h2 id="explore-title" className="qp-heading font-serif text-[1.375rem] font-bold sm:text-[1.625rem]">
-          {j.exploreTitle}
-        </h2>
-        <Link href={action.href} className="qp-action">
-          {action.label}
-        </Link>
-      </div>
+    <section aria-labelledby="explore-title" className={cn('qp-panel flex min-w-0 flex-col overflow-hidden', className)}>
+      <ColumnHeading
+        id="explore-title"
+        title={j.exploreTitle}
+        icon={<BookOpen className="h-[18px] w-[18px]" aria-hidden />}
+        href={action.href}
+        action={action.label}
+      />
 
       <div
         ref={listRef}
         role="tablist"
         aria-label={j.exploreTabsAria}
         onKeyDown={onKeyDown}
-        className="qp-no-scrollbar mt-1 flex gap-1 overflow-x-auto border-b border-line"
+        className="qp-no-scrollbar flex gap-1 overflow-x-auto border-b border-line px-2"
       >
         {tabs.map((t) => (
           <button
@@ -119,7 +119,7 @@ export function QuranExplorer({ revelation, className }: { revelation: Revelatio
         id="explore-panel"
         aria-labelledby={`explore-tab-${tab}`}
         tabIndex={0}
-        className="qp-panel mt-3 min-h-[348px] flex-1 overflow-hidden"
+        className="min-h-[348px] flex-1"
       >
         {tab === 'surah' && (
           <ul className={list}>

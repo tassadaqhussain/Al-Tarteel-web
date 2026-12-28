@@ -55,7 +55,7 @@ export function LearningPlansPreview({ plans, className }: { plans: LearningPlan
         href="/learning-plans"
         action={j.viewAllPlans}
       />
-      <ul className="flex flex-1 flex-col divide-y divide-line">
+      <ul className="grid flex-1 divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0 md:rtl:divide-x-reverse">
         {plans.map((plan, i) => (
           <LearningPlanListItem key={plan.slug} plan={plan} index={i} />
         ))}
