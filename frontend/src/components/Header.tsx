@@ -4,11 +4,7 @@ import { localizeHref } from '@/lib/i18n/localize-href';
 import Link from '@/components/i18n/LocaleLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import {
-  Globe,
-  Menu,
-  Search,
-} from 'lucide-react';
+import { Globe, Menu, Search, BookOpen, Headphones, GraduationCap, LayoutGrid, Newspaper } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
@@ -205,11 +201,11 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
 
   const iconButton = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-3';
   const homeNav = [
-    { href: '/surahs', label: ui.journey.navQuran },
-    { href: '/reciters', label: ui.journey.navListen },
-    { href: '/learning-plans', label: ui.journey.navLearn },
-    { href: '/tools', label: ui.homeV2.tools },
-    { href: '/articles', label: ui.journey.menuArticles },
+    { href: '/surahs', icon: BookOpen, label: ui.journey.navQuran },
+    { href: '/reciters', icon: Headphones, label: ui.journey.navListen },
+    { href: '/learning-plans', icon: GraduationCap, label: ui.journey.navLearn },
+    { href: '/tools', icon: LayoutGrid, label: ui.homeV2.tools },
+    { href: '/articles', icon: Newspaper, label: ui.journey.menuArticles },
   ];
 
   // The header carries its own token scope, so it looks the same on pages that
@@ -260,6 +256,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
                   current ? 'border-[rgb(var(--qp-brand))] text-[rgb(var(--qp-brand))]' : 'border-transparent text-ink',
                 )}
               >
+                {home ? <item.icon className="me-1.5 h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden /> : null}
                 {item.label}
               </Link>
             );

@@ -1472,3 +1472,47 @@ p.tr-naskh {
   overflow-x: clip;
   overflow-y: visible;
 }
+
+/* Home page palette: warm ivory, deep teal and muted gold. Scoped so reader pages are unchanged. */
+html:not(.dark) .qp-home.qp-serene,
+html:not(.dark) .qp-serene .qp-home {
+  --c-bg: 247 246 240;
+  --c-surface: 255 255 255;
+  --c-surface-2: 243 242 234;
+  --c-surface-3: 236 239 232;
+  --c-ink: 24 51 47;
+  --c-ink-2: 68 88 82;
+  --c-ink-3: 83 105 99;
+  --c-ink-muted: 83 105 99;
+  --c-line: 225 231 225;
+  --c-line-strong: 199 209 201;
+  --c-accent: 20 125 120;
+  --c-accent-contrast: 255 255 255;
+  --c-gold: 184 154 91;
+  --qp-brand: 14 98 94;
+  --qp-teal: 20 125 120;
+  --qp-teal-soft: 229 240 236;
+  --qp-heading: 24 51 47;
+  --accent: rgb(var(--c-accent));
+  --accent-contrast: rgb(var(--c-accent-contrast));
+  --header-bg: rgb(255 255 255 / 0.94);
+}
+html.dark .qp-home.qp-serene,
+html.dark .qp-serene .qp-home {
+  --c-gold: 199 171 114;
+}
+.qp-serene.qp-home { background: rgb(var(--c-bg)); color: rgb(var(--c-ink)); }
+.qp-serene .qp-panel { box-shadow: 0 1px 3px rgb(24 51 47 / 0.06); }
+.qp-card-lift { transition: border-color 150ms ease, box-shadow 150ms ease; }
+.qp-serene .qp-card-lift:hover { border-color: rgb(var(--c-gold)); box-shadow: 0 6px 18px rgb(24 51 47 / 0.1); }
+/* Deep teal footer with light text in both themes. */
+.qp-serene .qp-footer-deep,
+html:not(.dark) .qp-serene .qp-footer-deep {
+  background: #0d4a45;
+  --c-ink: 248 245 238;
+  --c-ink-2: 224 232 226;
+  --c-ink-muted: 190 209 203;
+  --c-line: 62 110 103;
+  --qp-heading: 248 245 238;
+  --accent: #f0ddae;
+}

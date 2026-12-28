@@ -253,6 +253,30 @@ const enSource = {
   },
 
   /** Homepage layout: hero, verse of the day, activity row, content workspace. */
+  homeV3: {
+    heroHeading: 'Read. Listen. Reflect.',
+    heroSubtitle: 'Your daily companion to understanding the Quran.',
+    listen: 'Listen',
+    popularSub: 'Often read and loved by Muslims around the world.',
+    exploreSub: 'Browse the Quran by Surah, Juz, topic or your bookmarks.',
+    selectSurah: 'Select or search a Surah',
+    selectJuz: 'Select or search a Juz',
+    selectTopic: 'Select or search a topic',
+    selectBookmark: 'Select a bookmark',
+    openSurah: 'Open Surah',
+    openJuz: 'Open Juz',
+    openTopic: 'Open topic',
+    noMatch: 'No matches found.',
+    learnTitle: 'Learn at your own pace',
+    learnSub: 'Short, focused lessons to understand key Surahs and their meanings.',
+    start: 'Start',
+    listenTitle: 'Listen to recitations',
+    listenSub: 'Beautiful recitations by renowned Qurra.',
+    toolsSub: 'Practical tools to help you in your daily Islamic life.',
+    more: 'More',
+    footerTagline: 'Your daily companion to understanding the Quran.',
+  },
+
   homeV2: {
     heroTitle1: "Read Quran online",
     heroTitle2: "with translation and audio",

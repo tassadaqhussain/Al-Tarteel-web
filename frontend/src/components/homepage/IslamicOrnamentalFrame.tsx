@@ -1,40 +1,28 @@
 import { IslamicPattern } from '@/components/journey/IslamicPattern';
 import { cn } from '@/lib/utils';
 
-/** Symmetrical pointed-arch crown. Stretches horizontally; strokes keep 1px. */
-const CROWN = 'M0.5 64 V54 C0.5 42 10 36 28 36 H168 C226 36 270 22 300 1 C330 22 374 36 432 36 H572 C590 36 599.5 42 599.5 54 V64';
-const CROWN_INNER = 'M9 64 V55 C9 48 16 44 30 44 H170 C232 44 276 30 300 13 C324 30 368 44 430 44 H570 C584 44 591 48 591 55 V64';
+/** Pointed mihrab arch. Stretches horizontally; strokes keep their width. */
+const ARCH = 'M0.5 100 V76 C0.5 62 6 56 15 52 C16 38 32 30 55 24 C78 18 93 11 100 1 C107 11 122 18 145 24 C168 30 184 38 185 52 C194 56 199.5 62 199.5 76 V100';
 
-/**
- * Ornamental frame for a featured verse. Purely decorative: the content is
- * ordinary HTML passed as children, never part of an image.
- */
+/** Ornamental arch for a featured verse. Decorative only: the content is ordinary HTML. */
 export function IslamicOrnamentalFrame({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={cn('relative flex flex-col', className)}>
-      <svg
-        aria-hidden
-        focusable="false"
-        viewBox="0 0 600 64"
-        preserveAspectRatio="none"
-        className="block h-12 w-full shrink-0 sm:h-16"
-      >
-        <path d={`${CROWN} Z`} fill="rgb(var(--c-surface))" />
-        <path d={CROWN} fill="none" stroke="rgb(var(--c-gold))" vectorEffect="non-scaling-stroke" />
-        <path d={CROWN_INNER} fill="none" stroke="rgb(var(--c-gold) / 0.45)" vectorEffect="non-scaling-stroke" />
+      <svg aria-hidden focusable="false" viewBox="0 0 200 100" preserveAspectRatio="none" className="block h-24 w-full shrink-0 sm:h-32">
+        <path d={`${ARCH} Z`} fill="rgb(var(--c-surface))" />
+        <path d={ARCH} fill="none" stroke="rgb(var(--c-gold))" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
-
-      <div className="relative -mt-px flex flex-1 flex-col rounded-b-[14px] border border-t-0 border-[rgb(var(--c-gold))] bg-surface">
-        {(['start-[9px]', 'end-[9px]'] as const).map((side) => (
-          <span
-            key={side}
-            aria-hidden
-            className={cn('pointer-events-none absolute bottom-[9px] top-0 w-2.5 overflow-hidden sm:w-[22px]', side)}
-          >
-            <IslamicPattern size={22} strokeWidth={0.9} className="text-[rgb(var(--qp-teal))] opacity-50" />
-          </span>
-        ))}
-        <div className="relative flex flex-1 flex-col px-7 pb-5 sm:px-12">{children}</div>
+      {/* Lantern hanging from the point of the arch. */}
+      <svg aria-hidden focusable="false" viewBox="0 0 24 56" className="absolute left-1/2 top-3 h-14 w-6 sm:top-4 sm:h-20 sm:w-8 -translate-x-1/2 text-[rgb(var(--c-gold))]" fill="none" stroke="currentColor" strokeWidth="1.4">
+        <path d="M12 0v14M6 22c0-6 12-6 12 0M5 22h14l-3 18H8L5 22Zm4 18v5h6v-5M12 45v7M12 27v8" />
+      </svg>
+      <div className="relative -mt-px flex flex-1 flex-col rounded-b-[14px] border-x border-b border-[rgb(var(--c-gold))] bg-surface">
+        <IslamicPattern
+          size={22}
+          strokeWidth={0.9}
+          className="text-[rgb(var(--c-gold))] opacity-25 [mask-image:linear-gradient(to_right,black,transparent_14%,transparent_86%,black)]"
+        />
+        <div className="relative flex flex-1 flex-col px-6 pb-5 sm:px-12">{children}</div>
       </div>
     </div>
   );

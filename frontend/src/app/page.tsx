@@ -3,21 +3,18 @@ import Link from '@/components/i18n/LocaleLink';
 import { RichText } from '@/components/i18n/RichText';
 import { ContinueReadingPanel } from '@/components/homepage/ContinueReadingPanel';
 import { FeaturedReciters } from '@/components/homepage/FeaturedReciters';
-import { HomeDeferredSections } from '@/components/homepage/HomeDeferredSections';
 import { HomeFooter } from '@/components/homepage/HomeFooter';
 import { HomeHero } from '@/components/homepage/HomeHero';
-import { IslamicToolsBar } from '@/components/homepage/IslamicToolsBar';
-import { LearningPlansPreview } from '@/components/homepage/LearningPlansPreview';
-import { QuranExplorer, type RevelationEntry } from '@/components/homepage/QuranExplorer';
+import { LearningCards } from '@/components/homepage/LearningCards';
+import { PopularSurahCards } from '@/components/homepage/PopularSurahCards';
+import { ToolCards } from '@/components/homepage/ToolCards';
+import { QuranExplorer } from '@/components/homepage/QuranExplorer';
 import { journeyFontVars } from '@/components/journey/fonts';
 import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigation';
-import { quranApi } from '@/lib/api';
-import { getDailyFeaturedArticles } from '@/lib/articles';
 import { getReciterBySlug } from '@/lib/reciters-data';
 import { TranslationHubs } from '@/components/surahs/TranslationHubs';
 import { getUi } from '@/lib/i18n/ui/server';
 import { getFeaturedLearningPlans } from '@/lib/learning-plans';
-import { getCurrentProgramWeek } from '@/lib/quranic-calendar';
 import { buildPageMetadata, DEFAULT_DESCRIPTION } from '@/lib/seo';
 import { TOPICS, topicPath } from '@/lib/topics';
 
@@ -37,61 +34,35 @@ export const metadata = buildPageMetadata({
   alternatePath: '/',
 });
 
-async function revelationPreview(): Promise<RevelationEntry[]> {
-  const surahs = await quranApi.surahs().catch(() => []);
-  if (!Array.isArray(surahs)) return [];
-  return surahs
-    .filter((s) => s.revelationOrder && s.revelationPlace)
-    .sort((a, b) => a.revelationOrder! - b.revelationOrder!)
-    .slice(0, 6)
-    .map((s) => ({ number: s.number, place: s.revelationPlace }));
-}
-
 export default async function HomePage() {
-  const [{ ui }, revelation] = await Promise.all([getUi(), revelationPreview()]);
+  const { ui } = await getUi();
   const h = ui.home;
   const plans = getFeaturedLearningPlans(3);
-  // Only the fields the cards render, so full bios and article bodies stay out of the page payload.
+  // Only the fields the cards render, so full biographies stay out of the page payload.
   const reciters = ['mishary-rashid-alafasy', 'abdul-rahman-al-sudais', 'abdul-basit-abdul-samad']
     .map((slug) => getReciterBySlug(slug))
     .filter((r): r is NonNullable<typeof r> => Boolean(r))
-    .map(({ slug, audioSlug, name, initials, origin, style }) => ({ slug, audioSlug, name, initials, origin, style }));
-  const articles = getDailyFeaturedArticles(3)
-    .map(({ slug, title, description, durationMinutes, category, image }) => ({ slug, title, description, durationMinutes, category, image }));
+    .map(({ slug, audioSlug, name, nameArabic, initials, origin, style, shortBio }) => ({ slug, audioSlug, name, nameArabic, initials, origin, style, shortBio }));
   const linkCls = 'font-medium text-[var(--accent)] hover:underline';
   return (
-    <div className={`qp-journey qp-home qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-surface-app text-ink`}>
+    <div className={`qp-journey qp-home qp-serene qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-surface-app text-ink`}>
       <Header variant="home" />
 
       <main className="w-full flex-1">
         <HomeHero />
-
-        {/* One calm entry point: pick up where you left off. Read/Listen/Learn/Tools live in the header, so the
-            duplicate quick-action tiles and the second goal card were removed from the first screen. */}
-        <div className="qp-shell">
+        {/* Renders only when there is real reading history on this device. */}
+        <div className="qp-shell empty:hidden [&>section]:mt-6">
           <ContinueReadingPanel className="min-h-[132px]" />
         </div>
-
-        {/* Core tasks first: browse the Quran, then listen. */}
-        <div className="qp-shell grid grid-cols-[minmax(0,1fr)] gap-5 pt-6 min-[1100px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <QuranExplorer revelation={revelation} />
-          <FeaturedReciters reciters={reciters} />
-        </div>
-
-        {/* Secondary: guided learning, kept below the fold of the main task. */}
-        <div className="qp-shell pt-5">
-          <LearningPlansPreview plans={plans} />
-        </div>
-
-        <div className="qp-shell pt-6">
-          <IslamicToolsBar t={ui.tools} />
-        </div>
-
-        <HomeDeferredSections serverWeek={getCurrentProgramWeek()} articles={articles} />
+        <PopularSurahCards />
+        <QuranExplorer />
+        <LearningCards plans={plans} />
+        <FeaturedReciters reciters={reciters} />
+        <ToolCards ui={ui} />
 
         <section
           aria-labelledby="about-quranpilot-heading"
-          className="mt-8 border-t border-line bg-surface-2/50 py-8"
+          className="border-t border-line bg-surface-2/50 py-8"
         >
           <div className="qp-shell space-y-6">
             <div className="max-w-3xl space-y-3">

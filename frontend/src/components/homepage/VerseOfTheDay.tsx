@@ -5,7 +5,7 @@ import Link from '@/components/i18n/LocaleLink';
 import { Bookmark, BookmarkCheck, Pause, Play, Share2 } from 'lucide-react';
 import { usersApi } from '@/lib/api';
 import { getCuratedDailyVerse } from '@/lib/daily-motivation/curated-ayah';
-import { getAyahPath, getSurahArabicName, getSurahMeta } from '@/lib/surah-meta';
+import { getAyahPath, getSurahMeta } from '@/lib/surah-meta';
 import { startSurahPlayback } from '@/lib/audio/playback';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { OrnamentalDivider } from '@/components/journey/IslamicPattern';
@@ -158,22 +158,9 @@ export function VerseOfTheDay({
   return (
     <section aria-label={h.verseOfDay} className={cn('min-w-0', className)}>
       <IslamicOrnamentalFrame className="h-full">
-        <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-          <p
-            className="rounded-full bg-[rgb(var(--qp-coral-soft))] px-3 py-1 text-xs font-semibold text-[rgb(var(--qp-coral-text))]"
-          >
-            {h.verseOfDay}
-          </p>
-          {ref ? (
-            <Link
-              href={getAyahPath(ref.surah, ref.ayah)}
-              title={t.readInContext}
-              className="inline-flex min-h-8 items-center text-[13px] font-medium text-ink-2 underline-offset-4 hover:text-[var(--accent)] hover:underline"
-            >
-              {refLabel}
-            </Link>
-          ) : null}
-        </div>
+        <p className="flex items-center justify-center gap-3 font-serif text-base font-bold text-[rgb(var(--qp-gold-text))] before:h-px before:w-8 before:bg-[rgb(var(--c-gold))] after:h-px after:w-8 after:bg-[rgb(var(--c-gold))]">
+          {h.verseOfDay}
+        </p>
 
         <div className="flex min-h-[11rem] flex-1 flex-col items-center justify-center py-2 text-center">
           {ayah && ref && meta ? (
@@ -192,13 +179,9 @@ export function VerseOfTheDay({
                   {ayah.translation}
                 </p>
               ) : null}
-              <p className="mt-2 text-[13px] text-ink-muted">
-                <span lang="en">{meta.nameSimple}</span>{' '}
-                <span className="font-arabic text-base" lang="ar" dir="rtl">
-                  {getSurahArabicName(ref.surah)}
-                </span>
-                {ayah.translation ? ` · ${fmt(h.translationCredit, { name: TRANSLATION.name })}` : ''}
-              </p>
+              {ayah.translation ? (
+                <p className="mt-2 text-[13px] text-ink-muted">{fmt(h.translationCredit, { name: TRANSLATION.name })}</p>
+              ) : null}
               <OrnamentalDivider className="mx-auto mt-2 w-32" />
             </div>
           ) : failed ? (
@@ -241,6 +224,15 @@ export function VerseOfTheDay({
           </span>
           {shared ? <span aria-hidden className="text-xs font-medium text-ink-muted">{t.copied}</span> : null}
         </div>
+        {ref ? (
+          <Link
+            href={getAyahPath(ref.surah, ref.ayah)}
+            title={t.readInContext}
+            className="mx-auto mt-3 inline-flex min-h-11 items-center rounded-full border border-[rgb(var(--c-gold))] px-5 text-[13px] font-medium text-ink hover:text-[var(--accent)] hover:underline"
+          >
+            {refLabel}
+          </Link>
+        ) : null}
       </IslamicOrnamentalFrame>
     </section>
   );
