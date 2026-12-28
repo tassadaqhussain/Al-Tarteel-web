@@ -53,6 +53,9 @@ export function SurahsExplorer({
   const [query, setQuery] = useState('');
   const [revelation, setRevelation] = useState<Revelation>('all');
   const [sort, setSort] = useState<Sort>('quran');
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('sort') === 'revelation') setSort('revelation');
+  }, []);
   const [view, setView] = useState<View>('grid');
   const [sheet, setSheet] = useState(false);
   const [translations, setTranslations] = useState(false);

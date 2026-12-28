@@ -3,18 +3,6 @@ import { cn } from '@/lib/utils';
 
 /** Decorative artwork for the home page. All of it is aria-hidden and drawn in SVG. */
 
-export function StarBadge({ children, className }: { children?: React.ReactNode; className?: string }) {
-  return (
-    <span className={cn('relative inline-flex h-11 w-11 shrink-0 items-center justify-center text-[rgb(var(--c-gold))]', className)}>
-      <svg aria-hidden focusable="false" viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
-        <polygon points={starPoints(48, 39)} fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
-        {children ? null : <polygon points={starPoints(24, 17)} fill="none" stroke="currentColor" strokeWidth="4" />}
-      </svg>
-      <span className="relative text-sm font-bold text-ink">{children}</span>
-    </span>
-  );
-}
-
 export function MosqueSkyline({ className }: { className?: string }) {
   return (
     <svg aria-hidden focusable="false" viewBox="0 0 420 110" preserveAspectRatio="xMinYMax meet" className={cn('pointer-events-none', className)} fill="currentColor">
@@ -24,10 +12,10 @@ export function MosqueSkyline({ className }: { className?: string }) {
 }
 
 /** Three small scenes for the lesson cards: a mihrab, a closed mushaf, a garden arch. */
-export function LessonArt({ variant }: { variant: number }) {
+export function LessonArt({ variant, className = 'h-28 w-24 shrink-0 rounded-xl' }: { variant: number; className?: string }) {
   const v = variant % 3;
   return (
-    <svg aria-hidden focusable="false" viewBox="0 0 96 112" className="h-28 w-24 shrink-0 rounded-xl">
+    <svg aria-hidden focusable="false" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" className={className}>
       <rect width="96" height="112" fill={v === 1 ? '#e9dfc4' : '#eef0e4'} />
       {v === 0 && (
         <g>

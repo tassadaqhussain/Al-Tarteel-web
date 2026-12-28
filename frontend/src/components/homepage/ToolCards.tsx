@@ -1,4 +1,4 @@
-import { ArrowRight, Calculator, Scale } from 'lucide-react';
+import { Calculator, ChevronRight, Scale } from 'lucide-react';
 import Link from '@/components/i18n/LocaleLink';
 import { TOOLS, type ToolId } from '@/lib/tools/registry';
 import type { UiDict } from '@/lib/i18n/ui/en';
@@ -9,22 +9,20 @@ const ICONS: Record<ToolId, typeof Calculator> = { zakat: Calculator, inheritanc
 export function ToolCards({ ui }: { ui: UiDict }) {
   const t = ui.tools;
   return (
-    <section aria-labelledby="tools-title" className="qp-shell py-8">
-      <SectionHeading id="tools-title" title={t.homeTitle} subtitle={ui.homeV3.toolsSub} href="/tools" action={t.viewAll} />
-      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <section aria-labelledby="tools-title" className="qp-panel p-3">
+      <SectionHeading id="tools-title" title={t.homeTitle} href="/tools" action={t.viewAll} />
+      <ul className="grid gap-2">
         {TOOLS.map((tool) => {
           const Icon = ICONS[tool.id];
           return (
             <li key={tool.id}>
-              <Link href={tool.path} className="qp-panel qp-card-lift flex h-full items-center gap-4 p-4 sm:p-5">
-                <span className="qp-icon-teal flex h-16 w-16 shrink-0 items-center justify-center rounded-xl">
-                  <Icon className="h-8 w-8" strokeWidth={1.5} aria-hidden />
-                </span>
+              <Link href={tool.path} className="qp-card-lift flex items-center gap-3 rounded-lg border border-line bg-surface p-3">
+                <Icon className="h-9 w-9 shrink-0 text-[rgb(var(--qp-gold-text))]" strokeWidth={1.5} aria-hidden />
                 <span className="min-w-0 flex-1">
-                  <span className="qp-heading block font-serif text-lg font-bold">{t.items[tool.id].title}</span>
-                  <span className="block text-sm text-ink-2">{t.items[tool.id].summary}</span>
+                  <span className="qp-heading block font-serif text-base font-bold">{t.items[tool.id].title}</span>
+                  <span className="line-clamp-2 text-xs leading-snug text-ink-2">{t.items[tool.id].summary}</span>
                 </span>
-                <ArrowRight className="h-5 w-5 shrink-0 text-[var(--accent)] rtl:rotate-180" aria-hidden />
+                <ChevronRight className="h-4 w-4 shrink-0 text-ink-2 rtl:rotate-180" aria-hidden />
               </Link>
             </li>
           );

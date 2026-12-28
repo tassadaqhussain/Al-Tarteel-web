@@ -1,5 +1,7 @@
 'use client';
 
+import { getSurahRevelationType } from '@/lib/i18n/surah-intros';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Check, FileText, Layers, Loader2, Search } from 'lucide-react';
@@ -57,6 +59,7 @@ export function QuranNavigationSidebar({
   const [mounted, setMounted] = useState(false);
   const tab: ReaderNavTab = mounted ? storedTab : 'surah';
   const [query, setQuery] = useState('');
+  const [place, setPlace] = useState<'all' | 'makki' | 'madani'>('all');
   const [busyPage, setBusyPage] = useState<number | null>(null);
   const [error, setError] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -76,9 +79,10 @@ export function QuranNavigationSidebar({
 
   const surahs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return SURAHS;
+    const pool = place === 'all' ? SURAHS : SURAHS.filter((n) => getSurahRevelationType(n) === place);
+    if (!q) return pool;
     const bare = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-    return SURAHS.filter(
+    return pool.filter(
       (n) =>
         String(n) === q ||
         bare(getSurahMeta(n).nameSimple).includes(bare(q)) ||
@@ -87,7 +91,7 @@ export function QuranNavigationSidebar({
         (SURAH_ARABIC[n] || '').includes(query.trim()),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, ui, contentLocale]);
+  }, [query, place, ui, contentLocale]);
 
   const juz = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -158,6 +162,24 @@ export function QuranNavigationSidebar({
           className="min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted"
         />
       </label>
+      {tab === 'surah' && (
+        <div className="grid grid-cols-3 gap-1.5 px-2 pb-2">
+          {(['all', 'makki', 'madani'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={place === id}
+              onClick={() => setPlace(id)}
+              className={cn(
+                'min-h-9 rounded-lg border text-xs font-semibold',
+                place === id ? 'border-transparent bg-[var(--accent)] text-[var(--accent-contrast)]' : 'border-line text-ink-2 hover:border-[var(--accent)]',
+              )}
+            >
+              {id === 'all' ? ui.homeV3.allVerses : ui.collection[id]}
+            </button>
+          ))}
+        </div>
+      )}
       {error && <p role="status" className="px-3 pb-2 text-xs text-danger">{ui.readerWorkspace.pageFailed}</p>}
 
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3 [scrollbar-width:thin]">

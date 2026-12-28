@@ -210,151 +210,8 @@ function NotesTab({ verse }: { verse: StudyVerse }) {
   );
 }
 
-function QuickActions({ verse }: { verse: StudyVerse }) {
-  const ui = useUi();
-  const { bookmarked, toggle } = useVerseBookmark(verse);
-  const setTab = useReaderLayoutStore((s) => s.setCompanionTab);
-  const [copied, setCopied] = useState(false);
-  const [share, setShare] = useState(false);
-
-  const copy = async () => {
-    const parts = [verse.textUthmani, verse.translation, `— ${verse.surahName} ${verse.surahNumber}:${verse.ayahNumber}`];
-    await navigator.clipboard.writeText(parts.filter(Boolean).join('\n\n')).catch(() => null);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  };
-
-  const actions = [
-    { label: ui.collection.bookmark, Icon: bookmarked ? BookmarkCheck : Bookmark, onClick: () => toggle(), pressed: bookmarked },
-    { label: ui.collection.share, Icon: Share2, onClick: () => setShare(true) },
-    { label: ui.collection.copy, Icon: copied ? Check : Copy, onClick: () => void copy() },
-    { label: ui.readerWorkspace.addNote, Icon: PencilLine, onClick: () => setTab('notes') },
-  ];
-
-  return (
-    <>
-      <div className="grid grid-cols-4 gap-1">
-        {actions.map(({ label, Icon, onClick, pressed }) => (
-          <button key={label} type="button" onClick={onClick} aria-pressed={pressed} className="group flex min-w-0 flex-col items-center gap-1 text-center text-[11px] text-ink-2">
-            <span
-              className={cn(
-                'flex h-11 w-11 items-center justify-center rounded-full border transition-colors group-hover:border-[var(--accent)]',
-                pressed ? 'border-[rgb(var(--qr-gold))] text-[rgb(var(--qr-gold-text))]' : 'border-line bg-surface-2/60',
-              )}
-            >
-              <Icon className="h-4 w-4" aria-hidden />
-            </span>
-            <span className="w-full truncate">{label}</span>
-          </button>
-        ))}
-      </div>
-      {share && (
-        <ShareVerseModal
-          open={share}
-          onOpenChange={setShare}
-          surahNumber={verse.surahNumber}
-          surahName={verse.surahName}
-          ayahNumber={verse.ayahNumber}
-          textUthmani={verse.textUthmani}
-          translation={verse.translation}
-        />
-      )}
-    </>
-  );
-}
-
-function ContinueReading({ surahNumber, nextSurah }: Pick<CompanionProps, 'surahNumber' | 'nextSurah'>) {
-  const ui = useUi();
-  const lastRead = useSettingsStore((s) => s.lastRead);
-  const elsewhere = lastRead && lastRead.surahNumber !== surahNumber ? lastRead : null;
-  if (!nextSurah && !elsewhere) return null;
-  const rowClass = 'flex min-h-12 items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-sm hover:border-[var(--accent)]';
-
-  return (
-    <section className="qr-card p-3" aria-label={ui.journey.continueReading}>
-      <h2 className="qp-heading mb-2 font-serif text-sm font-bold">{ui.journey.continueReading}</h2>
-      <div className="space-y-2">
-        {elsewhere && (
-          <Link href={`/surah/${elsewhere.surahNumber}#ayah-number-${elsewhere.ayahNumber}`} prefetch={false} className={rowClass}>
-            <span className="min-w-0">
-              <span className="block truncate font-semibold text-ink">{elsewhere.surahName}</span>
-              <span className="block text-xs text-ink-muted">{fmt(ui.reader.ayahN, { n: elsewhere.ayahNumber })}</span>
-            </span>
-            <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden />
-          </Link>
-        )}
-        {nextSurah && (
-          <Link href={nextSurah.href} prefetch={false} className={rowClass}>
-            <span className="min-w-0">
-              <span className="block text-xs text-ink-muted">{ui.readerWorkspace.nextSurah}</span>
-              <span className="block truncate font-semibold text-ink">
-                {nextSurah.number}. {nextSurah.name}
-              </span>
-            </span>
-            <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden />
-          </Link>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function ReadingGoalCard() {
-  const ui = useUi();
-  const copy = ui.readerWorkspace;
-  const goal = useDailyMotivationStore((s) => s.goal);
-  const progress = useDailyMotivationStore((s) => s.progress);
-  const ensureToday = useDailyMotivationStore((s) => s.ensureToday);
-  useEffect(() => ensureToday(), [ensureToday]);
-
-  let current = 0;
-  let target = 1;
-  let unit = '';
-  if (goal) {
-    target = Math.max(1, goal.goalValue);
-    if (goal.goalType === 'read_minutes') [current, unit] = [progress.minutesRead, copy.unitMinutes];
-    // Same 15-ayahs-per-page approximation the goal store uses to mark completion.
-    else if (goal.goalType === 'read_page') [current, unit] = [Math.floor(progress.ayahsRead / 15), copy.unitPages];
-    else if (goal.goalType === 'read_ayahs') [current, unit] = [progress.ayahsRead, copy.unitAyahs];
-    else [current, target] = [progress.goalCompleted ? 1 : 0, 1];
-  }
-  const pct = Math.min(100, Math.round((current / target) * 100));
-
-  return (
-    <section className="qr-card p-3" aria-label={ui.today.dailyGoal}>
-      <h2 className="qp-heading mb-2 flex items-center gap-2 font-serif text-sm font-bold">
-        <Target className="h-4 w-4 text-[rgb(var(--qr-gold-text))]" aria-hidden />
-        {ui.today.dailyGoal}
-      </h2>
-      {goal ? (
-        <>
-          <p className="flex justify-between text-xs text-ink-2">
-            <span>
-              {current} / {target} {unit}
-            </span>
-            <span className="font-semibold tabular-nums">{pct}%</span>
-          </p>
-          <div
-            role="progressbar"
-            aria-label={ui.today.dailyGoal}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={pct}
-            className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-3"
-          >
-            <div className="h-full bg-[rgb(var(--qr-primary))]" style={{ width: `${pct}%` }} />
-          </div>
-          <Link href="/reading-goal" prefetch={false} className="qp-action">{ui.homeV2.manageGoal}</Link>
-        </>
-      ) : (
-        <Link href="/reading-goal" prefetch={false} className="qp-action">{ui.homeV2.setGoal}</Link>
-      )}
-    </section>
-  );
-}
-
 /** Tafsir, meaning and notes for the selected verse, plus reading shortcuts. */
-export function ReadingCompanionPanel({ surahNumber, defaultVerse, nextSurah }: CompanionProps) {
+export function ReadingCompanionPanel({ surahNumber, defaultVerse }: CompanionProps) {
   const ui = useUi();
   const selected = useStudyStore((s) => s.activeVerse);
   const verse = selected?.surahNumber === surahNumber ? selected : defaultVerse;
@@ -397,13 +254,8 @@ export function ReadingCompanionPanel({ surahNumber, defaultVerse, nextSurah }: 
               {tab === 'notes' && <NotesTab verse={verse} />}
             </div>
           </section>
-          <section className="qr-card p-3">
-            <QuickActions verse={verse} />
-          </section>
         </>
       )}
-      <ContinueReading surahNumber={surahNumber} nextSurah={nextSurah} />
-      <ReadingGoalCard />
     </div>
   );
 }

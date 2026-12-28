@@ -72,6 +72,13 @@ export function QuranReaderLayout({
     if (isWide) setCompanionSheetOpen(false);
   }, [isDesktop, isWide, setNavDrawerOpen, setCompanionSheetOpen]);
 
+  useEffect(() => {
+    if (window.location.hash !== '#tafsir') return;
+    useReaderLayoutStore.getState().setCompanionTab('tafsir');
+    if (window.matchMedia('(min-width: 1280px)').matches) useReaderLayoutStore.getState().setCompanionCollapsed(false);
+    else setCompanionSheetOpen(true);
+  }, [setCompanionSheetOpen]);
+
   const navigation = { surahNumber, contentLocale, currentJuz, currentPage };
   const companion = { surahNumber, defaultVerse, nextSurah };
 

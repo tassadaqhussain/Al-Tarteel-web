@@ -8,13 +8,11 @@ import { getCuratedDailyVerse } from '@/lib/daily-motivation/curated-ayah';
 import { getAyahPath, getSurahMeta } from '@/lib/surah-meta';
 import { startSurahPlayback } from '@/lib/audio/playback';
 import { useUi } from '@/components/i18n/LocaleProvider';
-import { OrnamentalDivider } from '@/components/journey/IslamicPattern';
 import { useAudioStore } from '@/stores/audioStore';
 import { useBookmarksStore } from '@/stores/bookmarksStore';
 import { useRequireAuth } from '@/components/auth/AuthProvider';
 import { fmt } from '@/lib/i18n/format';
 import { cn } from '@/lib/utils';
-import { IslamicOrnamentalFrame } from './IslamicOrnamentalFrame';
 import { loadDailyAyah, TRANSLATION, type DailyAyah, type VerseRef } from './daily-ayah';
 
 /** Long verses step down in size so the hero keeps its proportions. Text is never clipped. */
@@ -157,12 +155,12 @@ export function VerseOfTheDay({
 
   return (
     <section aria-label={h.verseOfDay} className={cn('min-w-0', className)}>
-      <IslamicOrnamentalFrame className="h-full">
+      <div className="qp-panel flex h-full flex-col border-2 border-double border-[rgb(var(--c-gold))] p-4">
         <p className="flex items-center justify-center gap-3 font-serif text-base font-bold text-[rgb(var(--qp-gold-text))] before:h-px before:w-8 before:bg-[rgb(var(--c-gold))] after:h-px after:w-8 after:bg-[rgb(var(--c-gold))]">
           {h.verseOfDay}
         </p>
 
-        <div className="flex min-h-[11rem] flex-1 flex-col items-center justify-center py-2 text-center">
+        <div className="flex min-h-[7rem] flex-1 flex-col items-center justify-center py-2 text-center">
           {ayah && ref && meta ? (
             <div className="w-full">
               <p
@@ -182,7 +180,6 @@ export function VerseOfTheDay({
               {ayah.translation ? (
                 <p className="mt-2 text-[13px] text-ink-muted">{fmt(h.translationCredit, { name: TRANSLATION.name })}</p>
               ) : null}
-              <OrnamentalDivider className="mx-auto mt-2 w-32" />
             </div>
           ) : failed ? (
             <p className="text-sm text-ink-muted">{refLabel}</p>
@@ -230,10 +227,10 @@ export function VerseOfTheDay({
             title={t.readInContext}
             className="mx-auto mt-3 inline-flex min-h-11 items-center rounded-full border border-[rgb(var(--c-gold))] px-5 text-[13px] font-medium text-ink hover:text-[var(--accent)] hover:underline"
           >
-            {refLabel}
+            {ui.homeV3.readInQuran} · {refLabel}
           </Link>
         ) : null}
-      </IslamicOrnamentalFrame>
+      </div>
     </section>
   );
 }

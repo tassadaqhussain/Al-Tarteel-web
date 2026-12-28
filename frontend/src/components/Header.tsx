@@ -205,7 +205,6 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
     { href: '/reciters', icon: Headphones, label: ui.journey.navListen },
     { href: '/learning-plans', icon: GraduationCap, label: ui.journey.navLearn },
     { href: '/tools', icon: LayoutGrid, label: ui.homeV2.tools },
-    { href: '/articles', icon: Newspaper, label: ui.journey.menuArticles },
   ];
 
   // The header carries its own token scope, so it looks the same on pages that

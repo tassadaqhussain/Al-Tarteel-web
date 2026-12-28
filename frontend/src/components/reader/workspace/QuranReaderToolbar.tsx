@@ -1,5 +1,6 @@
 'use client';
 
+import { ReaderPlayerBar } from './ReaderPlayerBar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronDown, Languages, Maximize2, Minimize2, PanelLeft, PanelRight, Settings } from 'lucide-react';
 import { useUi } from '@/components/i18n/LocaleProvider';
@@ -126,6 +127,7 @@ export function QuranReaderToolbar({ breadcrumbs, surahNumber, surahName, effect
   return (
     <>
       <div className="qr-card sticky top-[var(--qr-top)] z-40 mb-3 overflow-hidden">
+        <ReaderPlayerBar surahNumber={surahNumber} surahName={surahName} />
         <div className="flex flex-wrap items-center gap-1.5 px-1.5 py-1.5">
           <button type="button" onClick={toggleNav} className={`${iconButton} qr-hide-focus hidden lg:flex`} aria-label={w.toggleNavigation} aria-pressed={mounted ? !navCollapsed : true}>
             <PanelLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
