@@ -35,10 +35,10 @@ for (const p of ['/ur/manzil', '/ur/4-quls', '/ur/juz/30', '/ps/al-fatihah', '/f
 // The email prompt stays off task pages, with or without a locale prefix.
 const { canPromptOn } = load('lib/subscribe-prompt');
 for (const p of ['/contact', '/ur/contact', '/feedback', '/search', '/ps/search', '/settings', '/hifz/1',
-  '/reading-goal', '/tools/zakat-calculator', '/fr/login', '/privacy', '/learning-plans/seven-days-al-fatihah/1']) {
+  '/reading-goal', '/', '/ur', '/tools/zakat-calculator', '/fr/login', '/privacy', '/learning-plans/seven-days-al-fatihah/1']) {
   assert.equal(canPromptOn(p), false, p);
 }
-for (const p of ['/', '/al-fatihah', '/ur/al-fatihah', '/articles', '/learning-plans', '/toolshed']) {
+for (const p of ['/al-fatihah', '/ur/al-fatihah', '/articles', '/learning-plans', '/toolshed']) {
   assert.equal(canPromptOn(p), true, p);
 }
 

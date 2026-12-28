@@ -9,5 +9,7 @@ const TASK_ROUTES =
   /^\/(admin|login|register|forgot-password|reset-password|contact|feedback|search|settings|profile|hifz|reading-goal|tools|donate|privacy|terms)(\/|$)|^\/learning-plans\/[^/]+\/\d+\/?$/;
 
 export function canPromptOn(pathname: string): boolean {
-  return !TASK_ROUTES.test(stripLocalePrefix(pathname));
+  const path = stripLocalePrefix(pathname);
+  // The home page stays clear so visitors can start reading without an overlay.
+  return path !== '/' && !TASK_ROUTES.test(path);
 }

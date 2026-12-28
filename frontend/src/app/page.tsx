@@ -2,14 +2,12 @@ import { Header } from '@/components/Header';
 import Link from '@/components/i18n/LocaleLink';
 import { RichText } from '@/components/i18n/RichText';
 import { ContinueReadingPanel } from '@/components/homepage/ContinueReadingPanel';
-import { DailyReadingGoal } from '@/components/homepage/DailyReadingGoal';
 import { FeaturedReciters } from '@/components/homepage/FeaturedReciters';
 import { HomeDeferredSections } from '@/components/homepage/HomeDeferredSections';
 import { HomeFooter } from '@/components/homepage/HomeFooter';
 import { HomeHero } from '@/components/homepage/HomeHero';
 import { IslamicToolsBar } from '@/components/homepage/IslamicToolsBar';
 import { LearningPlansPreview } from '@/components/homepage/LearningPlansPreview';
-import { QuickActions } from '@/components/homepage/QuickActions';
 import { QuranExplorer, type RevelationEntry } from '@/components/homepage/QuranExplorer';
 import { journeyFontVars } from '@/components/journey/fonts';
 import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigation';
@@ -68,16 +66,21 @@ export default async function HomePage() {
       <main className="w-full flex-1">
         <HomeHero />
 
-        <div className="qp-shell grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 min-[1200px]:grid-cols-[minmax(0,34fr)_minmax(0,26fr)_minmax(0,40fr)]">
-          <ContinueReadingPanel />
-          <DailyReadingGoal />
-          <QuickActions className="md:col-span-2 min-[1200px]:col-span-1" />
+        {/* One calm entry point: pick up where you left off. Read/Listen/Learn/Tools live in the header, so the
+            duplicate quick-action tiles and the second goal card were removed from the first screen. */}
+        <div className="qp-shell">
+          <ContinueReadingPanel className="min-h-[132px]" />
         </div>
 
-        <div className="qp-shell grid grid-cols-[minmax(0,1fr)] gap-5 pt-8 md:grid-cols-2 min-[1200px]:grid-cols-[minmax(0,46fr)_minmax(0,27fr)_minmax(0,27fr)]">
-          <QuranExplorer revelation={revelation} className="md:col-span-2 min-[1200px]:col-span-1" />
-          <LearningPlansPreview plans={plans} />
+        {/* Core tasks first: browse the Quran, then listen. */}
+        <div className="qp-shell grid grid-cols-[minmax(0,1fr)] gap-5 pt-6 min-[1100px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <QuranExplorer revelation={revelation} />
           <FeaturedReciters reciters={reciters} />
+        </div>
+
+        {/* Secondary: guided learning, kept below the fold of the main task. */}
+        <div className="qp-shell pt-5">
+          <LearningPlansPreview plans={plans} />
         </div>
 
         <div className="qp-shell pt-6">
