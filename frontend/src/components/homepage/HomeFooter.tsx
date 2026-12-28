@@ -48,7 +48,7 @@ export function HomeFooter() {
         'qp-footer-deep relative w-full border-t-2 border-[rgb(var(--c-gold))]',
         // The global Ask AI control remains visible above the footer. Reserve
         // its height plus a gap so its tap target cannot cover Help or legal links.
-        'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24',
+        'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24 lg:pb-2',
       )}
     >
       <IslamicPattern
@@ -58,7 +58,7 @@ export function HomeFooter() {
       <MosqueSkyline className="absolute bottom-0 end-0 hidden h-28 w-96 text-[rgb(var(--c-gold))] opacity-20 md:block" />
       <div className="qp-shell relative py-6">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)]">
-          <div>
+          <div className="lg:border-e lg:border-line">
             <Link href={localePath(content, '/')} className="qp-heading inline-flex min-h-11 items-center gap-2.5 font-serif text-xl font-bold">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white">
                 <SiteLogo size={36} className="h-9 w-9" alt={c.logoAlt} />
@@ -74,7 +74,7 @@ export function HomeFooter() {
                 <ul className="mt-1">
                   {links.map(([href, label]) => (
                     <li key={href}>
-                      <Link href={href} className="inline-flex min-h-8 items-center text-[13px] text-ink-2 hover:text-[var(--accent)] hover:underline">
+                      <Link href={href} className="inline-flex min-h-8 items-center text-[13px] lg:min-h-6 text-ink-2 hover:text-[var(--accent)] hover:underline">
                         {label}
                       </Link>
                     </li>

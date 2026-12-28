@@ -4,7 +4,7 @@ import { localizeHref } from '@/lib/i18n/localize-href';
 import Link from '@/components/i18n/LocaleLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Globe, Menu, Search, BookOpen, Headphones, GraduationCap, LayoutGrid, Newspaper } from 'lucide-react';
+import { Globe, Menu, Search, Newspaper, ChevronDown, Bookmark } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
@@ -69,6 +69,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
     }
   }, [open, navigateOpen, languageOpen, searchOpen]);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
   const languageLabel = LANGUAGES.find((l) => l.code === locale)?.label ?? 'English';
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -96,6 +97,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
     setLanguageOpen(false);
     setSearchOpen(false);
     setAccountOpen(false);
+    setMenu(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -200,11 +202,23 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
   );
 
   const iconButton = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-3';
-  const homeNav = [
-    { href: '/surahs', icon: BookOpen, label: ui.journey.navQuran },
-    { href: '/reciters', icon: Headphones, label: ui.journey.navListen },
-    { href: '/learning-plans', icon: GraduationCap, label: ui.journey.navLearn },
-    { href: '/tools', icon: LayoutGrid, label: ui.homeV2.tools },
+  const homeNav: Array<{ href: string; label: string; items: Array<[string, string]> }> = [
+    {
+      href: '/surahs',
+      label: ui.journey.navQuran,
+      items: [['/surahs', t('navSurahs')], ['/juz', t('tabJuz')], ['/bookmarks', t('bookmarks')]],
+    },
+    { href: '/reciters', label: ui.journey.navListen, items: [['/reciters', ui.chrome.reciters], ['/al-fatihah', ui.homeV3.readQuran]] },
+    {
+      href: '/learning-plans',
+      label: ui.journey.navLearn,
+      items: [['/learning-plans', ui.homeV3.quranBasics], ['/tajweed', ui.homeV3.tajweed], ['/hifz', t('hifz')], ['/articles', t('navArticles')]],
+    },
+    {
+      href: '/tools',
+      label: ui.homeV2.tools,
+      items: [['/tools/zakat-calculator', ui.tools.items.zakat.title], ['/tools/inheritance-calculator', ui.tools.items.inheritance.title], ['/tools', ui.tools.viewAll]],
+    },
   ];
 
   // The header carries its own token scope, so it looks the same on pages that
@@ -213,7 +227,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
   const header = (
     <header
       className={cn(
-        'qp-journey qp-home z-50 w-full border-b border-line bg-[var(--header-bg)]',
+        'qp-journey qp-home z-50 w-full border-b border-[rgb(var(--c-gold)/0.6)] bg-[var(--header-bg)]',
         journeyFontVars,
         sticky ? 'sticky top-0' : 'relative',
       )}
@@ -224,7 +238,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
             ref={menuButtonRef}
             type="button"
             onClick={() => setOpen(true)}
-            className={cn(iconButton, '-ms-2')}
+            className={cn(iconButton, '-ms-2', pathname === '/' && 'lg:hidden')}
             aria-label={t('openMenu')}
             aria-haspopup="dialog"
             aria-expanded={open}
@@ -245,19 +259,42 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
               item.href === '/surahs'
                 ? isQuranReaderPath(pathname) || pathname.endsWith('/surahs')
                 : pathname.endsWith(item.href);
+            const open = menu === item.href;
             return (
-              <Link
+              <div
                 key={item.href}
-                href={item.href}
-                aria-current={current ? 'page' : undefined}
-                className={cn(
-                  'inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-base font-medium transition hover:text-[var(--accent)] xl:px-4',
-                  current ? 'border-[rgb(var(--qp-brand))] text-[rgb(var(--qp-brand))]' : 'border-transparent text-ink',
-                )}
+                className="relative"
+                onMouseEnter={() => setMenu(item.href)}
+                onMouseLeave={() => setMenu(null)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setMenu(null);
+                }}
               >
-                {home ? <item.icon className="me-1.5 h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden /> : null}
-                {item.label}
-              </Link>
+                <button
+                  type="button"
+                  onClick={() => setMenu(item.href)}
+                  aria-expanded={open}
+                  className={cn(
+                    'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-4 text-base font-semibold hover:text-[var(--accent)] xl:px-7',
+                    current ? 'border-[rgb(var(--qp-brand))] text-[rgb(var(--qp-brand))]' : 'border-transparent text-ink',
+                  )}
+                >
+                  {item.label}
+                  <ChevronDown className="h-4 w-4" aria-hidden />
+                </button>
+                <ul hidden={!open} className="absolute start-0 top-full z-50 w-56 rounded-xl border border-line bg-surface p-1.5 shadow-lg">
+                  {item.items.map(([href, label]) => (
+                    <li key={href}>
+                      <Link href={href} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink hover:bg-surface-2">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             );
           })}
         </nav>
@@ -271,12 +308,16 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
           <button
             type="button"
             onClick={() => setLanguageOpen(true)}
-            className="hidden h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-ink-2 transition hover:bg-surface-3 sm:inline-flex"
+            className="inline-flex h-10 min-w-11 items-center justify-center gap-1.5 rounded-full border border-[rgb(var(--c-gold)/0.6)] px-3 text-ink transition hover:bg-surface-3"
             aria-label={`${t('language')}: ${languageLabel}`}
           >
             <Globe className="h-5 w-5" strokeWidth={1.75} aria-hidden />
             <span className="hidden max-w-[5.5rem] truncate text-sm font-medium xl:inline">{languageLabel}</span>
+            <ChevronDown className="hidden h-4 w-4 xl:block" aria-hidden />
           </button>
+          <Link href="/bookmarks" className={cn(iconButton, 'hidden sm:flex')} aria-label={t('bookmarks')}>
+            <Bookmark className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+          </Link>
           <span className="hidden sm:block">
             <HeaderThemeIcon className="h-11 w-11 border-0 bg-transparent" />
           </span>

@@ -1,8 +1,10 @@
 'use client';
 
+import { CardCorners } from './CardCorners';
+
 import { useCallback, useEffect, useState } from 'react';
 import Link from '@/components/i18n/LocaleLink';
-import { Bookmark, BookmarkCheck, Pause, Play, Share2 } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Pause, Play, Share2, Moon } from 'lucide-react';
 import { usersApi } from '@/lib/api';
 import { getCuratedDailyVerse } from '@/lib/daily-motivation/curated-ayah';
 import { getAyahPath, getSurahMeta } from '@/lib/surah-meta';
@@ -16,11 +18,6 @@ import { cn } from '@/lib/utils';
 import { loadDailyAyah, TRANSLATION, type DailyAyah, type VerseRef } from './daily-ayah';
 
 /** Long verses step down in size so the hero keeps its proportions. Text is never clipped. */
-function arabicSize(length: number): string {
-  if (length <= 120) return 'text-[1.875rem] sm:text-[2.25rem] xl:text-[2.75rem]';
-  if (length <= 260) return 'text-[1.625rem] sm:text-[1.875rem] 2xl:text-[2.125rem]';
-  return 'text-[1.375rem] sm:text-2xl';
-}
 
 /**
  * Verse of the Day. Arabic and translation always come from the canonical API
@@ -155,51 +152,46 @@ export function VerseOfTheDay({
 
   return (
     <section aria-label={h.verseOfDay} className={cn('min-w-0', className)}>
-      <div className="qp-panel flex h-full flex-col border-2 border-double border-[rgb(var(--c-gold))] p-4">
-        <p className="flex items-center justify-center gap-3 font-serif text-base font-bold text-[rgb(var(--qp-gold-text))] before:h-px before:w-8 before:bg-[rgb(var(--c-gold))] after:h-px after:w-8 after:bg-[rgb(var(--c-gold))]">
+      <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-2xl border border-[rgb(var(--c-gold))] bg-surface px-6 py-4 text-center">
+        <CardCorners />
+        <p className="qp-heading flex items-center justify-center gap-2 font-serif text-xl font-bold">
+          <Moon className="h-5 w-5 fill-[rgb(var(--c-gold))] text-[rgb(var(--c-gold))]" aria-hidden />
           {h.verseOfDay}
         </p>
 
-        <div className="flex min-h-[7rem] flex-1 flex-col items-center justify-center py-2 text-center">
+        <div className="relative flex flex-col items-center justify-center py-1">
           {ayah && ref && meta ? (
-            <div className="w-full">
-              <p
-                className={cn('qp-heading font-arabic', arabicSize(ayah.textUthmani.length))}
-                style={{ lineHeight: 1.95 }}
-                dir="rtl"
-                lang="ar"
-                translate="no"
-              >
-                {ayah.textUthmani}
+            <>
+              <p className="qp-heading font-arabic text-[1.75rem]" style={{ lineHeight: 1.9 }} dir="rtl" lang="ar" translate="no">
+                {ayah.textUthmani.length > 140 ? <span className="line-clamp-2">{ayah.textUthmani}</span> : ayah.textUthmani}
               </p>
               {ayah.translation ? (
-                <p className="mx-auto mt-2 max-w-xl text-[15px] leading-relaxed text-ink" lang="en" dir="ltr">
-                  {ayah.translation}
-                </p>
+                <>
+                  <p className="line-clamp-2 max-w-md text-[13px] leading-snug text-ink" lang="en" dir="ltr">
+                    {ayah.translation}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-ink-muted">{fmt(h.translationCredit, { name: TRANSLATION.name })}</p>
+                </>
               ) : null}
-              {ayah.translation ? (
-                <p className="mt-2 text-[13px] text-ink-muted">{fmt(h.translationCredit, { name: TRANSLATION.name })}</p>
-              ) : null}
-            </div>
+            </>
           ) : failed ? (
-            <p className="text-sm text-ink-muted">{refLabel}</p>
+            <p className="py-6 text-sm text-ink-muted">{refLabel}</p>
           ) : (
-            <div className="w-full space-y-3" aria-busy="true" aria-label={j.ayahLoading}>
-              <div className="qp-skeleton mx-auto h-10 w-4/5" />
-              <div className="qp-skeleton mx-auto h-4 w-3/4" />
-              <div className="qp-skeleton mx-auto h-4 w-1/2" />
+            <div className="w-full space-y-2 py-2" aria-busy="true" aria-label={j.ayahLoading}>
+              <div className="qp-skeleton mx-auto h-8 w-4/5" />
+              <div className="qp-skeleton mx-auto h-3 w-3/4" />
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-3">
+        <div className="relative mt-1 flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={togglePlay}
             disabled={!mounted || !ref}
             aria-pressed={playing}
             aria-label={playing ? h.pauseRecitation : h.playRecitation}
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-contrast)] transition hover:bg-[rgb(var(--qp-brand))]"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-contrast)] transition hover:bg-[rgb(var(--qp-brand))]"
           >
             {playing ? <Pause className="h-5 w-5" aria-hidden /> : <Play className="h-5 w-5 translate-x-px" aria-hidden />}
           </button>
@@ -209,11 +201,11 @@ export function VerseOfTheDay({
             disabled={!mounted || !ayah}
             aria-pressed={bookmarked}
             aria-label={fmt(j.bookmarkAria, { ref: refLabel })}
-            className={round}
+            className={cn(round, 'h-10 w-10')}
           >
             {bookmarked ? <BookmarkCheck className="h-5 w-5" aria-hidden /> : <Bookmark className="h-5 w-5" aria-hidden />}
           </button>
-          <button type="button" onClick={() => void share()} disabled={!mounted || !ayah} aria-label={t.share} className={round}>
+          <button type="button" onClick={() => void share()} disabled={!mounted || !ayah} aria-label={t.share} className={cn(round, 'h-10 w-10')}>
             <Share2 className="h-5 w-5" aria-hidden />
           </button>
           <span role="status" className="sr-only">
@@ -225,7 +217,7 @@ export function VerseOfTheDay({
           <Link
             href={getAyahPath(ref.surah, ref.ayah)}
             title={t.readInContext}
-            className="mx-auto mt-3 inline-flex min-h-11 items-center rounded-full border border-[rgb(var(--c-gold))] px-5 text-[13px] font-medium text-ink hover:text-[var(--accent)] hover:underline"
+            className="relative mx-auto mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 text-[13px] font-semibold text-[var(--accent-contrast)] hover:bg-[rgb(var(--qp-brand))]"
           >
             {ui.homeV3.readInQuran} · {refLabel}
           </Link>

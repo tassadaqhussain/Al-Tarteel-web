@@ -257,7 +257,7 @@ const enSource = {
     heroHeading: 'Read. Listen. Reflect.',
     heroSubtitle: 'Your daily companion to understanding the Quran.',
     listen: 'Listen',
-    learnTitle: 'Learn at your own pace',
+    learnTitle: 'Learn the Quran',
     listenTitle: 'Listen to recitations',
     more: 'More',
     footerTagline: 'Your daily companion to understanding the Quran.',
