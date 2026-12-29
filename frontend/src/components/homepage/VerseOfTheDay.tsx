@@ -4,7 +4,7 @@ import { CardCorners } from './CardCorners';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from '@/components/i18n/LocaleLink';
-import { Bookmark, BookmarkCheck, Pause, Play, Share2, Moon } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Pause, Play, Share2, Moon, ArrowRight } from 'lucide-react';
 import { usersApi } from '@/lib/api';
 import { getCuratedDailyVerse } from '@/lib/daily-motivation/curated-ayah';
 import { getAyahPath, getSurahMeta } from '@/lib/surah-meta';
@@ -152,22 +152,22 @@ export function VerseOfTheDay({
 
   return (
     <section aria-label={h.verseOfDay} className={cn('min-w-0', className)}>
-      <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-2xl border border-[rgb(var(--c-gold))] bg-surface px-6 py-4 text-center">
+      <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-2xl border border-[rgb(var(--c-gold))] bg-surface px-6 py-3 text-center">
         <CardCorners />
         <p className="qp-heading flex items-center justify-center gap-2 font-serif text-xl font-bold">
           <Moon className="h-5 w-5 fill-[rgb(var(--c-gold))] text-[rgb(var(--c-gold))]" aria-hidden />
           {h.verseOfDay}
         </p>
 
-        <div className="relative flex flex-col items-center justify-center py-1">
+        <div tabIndex={0} className="relative max-h-48 overflow-y-auto py-1 [scrollbar-width:thin]">
           {ayah && ref && meta ? (
             <>
-              <p className="qp-heading font-arabic text-[1.75rem]" style={{ lineHeight: 1.9 }} dir="rtl" lang="ar" translate="no">
-                {ayah.textUthmani.length > 140 ? <span className="line-clamp-2">{ayah.textUthmani}</span> : ayah.textUthmani}
+              <p className={cn('qp-heading font-arabic', ayah.textUthmani.length > 160 ? 'text-xl' : 'text-[1.75rem]')} style={{ lineHeight: 1.9 }} dir="rtl" lang="ar" translate="no">
+                {ayah.textUthmani}
               </p>
               {ayah.translation ? (
                 <>
-                  <p className="line-clamp-2 max-w-md text-[13px] leading-snug text-ink" lang="en" dir="ltr">
+                  <p className="mx-auto max-w-md text-[13px] leading-snug text-ink" lang="en" dir="ltr">
                     {ayah.translation}
                   </p>
                   <p className="mt-0.5 text-[11px] text-ink-muted">{fmt(h.translationCredit, { name: TRANSLATION.name })}</p>
@@ -184,7 +184,7 @@ export function VerseOfTheDay({
           )}
         </div>
 
-        <div className="relative mt-1 flex items-center justify-center gap-2">
+        <div className="relative mt-2 flex flex-wrap items-center justify-center gap-1.5">
           <button
             type="button"
             onClick={togglePlay}
@@ -212,16 +212,18 @@ export function VerseOfTheDay({
             {shared ? t.copied : ''}
           </span>
           {shared ? <span aria-hidden className="text-xs font-medium text-ink-muted">{t.copied}</span> : null}
-        </div>
         {ref ? (
           <Link
             href={getAyahPath(ref.surah, ref.ayah)}
             title={t.readInContext}
-            className="relative mx-auto mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 text-[13px] font-semibold text-[var(--accent-contrast)] hover:bg-[rgb(var(--qp-brand))]"
+            aria-label={`${ui.homeV3.readInQuran}: ${refLabel}`}
+            className="relative inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-[13px] font-semibold text-[var(--accent-contrast)] hover:bg-[rgb(var(--qp-brand))]"
           >
-            {ui.homeV3.readInQuran} · {refLabel}
+            {refLabel}
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
           </Link>
         ) : null}
+        </div>
       </div>
     </section>
   );

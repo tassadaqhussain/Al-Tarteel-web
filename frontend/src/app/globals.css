@@ -1501,6 +1501,7 @@ html.dark .qp-home.qp-serene,
 html.dark .qp-serene .qp-home {
   --c-gold: 199 171 114;
 }
+.qp-serene #tools-title, .qp-serene #learn-title, .qp-serene #reciters-title { font-size: 1.25rem; }
 .qp-serene.qp-home { background: rgb(var(--c-bg)); color: rgb(var(--c-ink)); }
 .qp-serene .qp-panel { box-shadow: 0 1px 3px rgb(24 51 47 / 0.06); }
 .qp-card-lift { transition: border-color 150ms ease, box-shadow 150ms ease; }

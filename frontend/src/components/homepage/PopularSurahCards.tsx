@@ -21,7 +21,7 @@ export function PopularSurahCards({ className }: { className?: string }) {
   const ui = useUi();
   return (
     <section aria-labelledby="popular-title" className={`flex flex-col ${className ?? ''}`}>
-      <SectionHeading id="popular-title" title={ui.journey.popularSurahs} href="/surahs" action={ui.homeV2.viewAllSurahs} />
+      <SectionHeading id="popular-title" title={ui.journey.popularSurahs} href="/surahs" action={ui.homeV3.viewAll} />
       <ul className="grid flex-1 grid-cols-1 gap-3 min-[380px]:grid-cols-2 xl:grid-cols-4">
         {POPULAR.map(([n, scene]) => (
           <li key={n} className="qp-panel qp-card-lift relative flex items-center gap-2.5 p-2.5">
@@ -33,8 +33,8 @@ export function PopularSurahCards({ className }: { className?: string }) {
                 {getSurahMeta(n).nameSimple}
               </Link>
               <span className="block text-xs text-ink-2">{surahMeaning(ui, n)}</span>
-              <span className="mt-4 flex items-center justify-between gap-1 text-xs text-ink">
-                {fmt(ui.collection.ayahCount, { n: getSurahAyahCount(n) })}
+              <span className="mt-3 flex items-center justify-between gap-1 text-xs text-ink">
+                {fmt(ui.common.verses, { n: getSurahAyahCount(n) })}
                 <ChevronRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden />
               </span>
             </div>

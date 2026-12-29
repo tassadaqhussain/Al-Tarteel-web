@@ -24,16 +24,16 @@ export async function HomeHero({ children }: { children: React.ReactNode }) {
           size={44}
           className="-z-10 text-[rgb(var(--c-gold))] opacity-50 [mask-image:radial-gradient(260px_circle_at_0_0,black,transparent)]"
         />
-        <div className="qp-shell py-7 lg:py-9">
+        <div className="qp-shell py-7 lg:py-5">
           <div className="max-w-xl">
             {/* The visible headline is the brand line; the search phrase stays inside the same h1. */}
             <h1 id="home-hero-heading">
-              <span className="mb-2 block text-sm font-semibold text-[rgb(var(--qp-gold-text))]">
+              <span className="mb-1 block text-[13px] font-semibold text-[rgb(var(--qp-gold-text))]">
                 {ui.homeV2.heroTitle1} {ui.homeV2.heroTitle2}
               </span>
               <span className="qp-heading block font-serif text-[2.125rem] font-bold leading-[1.15] sm:text-5xl">{h.heroHeading}</span>
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-ink-2 sm:text-lg">{h.heroSubtitle}</p>
+            <p className="mt-2 text-base leading-relaxed text-ink-2">{h.heroSubtitle}</p>
             <div role="search" aria-label={ui.journey.searchAria} className="mt-4">
               <SmartSearchBox variant="pill" placeholder={ui.homeV2.searchPlaceholder} searchButtonLabel={ui.journey.searchButton} />
             </div>

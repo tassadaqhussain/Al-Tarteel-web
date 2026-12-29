@@ -300,11 +300,6 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
         </nav>
 
         <div className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1.5">
-          {!onSearchPage && (
-            <button type="button" onClick={() => setSearchOpen(true)} className={iconButton} aria-label={t('search')}>
-              <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-            </button>
-          )}
           <button
             type="button"
             onClick={() => setLanguageOpen(true)}
@@ -315,6 +310,11 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
             <span className="hidden max-w-[5.5rem] truncate text-sm font-medium xl:inline">{languageLabel}</span>
             <ChevronDown className="hidden h-4 w-4 xl:block" aria-hidden />
           </button>
+          {!onSearchPage && (
+            <button type="button" onClick={() => setSearchOpen(true)} className={iconButton} aria-label={t('search')}>
+              <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            </button>
+          )}
           <Link href="/bookmarks" className={cn(iconButton, 'hidden sm:flex')} aria-label={t('bookmarks')}>
             <Bookmark className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </Link>

@@ -14,20 +14,16 @@ import { cn } from '@/lib/utils';
 export function HomeFooter() {
   const { t, locale } = useT();
   const ui = useUi();
-  const j = ui.journey;
-  const c = ui.chrome;
+    const c = ui.chrome;
   const content: ContentLocale = isPrefixedLocale(locale) ? locale : 'en';
 
   const h = ui.homeV3;
   const columns: Array<[string, Array<[string, string]>]> = [
     [h.quran, [
-      ['/al-fatihah', h.readQuran], ['/surahs', t('navSurahs')], ['/juz', t('tabJuz')],
-      ['/quran-in-year', t('quranInYear')], ['/manzil', j.menuManzil], ['/4-quls', '4 Quls'],
-      [localePath(content, '/search'), t('search')],
+      ['/al-fatihah', h.readQuran], ['/surahs', t('navSurahs')], ['/juz', t('tabJuz')], ['/surahs-of-virtue', h.byTopic],
     ]],
     [t('learn'), [
-      ['/learning-plans', h.quranBasics], ['/tajweed', t('tajweed')], ['/hifz', t('hifz')],
-      ['/reading-goal', j.menuReadingGoal], ['/articles', t('navArticles')], ['/reciters', c.reciters],
+      ['/learning-plans', h.quranBasics], ['/tajweed', t('tajweed')], ['/hifz', t('hifz')], ['/articles', t('navArticles')],
     ]],
     [ui.homeV2.tools, [
       ['/tools/zakat-calculator', ui.tools.items.zakat.title],
@@ -36,7 +32,7 @@ export function HomeFooter() {
     ]],
     [c.about, [
       [localePath(content, '/about'), c.about], [localePath(content, '/contact'), c.contact],
-      ['/sources', c.sourcesPolicy], ['/privacy', c.privacy], ['/terms', c.terms], ['/feedback', ui.homeV2.help],
+      ['/sources', c.sourcesPolicy], ['/privacy', c.privacy], ['/terms', c.terms],
       ...(DONATE_ENABLED ? ([['/donate', t('donate')]] as Array<[string, string]>) : []),
     ]],
   ];
@@ -56,7 +52,7 @@ export function HomeFooter() {
         className="text-[rgb(var(--c-gold))] opacity-30 [mask-image:radial-gradient(160px_circle_at_0_100%,black,transparent),radial-gradient(160px_circle_at_100%_100%,black,transparent)]"
       />
       <MosqueSkyline className="absolute bottom-0 end-0 hidden h-28 w-96 text-[rgb(var(--c-gold))] opacity-20 md:block" />
-      <div className="qp-shell relative py-6">
+      <div className="qp-shell relative py-5">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)]">
           <div className="lg:border-e lg:border-line">
             <Link href={localePath(content, '/')} className="qp-heading inline-flex min-h-11 items-center gap-2.5 font-serif text-xl font-bold">

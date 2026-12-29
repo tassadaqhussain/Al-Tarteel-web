@@ -434,7 +434,7 @@ const enSource = {
     tileListen: 'Listen',
     tileMemorize: 'Memorize',
     tileTajweed: 'Learn Tajweed',
-    popularSurahs: 'Popular surahs',
+    popularSurahs: 'Popular Surahs',
     recentBookmarks: 'Recent bookmarks',
     seeAll: 'See all',
     profile: 'Profile',
