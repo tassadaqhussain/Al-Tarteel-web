@@ -290,6 +290,12 @@ export function SmartSearchBox({
         </div>
       )}
 
+      {query.trim().length >= SUGGEST_MIN_CHARS && suggestions.length === 0 && !pending && (
+        <p role="status" className="mt-2 text-center text-xs text-ink-muted">
+          {ui.homeV3.noSuggestions}
+        </p>
+      )}
+
       {suggestOpen && suggestions.length > 0 && (
         <ul
           id={listId}

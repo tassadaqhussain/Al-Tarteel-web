@@ -151,13 +151,13 @@ export function VerseOfTheDay({
 
   return (
     <section aria-label={h.verseOfDay} className={cn('min-w-0', className)}>
-      <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-2xl border border-line bg-surface px-6 py-5 text-center">
+      <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-b-2xl rounded-t-[5rem] border border-[rgb(var(--c-gold))] bg-surface px-6 py-8 text-center before:pointer-events-none before:absolute before:inset-1.5 before:rounded-b-xl before:rounded-t-[4.6rem] before:border before:border-[rgb(var(--c-gold))]/35">
         <p className="qp-heading flex items-center justify-center gap-2 font-serif text-xl font-bold">
           <Moon className="h-5 w-5 fill-[rgb(var(--c-gold))] text-[rgb(var(--c-gold))]" aria-hidden />
           {h.verseOfDay}
         </p>
 
-        <div tabIndex={0} className="relative max-h-48 overflow-y-auto py-1 [scrollbar-width:thin]">
+        <div tabIndex={0} className="relative max-h-80 overflow-y-auto py-1 [scrollbar-width:thin]">
           {ayah && ref && meta ? (
             <>
               <p className={cn('qp-heading font-arabic', ayah.textUthmani.length > 160 ? 'text-xl' : 'text-[1.75rem]')} style={{ lineHeight: 1.9 }} dir="rtl" lang="ar" translate="no">

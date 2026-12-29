@@ -4,7 +4,7 @@ import { localizeHref } from '@/lib/i18n/localize-href';
 import Link from '@/components/i18n/LocaleLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Globe, Menu, Search, Newspaper, ChevronDown, Bookmark } from 'lucide-react';
+import { Globe, Menu, UserRound, Search, Newspaper, ChevronDown, Bookmark } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
@@ -113,7 +113,16 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
 
   const accountControl = (
     <>
-            {!authLoading && !isAuthenticated && (
+            {!authLoading && !isAuthenticated && pathname === '/' && (
+              <Link
+                href="/my-quran"
+                className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent)] px-3 text-sm font-semibold text-[var(--accent-contrast)] sm:px-4"
+              >
+                <UserRound className="h-4 w-4" aria-hidden />
+                <span className="max-sm:sr-only">{ui.bookmarks.myQuran}</span>
+              </Link>
+            )}
+            {!authLoading && !isAuthenticated && pathname !== '/' && (
               <button
                 type="button"
                 onClick={() => router.push(loginHref(pathname))}
@@ -311,7 +320,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
             <ChevronDown className="hidden h-4 w-4 xl:block" aria-hidden />
           </button>
           {!onSearchPage && (
-            <button type="button" onClick={() => setSearchOpen(true)} className={iconButton} aria-label={t('search')}>
+            <button type="button" onClick={() => setSearchOpen(true)} className={cn(iconButton, pathname === '/' && 'lg:hidden')} aria-label={t('search')}>
               <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden />
             </button>
           )}

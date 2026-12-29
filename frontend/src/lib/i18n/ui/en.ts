@@ -254,8 +254,8 @@ const enSource = {
 
   /** Homepage layout: hero, verse of the day, activity row, content workspace. */
   homeV3: {
-    heroHeading: 'Read. Listen. Reflect.',
-    heroSubtitle: 'Your daily companion to understanding the Quran.',
+    heroHeading: "Read, listen, reflect.",
+    heroSubtitle: "The Quran at your fingertips: read, listen, learn and apply its guidance in your daily life.",
     listen: 'Listen',
     learnTitle: 'Learn the Quran',
     listenTitle: 'Listen to recitations',
@@ -278,6 +278,27 @@ const enSource = {
     readInQuran: 'Read in Quran',
     allVerses: 'All',
     playAll: 'Play Surah',
+    dailyLabel: "Daily Quran",
+    exploreTitle: "Explore the Quran",
+    exploreSub: "Browse by Surah or Juz and continue your journey through the Quran.",
+    listenSub: "Hear the Quran from well-known reciters.",
+    browseReciters: "Browse all reciters",
+    verseProgress: "Verse {n} of {total}",
+    guidedTitle: "Guided learning",
+    guidedSub: "Build a deeper connection with the Quran, step by step.",
+    basicsDesc: "Short lesson plans that take you through the Quran.",
+    tajweedDesc: "Learn the rules of pronunciation and recitation.",
+    memorization: "Memorization",
+    memorizationDesc: "Practise from memory and track your accuracy.",
+    topicTitle: "Explore by topic",
+    topicSub: "Surahs gathered for particular moments.",
+    fridayReading: "Friday reading",
+    beforeSleep: "Before sleep",
+    shortSurahs: "Short surahs",
+    toolsSub: "Calculators that show the rules they apply.",
+    languageTitle: "Read in your language",
+    languageSub: "The Quran with translation in four languages.",
+    noSuggestions: "No suggestions. Press Enter to search.",
   },
 
   homeV2: {
