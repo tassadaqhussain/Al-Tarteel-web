@@ -7,6 +7,7 @@ import { useT } from '@/lib/i18n';
 import { MosqueSkyline } from './Ornaments';
 import { IslamicPattern } from '@/components/journey/IslamicPattern';
 import { CONTENT_LOCALES, isPrefixedLocale, localeConfig, localePath, type ContentLocale } from '@/lib/i18n/content-locales';
+import { TOPICS, topicPath } from '@/lib/topics';
 import { DONATE_ENABLED } from '@/lib/features';
 import { cn } from '@/lib/utils';
 
@@ -14,6 +15,7 @@ import { cn } from '@/lib/utils';
 export function HomeFooter() {
   const { t, locale } = useT();
   const ui = useUi();
+  const j = ui.journey;
     const c = ui.chrome;
   const content: ContentLocale = isPrefixedLocale(locale) ? locale : 'en';
 
@@ -35,6 +37,21 @@ export function HomeFooter() {
       ['/sources', c.sourcesPolicy], ['/privacy', c.privacy], ['/terms', c.terms],
       ...(DONATE_ENABLED ? ([['/donate', t('donate')]] as Array<[string, string]>) : []),
     ]],
+  ];
+
+  // Hub and collection pages have no card on the home page, so they stay linked here.
+  const more: Array<[string, string]> = [
+    ['/quran-english-translation', j.menuEnglish],
+    ['/quran-urdu-translation', j.menuUrdu],
+    ['/quran-pashto-translation', j.menuPashto],
+    ['/quran-persian-translation', j.menuPersian],
+    ['/quran-transliteration', ui.homeV3.transliteration],
+    ...TOPICS.map((topic) => [topicPath('en', topic.slug), ui.topicLabels[topic.slug] || topic.copy.en.label] as [string, string]),
+    ['/quran-in-year', t('quranInYear')],
+    ['/reading-goal', j.menuReadingGoal],
+    ['/reciters', c.reciters],
+    [localePath(content, '/search'), t('search')],
+    ['/feedback', ui.homeV2.help],
   ];
 
   return (
@@ -81,7 +98,19 @@ export function HomeFooter() {
           </nav>
         </div>
 
-        <div className="mt-4 flex flex-col gap-3 border-t border-line pt-3 md:flex-row md:items-center md:justify-between md:pe-28">
+        <nav aria-label={j.footerResources} className="mt-4 border-t border-line pt-3">
+          <ul className="flex flex-wrap gap-x-4">
+            {more.map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} className="inline-flex min-h-9 items-center text-xs text-ink-2 hover:text-[var(--accent)] hover:underline lg:min-h-7">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mt-3 flex flex-col gap-3 border-t border-line pt-3 md:flex-row md:items-center md:justify-between md:pe-28">
           <nav aria-label={c.translationLanguages}>
             <ul className="flex flex-wrap gap-x-4">
               {CONTENT_LOCALES.map((loc) => (

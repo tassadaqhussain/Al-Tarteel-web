@@ -1936,6 +1936,7 @@ export const ur: DeepPartial<UiDict> = {
       "learnTitle": "اپنی رفتار سے سیکھیں",
       "listenTitle": "تلاوتیں سنیں",
       "more": "مزید",
+    "transliteration": "قرآن رومن تلفظ",
       "footerTagline": "قرآن کو سمجھنے کے لیے آپ کا روزانہ کا ساتھی۔",
     "explore": "قرآن دریافت کریں",
     "reciters": "نمایاں قراء",

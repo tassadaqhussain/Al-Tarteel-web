@@ -1818,6 +1818,7 @@ export const fa: DeepPartial<UiDict> = {
       "learnTitle": "با سرعت خودتان بیاموزید",
       "listenTitle": "تلاوت‌ها را بشنوید",
       "more": "بیشتر",
+    "transliteration": "آوانویسی قرآن",
       "footerTagline": "همراه روزانه شما برای فهم قرآن.",
     "explore": "کاوش در قرآن",
     "reciters": "قاریان برگزیده",

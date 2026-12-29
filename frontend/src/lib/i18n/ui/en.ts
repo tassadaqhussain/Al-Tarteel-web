@@ -260,6 +260,7 @@ const enSource = {
     learnTitle: 'Learn the Quran',
     listenTitle: 'Listen to recitations',
     more: 'More',
+    transliteration: 'Quran Transliteration',
     footerTagline: 'Your daily companion to understanding the Quran.',
     explore: 'Explore Quran',
     reciters: 'Featured Reciters',

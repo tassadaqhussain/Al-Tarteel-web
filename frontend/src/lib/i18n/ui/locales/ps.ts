@@ -1818,6 +1818,7 @@ export const ps: DeepPartial<UiDict> = {
       "learnTitle": "په خپل سرعت زده کړئ",
       "listenTitle": "تلاوتونه واورئ",
       "more": "نور",
+    "transliteration": "د قرآن لیکدود",
       "footerTagline": "د قرآن د پوهېدو لپاره ستاسو ورځنی ملګری.",
     "explore": "قرآن وپلټئ",
     "reciters": "غوره قاریان",
