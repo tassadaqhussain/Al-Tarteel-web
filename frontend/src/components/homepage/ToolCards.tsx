@@ -9,7 +9,7 @@ const ICONS: Record<ToolId, typeof Calculator> = { zakat: Calculator, inheritanc
 export function ToolCards({ ui }: { ui: UiDict }) {
   const t = ui.tools;
   return (
-    <section aria-labelledby="tools-title" className="qp-panel p-3">
+    <section aria-labelledby="tools-title" className="flex min-w-0 flex-col">
       <SectionHeading id="tools-title" title={t.homeTitle} href="/tools" action={t.viewAll} />
       <ul className="grid gap-2">
         {TOOLS.map((tool) => {

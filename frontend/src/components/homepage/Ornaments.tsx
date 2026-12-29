@@ -3,14 +3,6 @@ import { cn } from '@/lib/utils';
 
 /** Decorative artwork for the home page. All of it is aria-hidden and drawn in SVG. */
 
-export function MosqueSkyline({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden focusable="false" viewBox="0 0 420 110" preserveAspectRatio="xMinYMax meet" className={cn('pointer-events-none', className)} fill="currentColor">
-      <path d="M0 110V92c20-6 34-4 46 2V46l6-14 6 14v48h22V78c0-14 12-20 20-28 2-2 3-5 3-8 0 3 1 6 3 8 8 8 20 14 20 28v-6c0-22 24-32 38-44 3-3 5-7 5-12 0 5 2 9 5 12 14 12 38 22 38 44v6c0-14 12-20 20-28 2-2 3-5 3-8 0 3 1 6 3 8 8 8 20 14 20 28v16h22V46l6-14 6 14v48c30-12 66-8 101 16Z" />
-    </svg>
-  );
-}
-
 /** Three small scenes for the lesson cards: a mihrab, a closed mushaf, a garden arch. */
 export function LessonArt({ variant, className = 'h-28 w-24 shrink-0 rounded-xl' }: { variant: number; className?: string }) {
   const v = variant % 3;

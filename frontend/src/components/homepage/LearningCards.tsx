@@ -12,7 +12,7 @@ export function LearningCards({ ui }: { ui: UiDict }) {
     { href: '/tajweed', title: h.tajweed, sub: h.tajweedSub, icon: SpellCheck },
   ];
   return (
-    <section aria-labelledby="learn-title" className="qp-panel p-3">
+    <section aria-labelledby="learn-title" className="flex min-w-0 flex-col">
       <SectionHeading id="learn-title" title={h.learnTitle} href="/learning-plans" action={h.viewAll} />
       <ul className="grid grid-cols-3 gap-2">
         {items.map((item) => (

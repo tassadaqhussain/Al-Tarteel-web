@@ -1,6 +1,5 @@
 'use client';
 
-import { CardCorners } from './CardCorners';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from '@/components/i18n/LocaleLink';
@@ -152,8 +151,7 @@ export function VerseOfTheDay({
 
   return (
     <section aria-label={h.verseOfDay} className={cn('min-w-0', className)}>
-      <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-2xl border border-[rgb(var(--c-gold))] bg-surface px-6 py-3 text-center">
-        <CardCorners />
+      <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-2xl border border-line bg-surface px-6 py-5 text-center">
         <p className="qp-heading flex items-center justify-center gap-2 font-serif text-xl font-bold">
           <Moon className="h-5 w-5 fill-[rgb(var(--c-gold))] text-[rgb(var(--c-gold))]" aria-hidden />
           {h.verseOfDay}

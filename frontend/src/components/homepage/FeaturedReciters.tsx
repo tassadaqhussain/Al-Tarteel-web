@@ -78,7 +78,7 @@ function ReciterListItem({ reciter, scene }: { reciter: ReciterPreview; scene: S
 export function FeaturedReciters({ reciters }: { reciters: ReciterPreview[] }) {
   const ui = useUi();
   return (
-    <section aria-labelledby="reciters-title" className="qp-panel p-3">
+    <section aria-labelledby="reciters-title" className="flex min-w-0 flex-col">
       <SectionHeading id="reciters-title" title={ui.homeV3.reciters} href="/reciters" action={ui.homeV3.viewAll} />
       <ul className="grid gap-2">
         {reciters.map((r, i) => (

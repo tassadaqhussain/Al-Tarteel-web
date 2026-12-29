@@ -49,7 +49,7 @@ export default async function HomePage() {
           <ContinueReadingPanel className="min-h-[132px]" />
         </div>
         <QuranExplorer ui={ui} />
-        <div className="qp-shell grid grid-cols-1 gap-4 py-5 lg:grid-cols-3">
+        <div className="qp-shell grid grid-cols-1 gap-8 py-10 lg:grid-cols-3">
           <LearningCards ui={ui} />
           <FeaturedReciters reciters={reciters} />
           <ToolCards ui={ui} />
