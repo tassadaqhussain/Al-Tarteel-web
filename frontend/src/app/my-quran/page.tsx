@@ -1,4 +1,5 @@
 'use client';
+import { PageHeading } from '@/components/page/PageHeading';
 import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
 import { localizeHref } from '@/lib/i18n/localize-href';
 import { fmt } from '@/lib/i18n/format';
@@ -41,25 +42,16 @@ function MyQuranContent() {
       <Header />
 
       {/* Title band */}
-      <div className="relative overflow-hidden border-b border-line-subtle bg-surface-app">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.12]"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 20% 40%, rgba(44,164,171,0.35), transparent 40%), radial-gradient(circle at 80% 20%, rgba(15,23,42,0.08), transparent 35%)',
-          }}
-        />
-        <div className="relative mx-auto flex max-w-4xl items-center gap-3 px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-4xl px-4 pt-6 sm:px-6">
           <button
             type="button"
             onClick={() => router.back()}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-3 transition hover:bg-surface hover:text-ink"
+            className="mb-2 flex h-10 w-10 items-center justify-center rounded-full text-ink-3 transition hover:bg-surface hover:text-ink"
             aria-label={mq.goBack}
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">{mq.title}</h1>
-        </div>
+        <PageHeading title={mq.title} />
       </div>
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">

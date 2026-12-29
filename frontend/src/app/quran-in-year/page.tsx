@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/page/PageHeading';
 import { fmt } from '@/lib/i18n/format';
 import { getUi } from '@/lib/i18n/ui/server';
 import Link from '@/components/i18n/LocaleLink';
@@ -73,34 +74,26 @@ export default async function QuranInYearPage() {
         </div>
 
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-line-subtle bg-surface-2">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          aria-hidden
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 18% 40%, rgba(44,164,171,0.55), transparent 42%), radial-gradient(circle at 82% 30%, rgba(15,23,42,0.18), transparent 38%)',
-          }}
-        />
-        {/* Faint Arabic watermark */}
-        <p
-          className="pointer-events-none absolute -right-8 top-6 select-none font-arabic text-[9rem] leading-none text-ink-faint/30 sm:right-16 sm:text-[12rem]"
-          dir="rtl"
-          aria-hidden
+      <div className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6">
+        <PageHeading
+          title={qy.title}
+          intro={qy.intro}
+          aside={
+          <div className="mx-auto w-44 shrink-0 overflow-hidden rounded-2xl bg-surface shadow-md sm:mx-0 sm:w-48">
+            <div className="h-2 bg-[var(--accent)]" />
+            <div className="px-4 py-8 text-center">
+              <p className="text-lg font-medium text-ink-muted">{qy.week}</p>
+              <p className="mt-1 text-6xl font-bold tabular-nums tracking-tight text-ink">
+                {week.week}
+              </p>
+              <p className="mt-1 text-xs font-medium text-ink-muted">
+                {fmt(qy.ofN, { n: TOTAL_PROGRAM_WEEKS })}
+              </p>
+            </div>
+          </div>
+          }
         >
-          قران
-        </p>
-
-        <div className="relative mx-auto flex max-w-6xl flex-col gap-10 px-4 py-12 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:py-16">
-          <div className="max-w-xl">
-            <h1 className="font-serif text-4xl font-bold tracking-tight text-ink sm:text-5xl">
-              {qy.title}
-            </h1>
-            <p className="mt-5 text-base leading-relaxed text-ink-3 sm:text-lg">
-              {qy.intro}
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#subscribe"
                 className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-brand-contrast shadow-sm transition hover:bg-[var(--accent)]/90"
@@ -129,22 +122,8 @@ export default async function QuranInYearPage() {
                 </a>
               )}
             </div>
-          </div>
-
-          <div className="mx-auto w-44 shrink-0 overflow-hidden rounded-2xl bg-surface shadow-md sm:mx-0 sm:w-48">
-            <div className="h-2 bg-[var(--accent)]" />
-            <div className="px-4 py-8 text-center">
-              <p className="text-lg font-medium text-ink-muted">{qy.week}</p>
-              <p className="mt-1 text-6xl font-bold tabular-nums tracking-tight text-ink">
-                {week.week}
-              </p>
-              <p className="mt-1 text-xs font-medium text-ink-muted">
-                {fmt(qy.ofN, { n: TOTAL_PROGRAM_WEEKS })}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+        </PageHeading>
+      </div>
 
       {/* This week's verses */}
       <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">

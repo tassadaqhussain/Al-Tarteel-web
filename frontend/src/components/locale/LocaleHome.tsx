@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/page/PageHeading';
 import Link from '@/components/i18n/LocaleLink';
 import { Header } from '@/components/Header';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -44,8 +45,7 @@ export function LocaleHome({ locale }: { locale: PrefixedLocale }) {
 
       <main className="mx-auto w-full max-w-5xl px-4 py-10">
         <article>
-          <h1 className="text-3xl font-bold text-ink sm:text-4xl">{copy.heading}</h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-2">{copy.intro}</p>
+          <PageHeading title={copy.heading} intro={copy.intro} />
           {copy.body.map((paragraph) => (
             <p key={paragraph} className="mt-4 leading-relaxed text-ink-2">
               {paragraph}

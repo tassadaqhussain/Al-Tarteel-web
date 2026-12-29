@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/page/PageHeading';
 import { fmt } from '@/lib/i18n/format';
 import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
@@ -35,15 +36,8 @@ export default async function TajweedIndexPage() {
         <Breadcrumbs items={[{ name: ui.common.home, path: '/' }, { name: tj.breadcrumb, path: '/tajweed' }]} />
 
         {/* Clean Editorial Page Header */}
-        <header className="mt-4 flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
-          <div>
-            <h1 className="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              {tj.title}
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-3 sm:text-base">
-              {tj.intro}
-            </p>
-          </div>
+        <PageHeading className="mt-4" title={tj.title} intro={tj.intro}>
+          <div className="mt-4">
           <Link
             href={getSurahPath(1)}
             className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -51,7 +45,8 @@ export default async function TajweedIndexPage() {
             <span>{tj.openReader}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
-        </header>
+          </div>
+        </PageHeading>
 
         {/* Main Content Grid */}
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">

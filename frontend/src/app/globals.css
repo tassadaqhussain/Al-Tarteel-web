@@ -1302,22 +1302,22 @@ html:not(.experience-kids):not(.experience-elderly):not(.dark),
 .experience-default .qp-journey,
 .qp-legal,
 .experience-default .qp-home {
-  --c-bg: 250 247 241;
-  --c-surface: 255 253 250;
-  --c-surface-2: 245 240 231;
-  --c-surface-3: 229 240 236;
-  --c-surface-raised: 255 253 250;
-  --c-ink: 23 45 61;
-  --c-ink-2: 82 97 107;
-  --c-ink-3: 82 97 107;
-  --c-ink-muted: 93 104 112;
-  --c-ink-faint: 93 104 112;
-  --c-line: 222 216 205;
-  --c-line-subtle: 236 231 221;
-  --c-line-strong: 206 198 184;
-  --c-accent: 0 109 112;
+  --c-bg: 247 246 240;
+  --c-surface: 255 255 255;
+  --c-surface-2: 243 242 234;
+  --c-surface-3: 236 239 232;
+  --c-surface-raised: 255 255 255;
+  --c-ink: 12 46 40;
+  --c-ink-2: 68 88 82;
+  --c-ink-3: 83 105 99;
+  --c-ink-muted: 83 105 99;
+  --c-ink-faint: 83 105 99;
+  --c-line: 225 231 225;
+  --c-line-subtle: 235 238 232;
+  --c-line-strong: 199 209 201;
+  --c-accent: 13 99 82;
   --c-accent-contrast: 255 255 255;
-  --c-gold: 181 139 62;
+  --c-gold: 184 154 91;
   --qp-gold-muted: 210 184 132;
   --qp-gold-text: 128 96 36;
   --header-bg: rgb(252 250 246 / 0.97);
@@ -1516,4 +1516,31 @@ html:not(.dark) .qp-serene .qp-footer-deep {
   --c-line: 62 110 103;
   --qp-heading: 248 245 238;
   --accent: #f0ddae;
+}
+
+/* Light-theme heading colour only: the dark theme keeps its own. */
+html:not(.experience-kids):not(.experience-elderly):not(.dark) {
+  --qp-heading: 7 58 49;
+}
+/* Shared page heading band. */
+.qp-band {
+  background: rgb(var(--c-surface-2));
+  border-color: rgb(var(--c-gold) / 0.55);
+}
+/* Deep teal footer on every page, light text in both themes. */
+.qp-site-footer,
+html:not(.dark) .qp-site-footer {
+  background: #0d4a45;
+  --c-ink: 248 245 238;
+  --c-ink-2: 224 232 226;
+  --c-ink-muted: 190 209 203;
+  --c-line: 62 110 103;
+  --qp-gold-text: 240 221 174;
+  --accent: #f0ddae;
+  color: rgb(var(--c-ink));
+}
+/* Gold edge on hover for linked cards. */
+main a[class*='rounded-xl'][class*='border']:hover,
+main a[class*='rounded-2xl'][class*='border']:hover {
+  border-color: rgb(var(--c-gold));
 }

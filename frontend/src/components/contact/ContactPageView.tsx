@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/page/PageHeading';
 import { overlayCopy } from '@/lib/i18n/ui/overlay';
 import { getUi } from '@/lib/i18n/ui/server';
 import { Suspense } from 'react';
@@ -148,14 +149,7 @@ export async function ContactPageView({ locale = DEFAULT_CONTENT_LOCALE }: { loc
           ]}
         />
 
-        <header className="mt-6 mb-8">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-            {copy.badge}
-          </p>
-          <h1 className="mt-2 font-serif text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            {copy.h1}
-          </h1>
-          <p className="mt-3 text-sm leading-7 text-ink-2 sm:text-base">{copy.intro}</p>
+        <PageHeading className="mt-4 mb-8" eyebrow={copy.badge} title={copy.h1} intro={copy.intro}>
           <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-ink-2">
             <Mail className="h-4 w-4 text-[var(--accent)]" aria-hidden />
             <span>{copy.directEmailLabel}</span>
@@ -167,7 +161,7 @@ export async function ContactPageView({ locale = DEFAULT_CONTENT_LOCALE }: { loc
               {CONTACT_EMAIL}
             </a>
           </div>
-        </header>
+        </PageHeading>
 
         <Suspense
           fallback={

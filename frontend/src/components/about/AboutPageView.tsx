@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/page/PageHeading';
 import { overlayCopy } from '@/lib/i18n/ui/overlay';
 import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
@@ -241,15 +242,7 @@ export async function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { local
           ]}
         />
 
-        <header className="mt-6 border-b border-line pb-8">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-            {copy.badge}
-          </p>
-          <h1 className="mt-2 font-serif text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            {copy.h1}
-          </h1>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-2">{copy.intro}</p>
-        </header>
+        <PageHeading className="mt-4" eyebrow={copy.badge} title={copy.h1} intro={copy.intro} />
 
         {/* Maintainer / E-E-A-T block (editable in frontend/src/lib/site-contact.ts) */}
         <section

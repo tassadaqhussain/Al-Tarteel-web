@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/page/PageHeading';
 import { fmt } from '@/lib/i18n/format';
 import { getUi } from '@/lib/i18n/ui/server';
 import type { Metadata } from 'next';
@@ -36,20 +37,9 @@ export default async function ArticlesPage() {
 
       <main className="mx-auto w-full max-w-none flex-1 px-4 py-10 sm:px-6 md:px-8 lg:px-12 lg:py-14 xl:px-16 2xl:px-20">
         <Breadcrumbs items={[{ name: ui.common.home, path: '/' }, { name: a.crumb, path: '/articles' }]} />
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)]">
-            <BookOpen className="h-6 w-6" />
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            {a.title}
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted sm:text-lg">
-            {a.intro}
-          </p>
-          <p className="mt-3 text-sm font-medium text-brand">
-            {fmt(a.count, { n: articles.length })}
-          </p>
-        </div>
+        <PageHeading className="mb-10 mt-4" title={a.title} intro={a.intro}>
+          <p className="mt-3 text-sm font-medium text-brand">{fmt(a.count, { n: articles.length })}</p>
+        </PageHeading>
 
         <h2 className="sr-only">{a.crumb}</h2>
         <div lang="en" className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

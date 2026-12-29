@@ -106,7 +106,7 @@ export default async function ReciterProfilePage({ params }: Props) {
           </Link>
         </div>
 
-        <header className="mt-6 rounded-3xl border border-line bg-surface p-6 sm:p-8">
+        <header className="qp-band mt-6 rounded-2xl border p-6 sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-4">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)]/10 font-serif text-xl font-bold text-[var(--accent)]">

@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/page/PageHeading';
 import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
 import { getUi } from '@/lib/i18n/ui/server';
 import Link from '@/components/i18n/LocaleLink';
@@ -48,15 +49,9 @@ export default async function QuranTransliterationPage() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <Breadcrumbs items={[{ name: ui.common.home, path: '/' }, { name: tl.breadcrumb, path }]} />
 
-        <article className="mt-5 max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">{tl.eyebrow}</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            {tl.title}
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-2">
-            {tl.intro}
-          </p>
-          <p className="mt-4 leading-relaxed text-ink-2">
+        <article className="mt-4">
+          <PageHeading eyebrow={tl.eyebrow} title={tl.title} intro={tl.intro} />
+          <p className="mt-6 max-w-3xl leading-relaxed text-ink-2">
             {tl.body}
           </p>
         </article>

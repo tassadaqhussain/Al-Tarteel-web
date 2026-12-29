@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/page/PageHeading';
 import { fmt } from '@/lib/i18n/format';
 import { RichText } from '@/components/i18n/RichText';
 import { getUi } from '@/lib/i18n/ui/server';
@@ -26,12 +27,11 @@ export default async function JuzIndexPage() {
             { name: ui.common.juz, path: '/juz' },
           ]}
         />
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          {ui.juzIndex.title}
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-7 text-ink-3 sm:text-base">
-          <RichText text={ui.juzIndex.intro} linkClassName="font-semibold text-[var(--accent)] hover:underline" />
-        </p>
+        <PageHeading
+          className="mt-4"
+          title={ui.juzIndex.title}
+          intro={<RichText text={ui.juzIndex.intro} linkClassName="font-semibold text-[var(--accent)] hover:underline" />}
+        />
 
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
           {Array.from({ length: 30 }, (_, i) => i + 1).map((n) => (

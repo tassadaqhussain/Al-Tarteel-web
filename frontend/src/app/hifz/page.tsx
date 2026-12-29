@@ -1,4 +1,5 @@
 'use client';
+import { PageHeading } from '@/components/page/PageHeading';
 import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
 import { localizeHref } from '@/lib/i18n/localize-href';
 import { fmt } from '@/lib/i18n/format';
@@ -98,15 +99,7 @@ export default function HifzHomePage() {
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]">
       <Header />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
-        <div className="mb-8 max-w-2xl">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-md bg-[var(--accent)]/10 px-3 py-1 text-xs font-semibold text-[var(--accent)]">
-            <BookOpenCheck className="h-3.5 w-3.5" />
-            {hz.badge}
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{hz.title}</h1>
-          <p className="mt-3 text-[var(--muted)]">
-            {hz.intro}
-          </p>
+        <PageHeading className="mb-8" eyebrow={hz.badge} title={hz.title} intro={hz.intro}>
           {status !== 'loading' && !isAuthenticated && (
             <p className="mt-3 text-sm text-[var(--muted)]">
               {hz.signedOutBefore}{' '}
@@ -120,7 +113,7 @@ export default function HifzHomePage() {
               {hz.signedOutAfter}
             </p>
           )}
-        </div>
+        </PageHeading>
 
         {hasAttempts ? (
           <div className="mb-8 grid gap-4 sm:grid-cols-3">

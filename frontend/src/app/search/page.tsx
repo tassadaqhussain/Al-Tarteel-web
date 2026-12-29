@@ -1,4 +1,5 @@
 'use client';
+import { PageHeading } from '@/components/page/PageHeading';
 import { useUi } from '@/components/i18n/LocaleProvider';
 
 import { Suspense, useState, useCallback, useEffect, useMemo, useRef } from 'react';
@@ -513,20 +514,9 @@ function SearchPageContent() {
       <Header />
 
       <main className="mx-auto w-full max-w-none flex-1 px-4 pb-16 pt-8 sm:px-6 md:px-8 sm:pt-12 lg:px-12 xl:px-16 2xl:px-20">
-        <header className="mb-6 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-            {t('search')}
-            </p>
-            <h1 className="text-3xl font-bold text-ink sm:text-4xl">{copy.title}</h1>
-            <p className="mt-2 text-sm text-ink-3 sm:text-base">
-              {copy.description}
-            </p>
-          </div>
-          <p className="hidden text-sm font-medium text-ink-muted sm:block">
-            {copy.stats}
-          </p>
-        </header>
+        <PageHeading className="mb-6" eyebrow={t('search')} title={copy.title} intro={copy.description}>
+          <p className="mt-3 hidden text-sm font-medium text-ink-muted sm:block">{copy.stats}</p>
+        </PageHeading>
 
         <div className="relative mb-10" ref={boxRef}>
           <div

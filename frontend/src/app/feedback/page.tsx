@@ -1,4 +1,5 @@
 'use client';
+import { PageHeading } from '@/components/page/PageHeading';
 import { fmt } from '@/lib/i18n/format';
 import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 
@@ -78,16 +79,7 @@ export default function FeedbackPage() {
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]">
       <Header />
       <main className="mx-auto w-full max-w-[822px] flex-1 px-5 pb-40 pt-16 sm:px-0 sm:pt-20">
-        <div className="mb-11">
-          <div className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)]">
-            <MessageSquareHeart className="h-3.5 w-3.5" />
-            {fb.badge}
-          </div>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-[42px] sm:leading-[1.1]">{fb.title}</h1>
-          <p className="mt-4 max-w-[790px] text-base leading-relaxed text-[var(--muted)] sm:text-lg">
-            {fb.intro}
-          </p>
-        </div>
+        <PageHeading className="mb-8" eyebrow={fb.badge} title={fb.title} intro={fb.intro} />
 
         {done ? (
           <div className="rounded-2xl border border-brand/25 bg-brand/10 p-6">

@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/page/PageHeading';
 import { getUi } from '@/lib/i18n/ui/server';
 import Link from '@/components/i18n/LocaleLink';
 import { Header } from '@/components/Header';
@@ -49,8 +50,7 @@ export async function TranslationHubPage({ hub }: { hub: TranslationHubConfig })
         />
 
         <article className="mt-4">
-          <h1 dir="auto" className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{hub.h1}</h1>
-          <p dir="auto" className="mt-4 text-lg leading-relaxed text-ink-2">{hub.intro}</p>
+          <PageHeading dir="auto" title={hub.h1} intro={hub.intro} />
           {hub.body.map((paragraph) => (
             <p key={paragraph.slice(0, 48)} dir="auto" className="mt-4 leading-relaxed text-ink-2">
               {paragraph}
