@@ -1,12 +1,16 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from '@/components/i18n/LocaleLink';
 import { usePathname } from 'next/navigation';
-import { BookOpen, GraduationCap, Headphones, Home, UserRound } from 'lucide-react';
+import { BookOpen, GraduationCap, Headphones, Home, Menu } from 'lucide-react';
 import { useUi } from '@/components/i18n/LocaleProvider';
 import { URL_PREFIX_LOCALES } from '@/lib/i18n/app-locales';
 import { cn } from '@/lib/utils';
+
+const NavigationDrawer = dynamic(() => import('@/components/homepage/NavigationDrawer').then((m) => m.NavigationDrawer), { ssr: false });
+const LanguagePanel = dynamic(() => import('@/components/LanguagePanel').then((m) => m.LanguagePanel), { ssr: false });
 
 const PREFIX_RE = new RegExp(`^/(${URL_PREFIX_LOCALES.join('|')})(?=/|$)`);
 
@@ -20,6 +24,11 @@ export function MobileBottomNavigation() {
   const pathname = usePathname() || '/';
   const path = pathname.replace(PREFIX_RE, '') || '/';
   const ref = useRef<HTMLElement | null>(null);
+  const moreRef = useRef<HTMLButtonElement | null>(null);
+  const [menu, setMenu] = useState<'closed' | 'open'>('closed');
+  const [menuUsed, setMenuUsed] = useState(false);
+  const [language, setLanguage] = useState(false);
+  const more = useUi().homeV3.more;
 
   useEffect(() => {
     const el = ref.current;
@@ -47,10 +56,10 @@ export function MobileBottomNavigation() {
     { id: 'quran', href: '/surahs', label: j.navQuran, icon: BookOpen, active: /^\/(surahs|surah|juz)(\/|$)/.test(path) },
     { id: 'listen', href: '/reciters', label: j.navListen, icon: Headphones, active: path.startsWith('/reciters') },
     { id: 'learn', href: '/learning-plans', label: j.navLearn, icon: GraduationCap, active: /^\/(learning-plans|tajweed|hifz)(\/|$)/.test(path) },
-    { id: 'my', href: '/my-quran', label: j.navMyQuran, icon: UserRound, active: /^\/(my-quran|bookmarks|profile)(\/|$)/.test(path) },
   ];
 
   return (
+    <>
     <nav
       ref={ref}
       aria-label={j.mobileNavAria}
@@ -80,7 +89,33 @@ export function MobileBottomNavigation() {
             </Link>
           </li>
         ))}
+        <li>
+          <button
+            ref={moreRef}
+            type="button"
+            onClick={() => { setMenuUsed(true); setMenu('open'); }}
+            aria-haspopup="dialog"
+            aria-expanded={menu === 'open'}
+            className={cn(
+              'flex min-h-[56px] w-full flex-col items-center justify-end gap-0.5 pb-1.5 text-xs font-medium',
+              /^\/(my-quran|bookmarks|profile|settings)(\/|$)/.test(path) ? 'text-[#F8F5EE]' : 'text-[#F8F5EE]/70',
+            )}
+          >
+            <span className="flex h-7 items-center justify-center"><Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden /></span>
+            <span className="max-w-full truncate px-1.5 pb-0.5">{more}</span>
+          </button>
+        </li>
       </ul>
     </nav>
+    {menuUsed ? (
+      <NavigationDrawer
+        open={menu === 'open'}
+        onOpenChange={(o) => setMenu(o ? 'open' : 'closed')}
+        onLanguageOpen={() => { setMenu('closed'); window.setTimeout(() => setLanguage(true), 150); }}
+        returnFocus={() => moreRef.current?.focus()}
+      />
+    ) : null}
+    {language ? <LanguagePanel open={language} onOpenChange={setLanguage} /> : null}
+    </>
   );
 }

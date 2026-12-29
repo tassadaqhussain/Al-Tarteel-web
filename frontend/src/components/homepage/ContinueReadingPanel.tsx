@@ -30,6 +30,9 @@ export function ContinueReadingPanel({ className }: { className?: string }) {
   const ayah = lastRead ? Math.min(Math.max(1, lastRead.ayahNumber), total) : 1;
   const href = lastRead ? `${getSurahPath(surahNumber)}#ayah-number-${ayah}` : getSurahPath(1);
 
+  // Only genuine reading history earns a place on the page.
+  if (!mounted || !lastRead) return null;
+
   return (
     <section aria-label={mounted && !lastRead ? j.startReading : j.continueReading} className={cn('qp-panel relative flex min-h-[184px] overflow-hidden', className)}>
       <div className="relative z-10 flex min-w-0 flex-1 flex-col p-4 sm:p-5">

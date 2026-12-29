@@ -1036,7 +1036,7 @@ function AyahBlockView({ ayah: initialAyah, surahNumber, surahName = '', locale 
               </div>
             </div>
 
-            <div className="min-w-0 flex-1">
+            <div className="qr-verse-body min-w-0 flex-1">
               {isPlaying && (
                 <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[rgb(var(--qr-primary,var(--c-accent)))]">
                   <svg aria-hidden viewBox="0 0 16 12" className="qr-wave h-3 w-4 fill-current">
@@ -1064,15 +1064,17 @@ function AyahBlockView({ ayah: initialAyah, surahNumber, surahName = '', locale 
                 </div>
               )}
 
-              <div className="flex w-full items-center justify-end overflow-visible text-right">
-                {arabicTextNode}
-              </div>
-
-              {showTranslation && (
-                <div className="mt-4 w-full">
-                  {translationBody}
+              <div className="qr-verse-columns">
+                <div className="flex w-full min-w-0 items-center justify-end overflow-visible text-right">
+                  {arabicTextNode}
                 </div>
-              )}
+
+                {showTranslation && (
+                  <div className="w-full min-w-0">
+                    {translationBody}
+                  </div>
+                )}
+              </div>
 
             </div>
           </div>

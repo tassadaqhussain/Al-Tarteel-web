@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/surah', destination: '/surahs', statusCode: 301 },
+      // Search engines still hold the pre-locale ayah sitemap names; those were the English files.
+      ...[1, 2, 3].map((n) => ({
+        source: `/sitemaps/ayahs-${n}.xml`,
+        destination: `/sitemaps/ayahs-en-${n}.xml`,
+        statusCode: 301 as const,
+      })),
       {
         source: '/articles/how-many-years-did-it-take-to-build',
         destination: '/articles/how-long-did-it-take-to-build-the-kaaba',

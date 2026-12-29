@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import Link from '@/components/i18n/LocaleLink';
 import { IslamicOrnamentalFrame } from './ornaments';
-import { ListenSurahButton } from './ListenSurahButton';
 
 interface Props {
   surahNumber: number;
@@ -50,7 +49,6 @@ export function OrnamentalSurahBanner({
             {position ? <span>{position}</span> : null}
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <ListenSurahButton surahNumber={surahNumber} />
             <a
               href={infoHref}
               className="qr-hide-focus inline-flex min-h-11 items-center gap-2 rounded-lg border border-[rgb(var(--qr-gold)/0.7)] bg-surface px-4 text-sm font-medium text-ink hover:border-[var(--accent)] hover:text-[var(--accent)]"
