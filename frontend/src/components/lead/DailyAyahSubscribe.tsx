@@ -75,10 +75,7 @@ function SubscribeForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className={compact ? 'mt-3 flex flex-col gap-2 sm:flex-row' : 'mt-4 flex flex-col gap-2 sm:flex-row'}
-    >
+    <form onSubmit={handleSubmit} className={compact ? 'mt-3 space-y-2' : 'mt-4 space-y-2'}>
       {/* Honeypot field for bots */}
       <input
         type="text"
@@ -90,24 +87,26 @@ function SubscribeForm({
         aria-hidden="true"
         className="hidden"
       />
-      <input
-        type="email"
-        required
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="you@example.com"
-        aria-label={sub.emailAria}
-        className="min-w-0 flex-1 rounded-lg border border-line bg-surface-app px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-[var(--accent)]"
-      />
-      <button
-        type="submit"
-        disabled={status === 'submitting'}
-        className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-60"
-      >
-        {status === 'submitting' ? submittingLabel : cta}
-      </button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+          aria-label={sub.emailAria}
+          className="min-w-0 flex-1 rounded-lg border border-line bg-surface-app px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-[var(--accent)]"
+        />
+        <button
+          type="submit"
+          disabled={status === 'submitting'}
+          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-brand-contrast transition hover:bg-[var(--accent)]/90 disabled:opacity-60"
+        >
+          {status === 'submitting' ? submittingLabel : cta}
+        </button>
+      </div>
       {status === 'error' && message && (
-        <p className="text-xs text-red-600 dark:text-red-400 sm:basis-full">{message}</p>
+        <p className="text-xs text-red-600 dark:text-red-400">{message}</p>
       )}
     </form>
   );

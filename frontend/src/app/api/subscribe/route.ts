@@ -31,10 +31,10 @@ function getClientIp(req: NextRequest): string {
 
 function backendApiBase(): string {
   const internal = process.env.API_URL?.trim() || process.env.INTERNAL_API_URL?.trim();
-  if (internal) return internal.replace(/\/$/, '');
   const pub = process.env.NEXT_PUBLIC_API_URL?.trim();
-  if (pub && /^https?:\/\//i.test(pub)) return pub.replace(/\/$/, '');
-  return 'http://127.0.0.1:4010/api/v1';
+  const raw = internal || (pub && /^https?:\/\//i.test(pub) ? pub : '') || 'http://127.0.0.1:4010/api/v1';
+  const clean = raw.replace(/\/$/, '');
+  return clean.endsWith('/api/v1') ? clean : `${clean}/api/v1`;
 }
 
 function getStorePath(): string {
@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
     if (upstream.ok && data?.ok) {
       return NextResponse.json(data);
     }
-    if (upstream.status >= 400 && upstream.status < 500 && data) {
+    if (upstream.status >= 400 && upstream.status < 500 && upstream.status !== 404 && data) {
       return NextResponse.json(
         { ok: false, error: data.message || data.error || 'Could not subscribe.' },
         { status: upstream.status },
