@@ -1,12 +1,15 @@
 import { Header } from '@/components/Header';
 import { ContinueReadingPanel } from '@/components/homepage/ContinueReadingPanel';
+import { ExploreByTopic } from '@/components/homepage/ExploreByTopic';
+import { ExploreQuranSection } from '@/components/homepage/ExploreQuranSection';
 import { FeaturedReciters } from '@/components/homepage/FeaturedReciters';
 import { HomeFooter } from '@/components/homepage/HomeFooter';
 import { HomeHero } from '@/components/homepage/HomeHero';
 import { LearningCards } from '@/components/homepage/LearningCards';
-import { PopularSurahCards } from '@/components/homepage/PopularSurahCards';
+import { ReadInLanguage } from '@/components/homepage/ReadInLanguage';
 import { ToolCards } from '@/components/homepage/ToolCards';
-import { QuranExplorer } from '@/components/homepage/QuranExplorer';
+import { VerseOfTheDay } from '@/components/homepage/VerseOfTheDay';
+import { preloadDailyAyahs } from '@/components/homepage/daily-ayah';
 import { journeyFontVars } from '@/components/journey/fonts';
 import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigation';
 import { getReciterBySlug } from '@/lib/reciters-data';
@@ -30,30 +33,47 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function HomePage() {
-  const { ui } = await getUi();
+  const [{ ui }, verses] = await Promise.all([getUi(), preloadDailyAyahs()]);
   // Only the fields the cards render, so full biographies stay out of the page payload.
-  const reciters = ['mishary-rashid-alafasy', 'abdul-rahman-al-sudais', 'saad-al-ghamdi']
+  const reciters = ['mishary-rashid-alafasy', 'abdul-basit-abdul-samad', 'abdul-rahman-al-sudais']
     .map((slug) => getReciterBySlug(slug))
     .filter((r): r is NonNullable<typeof r> => Boolean(r))
-    .map(({ slug, audioSlug, name, initials, origin, style }) => ({ slug, audioSlug, name, initials, origin, style }));
+    .map(({ slug, audioSlug, name, initials, origin, style }) => ({
+      slug,
+      audioSlug,
+      name,
+      initials,
+      origin,
+      style,
+    }));
+
   return (
-    <div className={`qp-journey qp-home qp-serene qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-surface-app text-ink`}>
+    <div
+      className={`qp-journey qp-home qp-serene qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-surface-app text-ink`}
+    >
       <Header variant="home" />
 
       <main className="w-full flex-1">
-        <HomeHero>
-          <PopularSurahCards className="min-w-0" />
-        </HomeHero>
+        <HomeHero />
+
         {/* Renders only when there is real reading history on this device. */}
         <div className="qp-shell empty:hidden [&>section]:mt-5">
           <ContinueReadingPanel className="min-h-[132px]" />
         </div>
-        <QuranExplorer ui={ui} />
-        <div className="qp-shell grid grid-cols-1 gap-4 py-5 lg:grid-cols-3">
-          <LearningCards ui={ui} />
-          <FeaturedReciters reciters={reciters} />
-          <ToolCards ui={ui} />
-        </div>
+
+        <ExploreQuranSection
+          verseOfTheDay={<VerseOfTheDay preloaded={verses} className="h-full w-full" />}
+        />
+
+        <FeaturedReciters reciters={reciters} />
+
+        <LearningCards ui={ui} />
+
+        <ExploreByTopic />
+
+        <ToolCards ui={ui} />
+
+        <ReadInLanguage />
       </main>
 
       <HomeFooter />

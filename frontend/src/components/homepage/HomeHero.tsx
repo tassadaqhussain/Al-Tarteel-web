@@ -1,59 +1,81 @@
 import { ArrowRight, BookOpen, Play } from 'lucide-react';
+import Image from 'next/image';
 import { SmartSearchBox } from '@/components/search/SmartSearchBox';
 import Link from '@/components/i18n/LocaleLink';
 import { IslamicPattern } from '@/components/journey/IslamicPattern';
 import { getUi } from '@/lib/i18n/ui/server';
-import Image from 'next/image';
-import { Lantern } from './Lantern';
-import { VerseOfTheDay } from './VerseOfTheDay';
-import { preloadDailyAyahs } from './daily-ayah';
 
-export async function HomeHero({ children }: { children: React.ReactNode }) {
-  const [{ ui }, verses] = await Promise.all([getUi(), preloadDailyAyahs()]);
+export async function HomeHero() {
+  const { ui } = await getUi();
   const h = ui.homeV3;
-  const button = 'inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg px-7 text-base font-semibold transition';
+  const button =
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold transition sm:min-h-12 sm:px-6 sm:text-[15px]';
+
   return (
     <>
-      <section aria-labelledby="home-hero-heading" className="relative isolate overflow-hidden border-b border-line">
-        <div className="absolute inset-y-0 end-0 -z-10 w-full opacity-25 md:w-[58%] md:opacity-100 dark:opacity-20 md:dark:opacity-60">
-          <Image src="/images/quran-hero-v2.png" alt="" fill priority sizes="(min-width: 768px) 60vw, 100vw" className="object-cover object-right rtl:-scale-x-100" />
-          <div className="absolute inset-0 -z-0 bg-gradient-to-r from-[rgb(var(--c-bg))] via-[rgb(var(--c-bg)/0.25)] to-transparent rtl:bg-gradient-to-l" />
-          <Lantern className="absolute left-[24%] top-0 hidden h-[72%] lg:block rtl:left-auto rtl:right-[24%]" />
+      <section
+        aria-labelledby="home-hero-heading"
+        className="relative isolate overflow-hidden bg-[#064536] text-[#F8F5EE] dark:bg-[#083328]"
+      >
+        {/* Right-side hero photography blended into deep forest emerald */}
+        <div className="pointer-events-none absolute inset-y-0 end-0 -z-10 w-full opacity-35 md:w-[62%] md:opacity-95">
+          <Image
+            src="/images/quran-hero-v2.png"
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 768px) 62vw, 100vw"
+            className="object-cover object-right rtl:-scale-x-100"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#064536] via-[#064536]/80 to-transparent dark:from-[#083328] dark:via-[#083328]/80 rtl:bg-gradient-to-l" />
         </div>
+
         <IslamicPattern
-          size={44}
-          className="-z-10 text-[rgb(var(--c-gold))] opacity-50 [mask-image:radial-gradient(260px_circle_at_0_0,black,transparent)]"
+          size={48}
+          className="-z-10 text-[#D8C49A] opacity-[0.07] [mask-image:radial-gradient(320px_circle_at_15%_30%,black,transparent)]"
         />
-        <div className="qp-shell py-7 lg:py-5">
-          <div className="max-w-xl">
-            {/* The visible headline is the brand line; the search phrase stays inside the same h1. */}
-            <h1 id="home-hero-heading">
-              <span className="mb-1 block text-[13px] font-semibold text-[rgb(var(--qp-gold-text))]">
-                {ui.homeV2.heroTitle1} {ui.homeV2.heroTitle2}
-              </span>
-              <span className="qp-heading block font-serif text-[2.125rem] font-bold leading-[1.15] sm:text-5xl">{h.heroHeading}</span>
+
+        <div className="qp-shell py-10 sm:py-14 lg:py-16">
+          <div className="max-w-lg">
+            <h1
+              id="home-hero-heading"
+              className="font-serif text-[2.25rem] font-bold leading-[1.1] tracking-tight text-[#F8F5EE] sm:text-5xl lg:text-[54px]"
+            >
+              {h.heroHeading}
             </h1>
-            <p className="mt-2 text-base leading-relaxed text-ink-2">{h.heroSubtitle}</p>
-            <div role="search" aria-label={ui.journey.searchAria} className="mt-4">
-              <SmartSearchBox variant="pill" placeholder={ui.homeV2.searchPlaceholder} searchButtonLabel={ui.journey.searchButton} />
-            </div>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Link href="/al-fatihah" className={`${button} bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[rgb(var(--qp-brand))]`}>
-                <BookOpen className="h-5 w-5" aria-hidden />
-                {ui.journey.startReading}
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+            <p className="mt-3.5 max-w-md text-[15px] leading-relaxed text-[#F8F5EE]/85 sm:text-base">
+              {h.heroSubtitle}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/al-fatihah"
+                className={`${button} bg-[#D8C49A] text-[#172620] hover:bg-[#e5d5b3]`}
+              >
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{ui.journey.startReading}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
               </Link>
-              <Link href="/reciters" className={`${button} border border-[var(--accent)] bg-surface text-[var(--accent)] hover:bg-surface-3`}>
-                <Play className="h-5 w-5" aria-hidden />
-                {h.listen}
+              <Link
+                href="/reciters"
+                className={`${button} border border-[#F8F5EE]/35 bg-[#043C30]/60 text-[#F8F5EE] hover:border-[#D8C49A]`}
+              >
+                <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{h.listen}</span>
               </Link>
             </div>
           </div>
         </div>
       </section>
-      <div className="qp-shell grid grid-cols-[minmax(0,1fr)] items-stretch gap-5 pt-5 lg:grid-cols-[minmax(0,36fr)_minmax(0,64fr)]">
-        <VerseOfTheDay preloaded={verses} className="w-full" />
-        {children}
+
+      {/* Centered search bar below hero */}
+      <div className="qp-shell pt-6 sm:pt-7">
+        <div role="search" aria-label={ui.journey.searchAria} className="mx-auto max-w-2xl">
+          <SmartSearchBox
+            variant="pill"
+            placeholder={ui.homeV2.searchPlaceholder}
+            searchButtonLabel={ui.journey.searchButton}
+          />
+        </div>
       </div>
     </>
   );
