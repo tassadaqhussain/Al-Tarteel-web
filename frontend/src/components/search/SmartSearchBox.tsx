@@ -33,8 +33,8 @@ function readRecents(): string[] {
 interface Props {
   placeholder?: string;
   searchButtonLabel?: string;
-  /** hero = pill with green Search button; pill = rounded homepage field; plain = input only */
-  variant?: 'hero' | 'pill' | 'plain';
+  /** hero = pill with green Search button; pill = rounded homepage field; landing = refined bordered landing bar; plain = input only */
+  variant?: 'hero' | 'pill' | 'landing' | 'plain';
   className?: string;
   autoFocus?: boolean;
   initialQuery?: string;
@@ -177,18 +177,20 @@ export function SmartSearchBox({
             'relative flex items-center',
             variant === 'hero'
               ? 'overflow-visible rounded-xl border border-line-strong bg-surface p-1.5 shadow-sm focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20'
-              : variant === 'pill'
-                ? 'h-[52px] rounded-[28px] border border-[rgb(var(--qp-teal))] bg-[rgb(var(--qp-input))] pe-1.5 focus-within:ring-2 focus-within:ring-[rgb(var(--qp-teal))]/30 lg:h-14'
-                : 'rounded-md border border-line bg-surface px-4 py-3 shadow-sm focus-within:border-[var(--accent)]',
+              : variant === 'landing'
+                ? 'h-[50px] rounded-xl border border-[#CFC0A2] bg-white pe-2 shadow-[0_2px_10px_rgba(16,47,44,0.04)] transition focus-within:border-[#B89A5F] focus-within:ring-2 focus-within:ring-[#B89A5F]/25 dark:border-[#2C4E48] dark:bg-[#132522] sm:h-[52px]'
+                : variant === 'pill'
+                  ? 'h-[52px] rounded-[28px] border border-[rgb(var(--qp-teal))] bg-[rgb(var(--qp-input))] pe-1.5 focus-within:ring-2 focus-within:ring-[rgb(var(--qp-teal))]/30 lg:h-14'
+                  : 'rounded-md border border-line bg-surface px-4 py-3 shadow-sm focus-within:border-[var(--accent)]',
           )}
         >
           {pending ? (
             <Loader2
-              className={cn('h-5 w-5 shrink-0 animate-spin text-brand', variant !== 'plain' && 'ms-4')}
+              className={cn('h-5 w-5 shrink-0 animate-spin', variant === 'landing' ? 'ms-4 text-[#B89A5F]' : 'text-brand', variant !== 'plain' && variant !== 'landing' && 'ms-4')}
               aria-hidden
             />
           ) : (
-            <Search className={cn('h-5 w-5 shrink-0 text-brand', variant !== 'plain' && 'ms-4')} aria-hidden />
+            <Search className={cn('h-5 w-5 shrink-0', variant === 'landing' ? 'ms-4 text-[#8C7A56] dark:text-[#B89A5F]' : 'text-brand', variant !== 'plain' && variant !== 'landing' && 'ms-4')} aria-hidden />
           )}
           <input
             ref={inputRef}
@@ -234,7 +236,7 @@ export function SmartSearchBox({
             </button>
           )}
           <VoiceSearchButton className="me-1" />
-          {variant === 'pill' && (
+          {(variant === 'pill' || variant === 'landing') && (
             <button type="submit" className="sr-only">
               {searchButtonLabel}
             </button>

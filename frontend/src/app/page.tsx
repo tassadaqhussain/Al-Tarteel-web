@@ -33,8 +33,7 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function HomePage() {
-  const [{ ui }, verses] = await Promise.all([getUi(), preloadDailyAyahs()]);
-  // Only the fields the cards render, so full biographies stay out of the page payload.
+  const [{ ui }, verses] = await Promise.all([getUi(), preloadDailyAyahs('en')]);
   const reciters = ['mishary-rashid-alafasy', 'abdul-basit-abdul-samad', 'abdul-rahman-al-sudais']
     .map((slug) => getReciterBySlug(slug))
     .filter((r): r is NonNullable<typeof r> => Boolean(r))
@@ -49,31 +48,32 @@ export default async function HomePage() {
 
   return (
     <div
-      className={`qp-journey qp-home qp-serene qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-surface-app text-ink`}
+      className={`qp-journey qp-home qp-serene qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-[#FAF8F2] text-[#102F2C] dark:bg-[#0D1A18] dark:text-[#F6F2E8]`}
     >
       <Header variant="home" />
 
       <main className="w-full flex-1">
-        <HomeHero />
+        <HomeHero locale="en" />
 
         {/* Renders only when there is real reading history on this device. */}
-        <div className="qp-shell empty:hidden [&>section]:mt-5">
-          <ContinueReadingPanel className="min-h-[132px]" />
+        <div className="mx-auto w-full max-w-[1040px] px-4 empty:hidden sm:px-6 [&>section]:mt-4">
+          <ContinueReadingPanel className="min-h-[116px]" />
         </div>
 
         <ExploreQuranSection
-          verseOfTheDay={<VerseOfTheDay preloaded={verses} className="h-full w-full" />}
+          locale="en"
+          verseOfTheDay={<VerseOfTheDay locale="en" preloaded={verses} className="h-full w-full" />}
         />
 
-        <FeaturedReciters reciters={reciters} />
+        <FeaturedReciters locale="en" reciters={reciters} />
 
-        <LearningCards ui={ui} />
+        <LearningCards locale="en" ui={ui} />
 
-        <ExploreByTopic />
+        <ExploreByTopic locale="en" />
 
-        <ToolCards ui={ui} />
+        <ToolCards locale="en" ui={ui} />
 
-        <ReadInLanguage />
+        <ReadInLanguage locale="en" />
       </main>
 
       <HomeFooter />

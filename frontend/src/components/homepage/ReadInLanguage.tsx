@@ -1,89 +1,103 @@
-import { BookOpen, Check } from 'lucide-react';
-import Link from '@/components/i18n/LocaleLink';
+'use client';
+
+import { BookOpen, Check, Loader2 } from 'lucide-react';
+import { useApplyUiLocale } from '@/hooks/useApplyUiLocale';
+import {
+  CONTENT_LOCALES,
+  localeConfig,
+  type ContentLocale,
+} from '@/lib/i18n/content-locales';
+import { LANDING_COPY } from '@/lib/i18n/landing-copy';
+import { cn } from '@/lib/utils';
 import { OrnamentalSectionHeading } from './SectionHeading';
 
-const LANGUAGE_CARDS = [
-  {
-    href: '/quran-english-translation',
-    native: 'English',
-    sub: 'Saheeh International',
-    active: true,
-    dir: 'ltr' as const,
-  },
-  {
-    href: '/quran-urdu-translation',
-    native: 'اردو',
-    sub: 'Urdu',
-    active: false,
-    dir: 'rtl' as const,
-  },
-  {
-    href: '/quran-pashto-translation',
-    native: 'پشتو',
-    sub: 'Pashto',
-    active: false,
-    dir: 'rtl' as const,
-  },
-  {
-    href: '/quran-persian-translation',
-    native: 'فارسی',
-    sub: 'Persian',
-    active: false,
-    dir: 'rtl' as const,
-  },
-] as const;
-
 /**
- * "Read in your language" 4-card translation hub selector.
+ * Interactive "Read in your language" selector cards with persisted preference
+ * and full RTL routing across English, Urdu, Pashto, and Persian.
  */
-export function ReadInLanguage() {
+export function ReadInLanguage({ locale = 'en' }: { locale?: ContentLocale }) {
+  const { applyUiLocale, applying } = useApplyUiLocale();
+  const c = LANDING_COPY[locale];
+
   return (
-    <section aria-labelledby="read-language-heading" className="qp-shell py-8 pb-12 sm:py-10 sm:pb-14">
+    <section
+      aria-labelledby="read-language-heading"
+      className="mx-auto w-full max-w-[1040px] px-4 pb-10 pt-5 sm:px-6 sm:pb-12 sm:pt-6"
+    >
       <OrnamentalSectionHeading
         id="read-language-heading"
-        title="Read in your language"
-        subtitle="Access the Qur'an in multiple languages."
+        title={c.languageTitle}
+        subtitle={c.languageSubtitle}
       />
 
-      <ul className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
-        {LANGUAGE_CARDS.map((lang) => (
-          <li key={lang.href}>
-            <Link
-              href={lang.href}
-              className={
-                lang.active
-                  ? 'relative flex min-h-[64px] items-center justify-center gap-2.5 rounded-xl border border-[#064536] bg-[#064536] px-4 py-3 text-[#F8F5EE] transition-opacity hover:opacity-95 dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--accent-contrast)]'
-                  : 'qp-card-lift flex min-h-[64px] items-center justify-center gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-ink transition-colors hover:border-[rgb(var(--c-gold))]'
-              }
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5">
+        {CONTENT_LOCALES.map((code) => {
+          const cfg = localeConfig(code);
+          const isActive = locale === code;
+          const isLoading = applying === code;
+
+          return (
+            <button
+              key={code}
+              type="button"
+              onClick={() => void applyUiLocale(code)}
+              disabled={applying !== null}
+              aria-pressed={isActive}
+              className={cn(
+                'relative flex min-h-[64px] items-center justify-center gap-2.5 rounded-xl border px-4 py-3 text-start transition disabled:opacity-70',
+                isActive
+                  ? 'border-[#123F3B] bg-[#123F3B] text-white shadow-[0_4px_14px_rgba(18,63,59,0.2)] dark:border-[#2B6E66] dark:bg-[#1A4D47]'
+                  : 'border-[#E2D9C8] bg-white text-[#102F2C] shadow-[0_1px_4px_rgba(16,47,44,0.03)] hover:border-[#B89A5F] hover:bg-[#FFFDF8] dark:border-[#264640] dark:bg-[#132522] dark:text-[#F6F2E8]',
+              )}
             >
-              {lang.active && (
+              {isLoading ? (
+                <Loader2
+                  className={cn('h-4 w-4 shrink-0 animate-spin', isActive ? 'text-[#F0E7D5]' : 'text-[#B89A5F]')}
+                  aria-hidden="true"
+                />
+              ) : (
+                <BookOpen
+                  className={cn('h-4 w-4 shrink-0', isActive ? 'text-[#D8BE84]' : 'text-[#B89A5F]')}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+              )}
+
+              <span className="flex flex-col items-center leading-tight">
+                <span
+                  lang={cfg.hreflang}
+                  dir={cfg.dir}
+                  className={cn(
+                    code === 'en' ? 'text-[15px] font-bold' : 'text-base font-bold',
+                    isActive ? 'text-white' : 'text-[#102F2C] dark:text-[#F6F2E8]',
+                  )}
+                >
+                  {cfg.nativeName}
+                </span>
+                {code !== 'en' ? (
+                  <span
+                    className={cn(
+                      'mt-0.5 text-[11px]',
+                      isActive ? 'text-[#C8D8D3]' : 'text-[#52635F] dark:text-[#9CB0AA]',
+                    )}
+                  >
+                    {cfg.englishName}
+                  </span>
+                ) : null}
+              </span>
+
+              {isActive ? (
                 <span
                   aria-hidden="true"
-                  className="absolute -end-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#D8C49A] text-[#172620]"
+                  className="absolute end-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#B89A5F] text-[#102F2C]"
                 >
-                  <Check className="h-3 w-3 stroke-[2.5]" />
+                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
                 </span>
-              )}
-              <BookOpen
-                className={
-                  lang.active
-                    ? 'h-4 w-4 shrink-0 text-[#D8C49A] dark:text-current'
-                    : 'h-4 w-4 shrink-0 text-[rgb(var(--qp-gold-text))]'
-                }
-                aria-hidden="true"
-              />
-              <span className="text-center leading-tight">
-                <span className="block text-sm font-bold" dir={lang.dir}>
-                  {lang.native}
-                </span>
-                {!lang.active && (
-                  <span className="mt-0.5 block text-[11px] text-ink-muted">{lang.sub}</span>
-                )}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
     </section>
   );
 }

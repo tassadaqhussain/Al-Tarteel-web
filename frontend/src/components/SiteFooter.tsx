@@ -75,7 +75,7 @@ export function SiteFooter() {
   return (
     <footer
       data-site-footer
-      className={`relative isolate w-full overflow-hidden border-t-2 border-[#D8C49A]/45 bg-[#064536] text-[#F8F5EE] dark:bg-[#083328] ${
+      className={`relative isolate w-full overflow-hidden border-t-2 border-[#B89A5F]/45 bg-[#123F3B] text-[#FAF8F2] dark:bg-[#0B2926] ${
         hasAudioBar ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24' : 'pb-[env(safe-area-inset-bottom,0px)]'
       }`}
     >

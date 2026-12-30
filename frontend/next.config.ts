@@ -1,11 +1,15 @@
 import type { NextConfig } from 'next';
-import createBundleAnalyzer from '@next/bundle-analyzer';
 import { getSurahSlug } from './src/lib/surah-meta';
 
-const withBundleAnalyzer = createBundleAnalyzer({
-  enabled: process.env.ANALYZE === 'true',
-  openAnalyzer: false,
-});
+function applyBundleAnalyzer(config: NextConfig): NextConfig {
+  if (process.env.ANALYZE !== 'true') return config;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const createBundleAnalyzer = require('@next/bundle-analyzer') as (opts: {
+    enabled: boolean;
+    openAnalyzer: boolean;
+  }) => (cfg: NextConfig) => NextConfig;
+  return createBundleAnalyzer({ enabled: true, openAnalyzer: false })(config);
+}
 
 const nextConfig: NextConfig = {
   agentRules: false,
@@ -102,4 +106,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withBundleAnalyzer(nextConfig);
+export default applyBundleAnalyzer(nextConfig);

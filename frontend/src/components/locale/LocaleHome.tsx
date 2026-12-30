@@ -1,34 +1,77 @@
+import { ChevronDown } from 'lucide-react';
 import Link from '@/components/i18n/LocaleLink';
 import { Header } from '@/components/Header';
-import { SiteFooter } from '@/components/SiteFooter';
+import { ContinueReadingPanel } from '@/components/homepage/ContinueReadingPanel';
+import { ExploreByTopic } from '@/components/homepage/ExploreByTopic';
+import { ExploreQuranSection } from '@/components/homepage/ExploreQuranSection';
+import { FeaturedReciters } from '@/components/homepage/FeaturedReciters';
+import { HomeFooter } from '@/components/homepage/HomeFooter';
+import { HomeHero } from '@/components/homepage/HomeHero';
+import { LearningCards } from '@/components/homepage/LearningCards';
+import { ReadInLanguage } from '@/components/homepage/ReadInLanguage';
+import { ToolCards } from '@/components/homepage/ToolCards';
+import { VerseOfTheDay } from '@/components/homepage/VerseOfTheDay';
+import { preloadDailyAyahs } from '@/components/homepage/daily-ayah';
+import { journeyFontVars } from '@/components/journey/fonts';
+import { MobileBottomNavigation } from '@/components/journey/MobileBottomNavigation';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { getSurahArabicName, getSurahPath, SURAH_SIMPLE_NAMES } from '@/lib/surah-meta';
+import { getReciterBySlug } from '@/lib/reciters-data';
+import { getSurahPath, SURAH_SIMPLE_NAMES } from '@/lib/surah-meta';
 import { getSurahLocalizedName } from '@/lib/i18n/surah-localized-names';
 import { absoluteUrl, SITE_NAME } from '@/lib/seo';
 import {
   localeConfig,
   localePath,
-  PREFIXED_LOCALES,
   type PrefixedLocale,
 } from '@/lib/i18n/content-locales';
 import { hasJuzLocale, juzPath as buildJuzPath } from '@/lib/i18n/juz-copy';
-import { TOPICS, topicPath } from '@/lib/topics';
 import { LOCALE_LANDING } from '@/lib/i18n/locale-landing';
 
 /**
- * Locale hub at /ur, /ps, /fa — the "Quran with <language> translation" landing
- * page. It carries real prose plus a full 114-surah index so crawlers can reach
- * every localised surah page from one entry point, mirroring how the English
- * homepage links all 114 chapters.
+ * Localized landing hub at /ur, /ps, /fa — renders the exact same editorial
+ * QuranPilot homepage layout as `/` in full RTL with localized copy, verified
+ * localized Verse of the Day, recitations, guided learning, topics, tools,
+ * and an unobtrusive collapsible directory preserving all 114 surah & 30 juz
+ * links for SEO crawlers and deep navigation.
  */
-export function LocaleHome({ locale }: { locale: PrefixedLocale }) {
+export async function LocaleHome({ locale }: { locale: PrefixedLocale }) {
   const config = localeConfig(locale);
   const copy = LOCALE_LANDING[locale];
-  const others = PREFIXED_LOCALES.filter((code) => code !== locale);
   const homePath = localePath(locale, '/');
 
+  const verses = await preloadDailyAyahs(locale);
+  const reciters = ['mishary-rashid-alafasy', 'abdul-basit-abdul-samad', 'abdul-rahman-al-sudais']
+    .map((slug) => getReciterBySlug(slug))
+    .filter((r): r is NonNullable<typeof r> => Boolean(r))
+    .map(({ slug, audioSlug, name, initials, origin, style }) => ({
+      slug,
+      audioSlug,
+      name,
+      initials,
+      origin,
+      style,
+    }));
+
+  const juzHeading =
+    locale === 'fa'
+      ? '۳۰ جزء قرآن کریم'
+      : locale === 'ps'
+        ? 'د قرآن کریم ۳۰ سپارې'
+        : 'قرآن مجید کے 30 پارے';
+  const juzPrefix = locale === 'fa' ? 'جزء' : locale === 'ps' ? 'سپاره' : 'پارہ';
+  const directorySummary =
+    locale === 'fa'
+      ? 'فهرست کامل ۱۱۴ سوره و ۳۰ جزء قرآن کریم'
+      : locale === 'ps'
+        ? 'د ټولو ۱۱۴ سورتونو او ۳۰ سپارو بشپړ لړلیک'
+        : 'تمام 114 سورتوں اور 30 پاروں کی مکمل فہرست';
+
   return (
-    <div lang={config.hreflang} dir={config.dir}>
+    <div
+      lang={config.hreflang}
+      dir={config.dir}
+      className={`qp-journey qp-home qp-serene qp-journey-page ${journeyFontVars} flex min-h-screen flex-col bg-[#FAF8F2] text-[#102F2C] dark:bg-[#0D1A18] dark:text-[#F6F2E8]`}
+    >
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -40,141 +83,129 @@ export function LocaleHome({ locale }: { locale: PrefixedLocale }) {
           isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl('/') },
         }}
       />
-      <Header />
+      <Header variant="home" />
 
-      <main className="mx-auto w-full max-w-5xl px-4 py-10">
-        <article>
-          <h1 className="text-3xl font-bold text-ink sm:text-4xl">{copy.heading}</h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-2">{copy.intro}</p>
-          {copy.body.map((paragraph) => (
-            <p key={paragraph} className="mt-4 leading-relaxed text-ink-2">
-              {paragraph}
-            </p>
-          ))}
-        </article>
+      <main className="w-full flex-1">
+        <HomeHero locale={locale} />
 
-        <section aria-labelledby="surah-index" className="mt-10">
-          <h2 id="surah-index" className="text-xl font-bold text-ink">
-            {copy.surahIndexHeading}
-          </h2>
-          <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 114 }, (_, index) => {
-              const number = index + 1;
-              const localized = getSurahLocalizedName(number, locale);
-              const english = SURAH_SIMPLE_NAMES[number] || `Surah ${number}`;
-              return (
-                <li key={number}>
-                  <Link
-                    href={localePath(locale, getSurahPath(number))}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-sm hover:bg-surface-2"
-                  >
-                    <span className="font-medium text-ink">
-                      {number}. {localized}
-                    </span>
-                    <span className="text-xs text-ink-3" dir="ltr">
-                      {english}
-                    </span>
+        <div className="mx-auto w-full max-w-[1040px] px-4 empty:hidden sm:px-6 [&>section]:mt-4">
+          <ContinueReadingPanel className="min-h-[116px]" />
+        </div>
+
+        <ExploreQuranSection
+          locale={locale}
+          verseOfTheDay={<VerseOfTheDay locale={locale} preloaded={verses} className="h-full w-full" />}
+        />
+
+        <FeaturedReciters locale={locale} reciters={reciters} />
+
+        <LearningCards locale={locale} />
+
+        <ExploreByTopic locale={locale} />
+
+        <ToolCards locale={locale} />
+
+        <ReadInLanguage locale={locale} />
+
+        {/* Compact collapsible full index so crawlers & readers can reach all 114 surahs and 30 juz without cluttering the landing layout */}
+        <section
+          aria-labelledby="locale-directory-heading"
+          className="mx-auto w-full max-w-[1040px] px-4 pb-8 sm:px-6"
+        >
+          <details className="group rounded-2xl border border-[#E2D9C8] bg-white/80 shadow-[0_1px_6px_rgba(16,47,44,0.03)] dark:border-[#264640] dark:bg-[#132522]/80">
+            <summary
+              id="locale-directory-heading"
+              className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-serif text-sm font-bold text-[#102F2C] dark:text-[#F6F2E8] sm:text-[15px] [&::-webkit-details-marker]:hidden"
+            >
+              <span>{directorySummary}</span>
+              <ChevronDown
+                className="h-4 w-4 shrink-0 text-[#B89A5F] transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
+
+            <div className="space-y-6 border-t border-[#EFE8DA] px-5 py-5 dark:border-[#213E39]">
+              <article className="space-y-2 text-sm leading-relaxed text-[#52635F] dark:text-[#B4C4BF]">
+                <h2 className="font-serif text-base font-bold text-[#102F2C] dark:text-[#F6F2E8]">
+                  {copy.heading}
+                </h2>
+                <p>{copy.intro}</p>
+                {copy.body.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </article>
+
+              <div>
+                <h3 className="mb-3 font-serif text-sm font-bold text-[#102F2C] dark:text-[#F6F2E8]">
+                  {copy.surahIndexHeading}
+                </h3>
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {Array.from({ length: 114 }, (_, index) => {
+                    const number = index + 1;
+                    const localized = getSurahLocalizedName(number, locale);
+                    const english = SURAH_SIMPLE_NAMES[number] || `Surah ${number}`;
+                    return (
+                      <li key={number}>
+                        <Link
+                          href={localePath(locale, getSurahPath(number))}
+                          className="flex items-center justify-between gap-2 rounded-lg border border-[#E2D9C8] bg-[#FAF8F2]/60 px-3 py-2 text-xs transition hover:border-[#B89A5F] dark:border-[#264640] dark:bg-[#10211E]"
+                        >
+                          <span className="font-semibold text-[#102F2C] dark:text-[#F6F2E8]">
+                            {number}. {localized}
+                          </span>
+                          <span className="text-[#52635F] dark:text-[#9CB0AA]" dir="ltr">
+                            {english}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="mb-3 font-serif text-sm font-bold text-[#102F2C] dark:text-[#F6F2E8]">
+                  {juzHeading}
+                </h3>
+                <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
+                  {Array.from({ length: 30 }, (_, index) => {
+                    const juz = index + 1;
+                    return (
+                      <li key={juz}>
+                        <Link
+                          href={hasJuzLocale(locale) ? buildJuzPath(locale, juz) : buildJuzPath('en', juz)}
+                          className="flex items-center justify-center rounded-lg border border-[#E2D9C8] bg-[#FAF8F2]/60 px-2.5 py-1.5 text-xs font-semibold text-[#102F2C] transition hover:border-[#B89A5F] dark:border-[#264640] dark:bg-[#10211E] dark:text-[#F6F2E8]"
+                        >
+                          {juzPrefix} {juz}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div className="text-xs text-[#52635F] dark:text-[#A5B8B2]">
+                {locale === 'ur' ? (
+                  <Link href="/quran-urdu-translation" className="font-semibold text-[#123F3B] underline dark:text-[#D8BE84]">
+                    Quran Urdu translation hub
                   </Link>
-                </li>
-              );
-            })}
-          </ul>
+                ) : locale === 'ps' ? (
+                  <Link href="/quran-pashto-translation" className="font-semibold text-[#123F3B] underline dark:text-[#D8BE84]">
+                    Quran Pashto translation hub
+                  </Link>
+                ) : (
+                  <Link href="/quran-persian-translation" className="font-semibold text-[#123F3B] underline dark:text-[#D8BE84]">
+                    صفحه ترجمه فارسی قرآن
+                  </Link>
+                )}
+              </div>
+            </div>
+          </details>
         </section>
-
-        {locale === 'ur' ? (
-          <nav aria-label="موضوعات" className="mt-10">
-            <h2 className="text-xl font-bold text-ink">مقبول موضوعات</h2>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {TOPICS.map((t) => (
-                <li key={t.slug}>
-                  <Link
-                    href={topicPath('ur', t.slug)}
-                    className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    {t.copy.ur.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ) : null}
-
-        <section aria-labelledby="juz-index" className="mt-10">
-          <h2 id="juz-index" className="text-xl font-bold text-ink">
-            {locale === 'fa'
-              ? '۳۰ جزء قرآن کریم'
-              : locale === 'ps'
-                ? 'د قرآن کریم ۳۰ سپارې'
-                : 'قرآن مجید کے 30 پارے'}
-          </h2>
-          <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
-            {Array.from({ length: 30 }, (_, index) => {
-              const juz = index + 1;
-              const prefix = locale === 'fa' ? 'جزء' : locale === 'ps' ? 'سپاره' : 'پارہ';
-              return (
-                <li key={juz}>
-                  <Link
-                    href={hasJuzLocale(locale) ? buildJuzPath(locale, juz) : buildJuzPath('en', juz)}
-                    className="flex items-center justify-center rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    {prefix} {juz}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <nav aria-labelledby="other-languages" className="mt-10">
-          <h2 id="other-languages" className="text-xl font-bold text-ink">
-            {copy.otherLanguagesHeading}
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-3">
-            <li>
-              <Link href="/" className="text-emerald-800 underline hover:no-underline">
-                English
-              </Link>
-            </li>
-            {others.map((code) => (
-              <li key={code}>
-                <Link
-                  href={localePath(code, '/')}
-                  hrefLang={localeConfig(code).hreflang}
-                  className="text-emerald-800 underline hover:no-underline"
-                >
-                  {localeConfig(code).nativeName}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {locale === 'ur' ? (
-            <p className="mt-3 text-sm text-ink-2">
-              <Link href="/quran-urdu-translation" className="font-medium text-brand hover:underline">
-                Quran Urdu translation hub
-              </Link>{' '}
-              — English URL index for all 114 surahs in Urdu.
-            </p>
-          ) : null}
-          {locale === 'ps' ? (
-            <p className="mt-3 text-sm text-ink-2">
-              <Link href="/quran-pashto-translation" className="font-medium text-brand hover:underline">
-                Quran Pashto translation hub
-              </Link>{' '}
-              — English URL index for all 114 surahs in Pashto.
-            </p>
-          ) : null}
-          {locale === 'fa' ? (
-            <p className="mt-3 text-sm text-ink-2">
-              <Link href="/quran-persian-translation" className="font-medium text-brand hover:underline">
-                صفحه ترجمه فارسی قرآن
-              </Link>{' '}
-              — فهرست کامل ۱۱۴ سوره با ترجمه فارسی.
-            </p>
-          ) : null}
-        </nav>
       </main>
 
-      <SiteFooter />
+      <HomeFooter />
+      <MobileBottomNavigation />
     </div>
   );
 }
