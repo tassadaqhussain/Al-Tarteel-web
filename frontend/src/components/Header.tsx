@@ -312,14 +312,14 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
             <ChevronDown className="hidden h-3.5 w-3.5 text-ink-muted xl:block" aria-hidden />
           </button>
           {!onSearchPage && (
-            <button type="button" onClick={() => setSearchOpen(true)} className={iconButton} aria-label={t('search')}>
+            <button type="button" onClick={() => setSearchOpen(true)} className={cn(iconButton, 'lg:hidden')} aria-label={t('search')}>
               <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden />
             </button>
           )}
-          <Link href="/bookmarks" className={cn(iconButton, 'hidden sm:flex')} aria-label={t('bookmarks')}>
+          <Link href="/bookmarks" className={cn(iconButton, 'hidden sm:flex lg:hidden')} aria-label={t('bookmarks')}>
             <Bookmark className="h-4 w-4" strokeWidth={1.75} aria-hidden />
           </Link>
-          <span className="hidden sm:block">
+          <span className="hidden sm:block lg:hidden">
             <HeaderThemeIcon className="h-10 w-10 border-0 bg-transparent" />
           </span>
           {accountControl}

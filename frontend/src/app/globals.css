@@ -1473,29 +1473,29 @@ p.tr-naskh {
   overflow-y: visible;
 }
 
-/* Home page palette: warm ivory, deep teal and muted gold. Scoped so reader pages are unchanged. */
+/* Home page palette: warm ivory, deep emerald and muted gold. */
 html:not(.dark) .qp-home.qp-serene,
 html:not(.dark) .qp-serene .qp-home {
-  --c-bg: 247 246 240;
+  --c-bg: 248 245 238;
   --c-surface: 255 255 255;
-  --c-surface-2: 243 242 234;
-  --c-surface-3: 236 239 232;
-  --c-ink: 12 46 40;
-  --c-ink-2: 68 88 82;
-  --c-ink-3: 83 105 99;
-  --c-ink-muted: 83 105 99;
-  --c-line: 225 231 225;
-  --c-line-strong: 199 209 201;
-  --c-accent: 13 99 82;
+  --c-surface-2: 240 233 219;
+  --c-surface-3: 229 237 229;
+  --c-ink: 23 38 32;
+  --c-ink-2: 49 64 57;
+  --c-ink-3: 72 88 80;
+  --c-ink-muted: 101 115 107;
+  --c-line: 229 223 211;
+  --c-line-strong: 214 206 190;
+  --c-accent: 7 92 70;
   --c-accent-contrast: 255 255 255;
-  --c-gold: 184 154 91;
-  --qp-brand: 8 74 61;
-  --qp-teal: 13 99 82;
-  --qp-teal-soft: 229 240 236;
-  --qp-heading: 7 58 49;
+  --c-gold: 178 148 84;
+  --qp-brand: 6 69 54;
+  --qp-teal: 7 92 70;
+  --qp-teal-soft: 229 237 229;
+  --qp-heading: 23 38 32;
   --accent: rgb(var(--c-accent));
   --accent-contrast: rgb(var(--c-accent-contrast));
-  --header-bg: rgb(255 255 255 / 0.94);
+  --header-bg: rgb(255 255 255 / 0.96);
 }
 html.dark .qp-home.qp-serene,
 html.dark .qp-serene .qp-home {
