@@ -4,7 +4,7 @@ import { localizeHref } from '@/lib/i18n/localize-href';
 import Link from '@/components/i18n/LocaleLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Globe, Menu, Search, Newspaper, ChevronDown, Bookmark } from 'lucide-react';
+import { Globe, Menu, Search, Newspaper, ChevronDown, Bookmark, User } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
@@ -117,9 +117,10 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
               <button
                 type="button"
                 onClick={() => router.push(loginHref(pathname))}
-                className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full border border-[var(--accent)] px-3 text-sm font-medium text-[var(--accent)] transition hover:bg-surface-3 sm:px-4"
+                className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#064536] px-3.5 text-sm font-semibold text-[#F8F5EE] transition hover:opacity-90 dark:bg-[var(--accent)] dark:text-[var(--accent-contrast)] sm:px-4"
               >
-                {t('signIn')}
+                <User className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>{t('signIn')}</span>
               </button>
             )}
             {!authLoading && isAuthenticated && (
@@ -227,7 +228,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
   const header = (
     <header
       className={cn(
-        'qp-journey qp-home z-50 w-full border-b border-[rgb(var(--c-gold)/0.6)] bg-[var(--header-bg)]',
+        'qp-journey qp-home z-50 w-full border-b border-line bg-[var(--header-bg)] backdrop-blur-sm',
         journeyFontVars,
         sticky ? 'sticky top-0' : 'relative',
       )}
@@ -299,27 +300,27 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1.5">
+        <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
           <button
             type="button"
             onClick={() => setLanguageOpen(true)}
-            className="inline-flex h-10 min-w-11 items-center justify-center gap-1.5 rounded-full border border-[rgb(var(--c-gold)/0.6)] px-3 text-ink transition hover:bg-surface-3"
+            className="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-ink transition hover:bg-surface-2"
             aria-label={`${t('language')}: ${languageLabel}`}
           >
-            <Globe className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            <Globe className="h-4 w-4 text-ink-2" strokeWidth={1.75} aria-hidden />
             <span className="hidden max-w-[5.5rem] truncate text-sm font-medium xl:inline">{languageLabel}</span>
-            <ChevronDown className="hidden h-4 w-4 xl:block" aria-hidden />
+            <ChevronDown className="hidden h-3.5 w-3.5 text-ink-muted xl:block" aria-hidden />
           </button>
           {!onSearchPage && (
             <button type="button" onClick={() => setSearchOpen(true)} className={iconButton} aria-label={t('search')}>
-              <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+              <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden />
             </button>
           )}
           <Link href="/bookmarks" className={cn(iconButton, 'hidden sm:flex')} aria-label={t('bookmarks')}>
-            <Bookmark className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            <Bookmark className="h-4 w-4" strokeWidth={1.75} aria-hidden />
           </Link>
           <span className="hidden sm:block">
-            <HeaderThemeIcon className="h-11 w-11 border-0 bg-transparent" />
+            <HeaderThemeIcon className="h-10 w-10 border-0 bg-transparent" />
           </span>
           {accountControl}
         </div>

@@ -1289,38 +1289,38 @@ html[data-reader-focus] .qp-bottom-nav {
    darker muted grey so they keep WCAG AA contrast on ivory. */
 html:not(.experience-kids):not(.experience-elderly),
 .qp-home {
-  --qp-brand: 7 87 71;
-  --qp-teal: 0 139 139;
-  --qp-teal-soft: 229 240 236;
+  --qp-brand: 6 69 54;
+  --qp-teal: 7 92 70;
+  --qp-teal-soft: 229 237 229;
   --qp-coral: 217 97 69;
   --qp-coral-soft: 251 232 224;
   --qp-coral-text: 166 66 42;
-  --qp-heading: 16 40 63;
+  --qp-heading: 23 38 32;
   --qp-input: 255 255 255;
 }
 html:not(.experience-kids):not(.experience-elderly):not(.dark),
 .experience-default .qp-journey,
 .qp-legal,
 .experience-default .qp-home {
-  --c-bg: 250 247 241;
-  --c-surface: 255 253 250;
-  --c-surface-2: 245 240 231;
-  --c-surface-3: 229 240 236;
-  --c-surface-raised: 255 253 250;
-  --c-ink: 23 45 61;
-  --c-ink-2: 82 97 107;
-  --c-ink-3: 82 97 107;
-  --c-ink-muted: 93 104 112;
-  --c-ink-faint: 93 104 112;
-  --c-line: 222 216 205;
-  --c-line-subtle: 236 231 221;
-  --c-line-strong: 206 198 184;
-  --c-accent: 0 109 112;
+  --c-bg: 248 245 238;
+  --c-surface: 255 255 255;
+  --c-surface-2: 240 233 219;
+  --c-surface-3: 229 237 229;
+  --c-surface-raised: 255 255 255;
+  --c-ink: 23 38 32;
+  --c-ink-2: 49 64 57;
+  --c-ink-3: 72 88 80;
+  --c-ink-muted: 101 115 107;
+  --c-ink-faint: 112 126 118;
+  --c-line: 229 223 211;
+  --c-line-subtle: 238 233 222;
+  --c-line-strong: 214 206 190;
+  --c-accent: 7 92 70;
   --c-accent-contrast: 255 255 255;
-  --c-gold: 181 139 62;
-  --qp-gold-muted: 210 184 132;
-  --qp-gold-text: 128 96 36;
-  --header-bg: rgb(252 250 246 / 0.97);
+  --c-gold: 178 148 84;
+  --qp-gold-muted: 216 196 154;
+  --qp-gold-text: 128 100 40;
+  --header-bg: rgb(255 255 255 / 0.96);
   --bg: rgb(var(--c-bg));
   --fg: rgb(var(--c-ink));
   --muted: rgb(var(--c-ink-muted));
@@ -1337,32 +1337,32 @@ html:not(.experience-kids):not(.experience-elderly):not(.dark),
 }
 html:not(.experience-kids):not(.experience-elderly).dark,
 .dark .qp-home {
-  --qp-brand: 69 185 179;
-  --qp-teal: 69 185 179;
-  --qp-teal-soft: 28 58 60;
+  --qp-brand: 121 182 157;
+  --qp-teal: 121 182 157;
+  --qp-teal-soft: 32 53 44;
   --qp-coral: 229 138 114;
   --qp-coral-soft: 62 42 39;
   --qp-coral-text: 240 168 148;
-  --qp-heading: 242 240 233;
-  --qp-input: 32 50 56;
+  --qp-heading: 244 240 231;
+  --qp-input: 32 53 44;
 }
 html:not(.experience-kids):not(.experience-elderly).dark,
 .dark.experience-default .qp-journey,
 .dark .qp-legal,
 .dark.experience-default .qp-home {
   color-scheme: dark;
-  --c-bg: 16 27 32;
-  --c-surface: 24 39 44;
-  --c-surface-2: 20 33 38;
-  --c-surface-3: 32 50 56;
-  --c-surface-raised: 32 50 56;
-  --c-ink: 242 240 233;
-  --c-ink-2: 168 182 184;
-  --c-ink-3: 168 182 184;
-  --c-ink-muted: 150 166 169;
-  --c-ink-faint: 142 159 162;
-  --c-line: 48 67 74;
-  --c-line-subtle: 36 53 59;
+  --c-bg: 16 28 24;
+  --c-surface: 24 41 35;
+  --c-surface-2: 32 53 44;
+  --c-surface-3: 32 53 44;
+  --c-surface-raised: 32 53 44;
+  --c-ink: 244 240 231;
+  --c-ink-2: 218 224 215;
+  --c-ink-3: 192 204 196;
+  --c-ink-muted: 168 184 175;
+  --c-ink-faint: 150 168 158;
+  --c-line: 44 68 58;
+  --c-line-subtle: 34 54 46;
   --c-line-strong: 66 90 98;
   --c-accent: 69 185 179;
   --c-accent-contrast: 8 30 31;
