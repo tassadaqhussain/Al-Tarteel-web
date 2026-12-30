@@ -12,6 +12,7 @@ import {
   SITE_URL,
   absoluteUrl,
   buildPageMetadata,
+  faqJsonLd,
   organizationJsonLd,
 } from '@/lib/seo';
 import { MAINTAINER_INFO } from '@/lib/site-contact';
@@ -193,6 +194,24 @@ function withCode(text: string, code: string) {
   );
 }
 
+const ABOUT_FAQS = [
+  {
+    question: 'What is QuranPilot?',
+    answer:
+      'QuranPilot is a free, ad-free Holy Quran web platform for readers worldwide. It provides Uthmani and Indo-Pak Arabic scripts across all 114 surahs and 6,236 ayahs, verified translations in English, Urdu, Pashto, and Persian, verse-by-verse audio recitations, Tajweed lessons, and browser-based Islamic tools.',
+  },
+  {
+    question: 'How does QuranPilot verify Quranic text and translations?',
+    answer:
+      'QuranPilot never uses generative AI to write, alter, or paraphrase Quranic Arabic text or translations. All Arabic script is sourced from canonical Medina Mushaf (Uthmani) and Indo-Pak corpuses, and translations are loaded verbatim from established scholarly editions including Saheeh International and Bayan-ul-Quran.',
+  },
+  {
+    question: 'Do I need an account to read or listen to the Quran on QuranPilot?',
+    answer:
+      'No. You can read all 114 surahs, listen to reciters, study Tajweed, and use the Zakat and Inheritance calculators without creating an account. Reading preferences are saved locally in your browser, and optional accounts exist solely to sync bookmarks and progress across devices.',
+  },
+];
+
 export async function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { locale?: ContentLocale }) {
   const { ui, locale: uiLocale } = await getUi();
   const ab = ui.aboutPage;
@@ -227,7 +246,13 @@ export async function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { local
   return (
     <div className="flex min-h-screen flex-col bg-surface-app text-ink">
       <Header />
-      <JsonLd data={[aboutPageJsonLd, organizationJsonLd()]} />
+      <JsonLd
+        data={[
+          aboutPageJsonLd,
+          organizationJsonLd(),
+          ...(locale === 'en' ? [faqJsonLd(ABOUT_FAQS, cfg.hreflang)] : []),
+        ]}
+      />
 
       <main
         lang={locale === 'en' ? undefined : cfg.hreflang}
@@ -387,6 +412,71 @@ export async function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { local
             </Link>
           </p>
         </section>
+
+        {/* Semantic comparison table of verified editions */}
+        {locale === 'en' && (
+          <section
+            aria-labelledby="editions-table-heading"
+            className="mt-8 rounded-2xl border border-line bg-surface p-6 sm:p-7"
+          >
+            <h2 id="editions-table-heading" className="text-xl font-bold text-ink">
+              Verified Scripts, Translations &amp; Coverage
+            </h2>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-line text-xs uppercase tracking-wider text-ink-muted">
+                    <th scope="col" className="py-2.5 pe-4 font-semibold">Edition / Resource</th>
+                    <th scope="col" className="py-2.5 pe-4 font-semibold">Source / Attribution</th>
+                    <th scope="col" className="py-2.5 font-semibold">Scope</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line-subtle text-ink-2">
+                  <tr>
+                    <td className="py-2.5 pe-4 font-medium text-ink">Arabic Uthmani &amp; Indo-Pak</td>
+                    <td className="py-2.5 pe-4">Medina Mushaf / Tanzil / Quran.com</td>
+                    <td className="py-2.5">114 Surahs, 6,236 Ayahs</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pe-4 font-medium text-ink">English Translation</td>
+                    <td className="py-2.5 pe-4">Saheeh International</td>
+                    <td className="py-2.5">Complete Quran + Word-by-Word</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pe-4 font-medium text-ink">Urdu Translation</td>
+                    <td className="py-2.5 pe-4">Bayan-ul-Quran, Jalandhry, Maududi</td>
+                    <td className="py-2.5">Complete Quran + 30 Juz</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pe-4 font-medium text-ink">Pashto &amp; Persian</td>
+                    <td className="py-2.5 pe-4">Zakaria Abulsalam / IslamHouse.com</td>
+                    <td className="py-2.5">Complete Quran + Spoken Audio</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* AEO FAQ section matching FAQPage JSON-LD verbatim */}
+        {locale === 'en' && (
+          <section
+            aria-labelledby="about-faq-heading"
+            className="mt-8 rounded-2xl border border-line bg-surface p-6 sm:p-7"
+          >
+            <h2 id="about-faq-heading" className="text-xl font-bold text-ink">
+              Frequently Asked Questions
+            </h2>
+            <div className="mt-4 divide-y divide-line-subtle">
+              {ABOUT_FAQS.map((faq) => (
+                <div key={faq.question} className="py-4 first:pt-0 last:pb-0">
+                  <h3 className="text-base font-semibold text-ink">{faq.question}</h3>
+                  <p className="mt-1.5 text-sm leading-7 text-ink-2">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Link

@@ -524,10 +524,19 @@ export function websiteJsonLd(locale?: string) {
     url: absoluteUrl('/'),
     description: siteDescription(locale),
     inLanguage: ['en', 'ur', 'ps', 'fa'],
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
   };
 }
 
 export function organizationJsonLd(locale?: string) {
+  // TODO: Set NEXT_PUBLIC_SOCIAL_PROFILES (comma-separated HTTPS URLs) in production env.
   const sameAs = (process.env.NEXT_PUBLIC_SOCIAL_PROFILES || '')
     .split(',')
     .map((u) => u.trim())
@@ -542,7 +551,17 @@ export function organizationJsonLd(locale?: string) {
     description:
       locale === 'ur' || locale === 'ps' || locale === 'fa'
         ? LOCALE_LANDING[locale].metaDescription
-        : 'Free online Quran reader with translations and audio.',
+        : 'QuranPilot is a free, ad-free online Holy Quran platform with Uthmani Arabic script, verified translations, and verse-by-verse audio.',
+    foundingLocation: {
+      '@type': 'Place',
+      name: 'Peshawar, Pakistan',
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'contact@quranpilot.com',
+      url: absoluteUrl('/contact'),
+    },
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
@@ -649,6 +668,7 @@ export function articleJsonLd(input: {
   description: string;
   slug: string;
   publishedAt: string;
+  modifiedAt?: string;
   image?: string;
   category?: string;
 }) {
@@ -659,6 +679,7 @@ export function articleJsonLd(input: {
     headline: input.title,
     description: input.description,
     datePublished: input.publishedAt,
+    ...(input.modifiedAt ? { dateModified: input.modifiedAt } : {}),
     image: input.image ? absoluteUrl(input.image) : absoluteUrl(DEFAULT_OG_IMAGE_PATH),
     author: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
     publisher: {

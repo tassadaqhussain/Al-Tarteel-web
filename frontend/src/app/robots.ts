@@ -6,14 +6,11 @@ export default function robots(): MetadataRoute.Robots {
   const commonDisallow = [
     '/admin',
     '/api/',
+    '/dashboard',
+    '/auth',
     ...(DONATE_ENABLED ? ['/donate/checkout'] : ['/donate']),
     '/*?returnUrl=',
   ];
-
-  // Tool pages stay crawlable. Private/personal result states use <meta robots noindex> on crawlable
-  // URLs (disallow would hide the noindex), and the tools never put inputs in query strings.
-  // ChatGPT-User and Perplexity-User are user-initiated fetchers that may not honour robots.txt.
-  const allowAiTraining = process.env.ALLOW_AI_TRAINING === 'true';
 
   const rules: MetadataRoute.Robots['rules'] = [
     {
@@ -21,7 +18,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: commonDisallow,
     },
-    // Explicitly allow legitimate search & answer engine citation crawlers
+    // Explicitly allow search engines and AI search/answer crawlers
     {
       userAgent: [
         'Googlebot',
@@ -29,20 +26,15 @@ export default function robots(): MetadataRoute.Robots {
         'OAI-SearchBot',
         'ChatGPT-User',
         'PerplexityBot',
+        'Google-Extended',
+        'ClaudeBot',
         'Claude-SearchBot',
+        'Applebot-Extended',
       ],
       allow: '/',
       disallow: commonDisallow,
     },
   ];
-
-  // Distinguish AI training scrapers from search indexers (configurable via ALLOW_AI_TRAINING)
-  if (!allowAiTraining) {
-    rules.push({
-      userAgent: ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'],
-      disallow: ['/'],
-    });
-  }
 
   return {
     rules,

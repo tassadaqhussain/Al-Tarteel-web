@@ -65,10 +65,9 @@ assert.match(previewSource, /ayahPreviewUi\(/);
 assert.match(previewSource, /normalizeAyahList\(/);
 
 const homeSource = readFileSync(join(root, '../src/app/page.tsx'), 'utf8');
-// Homepage: Verse of the Day (inside the hero) and the surah directory must stay mounted.
-const heroSource = readFileSync(join(root, '../src/components/homepage/HomeHero.tsx'), 'utf8');
+// Homepage: Hero, Verse of the Day, and the Surah/Juz explorer must stay mounted.
 assert.match(homeSource, /<HomeHero\b/);
-assert.match(heroSource, /<VerseOfTheDay\b/);
-assert.match(homeSource, /<QuranExplorer\b/);
+assert.match(homeSource, /<VerseOfTheDay\b/);
+assert.match(homeSource, /<ExploreQuranSection\b/);
 
 console.log('test-ayah-preview: ok');
