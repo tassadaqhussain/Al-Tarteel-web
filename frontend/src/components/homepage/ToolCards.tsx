@@ -1,17 +1,18 @@
 import { ArrowRight, Calculator, Scale } from 'lucide-react';
 import Link from '@/components/i18n/LocaleLink';
 import type { UiDict } from '@/lib/i18n/ui/en';
-import type { ContentLocale } from '@/lib/i18n/content-locales';
-import { LANDING_COPY } from '@/lib/i18n/landing-copy';
+import type { AppLocale } from '@/lib/i18n/app-locales';
+import { getLandingCopy } from '@/lib/i18n/landing-copy';
 import { OrnamentalSectionHeading } from './SectionHeading';
 
 export function ToolCards({
+  ui,
   locale = 'en',
 }: {
-  ui?: UiDict;
-  locale?: ContentLocale;
+  ui: UiDict;
+  locale?: AppLocale;
 }) {
-  const c = LANDING_COPY[locale];
+  const c = getLandingCopy(locale, ui);
 
   const items = [
     {

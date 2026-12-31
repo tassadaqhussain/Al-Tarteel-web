@@ -33,7 +33,8 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function HomePage() {
-  const [{ ui }, verses] = await Promise.all([getUi(), preloadDailyAyahs('en')]);
+  const { locale, ui } = await getUi();
+  const verses = await preloadDailyAyahs(locale);
   const reciters = ['mishary-rashid-alafasy', 'abdul-basit-abdul-samad', 'abdul-rahman-al-sudais']
     .map((slug) => getReciterBySlug(slug))
     .filter((r): r is NonNullable<typeof r> => Boolean(r))
@@ -53,7 +54,7 @@ export default async function HomePage() {
       <Header variant="home" />
 
       <main className="w-full flex-1">
-        <HomeHero locale="en" />
+        <HomeHero locale={locale} />
 
         {/* Renders only when there is real reading history on this device. */}
         <div className="mx-auto w-full max-w-[1040px] px-4 empty:hidden sm:px-6 [&>section]:mt-4">
@@ -61,19 +62,19 @@ export default async function HomePage() {
         </div>
 
         <ExploreQuranSection
-          locale="en"
-          verseOfTheDay={<VerseOfTheDay locale="en" preloaded={verses} className="h-full w-full" />}
+          locale={locale}
+          verseOfTheDay={<VerseOfTheDay locale={locale} preloaded={verses} className="h-full w-full" />}
         />
 
-        <FeaturedReciters locale="en" reciters={reciters} />
+        <FeaturedReciters locale={locale} reciters={reciters} />
 
-        <LearningCards locale="en" ui={ui} />
+        <LearningCards locale={locale} ui={ui} />
 
-        <ExploreByTopic locale="en" />
+        <ExploreByTopic locale={locale} ui={ui} />
 
-        <ToolCards locale="en" ui={ui} />
+        <ToolCards locale={locale} ui={ui} />
 
-        <ReadInLanguage locale="en" />
+        <ReadInLanguage locale={locale} />
       </main>
 
       <HomeFooter />

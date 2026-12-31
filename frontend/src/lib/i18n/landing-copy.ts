@@ -1,4 +1,5 @@
-import type { ContentLocale } from '@/lib/i18n/content-locales';
+import type { AppLocale } from '@/lib/i18n/app-locales';
+import type { UiDict } from '@/lib/i18n/ui/en';
 
 export type LandingCopy = {
   eyebrow: string;
@@ -12,10 +13,8 @@ export type LandingCopy = {
   exploreSubtitle: string;
   tabSurah: string;
   tabJuz: string;
-  versesLabel: string;
   viewAllSurahs: string;
   viewAllJuz: string;
-  juzPrefix: string;
   verseOfDay: string;
   listenVerse: string;
   pauseVerse: string;
@@ -23,7 +22,7 @@ export type LandingCopy = {
   recitationsTitle: string;
   recitationsSubtitle: string;
   browseReciters: string;
-  reciterDescriptions: [string, string, string];
+  reciterDescriptions?: [string, string, string];
   learningTitle: string;
   learningSubtitle: string;
   learningCards: {
@@ -51,9 +50,11 @@ export type LandingCopy = {
   inheritanceDesc: string;
   languageTitle: string;
   languageSubtitle: string;
+  moreLanguages: string;
 };
 
-export const LANDING_COPY: Record<ContentLocale, LandingCopy> = {
+/** Hand-crafted editorial copy for the primary content & Arabic locales. */
+const CURATED_COPY: Partial<Record<AppLocale, LandingCopy>> = {
   en: {
     eyebrow: 'DAILY QURAN',
     heroTitleLine1: 'Read, listen,',
@@ -67,10 +68,8 @@ export const LANDING_COPY: Record<ContentLocale, LandingCopy> = {
     exploreSubtitle: "Browse by Surah or Juz and continue your journey through the Qur'an.",
     tabSurah: 'Surah',
     tabJuz: 'Juz',
-    versesLabel: 'verses',
     viewAllSurahs: 'View all Surahs',
     viewAllJuz: 'View all 30 Juz',
-    juzPrefix: 'Juz',
     verseOfDay: 'Verse of the day',
     listenVerse: 'Listen',
     pauseVerse: 'Pause',
@@ -110,6 +109,63 @@ export const LANDING_COPY: Record<ContentLocale, LandingCopy> = {
     inheritanceDesc: 'Learn and calculate shares of inheritance according to Islamic law.',
     languageTitle: 'Read in your language',
     languageSubtitle: "Access the Qur'an in multiple languages.",
+    moreLanguages: 'All 21 languages',
+  },
+  ar: {
+    eyebrow: 'القرآن اليومي',
+    heroTitleLine1: 'اقرأ، استمع،',
+    heroTitleLine2: 'تدبّر.',
+    heroSubtitle:
+      'القرآن الكريم بين يديك — اقرأ واستمع وتعلّم واعمل بهديه في حياتك اليومية.',
+    startReading: 'ابدأ القراءة',
+    listen: 'استمع',
+    searchPlaceholder: 'ابحث عن سورة أو آية أو كلمة أو موضوع',
+    exploreTitle: 'تصفّح القرآن الكريم',
+    exploreSubtitle: 'تصفّح حسب السورة أو الجزء وواصل رحلتك مع كتاب الله.',
+    tabSurah: 'السور',
+    tabJuz: 'الأجزاء',
+    viewAllSurahs: 'عرض جميع السور الـ114',
+    viewAllJuz: 'عرض جميع الأجزاء الـ30',
+    verseOfDay: 'آية اليوم',
+    listenVerse: 'استمع',
+    pauseVerse: 'إيقاف',
+    readInQuran: 'اقرأ في المصحف',
+    recitationsTitle: 'استمع إلى التلاوات',
+    recitationsSubtitle: 'استشعر جمال القرآن الكريم بأصوات نخبة من القرّاء.',
+    browseReciters: 'تصفّح جميع القرّاء',
+    reciterDescriptions: [
+      'تلاوة واضحة ومحبوبة في أنحاء العالم.',
+      'تلاوة خالدة ومؤثرة بأداء متقن.',
+      'تلاوة إمام المسجد الحرام بمكة المكرمة.',
+    ],
+    learningTitle: 'التعلّم الموجّه',
+    learningSubtitle: 'ابنِ علاقة أعمق مع القرآن الكريم خطوة بخطوة.',
+    learningCards: {
+      basicsTitle: 'أساسيات القرآن',
+      basicsDesc: 'مدخل مبسّط إلى القرآن الكريم ونزوله ومفاهيمه الأساسية.',
+      tajweedTitle: 'التجويد',
+      tajweedDesc: 'تعلّم مخارج الحروف وأحكام التلاوة الصحيحة.',
+      hifzTitle: 'الحفظ',
+      hifzDesc: 'إرشادات عملية وأدوات تعينك على حفظ القرآن الكريم.',
+    },
+    topicsTitle: 'تصفّح حسب الموضوع',
+    topicsSubtitle: 'اعثر على السور والآيات المناسبة لأوقاتك اليومية.',
+    topicLabels: {
+      fourQuls: 'المعوّذات والأربع قل',
+      friday: 'قراءة يوم الجمعة',
+      beforeSleep: 'قبل النوم',
+      shortSurahs: 'السور القصيرة',
+      manzil: 'المنازل السبعة',
+    },
+    toolsTitle: 'أدوات إسلامية',
+    toolsSubtitle: 'أدوات عملية موافقة للضوابط الشرعية لحياتك اليومية.',
+    zakatTitle: 'حاسبة الزكاة',
+    zakatDesc: 'احسب زكاتك بسهولة وفق الأحكام الشرعية.',
+    inheritanceTitle: 'حاسبة المواريث الإسلامية',
+    inheritanceDesc: 'تعلّم واحسب أنصبة الميراث وفق الشريعة الإسلامية.',
+    languageTitle: 'اقرأ بلغتك',
+    languageSubtitle: 'تصفّح القرآن الكريم بعدة لغات.',
+    moreLanguages: 'جميع اللغات الـ21',
   },
   ur: {
     eyebrow: 'روزانہ قرآن',
@@ -124,10 +180,8 @@ export const LANDING_COPY: Record<ContentLocale, LandingCopy> = {
     exploreSubtitle: 'سورت یا پارہ کے مطابق قرآن مجید پڑھیں اور اپنا روحانی سفر جاری رکھیں۔',
     tabSurah: 'سورت',
     tabJuz: 'پارہ',
-    versesLabel: 'آیات',
     viewAllSurahs: 'تمام 114 سورتیں دیکھیں',
     viewAllJuz: 'تمام 30 پارے دیکھیں',
-    juzPrefix: 'پارہ',
     verseOfDay: 'آج کی آیت',
     listenVerse: 'سنیں',
     pauseVerse: 'روکیں',
@@ -167,6 +221,7 @@ export const LANDING_COPY: Record<ContentLocale, LandingCopy> = {
     inheritanceDesc: 'اسلامی قانونِ وراثت کے مطابق حصے سیکھیں اور شمار کریں۔',
     languageTitle: 'اپنی زبان میں پڑھیں',
     languageSubtitle: 'متعدد زبانوں میں قرآن مجید کا مطالعہ کریں۔',
+    moreLanguages: 'تمام 21 زبانیں',
   },
   ps: {
     eyebrow: 'ورځنی قرآن',
@@ -181,10 +236,8 @@ export const LANDING_COPY: Record<ContentLocale, LandingCopy> = {
     exploreSubtitle: 'د سورت یا سپارې له مخې قرآن کریم ولولئ او خپل سفر ته دوام ورکړئ.',
     tabSurah: 'سورت',
     tabJuz: 'سپاره',
-    versesLabel: 'آیتونه',
     viewAllSurahs: 'ټول ۱۱۴ سورتونه وګورئ',
     viewAllJuz: 'ټولې ۳۰ سپارې وګورئ',
-    juzPrefix: 'سپاره',
     verseOfDay: 'د ورځې آیت',
     listenVerse: 'واورئ',
     pauseVerse: 'ودرول',
@@ -224,6 +277,7 @@ export const LANDING_COPY: Record<ContentLocale, LandingCopy> = {
     inheritanceDesc: 'د اسلامي شریعت له مخې د میراث برخې زده او محاسبه کړئ.',
     languageTitle: 'په خپله ژبه ولولئ',
     languageSubtitle: 'په بېلابېلو ژبو کې قرآن کریم ته لاسرسی ومومئ.',
+    moreLanguages: 'ټولې ۲۱ ژبې',
   },
   fa: {
     eyebrow: 'قرآن روزانه',
@@ -238,10 +292,8 @@ export const LANDING_COPY: Record<ContentLocale, LandingCopy> = {
     exploreSubtitle: 'بر اساس سوره یا جزء جستجو کنید و سفر قرآنی خود را ادامه دهید.',
     tabSurah: 'سوره',
     tabJuz: 'جزء',
-    versesLabel: 'آیه',
     viewAllSurahs: 'مشاهده همه ۱۱۴ سوره',
     viewAllJuz: 'مشاهده همه ۳۰ جزء',
-    juzPrefix: 'جزء',
     verseOfDay: 'آیه روز',
     listenVerse: 'پخش',
     pauseVerse: 'توقف',
@@ -281,5 +333,72 @@ export const LANDING_COPY: Record<ContentLocale, LandingCopy> = {
     inheritanceDesc: 'سهم‌های ارث را مطابق احکام اسلامی بیاموزید و محاسبه کنید.',
     languageTitle: 'به زبان خود بخوانید',
     languageSubtitle: 'به قرآن کریم در چندین زبان دسترسی داشته باشید.',
+    moreLanguages: 'همه ۲۱ زبان',
   },
 };
+
+/**
+ * Resolves full localized landing copy for ANY of the 21 AppLocales.
+ * EN/AR/UR/PS/FA use curated editorial copy; the remaining 16 interface locales
+ * compose natively from their full `ui` dictionary (`ui.homeV2`, `ui.journey`,
+ * `ui.tools`, `ui.topicLabels`, `ui.chrome`) with zero English leakage.
+ */
+export function getLandingCopy(locale: AppLocale, ui: UiDict): LandingCopy {
+  const curated = CURATED_COPY[locale];
+  if (curated) return curated;
+
+  const h2 = ui.homeV2;
+  const j = ui.journey;
+  const t = ui.tools;
+
+  return {
+    eyebrow: j.eyebrow,
+    heroTitleLine1: h2.heroTitle1,
+    heroTitleLine2: h2.heroTitle2,
+    heroSubtitle: h2.heroBody || j.heroBody,
+    startReading: j.startReading,
+    listen: j.navListen,
+    searchPlaceholder: h2.searchPlaceholder,
+    exploreTitle: j.exploreTitle,
+    exploreSubtitle: j.greetingSub,
+    tabSurah: h2.tabSurah,
+    tabJuz: j.tabJuz,
+    viewAllSurahs: h2.viewAllSurahs,
+    viewAllJuz: j.viewAllJuz,
+    verseOfDay: h2.verseOfDay,
+    listenVerse: j.navListen,
+    pauseVerse: h2.pauseRecitation,
+    readInQuran: ui.today.readInContext,
+    recitationsTitle: j.recitersTitle,
+    recitationsSubtitle: j.recitersEyebrow,
+    browseReciters: j.exploreAllReciters,
+    learningTitle: j.plansTitle,
+    learningSubtitle: j.plansEyebrow,
+    learningCards: {
+      basicsTitle: j.menuLearningPlans,
+      basicsDesc: h2.learnSub,
+      tajweedTitle: j.menuTajweed,
+      tajweedDesc: j.stepTajweedHint,
+      hifzTitle: j.menuHifz,
+      hifzDesc: j.menuMemorize,
+    },
+    topicsTitle: ui.home.popularTopics,
+    topicsSubtitle: j.tabTopics,
+    topicLabels: {
+      fourQuls: ui.topicLabels['4-quls'] || '4 Quls',
+      friday: ui.topicLabels['surahs-to-read-on-friday'] || 'Friday',
+      beforeSleep: ui.topicLabels['surahs-before-sleeping'] || 'Before sleep',
+      shortSurahs: ui.topicLabels['short-surahs-for-prayer'] || 'Short surahs',
+      manzil: ui.topicLabels.manzil || j.menuManzil,
+    },
+    toolsTitle: t.homeTitle,
+    toolsSubtitle: t.homeEyebrow || h2.toolsSub,
+    zakatTitle: t.items.zakat.title,
+    zakatDesc: t.items.zakat.summary,
+    inheritanceTitle: t.items.inheritance.title,
+    inheritanceDesc: t.items.inheritance.summary,
+    languageTitle: ui.chrome.translationLanguages,
+    languageSubtitle: j.footerLanguages,
+    moreLanguages: `${j.footerLanguages} (21)`,
+  };
+}

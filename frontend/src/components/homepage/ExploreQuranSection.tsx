@@ -3,13 +3,16 @@
 import { useRef, useState } from 'react';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import Link from '@/components/i18n/LocaleLink';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 import { getSurahArabicName, getSurahMeta, getSurahPath } from '@/lib/surah-meta';
 import { getSurahAyahCount } from '@/lib/surah-pagination';
 import { getJuzMeta } from '@/lib/juz-meta';
 import { getSurahLocalizedName } from '@/lib/i18n/surah-localized-names';
-import { localePath, type ContentLocale } from '@/lib/i18n/content-locales';
-import { hasJuzLocale, juzPath as buildJuzPath } from '@/lib/i18n/juz-copy';
-import { LANDING_COPY } from '@/lib/i18n/landing-copy';
+import { surahMeaning } from '@/lib/i18n/ui/surah-meaning';
+import { fmt } from '@/lib/i18n/format';
+import type { AppLocale } from '@/lib/i18n/app-locales';
+import { isPrefixedLocale } from '@/lib/i18n/content-locales';
+import { getLandingCopy } from '@/lib/i18n/landing-copy';
 import { cn } from '@/lib/utils';
 import { OrnamentalSectionHeading } from './SectionHeading';
 
@@ -56,17 +59,21 @@ function RubElHizbNumber({ number }: { number: number }) {
 
 interface ExploreQuranSectionProps {
   verseOfTheDay: React.ReactNode;
-  locale?: ContentLocale;
+  locale?: AppLocale;
 }
 
 /**
- * "Explore the Quran" section: tabbed Surah / Juz list on the left (4 featured chapters
- * matching the editorial proportion), ornate gold-framed Verse of the Day card on the right.
+ * "Explore the Quran" section: tabbed Surah / Juz list on the left,
+ * ornate gold-framed Verse of the Day card on the right. Works across all 21 locales.
  */
-export function ExploreQuranSection({ verseOfTheDay, locale = 'en' }: ExploreQuranSectionProps) {
+export function ExploreQuranSection({ verseOfTheDay, locale }: ExploreQuranSectionProps) {
+  const ctxLocale = useAppLocale();
+  const activeLocale = locale ?? ctxLocale;
+  const ui = useUi();
+  const c = getLandingCopy(activeLocale, ui);
+
   const [tab, setTab] = useState<'surah' | 'juz'>('surah');
   const tabListRef = useRef<HTMLDivElement>(null);
-  const c = LANDING_COPY[locale];
 
   const onTabKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -146,12 +153,18 @@ export function ExploreQuranSection({ verseOfTheDay, locale = 'en' }: ExploreQur
                 {FEATURED_SURAHS.map((num) => {
                   const meta = getSurahMeta(num);
                   const verses = getSurahAyahCount(num);
-                  const displayName = locale === 'en' ? meta.nameSimple : getSurahLocalizedName(num, locale);
-                  const displaySub = locale === 'en' ? meta.meaning : meta.nameSimple;
+                  const displayName = isPrefixedLocale(activeLocale)
+                    ? getSurahLocalizedName(num, activeLocale)
+                    : activeLocale === 'ar'
+                      ? getSurahArabicName(num, meta.nameArabic)
+                      : meta.nameSimple;
+                  const displaySub = isPrefixedLocale(activeLocale)
+                    ? meta.nameSimple
+                    : surahMeaning(ui, num) || meta.meaning;
                   return (
                     <li key={num} className="flex-1">
                       <Link
-                        href={localePath(locale, getSurahPath(num))}
+                        href={getSurahPath(num)}
                         className="group flex h-full min-h-[66px] items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#FAF8F2] dark:hover:bg-[#19322E] sm:px-5"
                       >
                         <div className="flex min-w-0 items-center gap-3.5">
@@ -167,15 +180,17 @@ export function ExploreQuranSection({ verseOfTheDay, locale = 'en' }: ExploreQur
                         </div>
 
                         <div className="flex shrink-0 items-center gap-4">
-                          <span
-                            className="font-arabic text-[1.35rem] leading-none text-[#102F2C] dark:text-[#F6F2E8]"
-                            dir="rtl"
-                            lang="ar"
-                          >
-                            {getSurahArabicName(num, meta.nameArabic)}
-                          </span>
-                          <span className="hidden w-20 text-end text-xs text-[#52635F] dark:text-[#9CB0AA] sm:inline">
-                            {verses} {c.versesLabel}
+                          {activeLocale !== 'ar' ? (
+                            <span
+                              className="font-arabic text-[1.35rem] leading-none text-[#102F2C] dark:text-[#F6F2E8]"
+                              dir="rtl"
+                              lang="ar"
+                            >
+                              {getSurahArabicName(num, meta.nameArabic)}
+                            </span>
+                          ) : null}
+                          <span className="hidden w-24 text-end text-xs text-[#52635F] dark:text-[#9CB0AA] sm:inline">
+                            {fmt(ui.common.verses, { n: verses })}
                           </span>
                           <ChevronRight
                             className="h-4 w-4 text-[#9AA7A3] transition-transform group-hover:translate-x-0.5 group-hover:text-[#123F3B] rtl:rotate-180 dark:group-hover:text-[#D8BE84]"
@@ -191,21 +206,17 @@ export function ExploreQuranSection({ verseOfTheDay, locale = 'en' }: ExploreQur
               <ul className="flex flex-1 flex-col divide-y divide-[#EFE8DA] dark:divide-[#213E39]">
                 {FEATURED_JUZ.map((num) => {
                   const m = getJuzMeta(num);
-                  const juzHref =
-                    locale !== 'en' && hasJuzLocale(locale)
-                      ? buildJuzPath(locale, num)
-                      : buildJuzPath('en', num);
                   return (
                     <li key={num} className="flex-1">
                       <Link
-                        href={juzHref}
+                        href={`/juz/${num}`}
                         className="group flex h-full min-h-[66px] items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#FAF8F2] dark:hover:bg-[#19322E] sm:px-5"
                       >
                         <div className="flex min-w-0 items-center gap-3.5">
                           <RubElHizbNumber number={num} />
                           <div className="min-w-0">
                             <p className="truncate font-serif text-[15px] font-bold text-[#102F2C] group-hover:text-[#123F3B] dark:text-[#F6F2E8]">
-                              {c.juzPrefix} {num}
+                              {fmt(ui.common.juzN, { n: num })}
                             </p>
                             <p className="truncate text-xs text-[#52635F] dark:text-[#9CB0AA]" dir="ltr">
                               {m.startRef} – {m.endRef}

@@ -5,12 +5,13 @@ import Link from '@/components/i18n/LocaleLink';
 import { Bookmark, BookmarkCheck, Pause, Play, Share2 } from 'lucide-react';
 import { usersApi } from '@/lib/api';
 import { getCuratedDailyVerse } from '@/lib/daily-motivation/curated-ayah';
-import { getAyahPath, getSurahMeta } from '@/lib/surah-meta';
+import { getAyahPath, getSurahArabicName, getSurahMeta } from '@/lib/surah-meta';
 import { getSurahLocalizedName } from '@/lib/i18n/surah-localized-names';
-import { localePath, type ContentLocale } from '@/lib/i18n/content-locales';
-import { LANDING_COPY } from '@/lib/i18n/landing-copy';
+import { isRtlAppLocale, type AppLocale } from '@/lib/i18n/app-locales';
+import { isPrefixedLocale } from '@/lib/i18n/content-locales';
+import { getLandingCopy } from '@/lib/i18n/landing-copy';
 import { startSurahPlayback } from '@/lib/audio/playback';
-import { useUi } from '@/components/i18n/LocaleProvider';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 import { useAudioStore } from '@/stores/audioStore';
 import { useBookmarksStore } from '@/stores/bookmarksStore';
 import { useRequireAuth } from '@/components/auth/AuthProvider';
@@ -45,22 +46,24 @@ function CornerArabesque({ className }: { className?: string }) {
 
 /**
  * Ornate gold-framed Verse of the Day card.
- * Arabic and translation always come from the verified canonical API (with verified Quran.com v4 fallback).
+ * Arabic and localized translation always come from the verified API across all 21 locales.
  */
 export function VerseOfTheDay({
   preloaded = [],
-  locale = 'en',
+  locale,
   className,
 }: {
   preloaded?: Array<DailyAyah | null>;
-  locale?: ContentLocale;
+  locale?: AppLocale;
   className?: string;
 }) {
+  const ctxLocale = useAppLocale();
+  const activeLocale = locale ?? ctxLocale;
   const ui = useUi();
   const j = ui.journey;
   const t = ui.today;
   const h = ui.homeV2;
-  const c = LANDING_COPY[locale];
+  const c = getLandingCopy(activeLocale, ui);
 
   const first = preloaded[0] ?? null;
   const [ref, setRef] = useState<VerseRef | null>(first && { surah: first.surah, ayah: first.ayah });
@@ -82,7 +85,7 @@ export function VerseOfTheDay({
     setAyah(ready);
     if (ready) return;
     let cancelled = false;
-    loadDailyAyah(local, locale)
+    loadDailyAyah(local, activeLocale)
       .then((res) => {
         if (cancelled) return;
         if (!res) return setFailed(true);
@@ -93,7 +96,7 @@ export function VerseOfTheDay({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locale]);
+  }, [activeLocale]);
 
   useEffect(() => {
     if (!shared) return;
@@ -103,9 +106,11 @@ export function VerseOfTheDay({
 
   const meta = ref ? getSurahMeta(ref.surah) : null;
   const surahDisplay = ref && meta
-    ? locale === 'en'
-      ? meta.nameSimple
-      : getSurahLocalizedName(ref.surah, locale)
+    ? isPrefixedLocale(activeLocale)
+      ? getSurahLocalizedName(ref.surah, activeLocale)
+      : activeLocale === 'ar'
+        ? getSurahArabicName(ref.surah, meta.nameArabic)
+        : meta.nameSimple
     : '';
   const refLabel = ref && meta ? `${surahDisplay} (${ref.surah}:${ref.ayah})` : '';
   const bookmarked = mounted && ayah ? isBookmarked(ayah.id) : false;
@@ -158,17 +163,19 @@ export function VerseOfTheDay({
   const share = async () => {
     if (!ayah) return;
     const credit = ayah.translatorName || TRANSLATION.name;
-    const text = `${ayah.textUthmani}\n\n${ayah.translation}\n— ${refLabel} (${credit})`;
+    const body = ayah.translation
+      ? `${ayah.textUthmani}\n\n${ayah.translation}\n— ${refLabel} (${credit})`
+      : `${ayah.textUthmani}\n— ${refLabel}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: refLabel, text });
+        await navigator.share({ title: refLabel, text: body });
         return;
       } catch {
         /* fallback to clipboard */
       }
     }
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(body);
       setShared(true);
     } catch {
       /* clipboard unavailable */
@@ -178,7 +185,7 @@ export function VerseOfTheDay({
   const actionBtn =
     'inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E2D9C8] bg-white text-[#123F3B] transition hover:border-[#B89A5F] hover:bg-[#FAF8F2] disabled:opacity-50 dark:border-[#2C4E48] dark:bg-[#19302C] dark:text-[#D8BE84]';
 
-  const translationDir = locale === 'en' ? 'ltr' : 'rtl';
+  const translationDir = isRtlAppLocale(activeLocale) ? 'rtl' : 'ltr';
 
   return (
     <section
@@ -211,7 +218,7 @@ export function VerseOfTheDay({
           </h3>
         </div>
 
-        {/* Verified Arabic verse + translation */}
+        {/* Verified Arabic verse + localized translation */}
         <div className="relative z-10 my-3 flex w-full flex-1 flex-col items-center justify-center">
           {ayah && ref && meta ? (
             <div className="w-full space-y-2.5">
@@ -232,9 +239,13 @@ export function VerseOfTheDay({
                 <p
                   className={cn(
                     'mx-auto max-w-md text-[13.5px] leading-relaxed text-[#354945] dark:text-[#CEDAD6]',
-                    locale === 'en' ? 'font-serif italic' : locale === 'ur' ? 'tr-urdu text-sm' : 'tr-naskh text-sm',
+                    activeLocale === 'ur'
+                      ? 'tr-urdu text-sm'
+                      : isRtlAppLocale(activeLocale)
+                        ? 'tr-naskh text-sm'
+                        : 'font-serif italic',
                   )}
-                  lang={locale}
+                  lang={activeLocale}
                   dir={translationDir}
                 >
                   {ayah.translation}
@@ -251,7 +262,7 @@ export function VerseOfTheDay({
 
               <div>
                 <Link
-                  href={localePath(locale, getAyahPath(ref.surah, ref.ayah))}
+                  href={getAyahPath(ref.surah, ref.ayah)}
                   title={t.readInContext}
                   className="text-xs font-semibold text-[#102F2C] underline-offset-4 transition hover:text-[#123F3B] hover:underline dark:text-[#F0E7D5] sm:text-[13px]"
                 >
@@ -264,7 +275,7 @@ export function VerseOfTheDay({
               <p className="text-sm text-[#52635F] dark:text-[#B4C4BF]">{refLabel || c.verseOfDay}</p>
               {ref ? (
                 <Link
-                  href={localePath(locale, getAyahPath(ref.surah, ref.ayah))}
+                  href={getAyahPath(ref.surah, ref.ayah)}
                   className="text-sm font-semibold text-[#123F3B] underline dark:text-[#D8BE84]"
                 >
                   {c.readInQuran}

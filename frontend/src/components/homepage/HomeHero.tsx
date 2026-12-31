@@ -2,13 +2,14 @@ import { ArrowRight, BookOpen, PlayCircle } from 'lucide-react';
 import Image from 'next/image';
 import { SmartSearchBox } from '@/components/search/SmartSearchBox';
 import Link from '@/components/i18n/LocaleLink';
-import { localePath, type ContentLocale } from '@/lib/i18n/content-locales';
-import { LANDING_COPY } from '@/lib/i18n/landing-copy';
+import type { AppLocale } from '@/lib/i18n/app-locales';
+import { getLandingCopy } from '@/lib/i18n/landing-copy';
 import { getUi } from '@/lib/i18n/ui/server';
 
-export async function HomeHero({ locale = 'en' }: { locale?: ContentLocale }) {
-  const { ui } = await getUi();
-  const c = LANDING_COPY[locale];
+export async function HomeHero({ locale }: { locale?: AppLocale }) {
+  const { locale: reqLocale, ui } = await getUi();
+  const activeLocale = locale ?? reqLocale;
+  const c = getLandingCopy(activeLocale, ui);
 
   return (
     <>
@@ -59,7 +60,7 @@ export async function HomeHero({ locale = 'en' }: { locale?: ContentLocale }) {
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
-                href={localePath(locale, '/al-fatihah')}
+                href="/al-fatihah"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#BA9A5A] to-[#9E7E42] px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,0,0,0.22)] ring-1 ring-inset ring-[#E5CE9A]/40 transition hover:from-[#C4A567] hover:to-[#A88749] sm:h-12 sm:px-6 sm:text-[15px]"
               >
                 <BookOpen className="h-4 w-4 text-[#FFF8E7]" strokeWidth={1.9} aria-hidden="true" />

@@ -1,23 +1,37 @@
 'use client';
 
-import { BookOpen, Check, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import dynamic from 'next/dynamic';
+import { BookOpen, Check, Globe, Loader2 } from 'lucide-react';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 import { useApplyUiLocale } from '@/hooks/useApplyUiLocale';
-import {
-  CONTENT_LOCALES,
-  localeConfig,
-  type ContentLocale,
-} from '@/lib/i18n/content-locales';
-import { LANDING_COPY } from '@/lib/i18n/landing-copy';
+import type { AppLocale } from '@/lib/i18n/app-locales';
+import { CONTENT_LOCALES, localeConfig } from '@/lib/i18n/content-locales';
+import { LANGUAGES } from '@/lib/i18n/languages';
+import { getLandingCopy } from '@/lib/i18n/landing-copy';
 import { cn } from '@/lib/utils';
 import { OrnamentalSectionHeading } from './SectionHeading';
 
+const LanguagePanel = dynamic(
+  () => import('@/components/LanguagePanel').then((m) => m.LanguagePanel),
+  { ssr: false },
+);
+
 /**
- * Interactive "Read in your language" selector cards with persisted preference
- * and full RTL routing across English, Urdu, Pashto, and Persian.
+ * Interactive "Read in your language" cards for English, Urdu, Pashto, and Persian
+ * plus a button to open the full 21-language selector drawer so every interface
+ * locale is accessible and clearly indicated.
  */
-export function ReadInLanguage({ locale = 'en' }: { locale?: ContentLocale }) {
+export function ReadInLanguage({ locale }: { locale?: AppLocale }) {
+  const ctxLocale = useAppLocale();
+  const activeLocale = locale ?? ctxLocale;
+  const ui = useUi();
+  const c = getLandingCopy(activeLocale, ui);
   const { applyUiLocale, applying } = useApplyUiLocale();
-  const c = LANDING_COPY[locale];
+  const [panelOpen, setPanelOpen] = useState(false);
+
+  const isPrimaryCard = (CONTENT_LOCALES as readonly string[]).includes(activeLocale);
+  const activeLangLabel = LANGUAGES.find((l) => l.code === activeLocale)?.label ?? 'English';
 
   return (
     <section
@@ -33,7 +47,7 @@ export function ReadInLanguage({ locale = 'en' }: { locale?: ContentLocale }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5">
         {CONTENT_LOCALES.map((code) => {
           const cfg = localeConfig(code);
-          const isActive = locale === code;
+          const isActive = activeLocale === code;
           const isLoading = applying === code;
 
           return (
@@ -98,6 +112,24 @@ export function ReadInLanguage({ locale = 'en' }: { locale?: ContentLocale }) {
           );
         })}
       </div>
+
+      <div className="mt-4 flex justify-center">
+        <button
+          type="button"
+          onClick={() => setPanelOpen(true)}
+          className={cn(
+            'inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition sm:text-[13px]',
+            !isPrimaryCard
+              ? 'border-[#123F3B] bg-[#123F3B] text-white hover:bg-[#0C302D]'
+              : 'border-[#E2D9C8] bg-white text-[#123F3B] hover:border-[#B89A5F] hover:bg-[#FFFDF8] dark:border-[#264640] dark:bg-[#132522] dark:text-[#D8BE84]',
+          )}
+        >
+          <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{!isPrimaryCard ? `${activeLangLabel} · ${c.moreLanguages}` : c.moreLanguages}</span>
+        </button>
+      </div>
+
+      {panelOpen ? <LanguagePanel open={panelOpen} onOpenChange={setPanelOpen} /> : null}
     </section>
   );
 }

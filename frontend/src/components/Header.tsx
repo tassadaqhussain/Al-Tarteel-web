@@ -209,11 +209,11 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
       label: ui.journey.navQuran,
       items: [['/surahs', t('navSurahs')], ['/juz', t('tabJuz')], ['/bookmarks', t('bookmarks')]],
     },
-    { href: '/reciters', label: ui.journey.navListen, items: [['/reciters', ui.chrome.reciters], ['/al-fatihah', ui.homeV3.readQuran]] },
+    { href: '/reciters', label: ui.journey.navListen, items: [['/reciters', ui.chrome.reciters], ['/al-fatihah', ui.journey.menuRead]] },
     {
       href: '/learning-plans',
       label: ui.journey.navLearn,
-      items: [['/learning-plans', ui.homeV3.quranBasics], ['/tajweed', ui.homeV3.tajweed], ['/hifz', t('hifz')], ['/articles', t('navArticles')]],
+      items: [['/learning-plans', ui.journey.menuLearningPlans], ['/tajweed', ui.journey.menuTajweed], ['/hifz', t('hifz')], ['/articles', t('navArticles')]],
     },
     {
       href: '/tools',
@@ -239,7 +239,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'home' }
             ref={menuButtonRef}
             type="button"
             onClick={() => setOpen(true)}
-            className={cn(iconButton, '-ms-2', pathname === '/' && 'lg:hidden')}
+            className={cn(iconButton, '-ms-2', home && 'lg:hidden')}
             aria-label={t('openMenu')}
             aria-haspopup="dialog"
             aria-expanded={open}

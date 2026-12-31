@@ -4,14 +4,15 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { ArrowRight, Loader2, Pause, Play } from 'lucide-react';
 import Link from '@/components/i18n/LocaleLink';
-import { useUi } from '@/components/i18n/LocaleProvider';
+import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 import type { ReciterDirectoryEntry } from '@/lib/reciters-data';
-import type { ContentLocale } from '@/lib/i18n/content-locales';
-import { LANDING_COPY } from '@/lib/i18n/landing-copy';
+import type { AppLocale } from '@/lib/i18n/app-locales';
+import { getLandingCopy } from '@/lib/i18n/landing-copy';
 import { useAudioStore } from '@/stores/audioStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { startSurahPlayback } from '@/lib/audio/playback';
 import { trackSelectContent } from '@/lib/analytics';
+import { fmt } from '@/lib/i18n/format';
 import { cn } from '@/lib/utils';
 import { OrnamentalSectionHeading } from './SectionHeading';
 
@@ -143,6 +144,7 @@ function ReciterListItem({
           role="group"
           aria-label={`Audio progress for ${reciter.name}`}
           className="flex h-8 flex-1 items-center gap-[3px]"
+          dir="ltr"
         >
           {bars.map((heightPct, idx) => {
             const ratio = (idx + 1) / bars.length;
@@ -172,7 +174,7 @@ function ReciterListItem({
           })}
         </div>
 
-        <span className="w-[70px] shrink-0 text-end text-xs font-medium tabular-nums text-[#52635F] dark:text-[#A5B8B2]">
+        <span className="w-[70px] shrink-0 text-end text-xs font-medium tabular-nums text-[#52635F] dark:text-[#A5B8B2]" dir="ltr">
           {timeDisplay}
         </span>
       </div>
@@ -182,12 +184,15 @@ function ReciterListItem({
 
 export function FeaturedReciters({
   reciters,
-  locale = 'en',
+  locale,
 }: {
   reciters: ReciterPreview[];
-  locale?: ContentLocale;
+  locale?: AppLocale;
 }) {
-  const c = LANDING_COPY[locale];
+  const ctxLocale = useAppLocale();
+  const activeLocale = locale ?? ctxLocale;
+  const ui = useUi();
+  const c = getLandingCopy(activeLocale, ui);
 
   return (
     <section
@@ -206,7 +211,11 @@ export function FeaturedReciters({
             key={r.slug}
             reciter={r}
             index={i}
-            description={c.reciterDescriptions[i % c.reciterDescriptions.length]}
+            description={
+              c.reciterDescriptions
+                ? c.reciterDescriptions[i % c.reciterDescriptions.length]
+                : fmt(ui.journey.reciterStyle, { style: r.style, origin: r.origin })
+            }
           />
         ))}
       </ul>

@@ -1,19 +1,25 @@
 import { BookOpen, Compass, Landmark, MoonStar, Sprout } from 'lucide-react';
 import Link from '@/components/i18n/LocaleLink';
-import { localePath, type ContentLocale } from '@/lib/i18n/content-locales';
-import { LANDING_COPY } from '@/lib/i18n/landing-copy';
+import type { AppLocale } from '@/lib/i18n/app-locales';
+import type { UiDict } from '@/lib/i18n/ui/en';
+import { getLandingCopy } from '@/lib/i18n/landing-copy';
 import { OrnamentalSectionHeading } from './SectionHeading';
 
-export function ExploreByTopic({ locale = 'en' }: { locale?: ContentLocale }) {
-  const c = LANDING_COPY[locale];
-  const topicLocale: ContentLocale = locale === 'ur' ? 'ur' : 'en';
+export function ExploreByTopic({
+  ui,
+  locale = 'en',
+}: {
+  ui: UiDict;
+  locale?: AppLocale;
+}) {
+  const c = getLandingCopy(locale, ui);
 
   const items = [
-    { href: localePath(topicLocale, '/4-quls'), label: c.topicLabels.fourQuls, icon: BookOpen },
-    { href: localePath(topicLocale, '/surahs-to-read-on-friday'), label: c.topicLabels.friday, icon: Landmark },
-    { href: localePath(topicLocale, '/surahs-before-sleeping'), label: c.topicLabels.beforeSleep, icon: MoonStar },
-    { href: localePath(topicLocale, '/short-surahs-for-prayer'), label: c.topicLabels.shortSurahs, icon: Sprout },
-    { href: localePath(topicLocale, '/manzil'), label: c.topicLabels.manzil, icon: Compass },
+    { href: '/4-quls', label: c.topicLabels.fourQuls, icon: BookOpen },
+    { href: '/surahs-to-read-on-friday', label: c.topicLabels.friday, icon: Landmark },
+    { href: '/surahs-before-sleeping', label: c.topicLabels.beforeSleep, icon: MoonStar },
+    { href: '/short-surahs-for-prayer', label: c.topicLabels.shortSurahs, icon: Sprout },
+    { href: '/manzil', label: c.topicLabels.manzil, icon: Compass },
   ] as const;
 
   return (

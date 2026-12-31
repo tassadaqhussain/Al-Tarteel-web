@@ -26,6 +26,7 @@ import {
 } from '@/lib/i18n/content-locales';
 import { hasJuzLocale, juzPath as buildJuzPath } from '@/lib/i18n/juz-copy';
 import { LOCALE_LANDING } from '@/lib/i18n/locale-landing';
+import { getUiDict } from '@/lib/i18n/ui/load';
 
 /**
  * Localized landing hub at /ur, /ps, /fa — renders the exact same editorial
@@ -37,6 +38,7 @@ import { LOCALE_LANDING } from '@/lib/i18n/locale-landing';
 export async function LocaleHome({ locale }: { locale: PrefixedLocale }) {
   const config = localeConfig(locale);
   const copy = LOCALE_LANDING[locale];
+  const ui = getUiDict(locale);
   const homePath = localePath(locale, '/');
 
   const verses = await preloadDailyAyahs(locale);
@@ -99,11 +101,11 @@ export async function LocaleHome({ locale }: { locale: PrefixedLocale }) {
 
         <FeaturedReciters locale={locale} reciters={reciters} />
 
-        <LearningCards locale={locale} />
+        <LearningCards locale={locale} ui={ui} />
 
-        <ExploreByTopic locale={locale} />
+        <ExploreByTopic locale={locale} ui={ui} />
 
-        <ToolCards locale={locale} />
+        <ToolCards locale={locale} ui={ui} />
 
         <ReadInLanguage locale={locale} />
 
