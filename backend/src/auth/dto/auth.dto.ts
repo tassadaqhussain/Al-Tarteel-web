@@ -1,4 +1,4 @@
-import { IsEmail, IsOptional, IsString, MinLength, MaxLength, Matches } from 'class-validator';
+import { IsBoolean, IsEmail, IsOptional, IsString, MinLength, MaxLength, Matches } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 /** At least 8 chars with upper, lower, and a digit. */
@@ -42,6 +42,11 @@ export class LoginDto {
   @MinLength(1)
   @MaxLength(128)
   password!: string;
+
+  @ApiProperty({ required: false, description: 'false ends the session when the browser closes' })
+  @IsOptional()
+  @IsBoolean()
+  remember?: boolean;
 }
 
 export class RequestEmailCodeDto {

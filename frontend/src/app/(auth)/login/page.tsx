@@ -36,7 +36,7 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const resetOk = searchParams.get('reset') === '1';
-  const [mode, setMode] = useState<'code' | 'password'>('code');
+  const [mode, setMode] = useState<'code' | 'password'>(returnUrl.startsWith('/admin') ? 'password' : 'code');
 
   useEffect(() => {
     if (status !== 'loading' && isAuthenticated) {
@@ -49,8 +49,7 @@ function LoginForm() {
     setError(null);
     setSubmitting(true);
     try {
-      await login(email.trim(), password);
-      void remember;
+      await login(email.trim(), password, remember);
       trackLogin('email');
       router.replace(localizeHref(locale, returnUrl));
     } catch (err) {
@@ -90,7 +89,10 @@ function LoginForm() {
       {mode === 'code' ? (
         <EmailCodeSignIn
           onSignedIn={() => router.replace(localizeHref(locale, returnUrl))}
-          onUsePassword={() => setMode('password')}
+          onUsePassword={(typed) => {
+            if (typed) setEmail(typed);
+            setMode('password');
+          }}
         />
       ) : (
       <>
@@ -106,7 +108,7 @@ function LoginForm() {
           id="email"
           name="email"
           type="email"
-          autoComplete="email"
+          autoComplete="username"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}

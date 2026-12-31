@@ -85,7 +85,7 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-  login: (body: { email: string; password: string }) =>
+  login: (body: { email: string; password: string; remember?: boolean }) =>
     api<AuthSessionResponse>('/auth/login', {
       method: 'POST',
       body: JSON.stringify(body),

@@ -25,6 +25,11 @@ export type AuthUserView = {
   isAdmin: boolean;
 };
 
+/** Refresh tokens of "Remember me: off" sessions carry this prefix, so rotation keeps the choice. */
+const SHORT_SESSION_PREFIX = 's.';
+/** Server-side limit for those sessions, for browsers that restore session cookies after a restart. */
+const SHORT_SESSION_MAX_MS = 86_400_000;
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -71,11 +76,13 @@ export class AuthService {
 
   private async issueRefreshToken(
     userId: number,
-    meta?: { userAgent?: string; ip?: string },
+    meta: { userAgent?: string; ip?: string } | undefined,
+    remember: boolean,
   ): Promise<string> {
-    const raw = this.crypto.randomToken(48);
+    const raw = `${remember ? '' : SHORT_SESSION_PREFIX}${this.crypto.randomToken(48)}`;
     const tokenHash = this.crypto.digest(raw);
-    const expiresAt = new Date(Date.now() + this.refreshMaxAgeMs);
+    const lifetime = remember ? this.refreshMaxAgeMs : Math.min(this.refreshMaxAgeMs, SHORT_SESSION_MAX_MS);
+    const expiresAt = new Date(Date.now() + lifetime);
     await this.prisma.refreshToken.create({
       data: {
         userId,
@@ -91,6 +98,7 @@ export class AuthService {
   async issueSession(
     user: { id: number; email: string | null; name: string | null },
     meta?: { userAgent?: string; ip?: string },
+    remember = true,
   ) {
     const current = await this.prisma.user.findUnique({
       where: { id: user.id },
@@ -103,13 +111,14 @@ export class AuthService {
     }
     await this.prisma.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } });
     const accessToken = this.signAccessToken(user);
-    const refreshToken = await this.issueRefreshToken(user.id, meta);
+    const refreshToken = await this.issueRefreshToken(user.id, meta, remember);
     return {
       user: this.toView(user),
       accessToken,
       refreshToken,
       accessMaxAgeMs: this.accessMaxAgeMs,
       refreshMaxAgeMs: this.refreshMaxAgeMs,
+      remember,
     };
   }
 
@@ -156,7 +165,7 @@ export class AuthService {
       await this.prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
     }
 
-    return this.issueSession(user, meta);
+    return this.issueSession(user, meta, dto.remember ?? true);
   }
 
   async refresh(rawRefresh: string | undefined, meta?: { userAgent?: string; ip?: string }) {
@@ -175,7 +184,7 @@ export class AuthService {
       data: { revokedAt: new Date() },
     });
 
-    return this.issueSession(stored.user, meta);
+    return this.issueSession(stored.user, meta, !rawRefresh.startsWith(SHORT_SESSION_PREFIX));
   }
 
   async logout(rawRefresh: string | undefined) {

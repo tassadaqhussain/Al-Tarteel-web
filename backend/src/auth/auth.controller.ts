@@ -67,6 +67,7 @@ export class AuthController {
       refreshToken: session.refreshToken,
       accessMaxAgeMs: session.accessMaxAgeMs,
       refreshMaxAgeMs: session.refreshMaxAgeMs,
+      remember: session.remember,
     });
     const payload: Record<string, unknown> = { user: session.user };
     if (this.isMobileClient(req)) {
