@@ -10,7 +10,7 @@ type AuthState = {
   isAuthenticated: boolean;
   isLoading: boolean;
   bootstrap: () => Promise<void>;
-  login: (email: string, password: string) => Promise<AuthUser>;
+  login: (email: string, password: string, remember?: boolean) => Promise<AuthUser>;
   register: (input: {
     name: string;
     email: string;
@@ -76,8 +76,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return bootstrapPromise;
   },
 
-  login: async (email, password) => {
-    const session = await authApi.login({ email, password });
+  login: async (email, password, remember) => {
+    const session = await authApi.login({ email, password, remember });
     set(applyUser(session.user));
     bootstrapped = true;
     return session.user;

@@ -18,15 +18,17 @@ function baseCookieOptions(): CookieOptions {
 
 export function setAuthCookies(
   res: Response,
-  tokens: { accessToken: string; refreshToken: string; accessMaxAgeMs: number; refreshMaxAgeMs: number },
+  tokens: { accessToken: string; refreshToken: string; accessMaxAgeMs: number; refreshMaxAgeMs: number; remember?: boolean },
 ) {
+  // Without maxAge a cookie lasts only until the browser closes.
+  const lasting = (maxAge: number) => (tokens.remember === false ? {} : { maxAge });
   res.cookie(ACCESS_COOKIE, tokens.accessToken, {
     ...baseCookieOptions(),
-    maxAge: tokens.accessMaxAgeMs,
+    ...lasting(tokens.accessMaxAgeMs),
   });
   res.cookie(REFRESH_COOKIE, tokens.refreshToken, {
     ...baseCookieOptions(),
-    maxAge: tokens.refreshMaxAgeMs,
+    ...lasting(tokens.refreshMaxAgeMs),
   });
 }
 

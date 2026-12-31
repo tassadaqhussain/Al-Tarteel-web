@@ -16,7 +16,7 @@ interface Props {
   /** Called once the visitor is signed in. */
   onSignedIn: () => void;
   /** Lets the host page offer its password form instead. */
-  onUsePassword?: () => void;
+  onUsePassword?: (email: string) => void;
 }
 
 /** Passwordless sign-in: check the email, confirm human, email a code, sign in with it. */
@@ -207,7 +207,7 @@ export function EmailCodeSignIn({ onSignedIn, onUsePassword }: Props) {
       {onUsePassword && (
         <button
           type="button"
-          onClick={onUsePassword}
+          onClick={() => onUsePassword(email.trim())}
           className="mt-3 min-h-11 w-full text-center text-sm font-medium text-ink-3 hover:text-ink"
         >
           {au.usePassword}
