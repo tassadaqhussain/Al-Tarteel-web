@@ -317,7 +317,12 @@ export const emailApi = {
   importContacts: (body: { name: string; consentNote: string; confirmed: boolean; rows: string }) =>
     send<{ id: number; count: number; invalid: number; duplicates: number }>('POST', '/imports', body),
   deleteImport: (id: number) => send('DELETE', `/imports/${id}`),
-  consent: (userIds: number[], consent: boolean, source: string) => send<{ updated: number }>('POST', '/consent', { userIds, consent, source }),
+  consent: (
+    userIds: number[],
+    consent: boolean,
+    source: string,
+    opts?: { allMatching?: boolean; filters?: AudienceFilters; excludeIds?: number[] },
+  ) => send<{ updated: number }>('POST', '/consent', { userIds, consent, source, ...opts }),
   suppressions: (q: string, page: number) =>
     get<{ items: { id: number; email: string; reason: string; source: string | null; createdAt: string }[]; total: number; page: number; pages: number }>(
       '/suppressions',

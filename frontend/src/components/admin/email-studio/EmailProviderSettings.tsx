@@ -182,8 +182,12 @@ function Delivery({ initial }: { initial: StudioSettings['delivery'] }) {
   );
   return (
     <Section state={state} intro="Pacing and safety limits for the background sender.">
-      <Check label="Send marketing only to people with recorded consent (recommended)" checked={form.requireConsent} onChange={(requireConsent) => set({ requireConsent })} />
-      {!form.requireConsent ? <p className="text-sm text-warning">Registering an account is not consent to marketing. Check the law that applies to your recipients before turning this off.</p> : null}
+      <Check label="Only send marketing emails to users with explicit recorded consent" checked={form.requireConsent} onChange={(requireConsent) => set({ requireConsent })} />
+      {form.requireConsent ? (
+        <p className="text-sm text-ink-3">Turn this off to email all active registered users who have not unsubscribed or bounced. Unsubscribe links are always included.</p>
+      ) : (
+        <p className="text-sm text-ink-3">Active registered users who have not unsubscribed, bounced, or been blocked will receive marketing emails, with one-click unsubscribe links included.</p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         {number('ratePerMinute', 'Messages per minute', 600)}
         {number('batchSize', 'Batch size', 100)}

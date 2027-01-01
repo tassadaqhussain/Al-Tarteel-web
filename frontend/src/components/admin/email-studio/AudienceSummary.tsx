@@ -13,6 +13,8 @@ const ROWS: { key: keyof AudienceSummaryData; label: string }[] = [
 ];
 
 export function AudienceSummary({ summary, error, className }: { summary: AudienceSummaryData | null; error?: string; className?: string }) {
+  const blocked = Boolean(summary && summary.eligible === 0 && summary.noConsent > 0);
+
   return (
     <aside className={cn(CARD, 'p-4', className)} aria-live="polite">
       <h2 className="text-sm font-semibold text-ink">Audience summary</h2>
@@ -21,14 +23,23 @@ export function AudienceSummary({ summary, error, className }: { summary: Audien
         {ROWS.map((r) => (
           <div key={r.key} className="flex justify-between gap-3">
             <dt className="text-ink-3">{r.label}</dt>
-            <dd className="font-medium tabular-nums text-ink">{summary?.[r.key] ?? '–'}</dd>
+            <dd className={cn('font-medium tabular-nums', r.key === 'noConsent' && (summary?.noConsent ?? 0) > 0 ? 'text-warning' : 'text-ink')}>
+              {summary?.[r.key] ?? '–'}
+            </dd>
           </div>
         ))}
       </dl>
       <p className="mt-3 flex justify-between border-t border-line pt-3 text-sm">
         <span className="font-semibold text-ink">Will receive it</span>
-        <span className="text-lg font-semibold tabular-nums text-success">{summary?.eligible ?? '–'}</span>
+        <span className={cn('text-lg font-semibold tabular-nums', blocked ? 'text-warning' : 'text-success')}>
+          {summary?.eligible ?? '–'}
+        </span>
       </p>
+      {blocked ? (
+        <p className="mt-1.5 text-xs text-warning">
+          0 eligible because consent is required. Use the banner to allow registered users or record consent.
+        </p>
+      ) : null}
     </aside>
   );
 }

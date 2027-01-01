@@ -26,7 +26,7 @@ export type StudioSettings = {
 const DEFAULTS: StudioSettings = {
   branding: DEFAULT_BRANDING,
   sender: { name: 'QuranPilot', email: '', replyTo: '', allowed: [] },
-  delivery: { requireConsent: true, ratePerMinute: 30, batchSize: 10, maxAttempts: 4, dailyLimit: 450, maxRecipients: 2000 },
+  delivery: { requireConsent: false, ratePerMinute: 30, batchSize: 10, maxAttempts: 4, dailyLimit: 450, maxRecipients: 2000 },
   tracking: { opens: false, clicks: false },
   domain: { dkimSelector: '' },
   status: { lastSuccessAt: null, lastError: null, lastErrorAt: null, lastVerifiedAt: null },

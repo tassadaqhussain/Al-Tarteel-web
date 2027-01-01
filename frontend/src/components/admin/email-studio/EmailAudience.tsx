@@ -37,11 +37,14 @@ function People() {
   const router = useRouter();
   const [filters, setFilters] = useState<AudienceFilters>({});
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [allMatching, setAllMatching] = useState(false);
+  const [allTotal, setAllTotal] = useState(0);
   const [refresh, setRefresh] = useState(0);
   const [notice, setNotice] = useState<Notice>(null);
   const [consent, setConsent] = useState<boolean | null>(null);
   const [source, setSource] = useState('');
   const [segment, setSegment] = useState<string | null>(null);
+  const selectedCount = allMatching ? allTotal : selected.size;
 
   const act = async (fn: () => Promise<string | void>) => {
     setNotice(null);
@@ -58,17 +61,20 @@ function People() {
       <NoticeBar notice={notice} onClose={() => setNotice(null)} />
       <p className="mb-3 text-sm text-ink-3">Marketing email goes only to people with recorded consent (unless changed under Email Settings → Delivery). Record it only for people who actually agreed.</p>
       <div className="mb-3 flex flex-wrap gap-2">
-        <Btn disabled={!selected.size} onClick={() => { setSource(''); setConsent(true); }}>
+        <Btn disabled={!selectedCount} onClick={() => { setSource('Registered QuranPilot members'); setConsent(true); }}>
           <UserCheck aria-hidden /> Record consent
         </Btn>
-        <Btn disabled={!selected.size} onClick={() => { setSource('Revoked by admin'); setConsent(false); }}>
+        <Btn disabled={!selectedCount} onClick={() => { setSource('Revoked by admin'); setConsent(false); }}>
           <UserX aria-hidden /> Revoke consent
         </Btn>
         <Btn
-          disabled={!selected.size}
+          disabled={!selectedCount}
           onClick={() =>
             void act(async () => {
-              const c = await emailApi.createCampaign({ audience: { mode: 'selected', userIds: [...selected] } });
+              const audience = allMatching
+                ? { mode: Object.keys(filters).length ? ('filter' as const) : ('all' as const), filters }
+                : { mode: 'selected' as const, userIds: [...selected] };
+              const c = await emailApi.createCampaign({ audience });
               router.push(`/admin/email/compose?id=${c.id}`);
             })
           }
@@ -81,23 +87,32 @@ function People() {
       </div>
       <RecipientDataTable
         filters={filters}
-        onFilters={setFilters}
+        onFilters={(next) => {
+          setAllMatching(false);
+          setSelected(new Set());
+          setFilters(next);
+        }}
         refresh={refresh}
-        isSelected={(id) => selected.has(id)}
-        onToggle={(ids, on) =>
+        isSelected={(id) => allMatching || selected.has(id)}
+        onToggle={(ids, on) => {
+          setAllMatching(false);
           setSelected((current) => {
             const next = new Set(current);
             ids.forEach((id) => (on ? next.add(id) : next.delete(id)));
             return next;
-          })
-        }
-        selectionText={`${selected.size} selected`}
+          });
+        }}
+        onSelectAll={(total) => {
+          setAllMatching(true);
+          setAllTotal(total);
+        }}
+        selectionText={allMatching ? `All ${allTotal} matching selected` : `${selected.size} selected`}
       />
 
       <Modal
         open={consent !== null}
         onClose={() => setConsent(null)}
-        title={consent ? `Record consent for ${selected.size}` : `Revoke consent for ${selected.size}`}
+        title={consent ? `Record consent for ${selectedCount}` : `Revoke consent for ${selectedCount}`}
         footer={
           <>
             <Btn onClick={() => setConsent(null)}>Cancel</Btn>
@@ -106,8 +121,11 @@ function People() {
               disabled={source.trim().length < 3}
               onClick={() =>
                 void act(async () => {
-                  const { updated } = await emailApi.consent([...selected], Boolean(consent), source.trim());
+                  const { updated } = allMatching
+                    ? await emailApi.consent([], Boolean(consent), source.trim(), { allMatching: true, filters })
+                    : await emailApi.consent([...selected], Boolean(consent), source.trim());
                   setConsent(null);
+                  setAllMatching(false);
                   setSelected(new Set());
                   setRefresh((n) => n + 1);
                   return `Updated ${updated} people.`;

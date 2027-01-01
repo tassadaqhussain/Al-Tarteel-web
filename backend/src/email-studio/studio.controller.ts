@@ -199,7 +199,11 @@ export class EmailStudioController {
 
   @Post('consent')
   consent(@Req() req: AuthedRequest, @Body() dto: ConsentDto) {
-    return this.audience.setConsent(req.user, dto.userIds, dto.consent, dto.source);
+    return this.audience.setConsent(req.user, dto.userIds ?? [], dto.consent, dto.source, {
+      allMatching: dto.allMatching,
+      filters: dto.filters as AudienceFilters | undefined,
+      excludeIds: dto.excludeIds,
+    });
   }
 
   @Get('suppressions')

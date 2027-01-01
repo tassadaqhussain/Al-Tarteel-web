@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ShieldCheck, UserCheck } from 'lucide-react';
 import { emailApi, type AudienceFilters, type AudienceSpec, type AudienceSummaryData } from '@/lib/email-studio-api';
 import { cn } from '@/lib/utils';
 import { useSection } from '../ui';
 import { AudienceSummary } from './AudienceSummary';
 import { RecipientDataTable } from './RecipientDataTable';
-import { CARD, errorText, FIELD, useDebounced } from './common';
+import { Btn, CARD, errorText, Field, FIELD, Modal, NoticeBar, useDebounced, type Notice } from './common';
 
 type Choice = 'all' | 'selected' | 'segment' | 'filter' | 'import' | 'subscribers';
 
@@ -26,6 +27,12 @@ export function AudienceSelector({ value, onChange, category }: { value: Audienc
   const imports = useSection(() => emailApi.imports(), []);
   const [summary, setSummary] = useState<AudienceSummaryData | null>(null);
   const [error, setError] = useState('');
+  const [refresh, setRefresh] = useState(0);
+  const [busyAllow, setBusyAllow] = useState(false);
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [consentSource, setConsentSource] = useState('Registered QuranPilot members');
+  const [busyConsent, setBusyConsent] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
   const spec = useDebounced(JSON.stringify(value), 300);
 
   useEffect(() => {
@@ -45,7 +52,7 @@ export function AudienceSelector({ value, onChange, category }: { value: Audienc
     return () => {
       live = false;
     };
-  }, [spec, category]);
+  }, [spec, category, refresh]);
 
   const choose = (mode: Choice) =>
     onChange({ mode, filters: mode === 'filter' ? value.filters ?? {} : undefined, userIds: mode === 'selected' ? value.userIds ?? [] : undefined });
@@ -62,13 +69,58 @@ export function AudienceSelector({ value, onChange, category }: { value: Audienc
       onChange({ ...value, userIds: [...chosen] });
     } else {
       ids.forEach((id) => (on ? excluded.delete(id) : excluded.add(id)));
-      onChange({ mode: 'filter', filters, excludeIds: [...excluded] });
+      onChange({ mode: value.mode === 'all' && excluded.size === 0 ? 'all' : 'filter', filters, excludeIds: [...excluded] });
     }
   };
+
+  const allowRegisteredUsers = async () => {
+    setBusyAllow(true);
+    setNotice(null);
+    try {
+      const current = await emailApi.settings();
+      await emailApi.saveSection('delivery', { ...current.studio.delivery, requireConsent: false });
+      setRefresh((n) => n + 1);
+      setNotice({
+        tone: 'success',
+        text: 'Updated delivery settings: active registered users who have not unsubscribed can now receive this email.',
+      });
+    } catch (err) {
+      setNotice({ tone: 'error', text: errorText(err) });
+    } finally {
+      setBusyAllow(false);
+    }
+  };
+
+  const recordConsentForSelection = async () => {
+    setBusyConsent(true);
+    setNotice(null);
+    try {
+      const res =
+        value.mode === 'selected'
+          ? await emailApi.consent([...chosen], true, consentSource.trim())
+          : await emailApi.consent([], true, consentSource.trim(), {
+              allMatching: true,
+              filters: value.mode === 'filter' ? filters : {},
+              excludeIds: [...excluded],
+            });
+      setConsentOpen(false);
+      setRefresh((n) => n + 1);
+      setNotice({ tone: 'success', text: `Recorded consent for ${res.updated} users.` });
+    } catch (err) {
+      setNotice({ tone: 'error', text: errorText(err) });
+    } finally {
+      setBusyConsent(false);
+    }
+  };
+
+  const blockedByConsent = !transactional && (summary?.noConsent ?? 0) > 0;
+  const canBulkConsent = value.mode === 'all' || value.mode === 'filter' || (value.mode === 'selected' && chosen.size > 0);
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
       <div className="min-w-0 space-y-3">
+        <NoticeBar notice={notice} onClose={() => setNotice(null)} />
+
         <fieldset className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           <legend className="sr-only">Who should receive this email?</legend>
           {CHOICES.map((c) => {
@@ -92,6 +144,35 @@ export function AudienceSelector({ value, onChange, category }: { value: Audienc
           })}
         </fieldset>
         {transactional ? <p className="text-sm text-warning">Transactional messages can only go to individually selected users.</p> : null}
+
+        {blockedByConsent ? (
+          <div className="rounded-xl border border-warning/40 bg-warning-surface/60 p-3.5 text-sm">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="font-semibold text-ink">
+                  {summary!.noConsent} selected {summary!.noConsent === 1 ? 'user has' : 'users have'} no recorded marketing consent
+                </p>
+                <p className="mt-0.5 text-xs text-ink-2">
+                  Strict consent mode is currently enabled in{' '}
+                  <Link href="/admin/email/settings?tab=delivery" className="underline">
+                    Email Settings → Delivery
+                  </Link>
+                  . Unsubscribed, bounced, and blocked addresses are always excluded automatically.
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <Btn small variant="primary" busy={busyAllow} onClick={() => void allowRegisteredUsers()}>
+                  <ShieldCheck aria-hidden /> Allow sending to registered users
+                </Btn>
+                {canBulkConsent ? (
+                  <Btn small onClick={() => setConsentOpen(true)}>
+                    <UserCheck aria-hidden /> Record consent ({summary!.selected})
+                  </Btn>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         {value.mode === 'segment' ? (
           <div className={cn(CARD, 'p-4')}>
@@ -131,6 +212,7 @@ export function AudienceSelector({ value, onChange, category }: { value: Audienc
         {value.mode === 'selected' || byFilter ? (
           <RecipientDataTable
             kind={transactional ? 'transactional' : 'marketing'}
+            refresh={refresh}
             filters={value.mode === 'filter' ? filters : value.mode === 'selected' ? browse : {}}
             onFilters={(next) => {
               if (value.mode === 'selected') setBrowse(next);
@@ -141,7 +223,12 @@ export function AudienceSelector({ value, onChange, category }: { value: Audienc
             onSelectAll={
               transactional
                 ? undefined
-                : () => onChange(value.mode === 'selected' ? { mode: 'filter', filters: browse } : { ...value, excludeIds: [] })
+                : () =>
+                    onChange(
+                      value.mode === 'selected'
+                        ? { mode: Object.keys(browse).length ? 'filter' : 'all', filters: browse }
+                        : { ...value, excludeIds: [] },
+                    )
             }
             selectionText={
               value.mode === 'selected'
@@ -153,7 +240,31 @@ export function AudienceSelector({ value, onChange, category }: { value: Audienc
           />
         ) : null}
       </div>
+
       <AudienceSummary summary={summary} error={error} className="lg:sticky lg:top-20" />
+
+      <Modal
+        open={consentOpen}
+        onClose={() => setConsentOpen(false)}
+        title={`Record marketing consent for ${summary?.selected ?? 0} users`}
+        footer={
+          <>
+            <Btn onClick={() => setConsentOpen(false)}>Cancel</Btn>
+            <Btn
+              variant="primary"
+              busy={busyConsent}
+              disabled={consentSource.trim().length < 3}
+              onClick={() => void recordConsentForSelection()}
+            >
+              Confirm
+            </Btn>
+          </>
+        }
+      >
+        <Field label="Consent source" hint="Saved in the Email Studio audit log.">
+          <input className={FIELD} maxLength={200} value={consentSource} onChange={(e) => setConsentSource(e.target.value)} />
+        </Field>
+      </Modal>
     </div>
   );
 }

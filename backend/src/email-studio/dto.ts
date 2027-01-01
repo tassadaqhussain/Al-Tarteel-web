@@ -81,7 +81,10 @@ export class ImportDto {
 }
 
 export class ConsentDto {
-  @IsArray() @ArrayMaxSize(5000) @IsInt({ each: true }) userIds!: number[];
+  @IsOptional() @IsArray() @ArrayMaxSize(5000) @IsInt({ each: true }) userIds?: number[];
+  @IsOptional() @IsBoolean() allMatching?: boolean;
+  @IsOptional() @IsObject() filters?: Record<string, any>;
+  @IsOptional() @IsArray() @ArrayMaxSize(5000) @IsInt({ each: true }) excludeIds?: number[];
   @IsBoolean() consent!: boolean;
   @IsString() @MaxLength(200) source!: string;
 }

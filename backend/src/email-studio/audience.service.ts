@@ -313,7 +313,7 @@ export class AudienceService {
         }
         if (spec.mode === 'all') filters = {};
         matching = (await this.people()).filter((p) => matches(p, filters));
-        const excluded = new Set(spec.mode === 'filter' ? spec.excludeIds ?? [] : []);
+        const excluded = new Set(spec.mode === 'filter' || spec.mode === 'all' ? spec.excludeIds ?? [] : []);
         selected = matching.filter((p) => !excluded.has(p.userId!));
       }
     }
@@ -383,22 +383,39 @@ export class AudienceService {
 
   // ——— Consent and suppression ———
 
-  async setConsent(actor: Actor, userIds: number[], consent: boolean, source: string) {
+  async setConsent(
+    actor: Actor,
+    userIds: number[],
+    consent: boolean,
+    source: string,
+    opts?: { allMatching?: boolean; filters?: AudienceFilters; excludeIds?: number[] },
+  ) {
     if (consent && !source.trim()) throw new BadRequestException('Record where this consent was given.');
-    const users = await this.prisma.user.findMany({ where: { id: { in: userIds }, email: { not: null } }, select: { email: true } });
-    for (const u of users) {
-      const email = normalizeEmail(u.email!);
+    let emails: string[] = [];
+    if (opts?.allMatching) {
+      const excluded = new Set(opts.excludeIds ?? []);
+      const matched = (await this.people()).filter(
+        (p) => matches(p, opts.filters ?? {}) && (p.userId == null || !excluded.has(p.userId)),
+      );
+      emails = [...new Set(matched.map((p) => normalizeEmail(p.email)))];
+    } else {
+      const users = userIds.length
+        ? await this.prisma.user.findMany({ where: { id: { in: userIds }, email: { not: null } }, select: { email: true } })
+        : [];
+      emails = [...new Set(users.map((u) => normalizeEmail(u.email!)))];
+    }
+    for (const email of emails) {
       const data = { marketingConsent: consent, consentSource: source.trim().slice(0, 200) || null, consentAt: new Date() };
       await this.prisma.emailPreference.upsert({ where: { email }, create: { email, ...data }, update: data });
     }
-    if (!consent) {
+    if (!consent && emails.length) {
       await this.prisma.emailMessage.updateMany({
-        where: { email: { in: users.map((u) => normalizeEmail(u.email!)) }, kind: 'marketing', status: 'queued' },
+        where: { email: { in: emails }, kind: 'marketing', status: 'queued' },
         data: { status: 'cancelled', lastError: 'Consent was withdrawn before sending.' },
       });
     }
-    await this.settings.audit(actor, consent ? 'consent.grant' : 'consent.revoke', undefined, { count: users.length, source });
-    return { updated: users.length };
+    await this.settings.audit(actor, consent ? 'consent.grant' : 'consent.revoke', undefined, { count: emails.length, source });
+    return { updated: emails.length };
   }
 
   async suppressions(q: string, page: number) {
