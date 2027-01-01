@@ -120,10 +120,30 @@ for (const page of pages) {
   assert.ok(/toolMetadata\(|generateMetadata/.test(src), `${page.path}: sets metadata`);
 }
 
-// 6. robots.ts source: crawlers named, training toggle kept, tools not disallowed
+// 6. robots.ts source: crawlers named, tools not disallowed, AI training blocked unless opted in
 const robotsSrc = fs.readFileSync(path.join(root, 'app/robots.ts'), 'utf8');
 for (const bot of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot']) assert.ok(robotsSrc.includes(`'${bot}'`), bot);
-assert.ok(robotsSrc.includes('ALLOW_AI_TRAINING'), 'AI training stays a separate toggle');
+const TRAINING_BOTS = ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'];
+const SEARCH_BOTS = ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot', 'Claude-SearchBot'];
+const robots = load('app/robots').default;
+// A crawler obeys the groups that name it; `*` applies only when none does.
+const groupsFor = (rules, bot) => {
+  const named = rules.filter((r) => [r.userAgent].flat().includes(bot));
+  return named.length ? named : rules.filter((r) => [r.userAgent].flat().includes('*'));
+};
+const blocked = (rules, bot) => groupsFor(rules, bot).some((r) => [r.disallow].flat().includes('/'));
+const previousTraining = process.env.ALLOW_AI_TRAINING;
+delete process.env.ALLOW_AI_TRAINING;
+const byDefault = robots().rules;
+for (const bot of TRAINING_BOTS) {
+  assert.ok(blocked(byDefault, bot), `${bot} must be blocked by default`);
+  assert.ok(!groupsFor(byDefault, bot).some((r) => r.allow), `${bot} must not also be allowed`);
+}
+for (const bot of SEARCH_BOTS) assert.ok(!blocked(byDefault, bot), `${bot} must stay allowed`);
+process.env.ALLOW_AI_TRAINING = 'true';
+for (const bot of TRAINING_BOTS) assert.ok(!blocked(robots().rules, bot), `${bot} allowed when opted in`);
+if (previousTraining === undefined) delete process.env.ALLOW_AI_TRAINING;
+else process.env.ALLOW_AI_TRAINING = previousTraining;
 assert.ok(!/['"]\/tools/.test(robotsSrc), 'robots.txt must not disallow /tools');
 
 // 6b. Locale-prefixed tool URLs (/ur/tools...) must not 404 (the language banner suggests them);
@@ -131,9 +151,11 @@ assert.ok(!/['"]\/tools/.test(robotsSrc), 'robots.txt must not disallow /tools')
 assert.ok(/SHARED_SECTIONS = new Set\(\[[\s\S]*'tools'/.test(fs.readFileSync(path.join(root, 'proxy.ts'), 'utf8')), "proxy SHARED_SECTIONS must include 'tools'");
 
 // 7. llms.txt lists the tools and carries the unreviewed caveat
-const llms = fs.readFileSync(path.resolve(__dirname, '../public/llms.txt'), 'utf8');
-for (const page of pages) assert.ok(llms.includes(`${SITE}${page.path}`), `llms.txt missing ${page.path}`);
-assert.ok(/not been reviewed by a qualified scholar/.test(llms));
+async function checkLlms() {
+  const llms = await (await load('app/llms.txt/route').GET()).text();
+  for (const page of pages) assert.ok(llms.includes(`${SITE}${page.path})`), `llms.txt missing ${page.path}`);
+  assert.ok(/not been reviewed by a qualified scholar/.test(llms));
+}
 
 // 8. Analytics privacy
 assert.equal(analytics.buildToolEvent('calculator_complete', { tool: 'zakat-calculator', outcome: 'due' }).params.outcome, 'due');
@@ -147,6 +169,7 @@ assert.ok(!/location\.(href|search)/.test(analyticsSrc));
 
 // 9. Optional live no-JS check
 (async () => {
+  await checkLlms();
   const base = process.env.TOOLS_BASE_URL;
   if (base) {
     for (const page of pages) {

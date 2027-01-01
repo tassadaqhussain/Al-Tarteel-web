@@ -12,6 +12,10 @@ export default function robots(): MetadataRoute.Robots {
     '/*?returnUrl=',
   ];
 
+  // AI training crawlers are blocked unless the site owner opts in at build time.
+  // Search and answer crawlers are separate tokens and stay allowed.
+  const allowAiTraining = process.env.ALLOW_AI_TRAINING === 'true';
+
   const rules: MetadataRoute.Robots['rules'] = [
     {
       userAgent: '*',
@@ -26,15 +30,19 @@ export default function robots(): MetadataRoute.Robots {
         'OAI-SearchBot',
         'ChatGPT-User',
         'PerplexityBot',
-        'Google-Extended',
-        'ClaudeBot',
         'Claude-SearchBot',
-        'Applebot-Extended',
       ],
       allow: '/',
       disallow: commonDisallow,
     },
   ];
+
+  if (!allowAiTraining) {
+    rules.push({
+      userAgent: ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'],
+      disallow: ['/'],
+    });
+  }
 
   return {
     rules,
