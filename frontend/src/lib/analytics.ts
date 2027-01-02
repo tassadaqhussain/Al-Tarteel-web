@@ -472,6 +472,44 @@ function getHostname(urlStr: string): string {
 }
 
 /**
+ * Privacy-safe product interaction events (never log private verse reading history or PII).
+ */
+export function trackStartReading(source = 'homepage') {
+  safeGtag('event', 'start_reading', {
+    source: sanitizeText(source),
+    ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
+  });
+}
+
+export function trackTranslationChange(languageCode: string) {
+  safeGtag('event', 'change_translation', {
+    translation_lang: sanitizeText(languageCode),
+    ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
+  });
+}
+
+export function trackTajweedLessonOpen(lessonSlug: string) {
+  safeGtag('event', 'open_tajweed_lesson', {
+    lesson_slug: sanitizeText(lessonSlug),
+    ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
+  });
+}
+
+export function trackCalculatorUse(tool: 'zakat-calculator' | 'inheritance-calculator') {
+  safeGtag('event', 'use_calculator', {
+    tool: sanitizeText(tool),
+    ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
+  });
+}
+
+/** Coarse action count only — never transmits specific bookmarked verses or personal notes. */
+export function trackBookmarkVerse() {
+  safeGtag('event', 'bookmark_verse', {
+    ...(GA_DEBUG_MODE ? { debug_mode: true } : {}),
+  });
+}
+
+/**
  * Google Consent Mode v2 Updater.
  */
 export function updateAnalyticsConsent(consent: { analytics: boolean; marketing?: boolean }) {

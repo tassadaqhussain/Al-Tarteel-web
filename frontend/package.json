@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "next dev --webpack",
-    "prebuild": "node scripts/check-no-visible-todos.mjs",
+    "prebuild": "node scripts/check-no-visible-todos.mjs && node scripts/report-surah-intros.mjs",
+    "report:surah-intros": "node scripts/report-surah-intros.mjs --list",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "next lint",
@@ -16,6 +17,7 @@
     "test:reciter-tiles": "node scripts/test-reciter-tiles.mjs",
     "test:seo-unit": "node scripts/test-seo.cjs",
     "test:seo-tools": "node scripts/test-seo-tools.cjs",
+    "test:seo-all": "node scripts/test-seo-comprehensive.mjs",
     "test:daily-motivation": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-daily-motivation.mjs",
     "test:tools": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-tools.mjs",
     "test:content-integrity": "node scripts/test-content-integrity.cjs",

@@ -16,7 +16,7 @@ import {
   getArticleBySlug,
   getDailyFeaturedArticles,
 } from '@/lib/articles';
-import { absoluteUrl, buildPageMetadata, faqJsonLd, SITE_NAME } from '@/lib/seo';
+import { absoluteUrl, buildPageMetadata, SITE_NAME } from '@/lib/seo';
 import { getSurahMeta, getSurahPath } from '@/lib/surah-meta';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -92,9 +92,8 @@ export default async function ArticlePage({ params }: Props) {
     ],
   };
 
-  const structuredData = article.faqs?.length
-    ? [jsonLd, breadcrumb, faqJsonLd(article.faqs)]
-    : [jsonLd, breadcrumb];
+  // Google deprecated general-site FAQPage rich results; keep visible Q&A HTML and emit valid Article + BreadcrumbList.
+  const structuredData = [jsonLd, breadcrumb];
 
   return (
     <div className="flex min-h-screen flex-col bg-surface-app text-ink">

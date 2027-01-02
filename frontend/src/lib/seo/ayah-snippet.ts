@@ -19,8 +19,10 @@ export async function fetchAyahSnippet(
   locale: ContentLocale,
 ): Promise<string | undefined> {
   const slug = localeConfig(locale).translationSlug;
+  // Match `renderAyahPage`'s exact query string so Next.js deduplicates & caches one fetch.
+  const translationQuery = slug === 'transliteration' ? slug : `${slug},transliteration`;
   try {
-    const data = await quranApi.ayah(surah, ayah, { translations: slug, words: false });
+    const data = await quranApi.ayah(surah, ayah, { translations: translationQuery, words: false });
     const tr =
       data.translations?.find((t) => t.translatorSlug === slug) ?? data.translations?.[0];
     const text = tr?.text ? cleanTranslationText(tr.text) : '';

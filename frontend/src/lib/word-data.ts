@@ -47,7 +47,7 @@ export async function fetchServerAyahWords(
   try {
     const res = await fetch(
       `https://api.quran.com/api/v4/verses/by_key/${surah}:${ayah}?words=true&word_fields=text_uthmani&language=${language}`,
-      { next: { revalidate: 86400 }, signal: AbortSignal.timeout(4000) },
+      { next: { revalidate: 86400 }, signal: AbortSignal.timeout(1500) },
     );
     if (!res.ok) return [];
     const data = (await res.json()) as { verse?: { words?: SourceWord[] } };

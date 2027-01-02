@@ -17,11 +17,55 @@ const OVERRIDES: Partial<
         'د سورت الفاتحه عربي متن، پښتو ژباړه، تلاوت او آیت په آیت غږ د QuranPilot کې ولولئ.',
     },
   },
+  2: {
+    en: {
+      title: 'Surah Al-Baqarah (2, البقرة) – Read Full Surah, Translation & Audio',
+      description:
+        'Read Surah Al-Baqarah (البقرة, “The Cow”) in full – 286 verses including Ayatul Kursi (2:255) – with Uthmani Arabic text, English translation, transliteration and verse-by-verse audio.',
+    },
+    ur: {
+      title: 'سورہ البقرہ اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
+      description:
+        'سورہ البقرہ (286 آیات اور آیت الکرسی) عربی عثمانی متن، اردو ترجمہ اور آیت بہ آیت آڈیو کے ساتھ آن لائن پڑھیں۔',
+    },
+    ps: {
+      title: 'سورت البقره له پښتو ژباړې سره – تلاوت او غږ',
+      description:
+        'د سورت البقره (۲۸۶ آیتونه او آیت الکرسي) عربي متن، پښتو ژباړه او آیت په آیت تلاوت په QuranPilot کې ولولئ.',
+    },
+    fa: {
+      title: 'سوره بقره با ترجمه فارسی – تلاوت و صوت',
+      description:
+        'سوره بقره (۲۸۶ آیه همراه با آیة‌الکرسی) را با متن عربی عثمانی، ترجمه فارسی و صوت آیه به آیه آنلاین بخوانید.',
+    },
+  },
+  17: {
+    en: {
+      title: 'Surah Al-Isra (17, الإسراء) – Arabic, Translation & Audio',
+      description:
+        'Read Surah Al-Isra (الإسراء, “The Night Journey”, also known as Bani Isra’il) – 111 verses – with Uthmani Arabic text, English translation, transliteration and verse-by-verse audio.',
+    },
+    ur: {
+      title: 'سورہ بنی اسرائیل (الاسراء) اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
+      description:
+        'سورہ الاسراء (بنی اسرائیل، 111 آیات) عربی عثمانی متن، اردو ترجمہ اور آیت بہ آیت تلاوت کے ساتھ آن لائن پڑھیں۔',
+    },
+    ps: {
+      title: 'سورت الاسراء (بني اسرائیل) له پښتو ژباړې سره – تلاوت او غږ',
+      description:
+        'د سورت الاسراء (۱۱۱ آیتونه) عربي متن، پښتو ژباړه او آیت په آیت تلاوت په QuranPilot کې ولولئ.',
+    },
+    fa: {
+      title: 'سوره اسراء با ترجمه فارسی – تلاوت و صوت',
+      description:
+        'سوره اسراء (بنی‌اسرائیل، ۱۱۱ آیه) را با متن عربی عثمانی، ترجمه فارسی و صوت آیه به آیه آنلاین بخوانید.',
+    },
+  },
   18: {
     en: {
-      title: 'Surah Al-Kahf (الكهف) – Read Full Surah & Translation',
+      title: 'Surah Al-Kahf (18, الكهف) – Read Full Surah, Friday Audio & Translation',
       description:
-        'Read Surah Al-Kahf (الكهف, “The Cave”) in full – 110 verses – with the Arabic Uthmani text, English translation, transliteration and verse-by-verse audio. Also spelled Kahf, Kahaf.',
+        'Read Surah Al-Kahf (الكهف, “The Cave”) in full for Friday reading – 110 verses – with Uthmani Arabic text, English translation, transliteration and verse-by-verse audio. Also spelled Kahf, Kahaf.',
     },
     ur: {
       title: 'سورہ الکہف اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
@@ -63,9 +107,9 @@ const OVERRIDES: Partial<
   },
   55: {
     en: {
-      title: 'Surah Rahman (الرحمن) – Arabic, Audio & Translation',
+      title: 'Surah Ar-Rahman (55, الرحمن) – Arabic, Audio & Translation',
       description:
-        'Read Surah Ar-Rahman (الرحمن, “The Beneficent”) – 78 verses – with the Arabic Uthmani text, English translation, transliteration and verse-by-verse audio. Also spelled Rahman, Rehman.',
+        'Read Surah Ar-Rahman (سورة الرحمن, “The Beneficent”) – 78 verses – with Uthmani Arabic text, English translation, transliteration and verse-by-verse audio. Also spelled Rahman, Rehman.',
     },
     ur: {
       title: 'سورہ الرحمٰن اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
@@ -132,6 +176,50 @@ const OVERRIDES: Partial<
       title: 'سورت النبأ – پښتو ژباړه، تلاوت او غږ',
       description:
         'د سورت النبأ عربي متن، پښتو ژباړه، تلاوت او آیت په آیت غږ د QuranPilot کې ولولئ.',
+    },
+  },
+  87: {
+    en: {
+      title: "Surah Al-A'la (87, الأعلى) – Arabic, Translation & Audio",
+      description:
+        "Read Surah Al-A'la (الأعلى, “The Most High”) – 19 verses – with Uthmani Arabic text, English translation, transliteration and verse-by-verse audio. Also spelled Al-Ala, Al-A'laa.",
+    },
+    ur: {
+      title: 'سورہ الاعلیٰ اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
+      description:
+        'سورہ الاعلیٰ (19 آیات) عربی عثمانی متن، اردو ترجمہ اور آیت بہ آیت تلاوت کے ساتھ آن لائن پڑھیں۔',
+    },
+    ps: {
+      title: 'سورت الاعلی له پښتو ژباړې سره – تلاوت او غږ',
+      description:
+        'د سورت الاعلی (۱۹ آیتونه) عربي متن، پښتو ژباړه او آیت په آیت تلاوت په QuranPilot کې ولولئ.',
+    },
+    fa: {
+      title: 'سوره اعلی با ترجمه فارسی – تلاوت و صوت',
+      description:
+        'سوره اعلی (۱۹ آیه) را با متن عربی عثمانی، ترجمه فارسی و صوت آیه به آیه آنلاین بخوانید.',
+    },
+  },
+  91: {
+    en: {
+      title: 'Surah Ash-Shams / Al-Shams (91, الشمس) – Arabic, Translation & Audio',
+      description:
+        'Read Surah Ash-Shams (Al-Shams, الشمس, “The Sun”) – 15 verses – with Uthmani Arabic text, English translation, transliteration and verse-by-verse audio. Also spelled Al-Shams, Shams.',
+    },
+    ur: {
+      title: 'سورہ الشمس اردو ترجمہ کے ساتھ – تلاوت اور آڈیو',
+      description:
+        'سورہ الشمس (15 آیات) عربی عثمانی متن، اردو ترجمہ اور آیت بہ آیت تلاوت کے ساتھ آن لائن پڑھیں۔',
+    },
+    ps: {
+      title: 'سورت الشمس له پښتو ژباړې سره – تلاوت او غږ',
+      description:
+        'د سورت الشمس (۱۵ آیتونه) عربي متن، پښتو ژباړه او آیت په آیت تلاوت په QuranPilot کې ولولئ.',
+    },
+    fa: {
+      title: 'سوره شمس با ترجمه فارسی – تلاوت و صوت',
+      description:
+        'سوره شمس (۱۵ آیه) را با متن عربی عثمانی، ترجمه فارسی و صوت آیه به آیه آنلاین بخوانید.',
     },
   },
   112: {

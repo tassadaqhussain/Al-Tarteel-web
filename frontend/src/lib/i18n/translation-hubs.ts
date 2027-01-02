@@ -102,9 +102,9 @@ export const TRANSLATION_HUBS: Record<TranslationHubId, TranslationHubConfig> = 
     id: 'pashto',
     path: '/quran-pashto-translation',
     locale: 'ps',
-    title: 'قرآن پښتو ژباړه – ټولې ۱۱۴ سورتونه آنلاین ولولئ',
+    title: 'Quran Pashto Translation (قرآن پښتو ژباړه) – Read All 114 Surahs Online',
     metaDescription:
-      'Read the Holy Quran with Pashto translation online. All 114 surahs with Arabic Uthmani text, Pashto tarjuma, and verse-by-verse audio on QuranPilot.',
+      'Read the Holy Quran with Pashto translation online. All 114 surahs with Arabic Uthmani text, Pashto tarjuma, word-by-word meanings, and verse-by-verse audio on QuranPilot.',
     keywords: [
       'Quran Pashto translation',
       'Quran in Pashto',

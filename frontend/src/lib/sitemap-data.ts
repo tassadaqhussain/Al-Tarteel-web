@@ -2,13 +2,17 @@ import { ARTICLES } from '@/lib/articles';
 import { LEARNING_PLANS } from '@/lib/learning-plans';
 import { RECITERS_DIRECTORY } from '@/lib/reciters-data';
 import { getSurahPath, getAyahPath } from '@/lib/surah-meta';
-import { SURAH_AYAH_COUNTS } from '@/lib/surah-pagination';
 import { SITE_URL, absoluteUrl, isAyahPageIndexed } from '@/lib/seo';
 import { JUZ_LOCALES } from '@/lib/i18n/juz-copy';
 import { TOPICS, TOPIC_LOCALES, topicPath } from '@/lib/topics';
 import { loadQuranDates, resolveDateKey } from '@/lib/content-lastmod';
-import { isFeaturedAyah } from '@/lib/seo/ayah-policy';
+import { featuredAyahList, isFeaturedAyah } from '@/lib/seo/ayah-policy';
 import { TOOL_PAGE_LIST, TOOLS_MODIFIED } from '@/lib/seo/tools';
+import {
+  SITEMAP_BATCHES,
+  expandBatchAyahs,
+  getSitemapBatch,
+} from '@/seo/sitemap-batches';
 import {
   CONTENT_LOCALES,
   DEFAULT_CONTENT_LOCALE,
@@ -28,36 +32,12 @@ export function normalizeLastmod(value?: string): string | undefined {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
 }
 
-/**
- * Surah ranges used to split ayah sitemaps into compact files (~2,000 URLs each,
- * well below the 5,000-URL target and 50,000-URL protocol cap).
- */
-export const AYAH_SURAH_GROUPS: readonly { id: number; start: number; end: number }[] = [
-  { id: 1, start: 1, end: 16 },   // 2,030 ayahs
-  { id: 2, start: 17, end: 40 },  // 2,188 ayahs
-  { id: 3, start: 41, end: 114 }, // 2,018 ayahs
+export const SITEMAP_NAMES: readonly string[] = [
+  'priority',
+  ...SITEMAP_BATCHES.map((batch) => batch.id),
 ];
 
-export const SITEMAP_NAMES = [
-  'core',
-  'surahs',
-  'content',
-  'locales',
-  'ayahs-en-1',
-  'ayahs-en-2',
-  'ayahs-en-3',
-  'ayahs-ur-1',
-  'ayahs-ur-2',
-  'ayahs-ur-3',
-  'ayahs-ps-1',
-  'ayahs-ps-2',
-  'ayahs-ps-3',
-  'ayahs-fa-1',
-  'ayahs-fa-2',
-  'ayahs-fa-3',
-] as const;
-
-export type SitemapName = (typeof SITEMAP_NAMES)[number];
+export type SitemapName = string;
 
 export type ChangeFrequency =
   | 'always'
@@ -88,7 +68,7 @@ export function sitemapPath(name: SitemapName): string {
 }
 
 export function isSitemapName(value: string): value is SitemapName {
-  return (SITEMAP_NAMES as readonly string[]).includes(value);
+  return SITEMAP_NAMES.includes(value);
 }
 
 function buildAlternates(
@@ -108,15 +88,36 @@ function buildAlternates(
   ];
 }
 
-/** Core hubs + juz + tajweed. */
-function coreEntries(): SitemapEntry[] {
+function dedupeEntries(entries: SitemapEntry[]): SitemapEntry[] {
+  const seen = new Set<string>();
+  const out: SitemapEntry[] = [];
+  for (const entry of entries) {
+    if (seen.has(entry.url)) continue;
+    seen.add(entry.url);
+    out.push(entry);
+  }
+  return out;
+}
+
+/** Core hubs, locale homes/about/contact, tajweed, and Islamic tools. */
+function coreHubEntries(): SitemapEntry[] {
+  const homeAlternates = buildAlternates('/');
+  const aboutAlternates = buildAlternates('/about');
+  const contactAlternates = buildAlternates('/contact');
+
   return [
     {
-      url: SITE_URL,
+      url: absoluteUrl('/'),
       changeFrequency: 'weekly',
       priority: 1,
-      alternates: buildAlternates('/'),
+      alternates: homeAlternates,
     },
+    ...PREFIXED_LOCALES.map((locale) => ({
+      url: `${SITE_URL}${localePath(locale, '/')}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+      alternates: homeAlternates,
+    })),
     { url: `${SITE_URL}/surahs`, changeFrequency: 'weekly', priority: 0.95 },
     { url: `${SITE_URL}/juz`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/quran-english-translation`, changeFrequency: 'weekly', priority: 0.92 },
@@ -128,24 +129,37 @@ function coreEntries(): SitemapEntry[] {
     { url: `${SITE_URL}/learning-plans`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/quran-in-year`, changeFrequency: 'monthly', priority: 0.65 },
     { url: `${SITE_URL}/tajweed`, changeFrequency: 'monthly', priority: 0.6 },
+    ...['ghunnah', 'ikhfa', 'idgham', 'iqlab', 'qalqalah', 'madd'].map((slug) => ({
+      url: `${SITE_URL}/tajweed/${slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.55,
+    })),
     { url: `${SITE_URL}/reciters`, changeFrequency: 'monthly', priority: 0.65 },
     {
       url: `${SITE_URL}/about`,
       changeFrequency: 'monthly',
       priority: 0.6,
-      alternates: buildAlternates('/about'),
+      alternates: aboutAlternates,
     },
+    ...PREFIXED_LOCALES.map((locale) => ({
+      url: `${SITE_URL}${localePath(locale, '/about')}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.55,
+      alternates: aboutAlternates,
+    })),
     {
       url: `${SITE_URL}/contact`,
       changeFrequency: 'monthly',
       priority: 0.55,
-      alternates: buildAlternates('/contact'),
+      alternates: contactAlternates,
     },
-    {
-      url: `${SITE_URL}/sources`,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
+    ...PREFIXED_LOCALES.map((locale) => ({
+      url: `${SITE_URL}${localePath(locale, '/contact')}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+      alternates: contactAlternates,
+    })),
+    { url: `${SITE_URL}/sources`, changeFrequency: 'monthly', priority: 0.6 },
     // Islamic Tools: English only, so no hreflang. Result/history URLs never belong here.
     ...TOOL_PAGE_LIST.map((page) => ({
       url: `${SITE_URL}${page.path}`,
@@ -153,63 +167,57 @@ function coreEntries(): SitemapEntry[] {
       changeFrequency: 'monthly' as const,
       priority: page.kind === 'calculator' ? 0.8 : page.kind === 'hub' ? 0.75 : 0.6,
     })),
-    {
-      url: `${SITE_URL}/privacy`,
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
-    {
-      url: `${SITE_URL}/terms`,
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
-    ...Array.from({ length: 30 }, (_, i) => ({
-      url: `${SITE_URL}/juz/${i + 1}`,
-      dateKey: `juz:${i + 1}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-      alternates: buildAlternates(`/juz/${i + 1}`, JUZ_LOCALES),
-    })),
-    ...['ghunnah', 'ikhfa', 'idgham', 'iqlab', 'qalqalah', 'madd'].map((slug) => ({
-      url: `${SITE_URL}/tajweed/${slug}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.55,
-    })),
+    { url: `${SITE_URL}/privacy`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${SITE_URL}/terms`, changeFrequency: 'monthly', priority: 0.5 },
   ];
 }
 
-/** All 114 canonical English surah URLs with hreflang alternates. */
-function surahEntries(): SitemapEntry[] {
-  return Array.from({ length: 114 }, (_, i) => {
-    const number = i + 1;
-    const basePath = getSurahPath(number);
-    return {
-      url: `${SITE_URL}${basePath}`,
-      dateKey: `surah:${number}`,
-      changeFrequency: 'monthly' as const,
-      priority: number <= 10 ? 0.9 : 0.8,
-      alternates: buildAlternates(basePath),
-    };
-  });
-}
-
-/** Topic landing pages (en + ur) with reciprocal alternates. */
-function topicEntries(): SitemapEntry[] {
-  return TOPICS.flatMap((topic) =>
-    TOPIC_LOCALES.map((locale) => ({
-      url: `${SITE_URL}${topicPath(locale, topic.slug)}`,
-      dateKey: `topic:${topic.slug}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-      alternates: buildAlternates(`/${topic.slug}`, TOPIC_LOCALES),
-    })),
+/** All 114 surahs across en, ur, ps, fa (456 URLs) with reciprocal hreflang alternates. */
+function allSurahEntries(): SitemapEntry[] {
+  return CONTENT_LOCALES.flatMap((locale) =>
+    Array.from({ length: 114 }, (_, i) => {
+      const number = i + 1;
+      const basePath = getSurahPath(number);
+      return {
+        url: `${SITE_URL}${localePath(locale, basePath)}`,
+        dateKey: `surah:${number}`,
+        changeFrequency: 'monthly' as const,
+        priority: locale === 'en' ? (number <= 10 ? 0.9 : 0.8) : number <= 10 ? 0.8 : 0.7,
+        alternates: buildAlternates(basePath),
+      };
+    }),
   );
 }
 
-/** Learning plans + articles + reciters + topic pages. */
-function contentEntries(): SitemapEntry[] {
+/** All 30 juz pages across en + ur (60 URLs) with reciprocal hreflang alternates. */
+function allJuzEntries(): SitemapEntry[] {
+  return JUZ_LOCALES.flatMap((locale) =>
+    Array.from({ length: 30 }, (_, i) => {
+      const juz = i + 1;
+      const basePath = `/juz/${juz}`;
+      return {
+        url: `${SITE_URL}${localePath(locale, basePath)}`,
+        dateKey: `juz:${juz}`,
+        changeFrequency: 'monthly' as const,
+        priority: locale === 'en' ? 0.7 : 0.65,
+        alternates: buildAlternates(basePath, JUZ_LOCALES),
+      };
+    }),
+  );
+}
+
+/** Content & collection pages (topics en+ur, reciters, learning plans, articles). */
+function contentCollectionEntries(): SitemapEntry[] {
   return [
-    ...topicEntries(),
+    ...TOPICS.flatMap((topic) =>
+      TOPIC_LOCALES.map((locale) => ({
+        url: `${SITE_URL}${topicPath(locale, topic.slug)}`,
+        dateKey: `topic:${topic.slug}`,
+        changeFrequency: 'monthly' as const,
+        priority: 0.7,
+        alternates: buildAlternates(`/${topic.slug}`, TOPIC_LOCALES),
+      })),
+    ),
     ...RECITERS_DIRECTORY.map((reciter) => ({
       url: `${SITE_URL}/reciters/${reciter.slug}`,
       changeFrequency: 'monthly' as const,
@@ -229,102 +237,90 @@ function contentEntries(): SitemapEntry[] {
   ];
 }
 
-/**
- * Locale hubs + all 114 surahs in each prefixed locale (/ur, /ps, /fa),
- * with reciprocal hreflang alternates matching the HTML `<head>`.
- */
-function localeJuzEntries(): SitemapEntry[] {
-  return JUZ_LOCALES.filter((loc) => loc !== DEFAULT_CONTENT_LOCALE).flatMap((locale) =>
-    Array.from({ length: 30 }, (_, i) => {
-      const basePath = `/juz/${i + 1}`;
-      return {
-        url: `${SITE_URL}${localePath(locale, basePath)}`,
-        dateKey: `juz:${i + 1}`,
-        changeFrequency: 'monthly' as const,
-        priority: 0.65,
-        alternates: buildAlternates(basePath, JUZ_LOCALES),
-      };
-    }),
+/** Curated featured ayahs across en, ur, ps, fa with reciprocal hreflang alternates. */
+function featuredAyahEntries(): SitemapEntry[] {
+  const featured = featuredAyahList();
+  return CONTENT_LOCALES.flatMap((locale) =>
+    featured
+      .filter(({ surah, ayah }) => isAyahPageIndexed(locale, surah, ayah))
+      .map(({ surah, ayah }) => {
+        const indexedLocales = CONTENT_LOCALES.filter((loc) =>
+          isAyahPageIndexed(loc, surah, ayah),
+        );
+        const basePath = getAyahPath(surah, ayah);
+        return {
+          url: `${SITE_URL}${localePath(locale, basePath)}`,
+          dateKey: `ayah:${surah}:${ayah}`,
+          changeFrequency: 'monthly' as const,
+          priority: 0.7,
+          alternates: buildAlternates(basePath, indexedLocales),
+        };
+      }),
   );
 }
 
-function localeEntries(): SitemapEntry[] {
-  const homeAlternates = buildAlternates('/');
-  const aboutAlternates = buildAlternates('/about');
-  const contactAlternates = buildAlternates('/contact');
-  const surahAndHubEntries = PREFIXED_LOCALES.flatMap((locale) => [
-    {
-      url: `${SITE_URL}${localePath(locale, '/')}`,
-      changeFrequency: 'weekly' as const,
-      priority: 0.9,
-      alternates: homeAlternates,
-    },
-    {
-      url: `${SITE_URL}${localePath(locale, '/about')}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.55,
-      alternates: aboutAlternates,
-    },
-    {
-      url: `${SITE_URL}${localePath(locale, '/contact')}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.5,
-      alternates: contactAlternates,
-    },
-    ...Array.from({ length: 114 }, (_, i) => {
-      const number = i + 1;
-      const basePath = getSurahPath(number);
-      return {
-        url: `${SITE_URL}${localePath(locale, basePath)}`,
-        dateKey: `surah:${number}`,
-        changeFrequency: 'monthly' as const,
-        priority: number <= 10 ? 0.8 : 0.7,
-        alternates: buildAlternates(basePath),
-      };
-    }),
+/**
+ * `/sitemaps/priority.xml`:
+ * Homepage + locale homes & core pages, all 114 surahs (en/ur/fa/ps), all 30 juz (en/ur),
+ * all content/collection pages, and curated featured ayahs (en/ur/fa/ps).
+ */
+function priorityEntries(): SitemapEntry[] {
+  return dedupeEntries([
+    ...coreHubEntries(),
+    ...allSurahEntries(),
+    ...allJuzEntries(),
+    ...contentCollectionEntries(),
+    ...featuredAyahEntries(),
   ]);
-  return [...surahAndHubEntries, ...localeJuzEntries()];
 }
 
-function ayahEntriesForGroup(
-  locale: ContentLocale,
-  startSurah: number,
-  endSurah: number,
-): SitemapEntry[] {
-  const entries: SitemapEntry[] = [];
-  for (let surahNumber = startSurah; surahNumber <= endSurah; surahNumber += 1) {
-    const count = SURAH_AYAH_COUNTS[surahNumber - 1] ?? 0;
-    for (let ayah = 1; ayah <= count; ayah += 1) {
-      // Per-ayah: featured ayahs (Ayatul Kursi etc.) are indexable in every locale.
-      if (!isAyahPageIndexed(locale, surahNumber, ayah)) continue;
-      const indexedLocales = CONTENT_LOCALES.filter((loc) => isAyahPageIndexed(loc, surahNumber, ayah));
-      const basePath = getAyahPath(surahNumber, ayah);
-      entries.push({
-        url: `${SITE_URL}${localePath(locale, basePath)}`,
-        dateKey: `ayah:${surahNumber}:${ayah}`,
+/**
+ * Config-driven ayah batch sitemap (e.g. `/sitemaps/ayahs-batch-1.xml`).
+ * Any URL already listed in `priority.xml` or an earlier batch is excluded so no
+ * URL ever appears in two sitemaps.
+ */
+function batchAyahEntries(batchId: string): SitemapEntry[] {
+  const batch = getSitemapBatch(batchId);
+  if (!batch) return [];
+
+  const taken = new Set<string>(priorityEntries().map((e) => e.url));
+  for (const prev of SITEMAP_BATCHES) {
+    if (prev.id === batchId) break;
+    for (const locale of prev.locales) {
+      for (const { surah, ayah } of expandBatchAyahs(prev)) {
+        if (!isAyahPageIndexed(locale, surah, ayah)) continue;
+        taken.add(`${SITE_URL}${localePath(locale, getAyahPath(surah, ayah))}`);
+      }
+    }
+  }
+
+  const out: SitemapEntry[] = [];
+  const pairs = expandBatchAyahs(batch);
+  for (const locale of batch.locales) {
+    for (const { surah, ayah } of pairs) {
+      if (!isAyahPageIndexed(locale, surah, ayah)) continue;
+      const basePath = getAyahPath(surah, ayah);
+      const url = `${SITE_URL}${localePath(locale, basePath)}`;
+      if (taken.has(url)) continue;
+      taken.add(url);
+      const indexedLocales = CONTENT_LOCALES.filter((loc) =>
+        isAyahPageIndexed(loc, surah, ayah),
+      );
+      out.push({
+        url,
+        dateKey: `ayah:${surah}:${ayah}`,
         changeFrequency: 'monthly',
-        priority: isFeaturedAyah(surahNumber, ayah) ? 0.7 : 0.6,
+        priority: isFeaturedAyah(surah, ayah) ? 0.7 : 0.6,
         alternates: buildAlternates(basePath, indexedLocales),
       });
     }
   }
-  return entries;
+  return out;
 }
 
 export function sitemapEntries(name: SitemapName): SitemapEntry[] {
-  if (name === 'core') return coreEntries();
-  if (name === 'surahs') return surahEntries();
-  if (name === 'content') return contentEntries();
-  if (name === 'locales') return localeEntries();
-
-  const localeMatch = /^ayahs-(en|ur|ps|fa)-(\d+)$/.exec(name);
-  if (localeMatch) {
-    const locale = localeMatch[1] as ContentLocale;
-    const group = AYAH_SURAH_GROUPS.find((g) => g.id === Number(localeMatch[2]));
-    return group ? ayahEntriesForGroup(locale, group.start, group.end) : [];
-  }
-
-  return [];
+  if (name === 'priority') return priorityEntries();
+  return batchAyahEntries(name);
 }
 
 export function activeSitemapNames(): SitemapName[] {

@@ -30,7 +30,7 @@ export const SITE_URL =
 export const SITE_NAME = 'QuranPilot';
 
 export const DEFAULT_DESCRIPTION =
-  'Read the Holy Quran online with Arabic Uthmani text, English translation, and verse-by-verse audio. Browse all 114 surahs on QuranPilot.';
+  'Read and listen to the Quran online with verse-by-verse audio, word-by-word meanings and translations in English, Urdu, Pashto and Persian. Explore QuranPilot for free.';
 
 export const DEFAULT_KEYWORDS = [
   'Quran',
@@ -524,14 +524,6 @@ export function websiteJsonLd(locale?: string) {
     url: absoluteUrl('/'),
     description: siteDescription(locale),
     inLanguage: ['en', 'ur', 'ps', 'fa'],
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   };
 }
 

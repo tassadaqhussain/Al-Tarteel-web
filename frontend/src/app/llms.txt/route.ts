@@ -59,10 +59,8 @@ export async function GET(): Promise<Response> {
 
 - [Full LLM Index](${SITE_URL}/llms-full.txt): Extended plain-text Markdown index of all 114 surahs, tools, learning plans, and articles.
 - [Sitemap Index](${SITE_URL}/sitemap.xml)
-- [Core Sitemap](${SITE_URL}/sitemaps/core.xml)
-- [Surahs Sitemap](${SITE_URL}/sitemaps/surahs.xml)
-- [Content Sitemap](${SITE_URL}/sitemaps/content.xml)
-- [Locales Sitemap](${SITE_URL}/sitemaps/locales.xml)
+- [Priority Sitemap](${SITE_URL}/sitemaps/priority.xml)
+- [Ayahs Batch 1 Sitemap](${SITE_URL}/sitemaps/ayahs-batch-1.xml)
 `;
 
   return new NextResponse(body, {

@@ -60,7 +60,7 @@ const CURATED_COPY: Partial<Record<AppLocale, LandingCopy>> = {
     heroTitleLine1: 'Read, listen,',
     heroTitleLine2: 'reflect.',
     heroSubtitle:
-      "The Qur'an, at your fingertips — read, listen, learn and apply its guidance in your daily life.",
+      "Read the Qur'an online and listen to recitation with English, Urdu, Pashto and Persian translations, word-by-word meanings, Tajweed and memorization.",
     startReading: 'Start reading',
     listen: 'Listen',
     searchPlaceholder: 'Search surah, ayah, word or topic',
@@ -168,7 +168,7 @@ const CURATED_COPY: Partial<Record<AppLocale, LandingCopy>> = {
     moreLanguages: 'جميع اللغات الـ21',
   },
   ur: {
-    eyebrow: 'روزانہ قرآن',
+    eyebrow: 'قرآن مجید اردو ترجمہ کے ساتھ',
     heroTitleLine1: 'پڑھیں، سنیں،',
     heroTitleLine2: 'غور و فکر کریں۔',
     heroSubtitle:
@@ -224,7 +224,7 @@ const CURATED_COPY: Partial<Record<AppLocale, LandingCopy>> = {
     moreLanguages: 'تمام 21 زبانیں',
   },
   ps: {
-    eyebrow: 'ورځنی قرآن',
+    eyebrow: 'قرآن کریم د پښتو ژباړې سره',
     heroTitleLine1: 'ولولئ، واورئ،',
     heroTitleLine2: 'تدبر وکړئ.',
     heroSubtitle:
@@ -280,7 +280,7 @@ const CURATED_COPY: Partial<Record<AppLocale, LandingCopy>> = {
     moreLanguages: 'ټولې ۲۱ ژبې',
   },
   fa: {
-    eyebrow: 'قرآن روزانه',
+    eyebrow: 'قرآن کریم با ترجمه فارسی',
     heroTitleLine1: 'بخوانید، بشنوید،',
     heroTitleLine2: 'تدبر کنید.',
     heroSubtitle:

@@ -12,7 +12,6 @@ import {
   SITE_URL,
   absoluteUrl,
   buildPageMetadata,
-  faqJsonLd,
   organizationJsonLd,
 } from '@/lib/seo';
 import { MAINTAINER_INFO } from '@/lib/site-contact';
@@ -250,7 +249,6 @@ export async function AboutPageView({ locale = DEFAULT_CONTENT_LOCALE }: { local
         data={[
           aboutPageJsonLd,
           organizationJsonLd(),
-          ...(locale === 'en' ? [faqJsonLd(ABOUT_FAQS, cfg.hreflang)] : []),
         ]}
       />
 

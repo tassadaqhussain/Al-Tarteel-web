@@ -86,9 +86,9 @@ for (const page of pages) {
 }
 
 // 3. Sitemap consistency
-const core = sitemap.sitemapEntries('core');
+const priority = sitemap.sitemapEntries('priority');
 for (const page of pages) {
-  const entries = core.filter((e) => e.url === `${SITE}${page.path}`);
+  const entries = priority.filter((e) => e.url === `${SITE}${page.path}`);
   assert.equal(entries.length, 1, `${page.key}: exactly one sitemap entry`);
   assert.equal(entries[0].alternates, undefined, `${page.key}: no sitemap hreflang`);
 }

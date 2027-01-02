@@ -6,12 +6,10 @@ import {
 import { renderUrlset, xmlResponse } from '@/lib/sitemap-xml';
 
 /**
- * Descriptive child sitemaps at `/sitemaps/<name>.xml`, listed by `/sitemap.xml`:
- * - `/sitemaps/core.xml`
- * - `/sitemaps/surahs.xml`
- * - `/sitemaps/content.xml`
- * - `/sitemaps/locales.xml`
- * - `/sitemaps/ayahs-<lang>-1.xml` … `-3.xml` per language (en, ur, ps, fa); only indexable ayahs are listed
+ * Child sitemaps at `/sitemaps/<name>.xml`, listed by `/sitemap.xml`:
+ * - `/sitemaps/priority.xml` (homes, core pages, 114 surahs × 4 locales, 30 juz × 2 locales, collections/articles/reciters/tools, featured ayahs × 4 locales)
+ * - `/sitemaps/ayahs-batch-*.xml` (config-driven batches from `src/seo/sitemap-batches.ts`, deduplicated against `priority.xml`)
+ * Legacy shard paths (`core.xml`, `surahs.xml`, `ayahs-en-*.xml`, etc.) return HTTP 404.
  */
 export const dynamic = 'force-static';
 export const revalidate = 86400;

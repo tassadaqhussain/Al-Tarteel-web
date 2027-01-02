@@ -19,7 +19,9 @@ import { SurahAyahFeed } from '@/components/reader/SurahAyahFeed';
 import { SurahPaginationNav } from '@/components/reader/SurahPaginationNav';
 import { SurahLearningPlans } from '@/components/learning/SurahLearningPlans';
 import { SurahAboutSection } from '@/components/surah/SurahAboutSection';
+import { FamousAyahsSection } from '@/components/surah/FamousAyahsSection';
 import { SurahAyahIndex } from '@/components/surah/SurahAyahIndex';
+import { getSurahMarkdownIntro } from '@/lib/seo/surah-markdown-intro';
 import { ReportMistakeButton } from '@/components/ReportMistakeButton';
 import { PinnedVersesBar } from '@/components/reader/PinnedVersesBar';
 import { CompareVerseModal } from '@/components/reader/CompareVerseModal';
@@ -64,7 +66,7 @@ function localSurahFallback(surahNumber: number): Surah {
     nameArabic: meta.nameArabic,
     nameSimple: meta.nameSimple,
     nameComplex: meta.nameSimple,
-    revelationPlace: '',
+    revelationPlace: getSurahRevelationType(surahNumber) === 'madani' ? 'madinah' : 'makkah',
     revelationOrder: null,
     numberOfAyahs: getSurahAyahCount(surahNumber),
   };
@@ -91,10 +93,9 @@ export async function generateMetadata({ params, searchParams, locale }: Props) 
   const { page: pageStr } = await searchParams;
   const n = parsePositiveInteger(number);
   if (!n || n > 114) return {};
-  const surah = await quranApi.surah(n).catch(() => null);
-  const ayahCount = surah?.numberOfAyahs || getSurahAyahCount(n);
+  const ayahCount = getSurahAyahCount(n);
   const page = readerPage(pageStr, surahTotalPages(ayahCount));
-  const arabicName = getSurahArabicName(n, surah?.nameArabic);
+  const arabicName = getSurahArabicName(n);
   return surahSeo(n, {
     arabicName,
     ayahCount,
@@ -120,10 +121,13 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
     defaultSlug: localeConfig(activeLocale).translationSlug,
   });
 
-  const surah = (await quranApi.surah(surahNumber).catch(() => null)) ?? localSurahFallback(surahNumber);
+  // Surah metadata (name, Arabic, verse count, Makki/Madani) is immutable and static;
+  // avoiding a serial `quranApi.surah()` round-trip cuts cold SSR TTFB in half.
+  const surah = localSurahFallback(surahNumber);
 
   const ayahCount = surah.numberOfAyahs || getSurahAyahCount(surahNumber);
   const page = readerPage(pageStr, surahTotalPages(ayahCount));
+  const markdownIntro = page === 1 ? getSurahMarkdownIntro(surahNumber, activeLocale) : null;
   const limit = Math.max(1, surahSsrLimit(ayahCount, page));
   const totalPages = surahTotalPages(ayahCount);
   const range = surahVerseRange(page, ayahCount);
@@ -301,6 +305,24 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
           infoHref="#about-surah-heading"
         />
 
+        {/* Optional per-surah, per-locale editorial Markdown intro above verses (content/surah-intros/{locale}/{slug}.md) */}
+        {markdownIntro ? (
+          <section
+            data-surah-markdown-intro
+            aria-label={markdownIntro.heading || surahIntro.heading}
+            className="qr-card qr-hide-focus mb-5 space-y-3 px-5 py-4 sm:px-6 sm:py-5"
+          >
+            <h2 className="font-serif text-lg font-bold text-ink">
+              {markdownIntro.heading || surahIntro.heading}
+            </h2>
+            {markdownIntro.paragraphs.map((paragraph, idx) => (
+              <p key={idx} className="text-sm leading-7 text-ink-2 sm:text-[15px]">
+                {paragraph}
+              </p>
+            ))}
+          </section>
+        ) : null}
+
         {/* ── Bismillah ────────────────────────────────────────────────── */}
         {surahNumber !== 9 && surahNumber !== 1 && page === 1 && <ReaderBismillah locale={activeLocale} />}
 
@@ -444,6 +466,8 @@ export default async function SurahPage({ params, searchParams, locale }: Props)
           surahName={surah.nameSimple}
           locale={activeLocale}
         />
+
+        <FamousAyahsSection surahNumber={surahNumber} locale={activeLocale} />
 
         <SurahAyahIndex
           surahNumber={surahNumber}

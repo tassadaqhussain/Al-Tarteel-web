@@ -39,9 +39,9 @@ server {
         try_files /robots.txt @quranpilot_web;
     }
 
-    # Single-hop 301 for /surah and /surah/ (avoids Next.js trailing-slash 308 hop)
+    # Single-hop 301 for /surah and /surah/ (avoids Next.js trailing-slash 308 hop and www double hop)
     location ~ ^/surah/?$ {
-        return 301 https://$host/surahs;
+        return 301 https://__DOMAIN__/surahs;
     }
 
     # Backend API + audio + Stripe webhook

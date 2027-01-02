@@ -187,7 +187,7 @@ export function Analytics() {
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('consent', 'default', {
-                'analytics_storage': 'granted',
+                'analytics_storage': '${process.env.NEXT_PUBLIC_ANALYTICS_REQUIRE_CONSENT === 'true' ? 'denied' : 'granted'}',
                 'ad_storage': 'denied',
                 'ad_user_data': 'denied',
                 'ad_personalization': 'denied',

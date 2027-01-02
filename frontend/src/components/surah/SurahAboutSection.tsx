@@ -3,8 +3,6 @@ import { getReaderUiStrings } from '@/lib/i18n/reader-ui-strings';
 import { getUi } from '@/lib/i18n/ui/server';
 import Link from '@/components/i18n/LocaleLink';
 import { BookOpen, HelpCircle, Sparkles } from 'lucide-react';
-import { JsonLd } from '@/components/seo/JsonLd';
-import { faqJsonLd } from '@/lib/seo';
 import { getSurahInfo } from '@/content/surah-info';
 import { SURAH_ARABIC, SURAH_SIMPLE_NAMES } from '@/lib/surah-meta';
 import { getSurahAltSpellings } from '@/lib/surah-search-names';
@@ -71,8 +69,6 @@ export async function SurahAboutSection({ surahNumber, surahName, locale }: Prop
       aria-labelledby="about-surah-heading"
       className="qr-card mt-6 scroll-mt-32 space-y-6 p-5 sm:p-7"
     >
-      {info.faqs.length > 0 && <JsonLd data={faqJsonLd(info.faqs, cfg.hreflang)} />}
-
       <header className="border-b border-line-subtle pb-4">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
           <BookOpen className="h-3.5 w-3.5" aria-hidden />

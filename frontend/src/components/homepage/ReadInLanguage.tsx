@@ -6,7 +6,7 @@ import { BookOpen, Check, Globe, Loader2 } from 'lucide-react';
 import { useAppLocale, useUi } from '@/components/i18n/LocaleProvider';
 import { useApplyUiLocale } from '@/hooks/useApplyUiLocale';
 import type { AppLocale } from '@/lib/i18n/app-locales';
-import { CONTENT_LOCALES, localeConfig } from '@/lib/i18n/content-locales';
+import { CONTENT_LOCALES, localeConfig, localePath } from '@/lib/i18n/content-locales';
 import { LANGUAGES } from '@/lib/i18n/languages';
 import { getLandingCopy } from '@/lib/i18n/landing-copy';
 import { cn } from '@/lib/utils';
@@ -50,15 +50,23 @@ export function ReadInLanguage({ locale }: { locale?: AppLocale }) {
           const isActive = activeLocale === code;
           const isLoading = applying === code;
 
+          const href = localePath(code, '/');
+
           return (
-            <button
+            <a
               key={code}
-              type="button"
-              onClick={() => void applyUiLocale(code)}
-              disabled={applying !== null}
-              aria-pressed={isActive}
+              href={href}
+              hrefLang={cfg.hreflang}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                if (applying === null) void applyUiLocale(code);
+              }}
+              aria-current={isActive ? 'page' : undefined}
+              aria-disabled={applying !== null ? true : undefined}
               className={cn(
-                'relative flex min-h-[64px] items-center justify-center gap-2.5 rounded-xl border px-4 py-3 text-start transition disabled:opacity-70',
+                'relative flex min-h-[64px] items-center justify-center gap-2.5 rounded-xl border px-4 py-3 text-start transition',
+                applying !== null && 'pointer-events-none opacity-70',
                 isActive
                   ? 'border-[#123F3B] bg-[#123F3B] text-white shadow-[0_4px_14px_rgba(18,63,59,0.2)] dark:border-[#2B6E66] dark:bg-[#1A4D47]'
                   : 'border-[#E2D9C8] bg-white text-[#102F2C] shadow-[0_1px_4px_rgba(16,47,44,0.03)] hover:border-[#B89A5F] hover:bg-[#FFFDF8] dark:border-[#264640] dark:bg-[#132522] dark:text-[#F6F2E8]',
@@ -108,7 +116,7 @@ export function ReadInLanguage({ locale }: { locale?: AppLocale }) {
                   <Check className="h-2.5 w-2.5" strokeWidth={3} />
                 </span>
               ) : null}
-            </button>
+            </a>
           );
         })}
       </div>

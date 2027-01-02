@@ -8,6 +8,7 @@ import { FeaturedReciters } from '@/components/homepage/FeaturedReciters';
 import { HomeFooter } from '@/components/homepage/HomeFooter';
 import { HomeHero } from '@/components/homepage/HomeHero';
 import { LearningCards } from '@/components/homepage/LearningCards';
+import { PopularLinksSection } from '@/components/homepage/PopularLinksSection';
 import { ReadInLanguage } from '@/components/homepage/ReadInLanguage';
 import { ToolCards } from '@/components/homepage/ToolCards';
 import { VerseOfTheDay } from '@/components/homepage/VerseOfTheDay';
@@ -106,6 +107,8 @@ export async function LocaleHome({ locale }: { locale: PrefixedLocale }) {
         <ExploreByTopic locale={locale} ui={ui} />
 
         <ToolCards locale={locale} ui={ui} />
+
+        <PopularLinksSection locale={locale} />
 
         <ReadInLanguage locale={locale} />
 

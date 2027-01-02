@@ -378,12 +378,16 @@ export const SURAH_SLUG_ALIASES: Record<string, number> = {
   // Al-Baqarah
   baqara: 2,
   baqarah: 2,
+  // Al-Isra
+  isra: 17,
+  alisra: 17,
+  baniisrail: 17,
+  // Al-Kahf
+  kahf: 18,
   // Ya-Sin
   yasin: 36,
   yaseen: 36,
   yaaseen: 36,
-  // Al-Kahf
-  kahf: 18,
   // Ar-Rahman
   rahman: 55,
   rehman: 55,
@@ -394,6 +398,13 @@ export const SURAH_SLUG_ALIASES: Record<string, number> = {
   waqiiah: 56,
   // Al-Mulk
   mulk: 67,
+  // Al-A'la
+  ala: 87,
+  alala: 87,
+  // Ash-Shams / Al-Shams
+  shams: 91,
+  alshams: 91,
+  ashshams: 91,
   // Al-Ikhlas
   ikhlas: 112,
   ikhlaas: 112,
@@ -542,7 +553,7 @@ export const SURAH_ALT_SPELLINGS: Record<number, string[]> = {
   88: ['Ghashiyah', 'Al-Ghaashiyah', 'Al Ghashiya'],
   89: ['Fajr', 'Al Fajr'],
   90: ['Balad', 'Al Balad'],
-  91: ['Shams', 'Ash Shams'],
+  91: ['Al-Shams', 'Al Shams', 'Shams', 'Ash Shams'],
   92: ['Layl', 'Lail', 'Al Layl'],
   93: ['Duha', 'Dhuha', 'Ad-Dhuha', 'Ad Duha'],
   94: ['Sharh', 'Inshirah', 'Alam Nashrah', 'Ash Sharh'],

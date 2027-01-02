@@ -70,7 +70,8 @@ assert.equal(routing.pathForUiLocale('/articles/understanding-surah-al-fatihah',
 assert.equal(routing.pathForUiLocale('/al-baqarah/255', 'tr'), '/tr/al-baqarah/255');
 assert.equal(routing.pathForUiLocale('/fr/settings', 'en'), '/settings');
 const activeNames = sitemap.activeSitemapNames();
-assert.ok(activeNames.includes('core') && activeNames.includes('surahs') && activeNames.includes('ayahs-en-1'));
+assert.ok(activeNames.includes('priority') && activeNames.includes('ayahs-batch-1'));
+assert.ok(!activeNames.includes('ayahs-en-1') && !activeNames.includes('core'));
 const entries = activeNames.flatMap(sitemap.sitemapEntries);
 assert.equal(new Set(entries.map((e) => e.url)).size, entries.length);
 assert.ok(entries.some((e) => e.url === `${seo.SITE_URL}/al-baqarah/255`));
@@ -84,13 +85,15 @@ assert.equal(seo.isVersePageIndexed('ps'), false);
 assert.equal(seo.isVersePageIndexed('fa'), false);
 for (const locale of ['ur', 'ps', 'fa']) {
   assert.ok(entries.some((e) => e.url === `${seo.SITE_URL}/${locale}/al-baqarah`));
-  // 2:255 is a featured ayah, so it is in sitemap for all locales
+  // 2:255 is a featured ayah, so it is in priority.xml for all locales
   assert.ok(entries.some((e) => e.url === `${seo.SITE_URL}/${locale}/al-baqarah/255`));
-  // A non-featured ayah like 12:24 is only in en and ur sitemaps
-  if (locale === 'ps' || locale === 'fa') {
-    assert.ok(!entries.some((e) => e.url === `${seo.SITE_URL}/${locale}/yusuf/24`));
-  }
+  // A non-featured ayah like 12:24 is NOT in priority.xml or ayahs-batch-1.xml
+  assert.ok(!entries.some((e) => e.url === `${seo.SITE_URL}/${locale}/yusuf/24`));
 }
+// Ordinary non-batch ayah stays indexable in en/ur (not in sitemap, still index,follow)
+assert.ok(!entries.some((e) => e.url === `${seo.SITE_URL}/yusuf/24`));
+assert.equal(seo.ayahSeo(12, 24, { locale: 'en' }).metadata.robots.index, true);
+assert.equal(seo.ayahSeo(12, 24, { locale: 'ur' }).metadata.robots.index, true);
 const rendered = xml.renderUrlset(entries);
 const isoUtcRe = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 for (const match of rendered.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) {
@@ -103,10 +106,10 @@ assert.ok(
 );
 assert.ok(xml.renderUrlset([{ url: 'https://example.com/?a=1&b=2', changeFrequency: 'monthly', priority: 1 }]).includes('?a=1&amp;b=2'));
 assert.equal((rendered.match(/<url>/g) || []).length, entries.length);
-// Verify hreflang alternates exist on homepage and surahs
-const surahXml = xml.renderUrlset(sitemap.sitemapEntries('surahs'));
-assert.ok(surahXml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
-assert.ok(surahXml.includes('hreflang="x-default"'));
+// Verify hreflang alternates exist on priority and batch sitemaps
+const priorityXml = xml.renderUrlset(sitemap.sitemapEntries('priority'));
+assert.ok(priorityXml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
+assert.ok(priorityXml.includes('hreflang="x-default"'));
 console.log(`SEO checks passed: ${slices} verse slices across all 114 surahs, four locales, URL validation and ${entries.length} sitemap URLs across ${activeNames.length} sitemaps.`);
 
 for (const value of ['abc', '2junk', '-1', '0', '1e2', '2.5', '', ['2', '3'], '9007199254740992']) {

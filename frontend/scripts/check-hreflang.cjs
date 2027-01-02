@@ -148,24 +148,20 @@ assert.equal(articleMeta.alternates.languages, undefined, 'Single-locale pages m
 console.log('✓ Non-translated single-locale pages omit alternates');
 
 // 7. Sitemaps have reciprocal xhtml:link alternates
-const surahMap = sitemap.sitemapEntries('surahs');
-assert.equal(surahMap.length, 114);
-for (const entry of surahMap.slice(0, 5)) {
+const priorityMap = sitemap.sitemapEntries('priority');
+assert.ok(priorityMap.length > 500, 'priority sitemap must contain homes, surahs, juz, collections, and featured ayahs');
+const sampleSurahEntries = priorityMap.filter((e) => e.url.endsWith('/al-fatihah') || e.url.endsWith('/al-baqarah'));
+assert.ok(sampleSurahEntries.length >= 4);
+for (const entry of sampleSurahEntries) {
   assert.ok(entry.alternates && entry.alternates.length === 5, 'Surah sitemap entry must have 5 alternates');
 }
 
-const localesMap = sitemap.sitemapEntries('locales');
-assert.ok(localesMap.length > 0);
-for (const entry of localesMap.slice(0, 5)) {
-  assert.ok(entry.alternates && entry.alternates.length >= 2, 'Locales entry must have alternates');
+const batch1Map = sitemap.sitemapEntries('ayahs-batch-1');
+assert.ok(batch1Map.length > 0, 'ayahs-batch-1 sitemap must be non-empty');
+for (const entry of batch1Map.slice(0, 10)) {
+  assert.ok(entry.alternates && entry.alternates.length === 3, 'Ordinary batch ayah entry must have en/ur/x-default alternates');
 }
-
-const ayahEnGroup1 = sitemap.sitemapEntries('ayahs-en-1');
-assert.ok(ayahEnGroup1.length > 0);
-for (const entry of ayahEnGroup1.slice(0, 5)) {
-  assert.ok(entry.alternates && entry.alternates.length >= 2, 'Ayah sitemap entry must have alternates');
-}
-console.log('✓ Sitemaps contain valid reciprocal xhtml:link alternates');
+console.log(`✓ Sitemaps contain valid reciprocal xhtml:link alternates (priority=${priorityMap.length}, ayahs-batch-1=${batch1Map.length})`);
 
 // 8. Optional Live HTTP Check
 const liveBase = process.env.CHECK_BASE_URL || process.env.SEO_BASE_URL;

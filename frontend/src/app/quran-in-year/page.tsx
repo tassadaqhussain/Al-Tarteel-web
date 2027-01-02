@@ -12,11 +12,10 @@ import {
   formatVerseLabel,
   getCalendarWeek,
   getCurrentProgramWeek,
-  getFaqItems,
   getReflectionPrompts,
   weekReadingHref,
 } from '@/lib/quranic-calendar';
-import { SITE_NAME, SITE_URL, absoluteUrl, buildPageMetadata, faqJsonLd } from '@/lib/seo';
+import { SITE_NAME, SITE_URL, absoluteUrl, buildPageMetadata } from '@/lib/seo';
 import { getSurahPath } from '@/lib/surah-meta';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -43,19 +42,16 @@ export default async function QuranInYearPage() {
   const whatsappUrl = process.env.NEXT_PUBLIC_WHATSAPP_URL?.trim();
   const telegramUrl = process.env.NEXT_PUBLIC_TELEGRAM_URL?.trim();
   const pageUrl = absoluteUrl('/quran-in-year');
-  const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      name: 'Quran in a Year — 46-Week Reading Schedule',
-      description:
-        'A 46-week structured reading schedule to read and understand the entire Holy Quran from one Ramadan to the next.',
-      url: pageUrl,
-      inLanguage: 'en',
-      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
-    },
-    faqJsonLd(getFaqItems()),
-  ];
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Quran in a Year — 46-Week Reading Schedule',
+    description:
+      'A 46-week structured reading schedule to read and understand the entire Holy Quran from one Ramadan to the next.',
+    url: pageUrl,
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+  };
 
   return (
     <div className="min-h-screen bg-surface text-ink">

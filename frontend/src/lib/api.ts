@@ -568,8 +568,8 @@ export const quranApi = {
     api<AyahFull>(`/quran/surahs/${surahNumber}/ayahs/${ayahNumber}`, { params: q as Record<string, string | number | boolean | undefined> }),
   translators: (language?: string) =>
     api<Translator[]>(`/quran/translators`, { params: { language } }),
-  tafsir: (ayahId: number, source?: string) =>
-    api<TafsirItem[]>(`/quran/ayahs/${ayahId}/tafsir`, { params: { source } }),
+  tafsir: (ayahId: number, source?: string, opts?: { signal?: AbortSignal }) =>
+    api<TafsirItem[]>(`/quran/ayahs/${ayahId}/tafsir`, { params: { source }, signal: opts?.signal }),
   tafsirSources: () => api<TafsirSource[]>(`/quran/tafsir/sources`),
   officialTafsirResources: (language = 'en') => api<OfficialTafsirResource[]>(`/quran/tafsir/resources`, { params: { language } }),
   officialTafsir: (surahNumber: number, ayahNumber: number, resourceId: number) =>

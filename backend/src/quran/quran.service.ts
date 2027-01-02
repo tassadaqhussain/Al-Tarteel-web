@@ -146,13 +146,20 @@ export class QuranService {
     surahNumber: number,
     query: AyahsBySurahQueryDto,
   ) {
-    const surah = await this.prisma.surah.findUnique({ where: { number: surahNumber } });
-    if (!surah) throw new NotFoundException(`Surah ${surahNumber} not found`);
     const page = query.page ?? 1;
     const limit = Math.min(query.limit ?? 20, 286);
     const skip = (page - 1) * limit;
     const translationSlugs = query.translations?.split(',').map((s) => s.trim()).filter(Boolean) || [];
     const includeWords = !!query.words;
+    const cacheKey = `quran:surah-ayahs:${surahNumber}:${page}:${limit}:${[...translationSlugs].sort().join(',')}:${includeWords ? 1 : 0}`;
+    const cached = await this.cache.get(cacheKey);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+
+    const surah = await this.prisma.surah.findUnique({ where: { number: surahNumber } });
+    if (!surah) throw new NotFoundException(`Surah ${surahNumber} not found`);
 
     const ayahs = await this.prisma.ayah.findMany({
       where: { surahId: surah.id },
@@ -173,7 +180,7 @@ export class QuranService {
       },
     });
 
-    return ayahs.map((a) => ({
+    const result = ayahs.map((a) => ({
       ...a,
       words: a.words
         ? (a.words as Array<{ translations?: Array<{ text: string }> }>).map((w: any) => ({
@@ -190,6 +197,10 @@ export class QuranService {
         text: cleanTranslationText(t.text),
       })),
     }));
+    if (result.length > 0) {
+      await this.cache.set(cacheKey, JSON.stringify(result), CACHE_TTL);
+    }
+    return result;
   }
 
   async findAyahsByPage(pageNumber: number, query: AyahsByPageQueryDto) {
@@ -244,6 +255,12 @@ export class QuranService {
     const skip = (page - 1) * limit;
     const translationSlugs = query.translations?.split(',').map((s) => s.trim()).filter(Boolean) || [];
     const includeWords = !!query.words;
+    const cacheKey = `quran:juz-ayahs:${juzNumber}:${page}:${limit}:${[...translationSlugs].sort().join(',')}:${includeWords ? 1 : 0}`;
+    const cached = await this.cache.get(cacheKey);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
 
     const ayahs = await this.prisma.ayah.findMany({
       where: { juz: juzNumber },
@@ -265,7 +282,7 @@ export class QuranService {
       },
     });
 
-    return ayahs.map((a) => ({
+    const result = ayahs.map((a) => ({
       ...a,
       words: a.words
         ? (a.words as Array<{ translations?: Array<{ text: string; languageCode?: string }> }>).map((w: any) => ({
@@ -282,12 +299,20 @@ export class QuranService {
         text: cleanTranslationText(t.text),
       })),
     }));
+    if (result.length > 0) {
+      await this.cache.set(cacheKey, JSON.stringify(result), CACHE_TTL);
+    }
+    return result;
   }
 
   async findOneAyah(surahNumber: number, ayahNumber: number, translations?: string, words?: boolean) {
+    const translationSlugs = translations?.split(',').map((s) => s.trim()).filter(Boolean) || [];
+    const cacheKey = `quran:ayah:${surahNumber}:${ayahNumber}:${[...translationSlugs].sort().join(',')}:${words ? 1 : 0}`;
+    const cached = await this.cache.get(cacheKey);
+    if (cached) return JSON.parse(cached);
+
     const surah = await this.prisma.surah.findUnique({ where: { number: surahNumber } });
     if (!surah) throw new NotFoundException(`Surah ${surahNumber} not found`);
-    const translationSlugs = translations?.split(',').map((s) => s.trim()).filter(Boolean) || [];
 
     const ayah = await this.prisma.ayah.findFirst({
       where: { surahId: surah.id, number: ayahNumber },
@@ -304,7 +329,7 @@ export class QuranService {
       },
     });
     if (!ayah) throw new NotFoundException(`Ayah ${surahNumber}:${ayahNumber} not found`);
-    return {
+    const result = {
       ...ayah,
       words: ayah.words
         ? (ayah.words as Array<{ translations?: Array<{ text: string }> }>).map((w: any) => ({
@@ -321,6 +346,8 @@ export class QuranService {
         text: cleanTranslationText(t.text),
       })),
     };
+    await this.cache.set(cacheKey, JSON.stringify(result), CACHE_TTL);
+    return result;
   }
 
   async getTranslators(languageCode?: string) {
@@ -338,6 +365,10 @@ export class QuranService {
   }
 
   async getTafsir(ayahId: number, sourceSlug?: string) {
+    const cacheKey = `quran:tafsir:${ayahId}:${sourceSlug || 'all'}`;
+    const cached = await this.cache.get(cacheKey);
+    if (cached) return JSON.parse(cached);
+
     const where: { ayahId: number; sourceId?: number } = { ayahId };
     if (sourceSlug) {
       const source = await this.prisma.tafsirSource.findUnique({ where: { slug: sourceSlug } });
@@ -347,6 +378,7 @@ export class QuranService {
       where,
       include: { source: { select: { id: true, name: true, slug: true, languageCode: true, author: true } } },
     });
+    await this.cache.set(cacheKey, JSON.stringify(tafsirs), CACHE_TTL);
     return tafsirs;
   }
 

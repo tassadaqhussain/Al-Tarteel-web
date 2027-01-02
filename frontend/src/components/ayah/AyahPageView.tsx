@@ -28,10 +28,11 @@ import {
   ayahJsonLd,
   ayahLabel,
   ayahSeo,
-  faqJsonLd,
   isAyahPageIndexed,
   isFeaturedAyah,
 } from '@/lib/seo';
+import { getAyahTafsirExcerpt } from '@/lib/seo/tafsir-excerpt';
+import { isAyahInBatch } from '@/seo/sitemap-batches';
 import { truncateAtWord } from '@/lib/seo/ayah-snippet';
 import { ayahIntro, ayahUi, ayahWord } from '@/lib/i18n/ayah-intros';
 import { getSurahIntro, getSurahRevelationType } from '@/lib/i18n/surah-intros';
@@ -174,11 +175,13 @@ export async function renderAyahPage({
         : null;
 
   const snippetTranslation = localeConfig(activeLocale).translationSlug;
+  const translationQuery = effectiveTranslations.split(',').includes('transliteration')
+    ? effectiveTranslations
+    : `${effectiveTranslations},transliteration`;
 
-  const [surah, fetchedAyah, prevAyahData, nextAyahData, romanAyah, serverWords] = await Promise.all([
-    quranApi.surah(surahNumber).catch(() => null),
+  const [fetchedAyah, prevAyahData, nextAyahData, serverWords, tafsirExcerpt] = await Promise.all([
     quranApi
-      .ayah(surahNumber, ayahNumber, { translations: effectiveTranslations, words: false })
+      .ayah(surahNumber, ayahNumber, { translations: translationQuery, words: false })
       .catch(() => null),
     prevRef
       ? quranApi
@@ -190,29 +193,37 @@ export async function renderAyahPage({
         .ayah(nextRef.surah, nextRef.ayah, { translations: snippetTranslation, words: false })
         .catch(() => null)
       : Promise.resolve(null),
-    // Fallback Roman transliteration in the database (slug `transliteration`).
-    quranApi
-      .ayah(surahNumber, ayahNumber, { translations: 'transliteration', words: false })
-      .catch(() => null),
     fetchServerAyahWords(surahNumber, ayahNumber, activeLocale),
+    getAyahTafsirExcerpt(surahNumber, ayahNumber, activeLocale),
   ]);
 
+  const surah = fetchedAyah?.surah ?? null;
+  const romanTransliteration = (fetchedAyah?.translations ?? []).find(
+    (t) => t.translatorSlug === 'transliteration',
+  )?.text;
+  const requestedSlugs = new Set(effectiveTranslations.split(',').map((s) => s.trim()).filter(Boolean));
+  const visibleTranslations = (fetchedAyah?.translations ?? []).filter(
+    (t) => t.translatorSlug !== 'transliteration' || requestedSlugs.has('transliteration'),
+  );
+
   // Never treat a valid surah:ayah pair as 404 if the API is temporarily unreachable.
-  const baseAyah = fetchedAyah ?? {
-    id: surahNumber * 1000 + ayahNumber,
-    surahId: surahNumber,
-    number: ayahNumber,
-    numberInQuran: 0,
-    ruku: 0,
-    textArabic: '',
-    textUthmani: '',
-    textSimple: '',
-    juz: 0,
-    hizb: 0,
-    page: 0,
-    translations: [],
-    words: [],
-  };
+  const baseAyah = fetchedAyah
+    ? { ...fetchedAyah, translations: visibleTranslations }
+    : {
+        id: surahNumber * 1000 + ayahNumber,
+        surahId: surahNumber,
+        number: ayahNumber,
+        numberInQuran: 0,
+        ruku: 0,
+        textArabic: '',
+        textUthmani: '',
+        textSimple: '',
+        juz: 0,
+        hizb: 0,
+        page: 0,
+        translations: [],
+        words: [],
+      };
   const ayah = {
     ...baseAyah,
     words: baseAyah.words?.length ? baseAyah.words : serverWords,
@@ -222,7 +233,12 @@ export async function renderAyahPage({
   // it fetches the active locale's words only when that control is opened.
   const ayahForReader = { ...ayah, words: [] };
 
-  const tafsirs = fetchedAyah ? await quranApi.tafsir(ayah.id).catch(() => []) : [];
+  // Soft timeout prevents an empty/slow tafsir lookup from stalling cold SSR TTFB.
+  const tafsirs = fetchedAyah
+    ? await quranApi
+        .tafsir(ayah.id, undefined, { signal: AbortSignal.timeout(120) })
+        .catch(() => [])
+    : [];
 
   const meta = getSurahMeta(surahNumber, surah?.nameSimple);
   const arabicName = getSurahArabicName(surahNumber, surah?.nameArabic);
@@ -249,9 +265,6 @@ export async function renderAyahPage({
   const wordsWithMeanings = (ayah.words ?? []).filter(
     (w) => w.textArabic && (activeLocale === 'en' ? w.translation || w.transliteration : wordMeaning(w)),
   );
-  const romanTransliteration = (romanAyah?.translations ?? []).find(
-    (t) => t.translatorSlug === 'transliteration',
-  )?.text;
   const fullTransliteration = buildAyahTransliteration(ayah.words ?? [], romanTransliteration);
 
   const primaryTranslation =
@@ -309,12 +322,30 @@ export async function renderAyahPage({
     pageName: seo.heading,
   });
 
-  const structuredData =
-    isAyatulKursi && activeLocale === 'en'
-      ? [...jsonLd, faqJsonLd(AYATUL_KURSI_FAQS)]
-      : jsonLd;
+  const structuredData = jsonLd;
 
   const featured = isFeaturedAyah(surahNumber, ayahNumber);
+  const inBatch = isAyahInBatch(surahNumber, ayahNumber, activeLocale);
+  const stepAyah = (s: number, a: number, delta: number): { surah: number; ayah: number } | null => {
+    let curS = s;
+    let curA = a + delta;
+    while (curA < 1 && curS > 1) {
+      curS -= 1;
+      curA += getSurahAyahCount(curS);
+    }
+    while (curS <= 114 && curA > getSurahAyahCount(curS)) {
+      curA -= getSurahAyahCount(curS);
+      curS += 1;
+    }
+    if (curS < 1 || curS > 114 || curA < 1 || curA > getSurahAyahCount(curS)) return null;
+    return { surah: curS, ayah: curA };
+  };
+  const batchNeighborRefs =
+    inBatch || featured
+      ? [-3, -2, -1, 1, 2, 3]
+          .map((d) => stepAyah(surahNumber, ayahNumber, d))
+          .filter((x): x is { surah: number; ayah: number } => Boolean(x))
+      : [];
   const intro = featured ? ayahIntro(activeLocale, surahNumber, ayahNumber, seo.heading.includes(' — ') ? seo.heading.split(' — ')[0] : ayahLabel(activeLocale, surahNumber, ayahNumber)) : null;
   const crumbs = surahBreadcrumbsLabels(activeLocale, surahNumber, meta.nameSimple);
 
@@ -500,6 +531,44 @@ export async function renderAyahPage({
           </section>
         )}
 
+        {tafsirExcerpt && (
+          <section
+            data-tafsir-excerpt
+            aria-label="Tafsir Excerpt"
+            className="mt-6 space-y-2 rounded-xl border border-line bg-surface p-5 sm:p-6"
+          >
+            <h2 className="text-base font-bold text-ink">
+              {activeLocale === 'ur'
+                ? 'تفسیر کا خلاصہ'
+                : activeLocale === 'fa'
+                  ? 'گزیده تفسیر'
+                  : activeLocale === 'ps'
+                    ? 'د تفسیر لنډیز'
+                    : 'Tafsir Excerpt'}
+            </h2>
+            <p className="whitespace-pre-line text-sm leading-7 text-ink-2">
+              {tafsirExcerpt.excerpt}
+            </p>
+            <p className="pt-1 text-xs text-ink-muted">
+              <span>{tafsirExcerpt.sourceName}</span>
+              {tafsirExcerpt.author ? <span> — {tafsirExcerpt.author}</span> : null}
+              <span> · </span>
+              {tafsirExcerpt.licenseUrl ? (
+                <a
+                  href={tafsirExcerpt.licenseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-ink"
+                >
+                  {tafsirExcerpt.license}
+                </a>
+              ) : (
+                <span>{tafsirExcerpt.license}</span>
+              )}
+            </p>
+          </section>
+        )}
+
         {tafsirs.length > 0 && (
           <section
             aria-label={fmt(ap.tafsirAria, { ref: verseRef })}
@@ -605,6 +674,59 @@ export async function renderAyahPage({
               ) : null}
             </div>
           </section>
+        )}
+
+        {batchNeighborRefs.length > 0 && (
+          <nav
+            aria-label={
+              activeLocale === 'ur'
+                ? 'قریبی آیات اور سورت/پارہ روابط'
+                : activeLocale === 'fa'
+                  ? 'آیات مجاور و پیوند سوره و جزء'
+                  : activeLocale === 'ps'
+                    ? 'نږدې آیتونه او د سورت/سپارې تړوني'
+                    : 'Nearby ayahs, surah and juz'
+            }
+            className="mt-6 rounded-xl border border-line bg-surface p-5"
+          >
+            <h2 className="text-base font-bold text-ink">
+              {activeLocale === 'ur'
+                ? 'قریبی آیات پڑھیں'
+                : activeLocale === 'fa'
+                  ? 'مطالعه آیات مجاور'
+                  : activeLocale === 'ps'
+                    ? 'نږدې آیتونه ولولئ'
+                    : 'Continue Reading Nearby Ayahs'}
+            </h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {batchNeighborRefs.map((ref) => {
+                const href = localePath(activeLocale, getAyahPath(ref.surah, ref.ayah));
+                return (
+                  <Link
+                    key={`${ref.surah}:${ref.ayah}`}
+                    href={href}
+                    className="rounded-lg border border-line bg-surface-2/50 px-3 py-1.5 text-xs font-medium text-ink-2 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    {ayahLabel(activeLocale, ref.surah, ref.ayah)} ({ref.surah}:{ref.ayah})
+                  </Link>
+                );
+              })}
+              <Link
+                href={surahPath}
+                className="rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--accent)] transition hover:border-[var(--accent)]"
+              >
+                {ui.fullSurah}
+              </Link>
+              {juzHref && ayah.juz ? (
+                <Link
+                  href={juzHref}
+                  className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  {ui.juzLink(ayah.juz)}
+                </Link>
+              ) : null}
+            </div>
+          </nav>
         )}
 
         <section
